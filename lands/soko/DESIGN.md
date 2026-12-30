@@ -273,6 +273,8 @@ Not a Borderlands lookalike. That look is hatched shadows, black scratchy outlin
 - **Faces** are big eyes, bold brows and a clear mouth in flat colour. Age is one line each side of the mouth and one under the eye.
 - **Ziada's spectacles** are her own work: two odd lenses, one round brass and one eight-sided blue, the bridge bound in red wire. A pencil through the wrap.
 
+- **PoWBoT** is always his real Blender model, never redrawn: `js/bot-model.js` in the market, `art/bot/head.webp` on the pages, both taken from the original (`tools/mascot.mjs`). Nothing is added to him, and he holds his phone in both hands. The Other One comes from the same mould.
+
 How bodies behave (`people-tailor.js`, `people-cast.js`):
 
 - Arms are solved from the hand, then kept out of the body: `solve` pushes wrist, palm, elbow and forearm clear of the torso's own rings. A new pose only says where the hands go.

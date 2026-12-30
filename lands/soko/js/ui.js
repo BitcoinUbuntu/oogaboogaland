@@ -106,14 +106,9 @@
     return h("span.letters" + (cut ? ".cut" : ""), null, say(text), words);
   };
 
-  // PoWBoT's head as the last O of the logo.
-  const botHead = () => s("g", { class: "bot" },
-    s("path", { class: "k", d: "M-5 -7L-9 -14M5 -7L9 -14", "stroke-width": 1.5 }), s("circle", { class: "k gold", cx: -9.3, cy: -14.6, r: 1.5, "stroke-width": 1 }), s("circle", { class: "k gold", cx: 9.3, cy: -14.6, r: 1.500, "stroke-width": 1 }),
-    s("circle", { class: "k shell", r: 11.800, "stroke-width": 2.2 }), s("path", { class: "shade", d: "M-6.500 7.600A10 10 0 0 0 9.900 -1.500Q9 6 -6.500 7.600Z" }),
-    s("rect", { class: "k steel", x: -13.600, y: -3.800, width: 4.200, height: 7.600, rx: 1.600, "stroke-width": 1.4 }), s("rect", { class: "k steel", x: 9.400, y: -3.800, width: 4.200, height: 7.600, rx: 1.600, "stroke-width": 1.4 }),
-    s("circle", { class: "k gold", r: 7.400, "stroke-width": 1.8 }), s("circle", { class: "rim", r: 6.300 }),
-    s("path", { class: "k", d: "M-4.300 -1.300V.7M4.300 -1.300V.7", "stroke-width": 1.7, "stroke-linecap": "round" }), s("path", { class: "k mouth", d: "M-2.600 2.200H2.600Q2 5.200 0 5.200T-2.600 2.200Z", "stroke-width": .9 }),
-    s("path", { class: "k", d: "M-1.200 -5V.6M-1.200 -4.300H.6Q1.900 -4.200 1.900 -3.200T.6 -2.200H-1.200M.6 -2.200Q2.200 -2.100 2.200 -1T.6 0H-1.200M.2 -5V-4.300M.2 0V.6", "stroke-width": .95 }));
+  // PoWBoT's head as the last O of the logo: a picture of the real model, never a drawing. The helmet is a circle of
+  // radius 11.8 about the origin.
+  const botHead = () => s("image", { class: "bot", href: "art/bot/head.webp", x: -16.56, y: -14.7, width: 35.89, height: 27.8 });
   const logo = () => {
     const under = s("g", { class: "l-under" }), face = s("g", { class: "l-face" }), put = [["S", 3, -3], ["O", 13.400, 2.500], ["K", 23.900, -2]];
     for (const [c, x, r] of put) {
@@ -752,9 +747,13 @@
         drop();
         stage.replaceChildren(h("button.poster", { onclick: () => start(clip), "aria-label": `Play ${clip.merchant}` }, h("span.pbtn", null, icon("play")), h("b", null, clip.merchant), h("span", null, `${clip.project}, ${clip.country}`)));
       };
+      // A private preview may refuse every outside video. That is the page's doing, not the server's, and trying again won't help.
+      let walled = false;
+      document.addEventListener("securitypolicyviolation", e => { if (/^media-src/.test(e.effectiveDirective || e.violatedDirective) && /^https?:/.test(e.blockedURI)) { walled = true; if (film) failed(current); } });
       const failed = clip => {
         drop();
-        stage.replaceChildren(h("div.fail", { role: "alert" }, h("b", null, "This clip did not load"), h("p", null, "It lives on a public Nostr media server, and that server did not answer. Try again, or watch it where it was first posted."), h("div.pair", null, button("Try again", () => start(clip)), h("a.btn", { href: clip.post, target: "_blank", rel: "noopener noreferrer" }, icon("out"), h("span", null, "Open the post")))));
+        const [why, how] = walled ? ["Clips can't play in this preview", "This page isn't allowed to show videos from other websites. You can watch it where it was first posted."] : ["This clip did not load", "It lives on a public Nostr media server, and that server did not answer. Try again, or watch it where it was first posted."];
+        stage.replaceChildren(h("div.fail", { role: "alert" }, h("b", null, why), h("p", null, how), h("div.pair", null, !walled && button("Try again", () => start(clip)), h("a.btn", { href: clip.post, target: "_blank", rel: "noopener noreferrer" }, icon("out"), h("span", null, "Open the post")))));
       };
       const start = clip => {
         drop();

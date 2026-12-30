@@ -89,7 +89,7 @@
   const updateWorld = (n, parent) => {
     if (!n.visible) return;
     if (!n.fixed || !n.placed) {
-      mat4.compose(n.local, n.position, n.rotation, n.scale);
+      if (n.matrix) n.local.set(n.matrix); else mat4.compose(n.local, n.position, n.rotation, n.scale);
       if (parent) mat4.mul(n.world, parent, n.local); else n.world.set(n.local);
       n.placed = true;
     }
