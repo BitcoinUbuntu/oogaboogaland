@@ -12,6 +12,8 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ink); color: var(--ink); font: 500 var(--fs)/1.42 var(--font); -webkit-text-size-adjust: 100%; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.no3d { position: fixed; inset: 0; margin: auto; display: grid; gap: 14px; justify-items: start; align-content: center; width: min(560px, calc(100% - 40px)); color: #fff6e3; font-size: 1.1rem; line-height: 1.5; }
+.no3d h1 { font-size: 1.8rem; line-height: 1.15; }
 .noscript { position: fixed; inset: auto 1rem 1rem; padding: 1rem; background: var(--paper); }
 [hidden] { display: none !important; }
 p, h1, h2, h3, h4, dl, dd, ol { margin: 0; padding: 0; }
@@ -538,10 +540,13 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
 /* Before the eyes are switched on: no comic, no panel. A picture that looks real, and a few words under it. */
 .mind { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: #060405; }
 .mind.waking { background: none; pointer-events: none; }
-.mind canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: surface 2.2s ease-out; }
-.mind i { position: absolute; left: -15%; right: -15%; height: 82%; background: #0b0709; filter: blur(clamp(18px, 4.5vmin, 42px)); opacity: 0; }
-.mind i:nth-of-type(1) { top: -16%; border-radius: 0 0 50% 50% / 0 0 20% 20%; }
-.mind i:nth-of-type(2) { bottom: -16%; border-radius: 50% 50% 0 0 / 20% 20% 0 0; }
+.mind .screen { position: absolute; inset: 0; animation: surface 2.2s ease-out; }
+.mind video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.mind .screen::after { content: ""; position: absolute; z-index: 999; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, rgba(8, 4, 6, .82)); }
+.mind video.on { opacity: 1; transition: opacity .9s linear; }
+.mind i { position: absolute; left: 0; right: 0; height: 82%; opacity: 0; }
+.mind i:nth-of-type(1) { top: -16%; background: radial-gradient(120% 100% at 50% 0, #0b0709 84%, transparent); }
+.mind i:nth-of-type(2) { bottom: -16%; background: radial-gradient(120% 100% at 50% 100%, #0b0709 84%, transparent); }
 .mind.waking i { opacity: 1; animation: lid-up 1.25s ease-in-out both; }
 .mind.waking i:nth-of-type(2) { animation-name: lid-down; }
 .mind:not(.waking):not([hidden]) ~ .hud { visibility: hidden; }

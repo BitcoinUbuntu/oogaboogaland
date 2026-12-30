@@ -9,7 +9,7 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const { mat4, clamp, lerp, smooth, updateWorld } = SK.math;
-  const FLOATS = SK.kit.FLOATS, STRIDE = 24, LIGHTS = 24, MAX_PIXELS = 2.4e6;
+  const FLOATS = SK.kit.FLOATS, STRIDE = 24, LIGHTS = 24, MAX_PIXELS = 1.8e6;
 
   // The day in keys: `at` 0 is first light, 1 is deep night market. Every colour is what the print shows.
   const KEYS = [
@@ -149,7 +149,7 @@
   precision highp float; precision highp sampler2D;
   in vec2 vUv; out vec4 o;
   uniform sampler2D uColor, uMark, uDepth, uBloom; uniform vec2 uTexel; uniform mat4 uUnproject; uniform vec3 uEye, uLight, uTop, uLow, uDisc, uFog;
-  uniform float uNear, uFar, uFogNear, uFogFar, uLine, uTime, uStars, uDay, uFade;
+  uniform float uNear, uFar, uFogNear, uFogFar, uLine, uTime, uStars, uDay, uFade, uBlur;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
   float metres(float z) { return 2.0 * uNear * uFar / (uFar + uNear - (z * 2.0 - 1.0) * (uFar - uNear)); }
@@ -226,6 +226,12 @@
     }
     float fade = 1.0 - smoothstep(uFogNear * 0.9, uFogFar, dn) * 0.72;
     c = mix(c, vec3(0.085, 0.055, 0.115), ink * fade * 0.96);
+    // Waking: the page swims, inks and all, until the eyes find it.
+    if (uBlur > 0.0) {
+      vec3 soft = vec3(0.0); float turn = hash(px) * 6.2832;
+      for (int i = 0; i < 16; i++) { float k = float(i) + 0.5, a = k * 2.39996 + turn; soft += texture(uColor, vUv + vec2(cos(a), sin(a)) * sqrt(k / 16.0) * uBlur * uLine * uTexel).rgb; }
+      c = mix(c, z >= 1.0 ? mix(c, soft / 16.0, 0.5) : soft / 16.0, smoothstep(0.0, 6.0, uBlur));
+    }
     c += texture(uBloom, vUv).rgb * 0.95;
     float grain = hash(floor(px / uLine) + 0.5) - 0.5, fibre = noise(px / (3.2 * uLine)) - 0.5;
     c *= 1.0 + grain * 0.030 + fibre * 0.030;
@@ -236,7 +242,7 @@
   }`;
 
   const create = canvas => {
-    const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
+    const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "default" });
     if (!gl) return null;
     const program = (vs, fs) => {
       const p = gl.createProgram();
@@ -296,7 +302,7 @@
       targets.textures = [color, mark, depth, a, b]; targets.frames = [targets.main, targets.fa, targets.fb];
     };
     const openShadow = () => {
-      const size = matchMedia("(pointer: coarse)").matches ? 1536 : 2560, t = texture(size, size, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR);
+      const size = matchMedia("(pointer: coarse)").matches ? 1536 : 2048, t = texture(size, size, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
       shadowMap = { size, t, f: frame([], t) };
     };
@@ -460,7 +466,7 @@
       gl.uniform2f(q.uTexel, 1 / width, 1 / height); gl.uniformMatrix4fv(q.uUnproject, false, unproject);
       gl.uniform3f(q.uEye, e.x, e.y, e.z); gl.uniform3f(q.uLight, L.x, L.y, L.z); gl.uniform3fv(q.uTop, env.top); gl.uniform3fv(q.uLow, env.low); gl.uniform3fv(q.uDisc, env.disc); gl.uniform3fv(q.uFog, env.fog);
       gl.uniform1f(q.uNear, camera.near); gl.uniform1f(q.uFar, camera.far); gl.uniform1f(q.uFogNear, env.fogNear); gl.uniform1f(q.uFogFar, env.fogFar);
-      gl.uniform1f(q.uLine, Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)))); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uFade, camera.fade ?? 1);
+      gl.uniform1f(q.uLine, Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)))); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uFade, camera.fade ?? 1); gl.uniform1f(q.uBlur, camera.blur || 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       for (let i = 0; i < 4; i++) unit(i, null);
       return true;
