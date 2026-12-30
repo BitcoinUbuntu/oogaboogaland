@@ -4,18 +4,35 @@ The owner's decision: **all of SOKO's 3D work is made in Blender from now on**, 
 
 ## Start here
 
-1. **Vusi alone.** Model, clothe, rig and pose him in Blender. Look at every pose yourself, close up and from several sides, before showing anything.
-2. Show the owner Vusi beside PoWBoT. **Stop for a yes** before anybody else.
-3. Then Kito and Chisomo, then Ziada again in Blender. Ask before the other seven: njeri, adjoa, sunday, graca, mulenga, speciose, professor.
+1. **Choose the starting point from scratch** (next section). Show the owner the best two or three side by side with a recommendation, and **stop for their pick**.
+2. **Vusi alone.** Model, clothe, rig and pose him in Blender from that pick. Look at every pose yourself, close up and from several sides, before showing anything.
+3. Show the owner Vusi beside PoWBoT. **Stop for a yes** before anybody else.
+4. Then Kito and Chisomo, then Ziada again in Blender. Ask before the other seven: njeri, adjoa, sunday, graca, mulenga, speciose, professor.
 
 Leave PoWBoT and the Other One alone. The owner judges by looking and playing: plain words, large pictures, few of them. Show the new one only; a small "before" picture was once taken for the new work.
+
+## First: is there something better than what we have?
+
+The owner finds the models and tools made so far janky. **Assume none of them is worth keeping until it has won a fair comparison.** That covers the coded people, Ziada's converted body, `tools/body.mjs`, `js/people-body.js` and the hand-placed poses. Being finished already is not a reason to keep something.
+
+The earlier search (`CHARACTERS.md`) never looked inside Blender's own world: studio.blender.org was blocked there. So look at these first, and check each one's licence on its own page, because these notes are from memory:
+
+- **Blender Studio's Human Base Meshes**, a free set of sculpted bodies, heads and hands.
+- **Whatever ships with the installed Blender** in its asset library, and **extensions.blender.org**.
+- **MPFB**, MakeHuman's own add-on for Blender: adjustable bodies with rigs, and clothes made by others. Check the licence of each piece of clothing.
+- **Rigify**, Blender's own rigging add-on, for the skeleton and the hand and foot controls.
+- Blender's cloth simulation and sculpting for the clothes, in place of cloth cut by code.
+- Free walks, idles and gestures, in place of poses made of numbers.
+- Sketchfab and similar, with the licence filter on CC0.
+
+Judge each on: how good it looks beside PoWBoT, whether it can become an elder, a broad man and a child of 12 without looking like one person three times, hands, face, rig, licence, and size once thinned for the game. Try the best few on Vusi himself, in flat colour, not only on their own sales pictures. Nothing that needs an account, a payment or credit without asking.
 
 ## The look
 
 - Clean cel shading: flat colours, one material a colour, no textures, no baked light. The game adds the shadow tone and an even ink line.
 - PoWBoT's level of care in the small parts: seams, hems, pockets, buttons, real folds in cloth.
 - Dignified, individual African adults with their own faces and builds. Never recoloured copies of one another, never caricatures. Not realistic, not generic low-poly.
-- Anything not made by us must be CC0, with no credit owed. MakeHuman's body is (its source: `makehumancommunity/makehuman` on GitHub). Write down where each borrowed thing came from.
+- Anything not made by us must be CC0, with no credit owed. Write down where each borrowed thing came from.
 
 ## The three
 
@@ -29,7 +46,7 @@ Their full looks are the `vusi`, `kito` and `chiso` entries in `js/people-cast.j
 
 - Metres, feet on the ground at the origin, facing +Z once exported (Y up). Transforms applied, normals out.
 - One skinned figure a person, at most four bones to a point, flat base colours. Hard things (buttons, watch, shoes) may be tied to one bone.
-- **The 54 bones in `tools/body.mjs` (`KEEP`), by the same names.** `js/people-body.js` poses them live, so arms reach, feet stay planted and hands follow what they hold. A different skeleton means changing that file too.
+- A skeleton the game can move live: arms that reach, feet that stay planted, hands that hold things, a walk. `js/people-body.js` does this today for the 54 bones listed in `tools/body.mjs`. If a better skeleton or ready-made animations win, replace that file; don't bend the new people to fit it. The graphics card's limit in `js/ink.js` is 54 bones a person today, and would need testing on phones before it goes up.
 - Aim for 18,000 triangles or fewer up close, head included. Far away the game already draws a simple stand-in.
 - No loading of data files: the page's security policy blocks it. A small tool must turn the export into a script, as `tools/body.mjs` writes `js/body-model.js` and `tools/mascot.mjs` writes PoWBoT's. That tool for Blender exports is **still to be written**. Ziada's body is 114 KB zipped; stay near that.
 - Heads today are drawn by code, with painted eyes and mouths that blink, talk and change mood. If a head is made in Blender it must still do all three.
@@ -48,6 +65,6 @@ Their full looks are the `vusi`, `kito` and `chiso` entries in `js/people-cast.j
 
 ## Where things stand
 
-Ziada is in the game on this branch with a MakeHuman body and clothes cut by code. She is the working example of the whole path from body to game, not the standard for beauty. Nothing has been made in Blender yet, and nothing has been started for the other three. Speed on a real phone has never been tested.
+Ziada is in the game on this branch with a MakeHuman body and clothes cut by code. She shows that a skinned person can run in the game's renderer (`js/ink.js`), and that is all she is for. She is not a standard, and may be thrown away. Nothing has been made in Blender yet, and nothing has been started for the other three. Speed on a real phone has never been tested.
 
 Commit only to the new session's own branch, never to the game branch. No pull request, no spending and no sign-ups without asking.
