@@ -12,8 +12,8 @@ SK.story.add("kito", {
     first: {
       set: ["met.kito"], cam: "wide",
       say: [
-        ["you", "Good morning. My name is PoWBoT."],
-        ["kito", "Good morning. You are standing in my light. Sit down, or be shorter.", "neutral"],
+        ["you", "Good day. My name is PoWBoT."],
+        ["kito", "You are standing in my light. Sit down, or be shorter.", "neutral"],
         ["kito", "I taught school for forty years, and I had three pairs of twins in my classes. A teacher of twins learns not to punish the wrong boy.", "thinking"]
       ],
       ask: [
@@ -23,26 +23,26 @@ SK.story.add("kito", {
     },
     wrongboy: {
       say: [
-        ["kito", "I don't know yet. So I shall go on watching you, and I shall buy nothing from you.", "neutral"],
+        ["kito", "I don't know yet. So I shall go on watching you.", "neutral"],
         ["kito", "You may call me Mzee Kito. Mzee means \"old man\". Everybody calls me that, even the two people here who are older than I am."]
       ],
       go: "hub"
     },
     again: {
-      say: [["kito", "Good morning, PoWBoT. Sit down. You are in my light again.", "neutral"]],
+      say: [["kito", "Sit down, PoWBoT. You are in my light again.", "neutral"]],
       go: "hub"
     },
     hub: {
       ask: [
-        { t: "Will you teach me this game?", if: "!knows.scarcity", go: "game" },
-        { t: "Will you play another game with me?", if: "knows.scarcity", go: "rematch" },
+        { t: "Will you teach me this game?", if: "!knows.scarcity && count.onboard < 7", go: "game" },
+        { t: "Will you play another game with me?", if: "knows.scarcity && count.onboard < 7", go: "rematch" },
         { t: "What happened to your grandmother's money?", if: "knows.scarcity && !knows.money", go: "shells" },
         { t: "Did you see the Professor on the stage?", if: "!seen.kito.stage", go: "stage" },
-        { t: "Mzee Kito, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && seen.kito.stage && !told.kito", go: "told" },
+        { t: "Mzee Kito, there was no twin. I was the Professor's robot.", if: "story.knows && seen.kito.stage && !told.kito", go: "told" },
         { t: "I told Njeri that it is too late for people like us to get any bitcoin.", if: "bad.bb.late && !fixed.bb.late", go: "fix_late" },
         { t: "I told Adjoa that the price of bitcoin only goes up.", if: "bad.bb.up && !fixed.bb.up", go: "fix_up" },
         { t: "I told Baba Tunde, in Sunday's shop, that bitcoin is guaranteed to double.", if: "bad.bb.double && !fixed.bb.double", go: "fix_double" },
-        { t: "[Leave Mzee Kito to his game]", go: "end" }
+        { t: "[Leave Mzee Kito in peace]", go: "end" }
       ]
     },
 
@@ -85,10 +85,10 @@ SK.story.add("kito", {
       say: [
         ["kito", "I took no seed from your side of the board. I only made more seeds, and I put the new seeds where I liked. Your seeds were worth less, and you had not noticed.", "neutral"],
         ["kito", "Now, the coin on your face. How many bitcoin can there ever be?", "thinking"],
-        ["you", "Twenty-one million, and never one more. The number of new bitcoin is cut in half about every four years."],
+        ["you", "Twenty-one million, and never one more."],
         ["kito", "And who stops a man who has extra coins in his shirt pocket?"],
-        ["you", "Everybody who keeps a copy of bitcoin's record counts the coins. If a new page makes too many coins, everybody throws that page away."],
-        ["kito", "So everybody counts. Good. Any man can promise not to add seeds. I play only where everybody counts. My grandmother's family was not so lucky with its money.", "proud"]
+        ["you", "Thousands of people keep a copy of bitcoin's record of payments, and every copy counts the coins. If anybody adds a coin, every other copy refuses it. The rule could change only if nearly all of those people agreed to change it."],
+        ["kito", "So everybody counts. Good. My grandmother's family was not so lucky with its money.", "proud"]
       ],
       go: "hub"
     },
@@ -101,7 +101,7 @@ SK.story.add("kito", {
       go: "hub"
     },
 
-    // ---- The shells: what should money be? ---------------------------------------------------------------------------
+    // ---- The shells: who can make more of the money? -------------------------------------------------------------------
     shells: {
       cam: "close",
       say: [
@@ -115,27 +115,33 @@ SK.story.add("kito", {
       say: [
         ["kito", "Somebody had ships.", "sad"],
         ["kito", "On islands far away, a shell cost almost nothing. Traders filled their ships with shells, and carried the shells to Africa, where a shell was money. On the west coast, for three hundred years, the traders bought people with those shells."],
-        ["UBUNTU", "Don't say anything yet."]
+        ["*", "Kito turns the shell over with one finger."]
       ],
-      ask: [{ t: "[Stay quiet]", go: "flood" }]
+      ask: [
+        { t: "[Say nothing]", go: "flood" },
+        { t: "I am sorry.", go: "ships_sorry" }
+      ]
+    },
+    ships_sorry: {
+      say: [["kito", "You did not sail the ships. Listen to the rest.", "neutral"]],
+      go: "flood"
     },
     flood: {
       say: [
         ["kito", "More ships came, and more shells. One year my grandmother's family had a pot of savings. A few years later they had a pot of shells.", "neutral"],
         ["you", "Nobody stole the shells."],
         ["kito", "No. Every shell was still in the pot. My grandmother counted them.", "sad"],
-        ["kito", "I have seen paper money lose its worth in the same way. In 1987 the government changed our old banknotes for new banknotes, and it kept thirty of every hundred. I went into the queue with the money for a hundred iron sheets, to roof a classroom. I came out with the money for seventy."]
+        ["kito", "I have seen paper money go the same way. In 1987 the government changed our old banknotes for new banknotes, and it kept thirty of every hundred. I went into the queue with the money for a hundred iron sheets, to roof a classroom. I came out with the money for seventy."]
       ],
       go: "money"
     },
     money: {
       learn: ["money"],
       say: [
-        ["kito", "Money has three jobs. It must pass easily from hand to hand. It must keep its worth until you need it. And people must be able to count in it, so that when I say a price, you know if the price is fair.", "thinking"],
-        ["kito", "Now give your bitcoin a mark for each job, as I would mark a boy's school report. Be honest. I shall know if you are not."],
-        ["you", "For the first job, passing from hand to hand: good, for anybody with a phone and a signal. For the second job, keeping its worth: poor from one month to the next, and good so far over many years. For the third job, counting prices: hardly begun."],
-        ["kito", "I have passed boys with worse marks. On the report I would write, \"Shows promise. Must not boast.\"", "laugh"],
-        ["kito", "Remember the shell. When anybody offers you money, ask who can make more of that money, and what making it costs them."]
+        ["kito", "My grandmother asked one question about any money. Who can make more of this money, and what does making it cost them? A shell cost a ship's captain almost nothing.", "thinking"],
+        ["kito", "I ask a second question as well. Does your bitcoin keep its worth?"],
+        ["you", "From one month to the next, badly. The price jumps up and down. Over many years bitcoin has kept its worth well, so far. That is the past, and it promises nothing."],
+        ["kito", "\"So far.\" I like a pupil who writes \"so far\". On your school report I would write, \"Shows promise. Must not boast.\"", "laugh"]
       ],
       go: "hub"
     },
@@ -150,22 +156,22 @@ SK.story.add("kito", {
       ask: [
         { t: "Four thousand and ninety-six shillings.", go: "stage_sum" },
         { t: "Twenty-four shillings.", go: "stage_24" },
-        { t: "A fortune! Everybody will be rich!", as: "HYPE", go: "stage_24" }
+        { t: "One hundred and forty-four shillings.", go: "stage_24" }
       ]
     },
     stage_24: {
       say: [
         ["kito", "Count with me. Two, four, eight, sixteen. Go on until you have doubled twelve times.", "neutral"],
         ["you", "Four thousand and ninety-six shillings."],
-        ["kito", "Most people guess a small number, so the Professor's promise sounds possible to them."]
+        ["kito", "Most people guess a small number, as you did. So the Professor's promise sounds possible to them."]
       ],
       go: "stage_sum"
     },
     stage_sum: {
       say: [
-        ["kito", "One shilling becomes four thousand and ninety-six shillings, for every person in the market. There is not so much money in the whole country. No man or woman in that crowd looked down at my sum.", "neutral"],
-        ["kito", "So I kept the sum to myself. Three weeks later I was proved right, and I was very pleased with myself until about noon. Then I began to notice which stalls had not opened.", "sad"],
-        ["kito", "One answer did come to my sum, on that first Saturday. I shall not tell you who gave it. A teacher of twins waits until he is sure which boy he is talking to.", "thinking"]
+        ["kito", "One shilling becomes four thousand and ninety-six shillings in a year. No farm and no shop on earth pays that. No man or woman in that crowd looked down at my sum.", "neutral"],
+        ["kito", "So I kept the sum to myself. Two weeks later I was proved right, and I was very pleased with myself until about noon. Then I began to notice which stalls had not opened.", "sad"],
+        ["kito", "Somebody did read my sum that Saturday, and spoke to me about it. I shall not tell you who. A teacher of twins waits until he is sure which boy he is talking to.", "thinking"]
       ],
       go: "hub"
     },
@@ -173,12 +179,12 @@ SK.story.add("kito", {
       set: ["told.kito", "kito.sentence"], cam: "close",
       say: [
         ["*", "Kito puts the seeds in his hand back on the board, one by one."],
-        ["kito", "I have waited a year for somebody to say that to me. Now I can tell you who answered my sum.", "thinking"],
+        ["kito", "I have waited a year for you to say that to me. Now I can tell you who read my sum.", "thinking"],
         ["kito", "No man or woman looked down. The Professor's robot looked down. It read the sum in the dust, and it said to me, quietly, \"The teacher's sum is correct.\""],
         ["kito", "The Professor heard the robot. He walked across the stage, still smiling, and he put his hand on the robot's back. The robot's head went down.", "sad"],
         ["kito", "By the next Saturday the robot had a bright new voice, and the new voice said only \"Trust the block.\""],
         ["you", "I told you that your sum was correct."],
-        ["kito", "You did, and you were switched off for it. But nobody believes one old man, PoWBoT. I have waited a year for a second witness.", "neutral"]
+        ["kito", "You did, and your voice was stopped for it. But nobody believes one old man, PoWBoT. I have waited a year for a second witness.", "neutral"]
       ],
       go: "hub"
     },
@@ -189,8 +195,8 @@ SK.story.add("kito", {
       say: [
         ["kito", "Too late for what?", "thinking"],
         ["you", "I don't know. A voice inside me was very sure."],
-        ["kito", "People see the high price of one bitcoin, and they are frightened. But one bitcoin has a hundred million parts, called sats. Njeri can take forty sats for an onion.", "neutral"],
-        ["kito", "Njeri is not in a race to be rich. She wants to be paid, and nobody is ever too late to be paid. Tell her so. And never say \"people like us\" again.", "happy"]
+        ["kito", "One part of your fear is true. Nineteen of every twenty bitcoin have been made already, and the people who came early hold a great many of them.", "neutral"],
+        ["kito", "But one bitcoin has a hundred million parts, called sats, and Njeri can take forty sats for an onion. She is not in a race to be rich. She wants to be paid, and nobody is ever too late to be paid. Tell her so. And never say \"people like us\" again.", "happy"]
       ],
       go: "hub"
     },
@@ -210,7 +216,7 @@ SK.story.add("kito", {
         ["*", "Kito puts one seed into an empty hole on the board."],
         ["kito", "Call me when that seed has become two seeds.", "neutral"],
         ["you", "A seed in a hole stays one seed."],
-        ["kito", "And one bitcoin in a wallet stays one bitcoin. Its price may rise, and its price may fall, and nobody guarantees either. A man who guarantees you two seeds for one seed already knows whose seed he will take.", "thinking"],
+        ["kito", "And one bitcoin in a wallet stays one bitcoin. Its price may rise, and its price may fall, and nobody guarantees either.", "thinking"],
         ["kito", "Last week I planted a mango stone by the pump. I can't even guarantee you that tree, because of the goat. Go back to Sunday's shop, and tell Baba Tunde that you were wrong."]
       ],
       go: "hub"
@@ -219,7 +225,7 @@ SK.story.add("kito", {
     // ---- Around the market ---------------------------------------------------------------------------------------------
     on_sunday: {
       say: [
-        ["kito", "Sunday the barber walked past me this morning, and he insulted my shirt. For a whole year he had insulted nobody. I had missed it.", "happy"],
+        ["kito", "Sunday the barber walked past me, and he insulted my shirt. For a whole year he had insulted nobody. I had missed his insults.", "happy"],
         ["kito", "I don't know what you said to Sunday. I expect that you mostly listened."]
       ],
       go: "hub"
@@ -227,7 +233,7 @@ SK.story.add("kito", {
     eve: {
       say: [
         ["*", "Kito's game board is packed away. A full box of chalk lies in his lap."],
-        ["kito", "Somebody is testing the loudspeakers at the stage. I have moved my chair to the front row again. This time I have brought chalk.", "neutral"]
+        ["kito", "A man has hired the stage for tonight. I have sent Chisomo to the front row with my blackboard. A year ago I wrote my sum in the dust, and nobody looked down. Tonight I shall write it where everybody must look.", "neutral"]
       ],
       ask: [
         { t: "Are you worried?", go: "eve_worry" },
@@ -237,7 +243,7 @@ SK.story.add("kito", {
     },
     eve_worry: {
       say: [["kito", "I taught children of eleven and twelve on Friday afternoons, in the heat. I am not worried about one man with a microphone.", "laugh"]],
-      end: true
+      go: "hub"
     },
     after: {
       say: [
