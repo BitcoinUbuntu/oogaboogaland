@@ -33,17 +33,11 @@
       head(c, H) {
         T.hair(c, H, { line: T.hairline({ front: 0.80, temple: 0.72, burn: 0.47 }), off: 0.006, rough: 0.0012, color: grey });
         T.headscarf(c, H, { tile: T.print("waves"), color: "#138c8c", trim: "#ffd37a", front: 0.79, back: 0.30 });
-        // Welding goggles, pushed up.
-        T.band(c, H, { front: 0.845, back: 0.60, width: 0.055, off: 0.013, bulge: 0.004, color: "#3b3340", id: 106 });
-        for (const m of [-1, 1]) {
-          const p = H(m * 0.36, 0.855, [0, 0, 0], 0.020);
-          c.group({ at: p, rot: [-0.62, m * 0.34, 0] }, g => {
-            g.cyl({ r: 0.029, top: 0.027, h: 0.030, sides: 18, rot: [PI / 2, 0, 0], color: "#c98a3c", id: 107 });
-            g.cyl({ r: 0.0225, h: 0.034, sides: 18, rot: [PI / 2, 0, 0], color: "#1f4a4f", id: 108 });
-            g.stroke({ at: (u, v, out) => { out[0] = u; out[1] = v; out[2] = 0.0172; return out; }, pts: [[-0.012, -0.004], [0.000, 0.010]], w: 0.006, w0: 1, w1: 1, normal: [0, 0, 1], lift: 0.0006, color: "#9fe6d8", id: 108 });
-          });
-        }
-        c.box({ size: [0.026, 0.010, 0.012], at: H(0, 0.845, [0, 0, 0], 0.026), rot: [-0.6, 0, 0], color: "#3b3340", id: 109 });
+        // Spectacles of her own making: two lenses from two different lives, the bridge bound in red wire.
+        T.specs(c, H, { color: "#d08a2e", r: 0.0305, wire: 0.0030, dy: 0.001, out: 0.010, odd: { r: 0.0275, sides: 8, flat: 1.0, color: "#2b7f8c" }, bound: "#e8432e" });
+        // A flat pencil pushed through the wrap over one ear.
+        const e = H(1.12, 0.74, [0, 0, 0], 0.024);
+        c.group({ at: e, rot: [1.18, 0.10, 0.10] }, g => g.cyl({ r: 0.0068, h: 0.135, sides: 6, color: "#e8432e", id: 107 }).cyl({ r: 0.0066, top: 0.0012, h: 0.022, sides: 6, at: [0, 0.078, 0], color: "#ffe3b0", id: 108 }).cyl({ r: 0.0072, h: 0.014, sides: 6, at: [0, -0.066, 0], color: STEEL, id: 109 }));
       },
       body: { ch: 1.0, wa: 1.12, hp: 1.08, bust: 0.022, belly: 0.012 }, arm: 1.08,
       sleeve: { len: 0.17, loose: 0.014, color: "#f2b134", folds: [[[-0.6, -0.05], [0.1, -0.08], [0.7, -0.06]]] },
@@ -51,7 +45,7 @@
       dress(c, B, s) {
         T.cloth(c, B, { color: "#f2b134", y0: 0.0, y1: 0.415, id: 60 });
         T.neckline(c, B, s.skin, { dip: 0.385, wide: 0.7, round: true, trim: "#d9912a", trimW: 0.014 });
-        T.cloth(c, B, { color: "#2f63ad", y0: -0.17, y1: 0.03, off: 0.010, id: 62 });
+        T.cloth(c, B, { color: "#2f63ad", y0: -0.05, y1: 0.03, off: 0.010, id: 62 });
         T.apron(c, B, { color: "#2f63ad", y0: 0.0, y1: 0.285, off: 0.011, trim: "#234a86", id: 62, band: false });
         for (const m of [-1, 1]) c.cyl({ r: 0.013, h: 0.008, sides: 10, at: B(m * 0.60, 0.272, [0, 0, 0], 0.020), rot: [PI / 2, 0, 0], color: GOLD, id: 88 });
         T.pocket(c, B, 0, 0.215, { color: "#3f7acb", trim: "#234a86", off: 0.012 });
@@ -59,7 +53,7 @@
         c.cyl({ r: 0.007, h: 0.06, sides: 7, at: [p[0], p[1] + 0.03, p[2]], color: "#e8432e", id: 89 }).cyl({ r: 0.0045, h: 0.085, sides: 6, at: [q[0], q[1] + 0.03, q[2]], color: GOLD, id: 90 }).cyl({ r: 0.0045, top: 0.001, h: 0.014, sides: 6, at: [q[0], q[1] + 0.079, q[2]], color: CREAM, id: 91 });
         T.fold(c, B, [[0.9, 0.05], [1.1, 0.10], [1.25, 0.18]]); T.fold(c, B, [[-0.9, 0.05], [-1.05, 0.10], [-1.2, 0.16]]);
       },
-      lower: c => T.trousers(c, { color: "#2f63ad", hip: 1.08, fat: 1.1, skin: "#7a4a30", shoe: { color: "#4a332c", sole: "#2a2028", lace: GOLD } }),
+      lower: c => T.trousers(c, { color: "#2f63ad", hip: 1.08, fat: 1.08, id: 62, skin: "#7a4a30", shoe: { color: "#4a332c", sole: "#2a2028", lace: GOLD } }),
       tool: { R: c => c.cyl({ r: 0.013, top: 0.011, h: 0.085, sides: 8, at: [0.026, -0.072, 0.005], rot: [PI / 2, 0, 0], color: "#e8432e", id: 150 }).cyl({ r: 0.004, h: 0.10, sides: 6, at: [0.026, -0.072, 0.095], rot: [PI / 2, 0, 0], color: STEEL, id: 151 }) },
       work(r, t) {
         const k = t % 9, tw = k < 6 ? Math.sin(t * 5) * 0.5 : 0;
@@ -106,7 +100,7 @@
       tall: 1.70, seated: 0.45,
       shape: { wide: 0.97, jaw: 0.96, cheek: 1.05, temple: 1.0, noseW: 1.12, noseH: 1.1, chinOut: 0.002, crown: 0.97 },
       face: { skin: "#5a3724", age: 1, brow: { color: "#efe8e0", thick: 6.6, arch: 2.2, bushy: true, y: 15.5 }, eye: { w: 14.4, tilt: -1.1, open: 0.84 }, nose: { w: 1.14 }, lip: { full: 0.72 },
-        beardArt(c, l, m) { const w = "#f1ebe2"; c.fillStyle = w; c.beginPath(); c.moveTo(-70, 90); c.lineTo(-60, 88); c.quadraticCurveTo(-46, 84, -36, 70); c.quadraticCurveTo(-28, 58, -29, 48); c.quadraticCurveTo(-24, 34, 0, 33); c.quadraticCurveTo(24, 34, 29, 48); c.quadraticCurveTo(28, 58, 36, 70); c.quadraticCurveTo(46, 84, 60, 88); c.lineTo(70, 90); c.lineTo(70, 0); c.lineTo(-70, 0); c.fill(); blob(c, [[-33, 62], [-22, 74], [-7, 79], [0, 76], [7, 79], [22, 74], [33, 62], [26, 60], [12, 66], [0, 67], [-12, 66], [-26, 60]], w); for (const x of [-24, -16, -9, 9, 16, 24]) brush(c, [[x * 0.55, 77, 0.3], [x * 0.9, 71, 1.0], [x * 1.15, 63, 0.3]], "#a89fae"); blob(c, [[-7, 45], [0, 47], [7, 45], [4, 34], [0, 31], [-4, 34]], w); } },
+        beardArt(c, l, m) { const w = "#f1ebe2"; c.fillStyle = w; c.beginPath(); c.moveTo(-70, 90); c.lineTo(-60, 88); c.quadraticCurveTo(-46, 84, -36, 70); c.quadraticCurveTo(-28, 58, -29, 48); c.quadraticCurveTo(-24, 34, 0, 33); c.quadraticCurveTo(24, 34, 29, 48); c.quadraticCurveTo(28, 58, 36, 70); c.quadraticCurveTo(46, 84, 60, 88); c.lineTo(70, 90); c.lineTo(70, 0); c.lineTo(-70, 0); c.fill(); blob(c, [[-33, 62], [-22, 74], [-7, 79], [0, 76], [7, 79], [22, 74], [33, 62], [26, 60], [12, 66], [0, 67], [-12, 66], [-26, 60]], w); blob(c, [[-7, 45], [0, 47], [7, 45], [4, 34], [0, 31], [-4, 34]], w); } },
       head(c, H) {
         T.hair(c, H, { line: a => lerp(0.79, 0.24, smooth(0.95, 2.5, Math.abs(a))) - 0.2 * smooth(0.85, 1.1, Math.abs(a)) * (1 - smooth(1.2, 1.6, Math.abs(a))), off: 0.007, rough: 0.0018, color: "#efe8e0", shape: (a, t) => lerp(1, 0.0, smooth(0.74, 0.86, t)) });
         // The bare crown.
@@ -119,7 +113,7 @@
         for (const v of [0.12, 0.90]) c.stroke({ at: K, pts: steps(-PI, PI, 14).map(a => [a, v]), w: 0.006, w0: 1, w1: 1, color: "#fff1d6", id: 173, steps: 2 });
         const at = T.beard(c, H, { top: [[0, 0.075], [0.36, 0.10], [0.50, 0.24], [0.62, 0.285], [0.9, 0.33], [1.2, 0.44], [1.45, 0.52]], off: 0.021, rough: 0.0034, drop: 0.030, jut: 0.012, wide: 1.42, color: "#f1ebe2" });
         for (const a of [-0.9, -0.55, -0.22, 0.12, 0.45, 0.8]) c.stroke({ at, pts: [[a, 0.85], [a * 0.9 + 0.04, 0.5], [a * 0.8, 0.15]], w: 0.004, color: "#a89fae", lift: 0.0025, id: HAIR });
-        T.specs(c, H, { color: "#3a2a30", r: 0.0215, wire: 0.0024, dy: -0.004, out: 0.012, flat: 0.98 });
+        T.specs(c, H, { color: "#3a2a30", r: 0.0300, wire: 0.0027, dy: 0.002, out: 0.010, flat: 0.98 });
       },
       body: { ch: 0.95, sh: 0.95, wa: 0.98, back: 0.016, belly: 0.010 }, arm: 0.88, lean: 0.14,
       sleeve: { len: UPPER + 0.225, loose: 0.013, color: "#f6efe0", cuff: "#ffffff" },
@@ -165,7 +159,7 @@
       sleeve: { len: 0.225, loose: 0.013, color: "#ffd9a0", cuff: "#fff1d6", cuffW: 0.034, folds: [[[-0.7, -0.09], [0, -0.115], [0.6, -0.10]], [[-0.3, -0.15], [0.3, -0.165], [0.9, -0.15]]] },
       fore: bangles([GOLD, "#e8432e", GOLD]),
       dress(c, B, s) {
-        T.cloth(c, B, { color: "#ffd9a0", id: 60 });
+        T.cloth(c, B, { color: "#ffd9a0", id: 60, y0: -0.04 });
         T.neckline(c, B, s.skin, { dip: 0.335, wide: 0.8 });
         T.collar(c, { color: "#fff1d6", gap: 0.55, low: 0.415, spread: 0.082 });
         T.apron(c, B, { color: "#1f9a5b", trim: "#12693f", pocket: "#27b56d" });
@@ -247,7 +241,7 @@
       sleeve: { len: 0.215, loose: 0.016, puff: 0.026, tileName: "suns", id: 60, cuff: "#ffb52e", cuffW: 0.018 },
       fore: bangles([GOLD, "#1f3f9e", GOLD, "#d9342b"]),
       dress(c, B, s) {
-        T.cloth(c, B, { tile: T.print("suns"), id: 60 });
+        T.cloth(c, B, { tile: T.print("suns"), id: 60, y0: -0.02 });
         T.neckline(c, B, s.skin, { dip: 0.335, wide: 1.0, round: true, trim: "#ffb52e", trimW: 0.016 });
         beads(c, B, { n: 30, front: 0.345, back: 0.43, r: 0.0088, colors: ["#d9342b", GOLD, "#17a398"] });
         T.apron(c, B, { color: "#fff1d6", trim: "#d9342b", y1: 0.02, y0: -0.50, off: 0.020, pocket: "#f7dfb4", id: 80 });
@@ -325,7 +319,7 @@
         for (const [a, k] of [[-0.75, 0], [-0.40, 0], [0.05, 0], [0.80, 0], [1.2, 0], [-1.2, 0], [1.7, 0], [-1.7, 0]]) c.stroke({ at, pts: [[a, 0.04], [a * 1.15, 0.42], [a * 1.3 + Math.sign(a) * 0.2, 0.75]], w: 0.0038, color: "#5b4654", w0: 0.6, id: HAIR });
         c.stroke({ at, pts: [[0.36, 0.02], [0.46, 0.35], [0.66, 0.68], [1.4, 0.9]], w: 0.022, w0: 0.8, w1: 0.2, color: "#d9d2d6", id: HAIR + 1 });
         c.group({ at: [0, 0.185, -0.148], rot: [0.35, 0, 0] }, g => { g.ball({ r: 0.050, scale: [1.12, 1, 0.80], sides: 16, rings: 10, color: dark, id: HAIR + 2 }); g.ring({ r: 0.026, tube: 0.006, sides: 18, around: 5, at: [0, 0, -0.034], color: "#5b4654", id: HAIR + 2 }); g.cyl({ r: 0.0028, h: 0.17, sides: 5, at: [0, 0.004, -0.02], rot: [0, 0.2, 1.15], color: GOLD, id: 131 }); });
-        T.specs(c, H, { color: "#c9342b", r: 0.0215, wire: 0.0025, dy: -0.0135, out: 0.016, flat: 0.66, cat: 0.13 });
+        T.specs(c, H, { color: "#c9342b", r: 0.0310, wire: 0.0032, dy: 0.001, out: 0.012, flat: 0.80, cat: 0.14 });
       },
       body: { ch: 0.92, sh: 0.92, wa: 0.88, hp: 1.02, bust: 0.022 }, arm: 0.86,
       sleeve: { len: UPPER + 0.09, loose: 0.013, color: "#fff1dc", cuff: "#ffffff" },
@@ -361,7 +355,7 @@
       tall: 1.80, stall: "mulenga",
       shape: { wide: 0.92, jaw: 0.90, chin: 0.92, cheek: 1.02, long: 1.05, noseW: 1.0, noseH: 1.12, chinOut: 0.002, lip: 0.95 },
       face: { skin: "#4f3022", age: 0.30, brow: { color: "#170f14", thick: 4.6, arch: 1.2, y: 15 }, eye: { w: 15, tilt: -0.2, open: 0.92 }, nose: { w: 1.0 }, lip: { full: 0.95 },
-        beardArt(c, l, m) { c.fillStyle = "#2a1a18"; const r = random(5); for (let i = 0; i < 260; i++) { const x = (r() * 2 - 1) * 52, y = 14 + r() * 68; if (Math.abs(x) < 25 && y > 44 && y < 72 || y > 72 && Math.abs(x) > 20) continue; c.beginPath(); c.arc(x, y, 0.75, 0, 7); c.fill(); } } },
+        beardArt(c, l, m) { const k = mix("#4f3022", "#1d1220", 0.38); blob(c, [[-70, 40], [-46, 44], [-33, 58], [-24, 74], [0, 78], [24, 74], [33, 58], [46, 44], [70, 40], [70, -10], [-70, -10]], k); blob(c, [[-25, 60], [-16, 68], [0, 69], [16, 68], [25, 60], [18, 47], [0, 43], [-18, 47]], "#4f3022"); } },
       head(c, H) {
         const at = T.hair(c, H, { line: T.hairline({ front: 0.785, temple: 0.76, temple2: 0.70, burn: 0.52 }), off: 0.010, rough: 0.0014, curl: 2, color: "#20161d" });
         T.band(c, H, { front: 0.775, back: 0.50, width: 0.070, off: 0.013, bulge: 0.003, color: "#e8432e", id: 170 });
@@ -405,7 +399,7 @@
         for (let i = 0; i < 26; i++) { const a = -PI + i * 2.4 % (PI * 2), v = 0.16 + (i * 0.37 % 1) * 0.62; c.stroke({ at, pts: [[a, v], [a + 0.09, v + 0.045], [a + 0.18, v]], w: 0.0042, color: i % 3 ? "#8b838f" : "#dcd6dc", lift: 0.004, id: HAIR }); }
       },
       body: { ch: 0.98, sh: 1.0, wa: 1.02, hp: 1.06, bust: 0.022 }, arm: 0.96,
-      sleeve: { len: UPPER + 0.20, loose: 0.014, color: "#8f2748", cuff: "#6b1a36" },
+      sleeve: { len: UPPER + 0.20, loose: 0.014, color: "#8f2748", cuff: "#6b1a36", id: 120 },
       dress(c, B, s) {
         T.cloth(c, B, { tile: T.print("eyes"), id: 60, y0: -0.1 });
         T.neckline(c, B, s.skin, { dip: 0.350, wide: 0.85, round: true, trim: "#4a1c5c" });
@@ -455,7 +449,7 @@
         c.tube({ path: steps(0, 1, 6).map(v => [f[0] + 0.009 + Math.sin(v * 1.6) * 0.055, f[1] + v * 0.19 - v * v * 0.03, f[2] - v * 0.07]), r: 0.0028, sides: 4, color: "#ffd37a", id: 176 });
       },
       body: { ch: 1.04, sh: 1.10, wa: 1.0, hp: 0.98, belly: 0.010 }, arm: 1.02,
-      sleeve: { len: UPPER + 0.225, loose: 0.016, color: "#f3d983", cuff: "#f3d983" },
+      sleeve: { len: UPPER + 0.225, loose: 0.016, color: "#f3d983", cuff: "#f3d983", id: 120 },
       dress(c, B, s) {
         const corn = "#f3d983", grey2 = "#cfa74a";
         T.cloth(c, B, { color: "#6a2a9a", id: 60 });
@@ -487,27 +481,31 @@
   // ================= Poses =================
   // set(side, hand x outward, y, z; fingers point x y z; palm faces x y z; shape; how far the elbow swings out)
   const POSES = {
-    hang(r, t) { for (const m of [1, -1]) r.set(m, 0.245 + r.wide, -0.155, 0.045, 0.02, -1, 0.14, -1, 0, 0.15, "relax", 0.5); },
-    hip(r, t) { r.set(1, 0.185 + r.wide, 0.0, 0.075, -0.55, -0.55, 0.55, -0.55, 0.1, -0.75, "relax", 1.5); r.set(-1, 0.245 + r.wide, -0.15, 0.05, 0.02, -1, 0.14, -1, 0, 0.15, "relax", 0.5); },
-    hips(r, t) { for (const m of [1, -1]) r.set(m, 0.185 + r.wide, 0.0, 0.075, -0.55, -0.55, 0.55, -0.55, 0.1, -0.75, "relax", 1.5); },
-    clasp(r, t) { r.set(1, 0.045, 0.03, 0.225, -0.85, -0.35, 0.25, -0.15, -0.2, -0.95, "relax", 0.9); r.set(-1, 0.055, 0.045, 0.205, -0.85, -0.35, 0.25, -0.15, -0.2, -0.95, "relax", 0.9); },
+    hang(r, t) { r.set(1, 0.222 + r.wide, -0.158, 0.050, 0.02, -1, 0.16, -0.9, 0, -0.35, "relax", 0.5); r.set(-1, 0.226 + r.wide, -0.150, 0.066, 0.02, -1, 0.22, -0.9, 0, -0.35, "relax", 0.5); },
+    hip(r, t) { r.set(1, 0.190 + r.wide, 0.000, 0.045, -0.62, -0.50, 0.55, -0.70, 0.1, -0.70, "relax", 1.7); r.set(-1, 0.226 + r.wide, -0.150, 0.062, 0.02, -1, 0.2, -0.9, 0, -0.35, "relax", 0.5); },
+    hips(r, t) { for (const m of [1, -1]) r.set(m, 0.190 + r.wide, 0.000, 0.045, -0.62, -0.50, 0.55, -0.70, 0.1, -0.70, "relax", 1.7); },
+    clasp(r, t) { r.set(1, 0.045, 0.010, 0.215, -0.88, -0.40, 0.15, -0.12, -0.15, -0.97, "relax", 0.8); r.set(-1, 0.060, 0.022, 0.185, -0.88, -0.40, 0.15, -0.12, -0.15, -0.97, "relax", 0.8); },
     knees(r, t) { for (const m of [1, -1]) r.set(m, 0.155, -0.035, 0.30, -0.05, -0.15, 0.95, -0.1, -0.98, 0, "relax", 0.6); },
     bag(r, t) { CAST.chiso.work(r, t); },
-    cane(r, t) { r.set(-1, 0.235, 0.0, 0.17, -0.1, -0.30, 0.95, -0.98, 0.0, -0.1, "grip", 0.7); r.set(1, 0.255 + r.wide, -0.14, 0.06, 0.02, -1, 0.16, -1, 0, 0.15, "relax", 0.6); },
-    open(r, t) { const b = Math.sin(t * 4.2) * 0.018; r.set(1, 0.255, 0.16 + b, 0.265, 0.32, 0.22, 0.9, -0.15, 0.97, -0.18, "open", 0.5); },
-    both(r, t) { const b = Math.sin(t * 4.0) * 0.016; for (const m of [1, -1]) r.set(m, 0.235, 0.14 + b, 0.27, 0.35, 0.15, 0.9, -0.2, 0.95, -0.15, "open", 0.6); },
-    explain(r, t) { const b = Math.sin(t * 5.2) * 0.022; r.set(1, 0.115, 0.21 + b, 0.285, -0.18, 0.55, 0.80, -0.95, 0, -0.1, "flat", 0.6); r.set(-1, 0.115, 0.17 - b, 0.285, -0.18, 0.35, 0.90, -0.95, 0, -0.1, "flat", 0.6); },
-    point(r, t) { const b = Math.max(0, Math.sin(t * 5.0)) * 0.03; r.set(1, 0.18, 0.30 + b, 0.24, -0.08, 0.95, 0.25, -0.35, 0.2, 0.9, "point", 0.5); },
-    there(r, t) { r.set(1, 0.30, 0.24, 0.30, 0.55, 0.12, 0.8, -0.2, -0.9, 0.1, "point", 0.4); },
-    count(r, t) { const b = Math.max(0, Math.sin(t * 6)) * 0.02; r.set(1, 0.075, 0.18, 0.26, -0.45, 0.45, 0.65, 0, 0.8, -0.55, "open", 0.7); r.set(-1, 0.035, 0.235 - b, 0.31, -0.45, -0.25, 0.75, -0.3, -0.85, -0.2, "point", 0.8); },
-    heart(r, t) { r.set(1, -0.01, 0.235, 0.165, -0.95, 0.22, 0.05, -0.05, 0, -1, "flat", 0.8); },
-    chin(r, t) { r.set(1, 0.045, 0.335, 0.165, -0.30, 0.95, 0.02, -0.25, -0.05, -0.95, "point", 0.35); r.set(-1, -0.02, 0.10, 0.185, -0.95, 0.1, 0.05, -0.1, 0.0, -0.98, "flat", 0.8); },
-    shrug(r, t) { for (const m of [1, -1]) r.set(m, 0.315, 0.20, 0.19, 0.60, 0.30, 0.55, -0.2, 0.95, 0.2, "open", 0.4); r.rise = 0.022; },
-    crossed(r, t) { r.set(1, -0.085, 0.150, 0.172, -0.95, 0.22, -0.18, -0.15, -0.05, -0.97, "flat", 1.0); r.set(-1, -0.075, 0.185, 0.205, -0.95, 0.10, -0.25, -0.2, -0.1, -0.95, "relax", 1.0); },
-    wave(r, t) { r.set(1, 0.29, 0.47, 0.12, 0.05 + Math.sin(t * 9) * 0.42, 1, 0.08, 0, -0.05, 1, "open", 0.6); },
-    fist(r, t) { const b = Math.max(0, Math.sin(t * 7)) * 0.04; r.set(1, 0.17, 0.19 - b, 0.29, -0.15, 0.35, 0.85, -0.95, 0.1, -0.1, "grip", 0.6); },
-    droop(r, t) { r.set(1, 0.05, 0.0, 0.21, -0.75, -0.55, 0.3, -0.2, -0.3, -0.9, "relax", 0.6); r.set(-1, 0.06, 0.02, 0.195, -0.75, -0.55, 0.3, -0.2, -0.3, -0.9, "relax", 0.6); }
+    cane(r, t) { r.set(-1, 0.235, 0.0, 0.17, -0.1, -0.30, 0.95, -0.98, 0.0, -0.1, "grip", 0.7); r.set(1, 0.235 + r.wide, -0.14, 0.06, 0.02, -1, 0.2, -0.9, 0, -0.35, "relax", 0.6); },
+    open(r, t) { const b = Math.sin(t * 4.2) * 0.018; r.set(1, 0.235, 0.13 + b, 0.265, 0.32, 0.22, 0.9, -0.15, 0.97, -0.18, "open", 0.5); },
+    both(r, t) { const b = Math.sin(t * 4.0) * 0.016; for (const m of [1, -1]) r.set(m, 0.220, 0.12 + b, 0.27, 0.35, 0.15, 0.9, -0.2, 0.95, -0.15, "open", 0.6); },
+    explain(r, t) { const b = Math.sin(t * 5.2) * 0.022; r.set(1, 0.130, 0.18 + b, 0.285, -0.18, 0.50, 0.80, -0.95, 0, -0.1, "flat", 0.6); r.set(-1, 0.130, 0.14 - b, 0.285, -0.18, 0.30, 0.90, -0.95, 0, -0.1, "flat", 0.6); },
+    point(r, t) { const b = Math.max(0, Math.sin(t * 5.0)) * 0.03; r.set(1, 0.19, 0.28 + b, 0.24, -0.08, 0.95, 0.25, -0.35, 0.2, 0.9, "point", 0.5); },
+    there(r, t) { r.set(1, 0.28, 0.22, 0.30, 0.55, 0.12, 0.8, -0.2, -0.9, 0.1, "point", 0.4); },
+    count(r, t) { const b = Math.max(0, Math.sin(t * 6)) * 0.02; r.set(1, 0.110, 0.13, 0.255, -0.50, 0.25, 0.65, 0, 0.8, -0.55, "open", 0.6); r.set(-1, 0.055, 0.225 - b, 0.300, -0.62, -0.30, 0.60, -0.3, -0.85, -0.2, "point", 0.9); },
+    heart(r, t) { r.set(1, 0.010, 0.215, 0.150, -0.92, 0.36, 0.02, -0.02, 0, -1, "flat", 0.7); },
+    // A loose fist under the chin, its elbow resting in the other hand.
+    chin(r, t) { r.set(1, 0.040, 0.352 + Math.sin(t * 0.9) * 0.004, 0.185, -0.12, 0.92, -0.30, -0.45, -0.25, -0.85, "chin", 0.30); r.set(-1, -0.085, 0.060, 0.185, -0.93, 0.05, 0.05, -0.1, 0.55, -0.75, "relax", 0.7); },
+    shrug(r, t) { for (const m of [1, -1]) r.set(m, 0.295, 0.17, 0.19, 0.60, 0.30, 0.55, -0.2, 0.95, 0.2, "open", 0.4); r.rise = 0.022; },
+    // One forearm above the other: this hand lies on the far arm, that one is tucked away under the near one.
+    crossed(r, t) { r.set(-1, -0.095, 0.178, 0.190, -0.95, 0.20, -0.28, -0.25, -0.05, -0.95, "flat", 0.9); r.set(1, -0.105, 0.098, 0.165, -0.90, 0.22, -0.40, -0.3, 0.0, -0.95, "flat", 0.9); },
+    wave(r, t) { r.set(1, 0.27, 0.44, 0.12, 0.05 + Math.sin(t * 9) * 0.42, 1, 0.08, 0, -0.05, 1, "open", 0.6); },
+    fist(r, t) { const b = Math.max(0, Math.sin(t * 7)) * 0.04; r.set(1, 0.17, 0.17 - b, 0.29, -0.15, 0.35, 0.85, -0.95, 0.1, -0.1, "grip", 0.6); },
+    droop(r, t) { r.set(1, 0.05, -0.015, 0.20, -0.75, -0.58, 0.15, -0.2, -0.2, -0.95, "relax", 0.6); r.set(-1, 0.065, 0.0, 0.17, -0.75, -0.58, 0.15, -0.2, -0.2, -0.95, "relax", 0.6); }
   };
+  // Poses with no room for what the working hand was holding.
+  const FULL = new Set(["crossed", "chin", "count", "hips", "clasp", "droop", "explain", "both", "shrug"]);
   // Which gestures suit each mood when the words come.
   const SAYS = { neutral: ["open", "explain", "count"], happy: ["both", "open", "heart"], busy: ["open", "there"], wary: ["crossed", "point", "hips"], angry: ["point", "fist", "there"], sad: ["heart", "droop", "open"], thinking: ["chin", "count", "chin"], laugh: ["both", "heart"], proud: ["heart", "hips", "both"] };
   const STAND = { wary: "crossed", angry: "hips", sad: "droop", thinking: "chin", proud: "hips" };
@@ -536,9 +534,10 @@
     if (sleeve.tileName) { sleeve.tile = T.print(sleeve.tileName); sleeve.color = sleeve.color || "#ffffff"; }
     const B = T.torso(s.body), chest = clay();
     T.neck(chest, skin, s.body.sh > 1.05 ? 1.10 : (s.arm || 1) < 0.9 ? 0.92 : 1);
-    s.dress(chest, B, { skin });
+    T.below = []; s.dress(chest, B, { skin });
     const limbs = T.arms({ skin, arm: s.arm, sleeve, fore: s.fore }), out = { torso: chest.done(), upper: limbs.upper, fore: limbs.fore, head: T.buildHead(s), skin: hex(skin) };
-    if (s.lower) { const l = clay(); s.lower(l); out.lower = l.done(); }
+    if (s.lower) { const l = clay(); s.lower(l); for (const hang of T.below) l.group({ at: [0, WAIST, 0] }, hang); out.lower = l.done(); }
+    T.below = null; out.girth = B.girth;
     if (s.legs) {
       const l = s.legs, hip = clay(), th = clay(), sh = clay();
       hip.surf({ at: loft({ w: [[-0.17, 0.13], [-0.12, 0.158], [0.04, 0.146]], f: [[-0.17, 0.09], [-0.1, 0.112], [0.04, 0.10]], b: [[-0.17, 0.095], [-0.1, 0.12], [0.04, 0.10]] }), us: steps(-PI, PI, 16), vs: [-0.17, -0.12, -0.04, 0.04], color: l.color, id: 95 });
@@ -577,7 +576,7 @@
     const g = gear[id] ||= build(id, s), rand = random(id.length * 977 + id.charCodeAt(0) * 31 + id.charCodeAt(1));
     const size = s.tall / 1.72, root = node({ position: { x: place.x, y: place.y || 0, z: place.z }, rotation: { x: 0, y: place.yaw || 0, z: 0 }, scale: { x: size, y: size, z: size } });
     const drop = s.seated ? s.seated / size + 0.13 - WAIST : 0, still = { castShadow: false };
-    const body = node({ position: { x: 0, y: drop, z: 0 } }), chest = node({ geometry: g.torso, position: { x: 0, y: WAIST, z: 0 } }), hs = (s.headSize || 1) * 1.12;
+    const body = node({ position: { x: 0, y: drop, z: 0 } }), chest = node({ geometry: g.torso, position: { x: 0, y: WAIST, z: 0 } }), hs = (s.headSize || 1) * 1.18;
     const head = node({ geometry: g.head.still, position: { x: 0, y: HEADY - (s.headDown || 0), z: 0.012 }, scale: { x: hs, y: hs, z: hs } });
     const eyes = node({ geometry: g.head.eyes.geometry, uvShift: [0, 0], ...still }), lower = node({ geometry: g.head.lower.geometry, uvShift: [0, 0], ...still }), balls = node({ geometry: g.head.balls, uvShift: [0, 0], ...still });
     add(head, eyes, lower, balls); add(chest, head); add(body, chest); add(root, body);
@@ -588,39 +587,66 @@
       legs = [1, -1].map(m => { const th = node({ geometry: g.thigh, position: { x: m * 0.078, y: WAIST - 0.11, z: 0 } }), sh = node({ geometry: g.shin, position: { x: 0, y: -0.39, z: 0 } }); add(th, sh); add(body, th); return { th, sh }; });
     }
     const arm = [1, -1].map(m => {
-      const up = node({ geometry: g.upper, position: { x: m * (SHX * (s.body.sh || 1) - 0.002), y: SHY, z: -0.006 } }), fore = node({ geometry: g.fore }), hand = node({ geometry: C.hand("relax", m), tint: g.skin, scale: { x: 0.94 * Math.sqrt(s.arm || 1), y: 0.94, z: 0.94 * Math.sqrt(s.arm || 1) } });
+      const up = node({ geometry: g.upper, position: { x: m * SHX * (s.body.sh || 1), y: SHY, z: -0.006 } }), fore = node({ geometry: g.fore }), hand = node({ geometry: C.hand("relax", m), tint: g.skin, scale: { x: 0.94 * Math.sqrt(s.arm || 1), y: 0.94, z: 0.94 * Math.sqrt(s.arm || 1) } });
       add(chest, up, fore, hand);
       const tool = g["tool" + (m > 0 ? "L" : "R")] ? node({ geometry: g["tool" + (m > 0 ? "L" : "R")] }) : null;
       if (tool) add(hand, tool);
       if (m > 0 && g.extraL) add(fore, node({ geometry: g.extraL }));
-      return { m, up, fore, hand, tool, now: new Float32Array(10), want: new Float32Array(10), shape: "relax", was: "relax" };
+      return { m, up, fore, hand, tool, now: new Float32Array(10), want: new Float32Array(10), shape: "relax", was: "relax", swing: 0 };
     });
     const r = {
-      wide: (s.wideArm || 0) + ((s.body.hp || 1) - 1) * 0.10, rise: 0, gx: 0, gp: 0, gazing: false,
+      wide: (s.wideArm || 0) + ((s.body.hp || 1) - 1) * 0.10, rise: 0, at: "", gx: 0, gp: 0, gazing: false,
       set(m, x, y, z, fx, fy, fz, px, py, pz, shape, out) { const a = arm[m > 0 ? 0 : 1], w = a.want; w[0] = x * m; w[1] = y; w[2] = z; w[3] = fx * m; w[4] = fy; w[5] = fz; w[6] = px * m; w[7] = py; w[8] = pz; w[9] = out; a.shape = shape; },
       gaze(x, p) { r.gx = x; r.gp = p; r.gazing = true; },
-      pose(name, t) { POSES[name](r, t); }
+      pose(name, t) { r.at = name; POSES[name](r, t); }
     };
     let mood = "neutral", talking = false, gesture = null, gestureT = 0, beat = 0, said = null, blinkAt = 1 + rand() * 3, blink = 0, syllable = 0, mouth = "neutral", look = null, wander = 0, wanderAt = 0, glance = 0, walk = 0, pace = 0, still2 = 0;
     const seen = { x: 0, y: 0, z: 0 }, b = new Float32Array(4), h = { yaw: 0, pitch: 0, roll: 0, ex: 0, ey: 0 };
     let hooked = false;
     const lips = s.lips || MOUTH_FOR, face = (n, set, k) => { const v = set[k] || set[first0(set)]; n.uvShift[0] = v[0]; n.uvShift[1] = v[1]; };
+    // Flesh against cloth: how far out a point must be scaled from the body's middle to clear it by `room`. 1 is clear.
+    const girth = g.girth, sq = 2.3, clear = (x, y, z, room) => {
+      if (y > 0.40) return 1;
+      const u = Math.abs(x) / (girth.w(y) + room), v = Math.abs(z) / ((z > 0 ? girth.f(y) : girth.b(y)) + room), q = Math.pow(u, sq) + Math.pow(v, sq);
+      return q >= 1 || q < 1e-4 ? 1 : Math.pow(q, -1 / sq);
+    };
+    const thick = 0.034 * Math.sqrt(s.arm || 1) + 0.012, SW = [0, 0.3, -0.3, 0.6, 0.9, 1.2];
     const solve = (a, dt) => {
-      const k = damp(8.5, dt), n = a.now, w = a.want;
+      const k = damp(8.5, dt), n = a.now, w = a.want, m = a.m;
       for (let i = 0; i < 10; i++) n[i] += (w[i] - n[i]) * k;
-      if (a.shape !== a.was) { a.was = a.shape; a.hand.geometry = C.hand(a.shape, a.m); }
-      const sx = a.up.position.x, sy = a.up.position.y, sz = a.up.position.z;
-      let dx = n[0] - sx, dy = n[1] - sy, dz = n[2] - sz, l = Math.hypot(dx, dy, dz) || 1e-3;
-      const most = UPPER + FORE - 0.004, len = clamp(l, 0.10, most);
-      dx /= l; dy /= l; dz /= l;
-      const along = (UPPER * UPPER - FORE * FORE + len * len) / (2 * len), up = Math.sqrt(Math.max(0, UPPER * UPPER - along * along));
-      let px = a.m * n[9], py = -1, pz = -0.55; const q = px * dx + py * dy + pz * dz;
-      px -= q * dx; py -= q * dy; pz -= q * dz; l = 1 / (Math.hypot(px, py, pz) || 1);
-      const ex = dx * along + px * l * up, ey = dy * along + py * l * up, ez = dz * along + pz * l * up;
-      aim(a.up, ex, ey, ez); aim(a.fore, dx * len - ex, dy * len - ey, dz * len - ez);
-      a.fore.position.x = sx + ex; a.fore.position.y = sy + ey; a.fore.position.z = sz + ez;
-      a.hand.position.x = sx + dx * len; a.hand.position.y = sy + dy * len; a.hand.position.z = sz + dz * len;
-      turnHand(a.hand, a.m, n[3], n[4], n[5], n[6], n[7], n[8]);
+      if (a.shape !== a.was) { a.was = a.shape; a.hand.geometry = C.hand(a.shape, m); }
+      const sx = a.up.position.x, sy = a.up.position.y, sz = a.up.position.z, fl = 0.075 / (Math.hypot(n[3], n[4], n[5]) || 1);
+      let hx = n[0], hy = n[1], hz = n[2], ex = 0, ey = 0, ez = 0;
+      for (let pass = 0; pass < 3; pass++) {
+        // The wrist and the palm stay off the cloth.
+        let q = clear(hx, hy, hz, 0.036); hx *= q; hz *= q;
+        const px = hx + n[3] * fl, py = hy + n[4] * fl, pz = hz + n[5] * fl; q = clear(px, py, pz, 0.026) - 1; hx += px * q; hz += pz * q;
+        let dx = hx - sx, dy = hy - sy, dz = hz - sz, l = Math.hypot(dx, dy, dz) || 1e-3;
+        const len = clamp(l, 0.10, UPPER + FORE - 0.004);
+        dx /= l; dy /= l; dz /= l; hx = sx + dx * len; hy = sy + dy * len; hz = sz + dz * len;
+        const along = (UPPER * UPPER - FORE * FORE + len * len) / (2 * len), up = Math.sqrt(Math.max(0, UPPER * UPPER - along * along));
+        // The elbow hangs on a circle about the line from shoulder to hand: p points where the pose wants it, o turns it outward.
+        let bx = m * n[9], by = -1, bz = -0.55; const d = bx * dx + by * dy + bz * dz;
+        bx -= d * dx; by -= d * dy; bz -= d * dz; l = 1 / (Math.hypot(bx, by, bz) || 1); bx *= l; by *= l; bz *= l;
+        let ox = dy * bz - dz * by, oy = dz * bx - dx * bz, oz = dx * by - dy * bx; if (ox * m < 0) { ox = -ox; oy = -oy; oz = -oz; }
+        const cut = turn => {
+          const c = Math.cos(turn), i = Math.sin(turn);
+          ex = sx + dx * along + (bx * c + ox * i) * up; ey = sy + dy * along + (by * c + oy * i) * up; ez = sz + dz * along + (bz * c + oz * i) * up;
+          return Math.max(clear(ex, ey, ez, thick), clear(lerp(ex, hx, 0.35), lerp(ey, hy, 0.35), lerp(ez, hz, 0.35), thick), clear(lerp(ex, hx, 0.7), lerp(ey, hy, 0.7), lerp(ez, hz, 0.7), thick - 0.006));
+        };
+        if (!pass) {
+          let best = 9, pick = 0;
+          for (const turn of SW) { const v = cut(turn) + Math.abs(turn) * 0.01; if (v < best - 1e-4) { best = v; pick = turn; } }
+          a.swing += (pick - a.swing) * (hooked ? damp(7, dt) : 1);
+        }
+        cut(a.swing);
+        // Whatever of the forearm still cuts in, the hand carries out.
+        if (pass < 2) for (const f of [0.7, 0.4]) { const x = lerp(ex, hx, f), y = lerp(ey, hy, f), z = lerp(ez, hz, f), v = clear(x, y, z, thick - 0.004) - 1; if (v > 0) { hx += x * v / f; hz += z * v / f; } }
+      }
+      aim(a.up, ex - sx, ey - sy, ez - sz); aim(a.fore, hx - ex, hy - ey, hz - ez);
+      a.fore.position.x = ex; a.fore.position.y = ey; a.fore.position.z = ez;
+      a.hand.position.x = hx; a.hand.position.y = hy; a.hand.position.z = hz;
+      turnHand(a.hand, m, n[3], n[4], n[5], n[6], n[7], n[8]);
     };
     // Detail by distance: a plain figure stands in for the shadow when near, and for the whole person further off.
     const L = FAR[id], far = T.far({ skin: s.face.skin, wide: Math.min(1.12, s.body.ch || 1), ...L }), rig = [], had = [];
@@ -667,7 +693,7 @@
         const busy = at && (!look && !talking && mood === "neutral" || mood === "busy"), stance = gesture || said;
         if (busy && !stance && walk < 0.05) s.work(r, t + place.x);
         else { r.pose(STAND[mood] || s.rest || "hang", t); if (stance) r.pose(stance, t); }
-        for (const a of arm) if (a.tool) { const on = !(stance && a.m > 0 && a.shape !== "grip"); a.tool.visible = on && (at || id === "professor") && (busy || a.m < 0 || !g.toolR); if (a.tool.visible) a.shape = "grip"; }
+        for (const a of arm) if (a.tool) { const on = !(stance && a.m > 0 && a.shape !== "grip"); a.tool.visible = on && (busy || a.m > 0 || !FULL.has(r.at)) && (at || id === "professor") && (busy || a.m < 0 || !g.toolR); if (a.tool.visible) a.shape = "grip"; }
         if (!hooked) { hooked = true; for (const a of arm) a.now.set(a.want); }
         // Body: breath, weight from foot to foot, how the mood sits.
         const w = BEARING[mood], ease = damp(5, dt), breath = Math.sin(t * 1.55 + place.x), sway = Math.sin(t * 0.43 + place.z);

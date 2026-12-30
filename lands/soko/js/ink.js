@@ -1,9 +1,9 @@
-// The ink renderer: a WebGL2 drawing engine for one look, a printed comic. Three passes do it:
+// The ink renderer: a WebGL2 drawing engine for one look, a cel-shaded cartoon. Three passes do it:
 //   1. shadow: the sun's depth map round what the camera watches;
-//   2. scene: flat colour split hard into light and shade, hatched where it is dark, lamps in bands, and beside the
+//   2. scene: flat colour split hard into light and shade, lamps in bands, and beside the
 //      colour a second sheet holding each pixel's facing and ink number;
-//   3. print: ink lines wherever the ink number, the facing or the depth breaks, the drawn sky, dotted haze, bloom,
-//      paper and grade.
+//   3. print: an even line, a deep shade of what it borders, wherever the ink number, the facing or the depth breaks;
+//      the drawn sky, haze, bloom and grade. No hatching, no dots, no paper grain: flat colour does the work.
 // Nodes sharing a geometry are one instanced draw. Nothing allocates per frame once the buffers have grown to size.
 (() => {
   "use strict";
@@ -89,36 +89,24 @@
     float facing = dot(n, uLight);
     float sh = facing > 0.0 ? shadowed(vWorld, n) : 0.0;
     float lit = smoothstep(0.04, 0.09, facing) * sh;
-    // Hatching follows the surface: strokes are laid across whichever plane the face lies in.
-    vec3 an = abs(n);
-    vec2 plane = an.y > an.x && an.y > an.z ? vWorld.xz : an.x > an.z ? vWorld.zy : vWorld.xy;
-    float stroke = plane.x * 0.8 + plane.y * 1.1;
-    float wander = sin(plane.x * 2.3) * 0.05 + sin(plane.y * 3.1 + plane.x) * 0.05;
-    float near = 1.0 - smoothstep(9.0, 24.0, dist);
-    // Close to, the strokes split in two and in two again, so a face is shaded with a fine pen and a wall with a broad one.
-    float fine = clamp(log2(11.0 / max(dist, 0.5)), 0.0, 2.999), step1 = exp2(floor(fine)), f = stroke * 5.5 + wander * 5.0, w = fwidth(f);
-    float h1 = smoothstep(0.17 + w * step1, 0.17, abs(fract(f * step1) - 0.5)) * clamp(1.3 - w * step1 * 2.0, 0.0, 1.0);
-    float h2 = smoothstep(0.17 + w * step1 * 2.0, 0.17, abs(fract(f * step1 * 2.0) - 0.5)) * clamp(1.3 - w * step1 * 4.0, 0.0, 1.0);
-    float hatch = mix(h1, h2, smoothstep(0.65, 1.0, fract(fine))) * near * mix(1.0, 0.62, min(fine, 1.0));
-    float cusp = smoothstep(0.34, 0.12, facing) * sh * step(0.0, facing);
     vec3 col = base * mix(uShade, uSun, lit);
     col *= 0.93 + 0.09 * n.y;
-    col *= 1.0 - hatch * mix(0.30, 0.16 * cusp, lit);
     vec3 lamps = vec3(0.0);
     for (int i = 0; i < uLightCount; i++) {
       vec4 a = uLights[i * 2]; vec3 to = a.xyz - vWorld; float d = length(to);
       if (d > a.w) continue;
       float k = 1.0 - d / a.w;
       k *= 0.45 + 0.55 * max(0.0, dot(n, to / d));
-      float s = k * 5.0, band = (floor(s) + smoothstep(0.42, 0.58, fract(s))) / 5.0;
+      float s = k * 4.0, band = (floor(s) + smoothstep(0.46, 0.54, fract(s))) / 4.0;
       lamps += uLights[i * 2 + 1].rgb * band;
     }
     // Many lamps on one spot add up to a warm floor, not to white.
     lamps = lamps / (1.0 + 0.42 * max(lamps.r, max(lamps.g, lamps.b)));
     col += base * lamps * 1.3 * uLamp * uLamp;
-    // The key light: one soft pool on whoever is being spoken to, at any hour.
-    vec3 toKey = uKey.xyz - vWorld; float reach = length(toKey), key = max(0.0, 1.0 - reach / max(uKey.w, 0.001)) * (0.35 + 0.65 * max(0.0, dot(n, toKey / max(reach, 0.001)))) * 4.0;
-    col += base * vec3(1.0, 0.95, 0.86) * (floor(key) + smoothstep(0.40, 0.60, fract(key))) * 0.30;
+    // The key light: a pool on whoever is being spoken to, at any hour.
+    vec3 toKey = uKey.xyz - vWorld; float reach = length(toKey), key = max(0.0, 1.0 - reach / max(uKey.w, 0.001)) * (0.35 + 0.65 * max(0.0, dot(n, toKey / max(reach, 0.001)))) ;
+    // Two flat steps, and little of it where the sun already is, so colours keep their colour.
+    col += base * vec3(1.0, 0.95, 0.86) * (smoothstep(0.14, 0.17, key) + smoothstep(0.46, 0.49, key)) * mix(0.26, 0.05, lit);
     float g = vGlow > 1.5 ? uLamp : vGlow;
     col = mix(col, base * 1.12, g);
     oColor = vec4(col, g * (vGlow > 1.5 ? 1.0 : 0.7));
@@ -153,17 +141,11 @@
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
   float metres(float z) { return 2.0 * uNear * uFar / (uFar + uNear - (z * 2.0 - 1.0) * (uFar - uNear)); }
-  // A dot screen at 45 degrees: how much of this pixel is inked for a tone of k.
-  float dots(vec2 px, float size, float k) {
-    vec2 q = mat2(0.7071, -0.7071, 0.7071, 0.7071) * px / size; q = fract(q) - 0.5;
-    float r = sqrt(clamp(k, 0.0, 1.0)) * 0.74, e = 0.9 / size; return smoothstep(r + e, r - e, length(q));
-  }
   vec3 heaven(vec3 d, vec2 px, out float ink) {
     ink = 0.0;
     float h = clamp(d.y * 1.55 + 0.04, 0.0, 1.0);
     float b = h * 6.0, step6 = (floor(b) + smoothstep(0.92, 1.0, fract(b))) / 6.0;
     vec3 c = mix(uLow, uTop, pow(step6, 0.75));
-    c = mix(c, uTop, dots(px, 7.0 * uLine, smoothstep(0.55, 1.0, fract(b)) * 0.5) * 0.35);
     vec3 s = normalize(vec3(uLight.x, max(uLight.y * 0.62, 0.10), uLight.z)); s = normalize(vec3(-s.x, s.y, -s.z) * vec3(1.0, 1.0, 1.0));
     float night = smoothstep(0.9, 1.0, uDay), a = acos(clamp(dot(d, s), -1.0, 1.0)), r = mix(0.20, 0.085, night);
     vec3 side = normalize(cross(vec3(0, 1, 0), s)), up = cross(s, side);
@@ -173,7 +155,6 @@
     float e = fwidth(a) + 0.0008;
     ink = max(ink, smoothstep(0.0065 + e, 0.0065, abs(a - r)) * (1.0 - night * 0.6));
     c = mix(c, uDisc, smoothstep(r + e, r, a));
-    c = mix(c, uDisc * vec3(1.0, 0.82, 0.55), smoothstep(r + e, r, a) * dots(px, 9.0 * uLine, smoothstep(r * 0.55, -r * 0.9, dot(d - s, up))) * 0.55 * (1.0 - night));
     if (d.y > 0.015) {
       // Flat paper clouds, drifting: a cut edge with an ink line and a dotted underside.
       vec2 q = d.xz / (d.y + 0.20) * 1.45 + vec2(uTime * 0.0035, 0.0);
@@ -182,7 +163,7 @@
       float w = fwidth(n) + 0.002, there = smoothstep(0.015, 0.07, d.y), cut = 0.60;
       float cloud = smoothstep(cut - w, cut + w, n) * there;
       vec3 paper = mix(mix(uLow, vec3(1.0, 0.98, 0.93), 0.62), uTop * 1.9 + 0.05, smoothstep(0.86, 1.0, uDay));
-      paper = mix(paper, mix(uTop, uLow, 0.55), dots(px, 8.0 * uLine, smoothstep(0.02, 0.13, n - n2 + 0.05) * 0.8) * 0.45);
+      paper = mix(paper, mix(uTop, uLow, 0.55), smoothstep(0.075, 0.085, n - n2 + 0.05) * 0.40);
       c = mix(c, paper, cloud);
       ink = max(ink * (1.0 - cloud), smoothstep(w * 1.6 + 0.004, 0.002, abs(n - cut)) * there * 0.75);
       vec2 g = d.xz / (d.y + 0.35) * 34.0, cell = floor(g); float k = hash(cell);
@@ -193,11 +174,9 @@
   }
   void main() {
     vec2 px = gl_FragCoord.xy;
-    // The pen is not a ruler: its line swells and thins slowly over the page.
-    float press = 0.80 + 0.45 * noise(px / (38.0 * uLine));
     float z = texture(uDepth, vUv).r, d0 = metres(z);
     vec4 mark = texture(uMark, vUv), color = texture(uColor, vUv);
-    float width = uLine * press * mix(1.55, 0.70, smoothstep(6.0, 60.0, d0));
+    float width = uLine * mix(1.30, 0.70, smoothstep(6.0, 60.0, d0));
     vec2 ex = vec2(uTexel.x * width, 0.0), ey = vec2(0.0, uTexel.y * width);
     float zl = texture(uDepth, vUv - ex).r, zr = texture(uDepth, vUv + ex).r, zd = texture(uDepth, vUv - ey).r, zu = texture(uDepth, vUv + ey).r;
     vec4 ml = texture(uMark, vUv - ex), mr = texture(uMark, vUv + ex), md = texture(uMark, vUv - ey), mu = texture(uMark, vUv + ey);
@@ -211,7 +190,7 @@
     float crease = max(max(1.0 - dot(n0, ml.xyz * 2.0 - 1.0), 1.0 - dot(n0, mr.xyz * 2.0 - 1.0)), max(1.0 - dot(n0, md.xyz * 2.0 - 1.0), 1.0 - dot(n0, mu.xyz * 2.0 - 1.0)));
     crease = smoothstep(0.42, 0.75, crease) * (1.0 - smoothstep(18.0, 48.0, dn)) * 0.85;
     if (z >= 1.0) crease = 0.0;
-    float ink = max(outline, max(parts, crease));
+    float ink = max(outline, max(parts, crease * 0.8));
     // Far bulbs are smaller than their own outline: let the light win.
     float shine = max(color.a, max(max(texture(uColor, vUv - ex).a, texture(uColor, vUv + ex).a), max(texture(uColor, vUv - ey).a, texture(uColor, vUv + ey).a)));
     ink *= 1.0 - smoothstep(0.55, 0.9, shine) * smoothstep(8.0, 20.0, dn);
@@ -219,13 +198,13 @@
     vec3 c = color.rgb;
     if (z >= 1.0) { float si; c = heaven(ray, px, si); c = mix(c, vec3(0.10, 0.07, 0.14), si * 0.8); }
     else {
-      float f = smoothstep(uFogNear, uFogFar, d0), tone = f * 0.75;
+      float f = smoothstep(uFogNear, uFogFar, d0), tone = f * 0.95;
       vec3 haze = mix(uFog, uLow, 0.35);
       c = mix(c, haze, tone);
-      c = mix(c, haze, dots(px, 6.0 * uLine, f * 1.1) * 0.6 * step(0.01, f));
     }
     float fade = 1.0 - smoothstep(uFogNear * 0.9, uFogFar, dn) * 0.72;
-    c = mix(c, vec3(0.085, 0.055, 0.115), ink * fade * 0.96);
+    // Drawn in a deep shade of whatever it goes round, never in black.
+    c = mix(c, mix(vec3(0.150, 0.060, 0.130), min(color.rgb, vec3(1.0)) * 0.34, z >= 1.0 ? 0.0 : 0.55), ink * fade * 0.96);
     // Waking: the page swims, inks and all, until the eyes find it.
     if (uBlur > 0.0) {
       vec3 soft = vec3(0.0); float turn = hash(px) * 6.2832;
@@ -233,9 +212,7 @@
       c = mix(c, z >= 1.0 ? mix(c, soft / 16.0, 0.5) : soft / 16.0, smoothstep(0.0, 6.0, uBlur));
     }
     c += texture(uBloom, vUv).rgb * 0.95;
-    float grain = hash(floor(px / uLine) + 0.5) - 0.5, fibre = noise(px / (3.2 * uLine)) - 0.5;
-    c *= 1.0 + grain * 0.030 + fibre * 0.030;
-    vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * 0.34;
+    vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * 0.18;
     float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, 1.10);
     c = mix(vec3(0.085, 0.055, 0.115), c, uFade);
     o = vec4(c, 1.0);

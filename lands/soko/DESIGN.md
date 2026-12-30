@@ -255,10 +255,21 @@ people.update(dt, elapsed, eye);    // crowd, animals, idles; fewer updates far 
 people.setBusy(k);                  // 0..1 share of the crowd that is out
 ```
 
-## Still to do: character models
+## The look: a cel-shaded playable cartoon
 
-The bodies are stand-ins and need a quality pass of their own. Known faults: arms cut through the chest when folded or raised (Ziada's thinking pose), aprons and skirts are stiff
-cones that don't follow the hips, and sleeves meet shoulders at a hard edge. Check every trader in every pose, from the conversation camera.
+Not a Borderlands lookalike. That look is hatched shadows, black scratchy outlines, airbrushed wrinkled skin and goggles on foreheads, so none of those are used here.
+
+- **Shading** is two flat tones and a few flat steps of lamplight. No hatching, no dots, no paper grain in the 3D picture. (Screens and pop-ups may still use dots: they are printed pages.)
+- **Lines** are even, and a deep shade of the colour they go round, never black.
+- **Faces** are big eyes, bold brows and a clear mouth in flat colour. Age is one line each side of the mouth and one under the eye.
+- **Ziada's spectacles** are her own work: two odd lenses, one round brass and one eight-sided blue, the bridge bound in red wire. A pencil through the wrap.
+
+How bodies behave (`people-tailor.js`, `people-cast.js`):
+
+- Arms are solved from the hand, then kept out of the body: `solve` pushes wrist, palm, elbow and forearm clear of the torso's own rings. A new pose only says where the hands go.
+- Shoulders are a ball about the joint, so a sleeve meets the body the same way at any angle.
+- Aprons and skirts hang from the hips, not the chest (`T.below`), so they stay put when somebody leans.
+- After any change, look at every trader in every pose, from the front, side and **back**: the back is where shirts tear.
 
 ## The dream, and things
 
