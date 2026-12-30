@@ -8,6 +8,6 @@ SK.story.addItems({
   bowl: { name: "Adjoa’s Bowl", from: "adjoa", text: "The barber’s lunch goes in it. Adjoa counts her bowls.", since: "onboard.adjoa" },
   cloth: { name: "Polishing Cloth", from: "sunday", text: "Small circles, he said.", since: "onboard.sunday" },
   satchel: { name: "Blue Satchel, with Birds", from: "graca", text: "Worn across. Across.", since: "onboard.graca" },
-  washer: { name: "Washer", from: "mulenga", text: "Left wheel. Listen.", since: "onboard.mulenga" },
+  washer: { name: "Washer", from: "mulenga", text: "A small steel ring from Mulenga. It sits in your left wheel, and the wheel no longer clicks.", since: "onboard.mulenga" },
   coffee: { name: "Sack of Coffee", from: "speciose", text: "The size of your hand. The stripe is the same as on the big ones.", since: "onboard.speciose" }
 });

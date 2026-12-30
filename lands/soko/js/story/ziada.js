@@ -243,7 +243,7 @@ SK.story.add("ziada", {
       ask: [
         { t: "Who should I go and see?", if: "count.onboard < 7", go: "who" },
         { t: "I told Sunday that I am the real robot, and that he should trust me.", if: "bad.bb.trustme && !fixed.bb.trustme", go: "fix_trustme" },
-        { t: "I told Mulenga that mining uses hardly any energy.", if: "bad.bb.waste && !fixed.bb.waste", go: "fix_waste" },
+        { t: "I told Mulenga that mining uses hardly any electricity.", if: "bad.bb.waste && !fixed.bb.waste", go: "fix_waste" },
         { t: "Graça made the Professor's suit. She still has his measurements.", if: "clue.graca", once: true, go: "c_graca" },
         { t: "Mulenga says the robot on the stage was a tape player.", if: "clue.mulenga", once: true, go: "c_mulenga" },
         { t: "The speakers on the stage were Vusi's.", if: "clue.vusi", once: true, go: "c_vusi" },
