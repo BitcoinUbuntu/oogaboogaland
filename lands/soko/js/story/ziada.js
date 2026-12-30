@@ -28,34 +28,34 @@ SK.story.add("ziada", {
     hum: {
       say: [
         ["*", "The tune goes up, and stops. She starts it again. It stops at the same place."],
-        ["ziada", "You are listening. Good morning.", "happy"]
+        ["ziada", "You are listening! I thought so. Your head moved. Good morning.", "happy"]
       ],
       go: "eyes"
     },
     arm: {
       say: [
         ["*", "Your arm jumps. It knocks a cup off the bench."],
-        ["ziada", "That was my tea. The arm works, then. Good morning.", "laugh"]
+        ["ziada", "That was my tea. No, don't be sorry, do it again. Look at that arm! Good morning.", "laugh"]
       ],
       go: "eyes"
     },
     hello: {
       say: [
         ["you", "HELLO."],
-        ["ziada", "Not so loud. The market is still asleep.", "wary"],
+        ["ziada", "Too loud! That is my fault. I turned you up to test you. Wait.", "wary"],
         ["you", "Hello."],
-        ["ziada", "Better. Good morning.", "happy"]
+        ["ziada", "There. Good morning.", "happy"]
       ],
       go: "eyes"
     },
     eyes: {
       cam: "two",
       say: [
-        ["ziada", "I am Ziada. I mend things, and this is my bench. You have been lying on it for four months.", "neutral"],
-        ["ziada", "This morning I finished you, except for one screw. I have tried it in every hole you have. It fits none of them.", "thinking"],
+        ["ziada", "I am Ziada. I mend things, and this is my bench. You have been on it for four months, and I have talked to you the whole time. It is strange to get an answer.", "happy"],
+        ["ziada", "I finished you this morning, except for one screw. I have tried it in every hole you have, and it fits none of them. That has never happened to me before.", "thinking"],
         ["+", "screw"],
-        ["ziada", "You keep it. If a piece of you falls off one day, we will know which screw it was."],
-        ["ziada", "Do you know your name?"]
+        ["ziada", "You keep it. If a piece of you falls off, we will know which screw it was."],
+        ["ziada", "Now I have to test you. Do you know your name?"]
       ],
       ask: [
         { t: "My name is PoWBoT.", go: "name_yes" },
@@ -64,20 +64,20 @@ SK.story.add("ziada", {
       ]
     },
     name_yes: {
-      say: [["ziada", "It is. It is stamped under your left arm, with a long number after it. I wanted to hear you say it without looking.", "happy"]],
+      say: [["ziada", "It is! It is stamped under your left arm, with a long number after it. I wanted to hear you say it without looking.", "happy"]],
       go: "memory"
     },
     name_no: {
-      say: [["ziada", "Lift your left arm and look underneath. PoWBoT, and a long number after it.", "neutral"]],
+      say: [["ziada", "Lift your left arm and look underneath. There. PoWBoT, and a long number after it.", "neutral"]],
       go: "memory"
     },
     name_p: {
-      say: [["ziada", "It does. PoWBoT. It is stamped under your left arm, with a long number after it.", "laugh"]],
+      say: [["ziada", "It does! PoWBoT. It is stamped under your left arm, with a long number after it.", "laugh"]],
       go: "memory"
     },
     memory: {
       say: [
-        ["ziada", "Here is a harder question, PoWBoT. Take your time. Where were you a year ago?", "thinking"],
+        ["ziada", "Here is a harder one, PoWBoT, and take your time over it. Where were you a year ago?", "thinking"],
         ["UBUNTU", "Her hands have stopped moving."]
       ],
       ask: [
@@ -88,7 +88,7 @@ SK.story.add("ziada", {
     },
     mem_why: {
       say: [
-        ["ziada", "Answer first. Then I will tell you why.", "neutral"],
+        ["ziada", "Answer first, and then I will tell you why. I don't want to put the answer into your head.", "neutral"],
         ["you", "I don't know. I remember rain on a box. Then you."]
       ],
       go: "mem_true"
@@ -101,21 +101,18 @@ SK.story.add("ziada", {
       go: "mem_true"
     },
     mem_true: {
-      say: [
-        ["ziada", "Rain. All those evenings, and you give me rain.", "sad"],
-        ["ziada", "I will write it in my book."]
-      ],
+      say: [["ziada", "Rain. I was hoping for more than rain. I will write it in my book all the same.", "sad"]],
       go: "bread"
     },
     bread: {
       say: [
-        ["*", "A man on a bicycle stops at the bench with two loaves. Ziada holds out her phone to pay him. He shakes his head, as he does every morning, and she counts out coins."],
+        ["*", "A man on a bicycle stops at the bench with two loaves. Ziada holds out her phone to pay him. He shakes his head, and she counts out coins."],
         ["*", "Then he sees that your eyes are open. He picks one of the loaves up again."],
-        ["*", "\"You should have left that thing in its box,\" he tells her. He rides away fast."]
+        ["*", "\"You should have left that thing in its box,\" he tells her, and he rides away."]
       ],
       ask: [
         { t: "Why is he afraid of me?", go: "mirror" },
-        { t: "[Call after him]", go: "calling" },
+        { t: "[Call after him]", go: "calling", set: ["ziada.called"] },
         { t: "He knows me! I must be famous!", as: "HYPE", go: "famous" }
       ]
     },
@@ -123,32 +120,34 @@ SK.story.add("ziada", {
       say: [
         ["you", "Good morning! My name is PoWBoT!"],
         ["*", "He doesn't look back. The loaf falls off his bicycle. A brown goat with one bad ear walks away with it."],
-        ["ziada", "Let him go. He has brought me two loaves every morning for years. He has never taken one back before.", "sad"]
+        ["ziada", "Let him go. He has brought me two loaves every morning for years, and he has never taken one back.", "sad"]
       ],
       go: "mirror"
     },
     famous: {
-      say: [["ziada", "You are. Everybody in this market knows your face.", "sad"]],
+      say: [["ziada", "You are famous. Everybody in this market knows your face. Come here, and I will show you why.", "sad"]],
       go: "mirror"
     },
     mirror: {
-      cam: "close",
+      cam: "close", learn: ["crypto"],
       say: [
         ["*", "She holds up a mirror from a motorbike. Your face is a gold coin with a B on it."],
-        ["ziada", "Now read that poster.", "neutral"],
+        ["ziada", "Now look at that poster, and read it to me.", "neutral"],
         ["you", "GOLDEN BLOCK. DOUBLES EVERY 30 DAYS. THE NEXT BIG CRYPTO."],
-        ["ziada", "A year ago the man on that poster stood on the stage, at the far end of this market, for three Saturdays. He called himself the Professor. Beside him stood a robot with your face. It waved, and it said, \"Trust the block.\"", "sad"],
-        ["ziada", "On the third Saturday half the market gave him their savings. On the Sunday morning he was gone, and the robot with him.", "angry"]
+        ["HYPE", "Doubles! Every thirty days! I like that. Why do I like that?"],
+        ["ziada", "A year ago the man in that white suit stood on the stage, at the far end of this market. He called himself the Professor. Beside him stood a robot with your face. It waved, and it said, \"Trust the block.\"", "sad"],
+        ["ziada", "He came on three Saturdays. On the third one, half the market carried their savings up to him. The next morning the stage was empty.", "angry"],
+        ["ziada", "That B is the sign for bitcoin. He painted it on his robot so that his Golden Block would look like bitcoin. Now people here call them both crypto, and they won't touch either."]
       ],
       ask: [
-        { t: "Was it me?", go: "wasitme" },
-        { t: "What did he take from you?", go: "lost" }
+        { t: "What did he take from you?", go: "lost" },
+        { t: "Was it me?", go: "wasitme" }
       ]
     },
     lost: {
       say: [
-        ["ziada", "Nothing. I had no money that month. I had just bought a water pump that doesn't pump.", "laugh"],
-        ["ziada", "That is the only reason. I listened to him as hard as anybody."],
+        ["ziada", "Nothing, and only because I had nothing. I had spent it all that month on a water pump. The pump doesn't pump. I am still working on it.", "laugh"],
+        ["ziada", "I stood at the front, and I listened to him as hard as anybody."],
         ["you", "Was it me?"]
       ],
       go: "wasitme"
@@ -156,77 +155,98 @@ SK.story.add("ziada", {
     wasitme: {
       say: [
         ["ziada", "I don't know.", "thinking"],
-        ["ziada", "Four months ago I found a box of scrap by the gate. I took the lid off, and you were at the bottom, switched off. I can't tell how long you had been in there."]
+        ["ziada", "Four months ago I found a box of scrap by the gate, and you were at the bottom of it. I thought you were switched off. Then I saw one small light, under your arm. I can't tell how long you had been lying there."],
+        ["ziada", "I never mend a thing before I know what is wrong with it. With you I broke my own rule."]
       ],
       ask: [
-        { t: "I hope it was not me.", go: "hope" },
         { t: "And if it was me?", go: "whatif" },
-        { t: "If it was me, I must pay them back.", go: "payback" }
+        { t: "If it was me, I must pay them back.", go: "payback" },
+        { t: "I hope it was not me.", go: "hope" }
       ]
     },
     hope: {
-      say: [["ziada", "So do I. I have put a great many evenings into you.", "neutral"]],
+      say: [["ziada", "So do I. But I mended you, so I am the last person anybody should ask.", "neutral"]],
       go: "test"
     },
     whatif: {
-      say: [["ziada", "Then I have mended the thing that robbed my neighbours, and nobody will bring me a radio again.", "sad"]],
+      say: [["ziada", "Then I have mended the thing that robbed my neighbours. They will bring me no more radios, and they will be right.", "sad"]],
       go: "test"
     },
     payback: {
-      say: [["ziada", "With what? You own one screw.", "laugh"]],
+      say: [["ziada", "With what? You own one screw. First we find out. After that we can talk about paying.", "laugh"]],
       go: "test"
     },
     test: {
       say: [
-        ["ziada", "Seven traders in this market stood close to that robot, for three Saturdays. I have asked every one of them to come and look at you on this bench. Not one has come.", "thinking"],
-        ["ziada", "So you will go to them. They won't talk to that face, but they might serve a customer. Buy one thing from each of the seven, and let them look at you."]
+        ["ziada", "Seven traders stood close to that robot. I have asked every one of them to come to this bench and look at you. Not one has come.", "thinking"],
+        ["ziada", "So you will go to them. They won't talk to that face, but a trader will always look at a customer. Buy one thing from each of the seven."]
       ],
       go: "money"
     },
     money: {
+      say: [["ziada", "You will need money for that, and I want to know what is left in your head. So here is another test. What is a sat?", "thinking"]],
+      ask: [
+        { t: "It is the money of the future!", as: "HYPE", go: "sat_hype" },
+        { t: "The smallest piece of a bitcoin. A hundred million of them make one.", as: "LEDGER", go: "sat_yes" },
+        { t: "I don't know.", go: "sat_no" }
+      ]
+    },
+    sat_yes: {
+      say: [["ziada", "Good! So the facts are still in there. It is only your days that are missing.", "happy"]],
+      go: "loan"
+    },
+    sat_hype: {
+      say: [
+        ["ziada", "That is no answer. That is something off a poster. Try again. What is a sat?", "wary"],
+        ["you", "The smallest piece of a bitcoin. A hundred million of them make one."],
+        ["ziada", "So the facts are in there, under the noise."],
+        ["you", "I don't know why I said the first thing."],
+        ["ziada", "Nor do I. I will write that in my book as well.", "thinking"]
+      ],
+      go: "loan"
+    },
+    sat_no: {
+      say: [
+        ["ziada", "It is the smallest piece of a bitcoin. A hundred million of them make one.", "neutral"],
+        ["LEDGER", "I knew that. Nobody asked me."]
+      ],
+      go: "loan"
+    },
+    loan: {
       learn: ["sat"],
       say: [
-        ["ziada", "This phone is yours now. There is a wallet on it, with twenty-one thousand sats inside.", "neutral"],
+        ["ziada", "This phone is yours now. There is a wallet on it, with twenty-one thousand sats in it. That is about five hundred tomatoes today. Next month it may be more tomatoes, or fewer, and nobody can tell you which.", "neutral"],
         ["+", "wallet"],
-        ["you", "What is a sat?"],
-        ["ziada", "Money that goes from one phone to another. A sat is the smallest piece of a bitcoin. A tomato costs about forty sats today. Ask me next month, and it will be a different number."],
-        ["ziada", "It is a loan. I have written it in my book."],
-        ["LEDGER", "Owed to Ziada: twenty-one thousand sats. I have written it down as well."]
+        ["ziada", "It is a loan, and it is in my book. The lorry drivers pay me in sats for mending their radios, because the money on their phones stops at the border."],
+        ["ziada", "You saw the bread man shake his head at my phone. He does that every morning. I am paid in money that I can't spend on a loaf.", "sad"]
       ],
       ask: [
-        { t: "Twenty-one THOUSAND! We are rich!", as: "HYPE", go: "rich" },
-        { t: "Bitcoin. Is that the B on my face?", go: "sign" },
-        { t: "I don't want it. If I was his robot, you are lending money to a thief.", go: "thief" }
+        { t: "Twenty-one thousand! We are rich!", as: "HYPE", go: "rich" },
+        { t: "I don't want it. If I was his robot, you are lending money to a thief.", go: "thief" },
+        { t: "I will bring back every sat that I don't spend.", go: "careful" }
       ]
     },
     rich: {
       say: [["ziada", "It is about five hundred tomatoes. Please don't come back with five hundred tomatoes.", "laugh"]],
-      go: "sign"
+      go: "out"
     },
     thief: {
-      say: [["ziada", "If you were his robot, I will know by tonight. You will be gone, and my sats with you. Take the phone.", "neutral"]],
-      go: "sign"
+      say: [["ziada", "If you were his robot, I shall know by tonight, because you and my sats will be gone. Take the phone. I would rather know.", "neutral"]],
+      go: "out"
     },
-    sign: {
-      learn: ["crypto"],
-      say: [
-        ["ziada", "Look in the mirror again. That B on your face is the sign for bitcoin. The Professor put the same B on his robot, to make his Golden Block look like it.", "sad"],
-        ["ziada", "It worked. People here call both of them crypto, and they will have neither."],
-        ["you", "Are they the same?"],
-        ["ziada", "No. But don't take my word for it. Taking a man's word is how this market was robbed. Spend them, and see what they do.", "thinking"]
-      ],
+    careful: {
+      say: [["ziada", "Spend them. That is what they are for. But read every bill before you pay it, the name first and then the number.", "happy"]],
       go: "out"
     },
     out: {
       cam: "wide", set: ["story.awake"],
       say: [
-        ["ziada", "I have made seven lanterns. When a trader takes your sats, Chisomo will hang one on that stall. He is the boy who sells airtime.", "neutral"],
-        ["ziada", "On the day I can see seven lanterns from this bench, I am going to pay the bread man for two loaves with my phone."],
-        ["you", "What do I say to them?"],
-        ["ziada", "There is a wall in this market that says GREET FIRST. THEN BUSINESS. Start with that. And start with Njeri. Hers is the nearest stall, and she is too busy to stay angry.", "happy"],
+        ["*", "She pulls a crate from under the bench. There are seven lanterns in it."],
+        ["ziada", "A driver comes down that road with sats on his phone, and he can't tell which stall will take them. So I made these. When a trader takes your sats, a lantern goes up on that stall. Chisomo will carry it over. He is the boy who sells airtime.", "neutral"],
+        ["ziada", "On the day I can count seven of them from this bench, I am going to hold out my phone to the bread man again."],
         ["*", "She undoes a clamp. Your wheels touch the ground. One goes left and one goes right."],
-        ["ziada", "You will get used to them.", "laugh"],
-        ["*", "She goes back to her work, humming. The tune goes up and stops, and she starts it again."]
+        ["ziada", "They will settle. Go to Njeri first, hers is the nearest stall. And greet her before you say anything else. It is painted on the wall out there, and people here mean it.", "happy"],
+        ["*", "She goes back to her work, humming."]
       ],
       end: true
     },
@@ -242,7 +262,7 @@ SK.story.add("ziada", {
       go: "hub"
     },
     one: {
-      say: [["ziada", "I can see a lantern from here. I looked twice, in case it was a fire.", "happy"]],
+      say: [["ziada", "I can see a lantern from here! I looked twice, in case it was a fire.", "happy"]],
       go: "hub"
     },
     again: {
@@ -258,7 +278,7 @@ SK.story.add("ziada", {
         { t: "Mulenga says the robot on the stage was a tape player.", if: "clue.mulenga", once: true, go: "c_mulenga" },
         { t: "The speakers on the stage were Vusi's.", if: "clue.vusi", once: true, go: "c_vusi" },
         { t: "Sunday brought eleven friends to the Professor.", if: "clue.sunday", once: true, go: "c_sunday" },
-        { t: "The Professor tried to borrow the coffee co-op's box.", if: "clue.speciose", once: true, go: "c_speciose" },
+        { t: "The Professor tried to borrow the coffee women's box.", if: "clue.speciose", once: true, go: "c_speciose" },
         { t: "Njeri knew he was a cheat before anybody. She told nobody.", if: "clue.njeri", once: true, go: "c_njeri" },
         { t: "Adjoa told me something. It isn't mine to repeat.", if: "clue.adjoa", once: true, go: "c_adjoa" },
         { t: "Do you know where this screw goes yet?", if: "!story.done", once: true, go: "screw" },
@@ -290,7 +310,7 @@ SK.story.add("ziada", {
         { t: "Sunday, the barber.", if: "!onboard.sunday", go: "h_sunday" },
         { t: "Graça, the tailor.", if: "!onboard.graca", go: "h_graca" },
         { t: "Mulenga, phones and radios.", if: "!onboard.mulenga", go: "h_mulenga" },
-        { t: "Spéciose, the coffee co-op.", if: "!onboard.speciose", go: "h_speciose" },
+        { t: "Spéciose, the coffee cooperative.", if: "!onboard.speciose", go: "h_speciose" },
         { t: "Something else.", go: "hub" }
       ]
     },
