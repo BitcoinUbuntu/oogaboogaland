@@ -6,7 +6,8 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const SVG = "http://www.w3.org/2000/svg", HOME = "https://oogabooga.land/", PREFS_KEY = "soko.settings";
-  const TYPE_CPS = 62, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 450, TRANSCRIPT_MAX = 140, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
+  const TYPE_CPS = 62, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 700, STOW_MS = 520, TRANSCRIPT_MAX = 140, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
+  const BURST = [90, 103, 82, 96, 86, 104, 84, 92, 101, 83, 98, 87, 104, 81, 94, 88, 100]; // how far each point of the burst reaches
 
   // Who can speak: the name, the line under it, and an ink that reads on the paper.
   const WHO = {
@@ -50,7 +51,7 @@
     Y: ["M0 0V1.2L1.5 2.8L3 1.2V0M1.5 2.8V5", 3], Z: ["M0 0H3L0 5H3", 3], "É": [E + "M1 -1.3L2.2 -1.9", 2.8], "Ç": [C + "M1.6 5V6.3H1", 3],
     0: [O, 3], 1: ["M0 .9L1.1 0V5", 1.1], 2: ["M0 1L.9 0H2.1L3 .9V1.8L0 5H3", 3], 3: ["M0 0H3L1.5 2.1H2.1L3 3V4L2.1 5H.9L0 4.1", 3], 4: ["M2.3 5V0L0 3.6H3.1", 3], 5: ["M3 0H0V2.2H2.1L3 3.1V4L2.1 5H0", 3],
     6: ["M2.7 0H.9L0 1V4L.9 5H2.1L3 4V3L2.1 2.2H0", 3], 7: ["M0 0H3L1.2 5", 3], 8: ["M.8 0H2.2L2.9 .7V1.7L2.2 2.4H.8L0 3.2V4.2L.8 5H2.2L3 4.2V3.2L2.2 2.4H.8L.1 1.7V.7Z", 3], 9: ["M.3 5H2.1L3 4V1L2.1 0H.9L0 1V2L.9 2.8H3", 3],
-    ".": ["M0 4.6V5.4", 0], ",": ["M.3 4.6V5.4L-.2 6.2", .3], ":": ["M0 1.2V2M0 3.8V4.6", 0], "!": ["M0 -.2V3.2M0 4.5V5.3", 0], "?": ["M0 1L.9 0H2.1L3 .9V1.8L1.5 2.8V3.4M1.5 4.5V5.3", 3], "'": ["M.2 -.3V1.1", .4], "-": ["M0 2.6H1.4", 1.4]
+    ".": ["M0 4.6V5.4", 0], ",": ["M.3 4.6V5.4L-.2 6.2", .3], ":": ["M0 1.2V2M0 3.8V4.6", 0], "!": ["M0 -.2V3.2M0 4.5V5.3", 0], "?": ["M0 1L.9 0H2.1L3 .9V1.8L1.5 2.8V3.4M1.5 4.5V5.3", 3], "'": ["M.2 -.3V1.1", .4], "’": ["M.4 -.4V.4L0 1.2", .4], "-": ["M0 2.6H1.4", 1.4]
   };
 
   // Icons on a 24 grid: ink line, one flat fill.
@@ -303,17 +304,45 @@
       live.textContent = `A new voice in your head: ${v.name}. ${m.job}. ${m.text}`;
       setFoot(null); follow(n);
     };
-    // Something changes hands: the whole screen stops for it. The same moment every time, whatever the thing is.
+    // Something changes hands: the whole screen stops for it. The same moment every time, whatever the thing is. Behind a
+    // thing received is a jagged burst; behind one given back, a plain round sun. The ring only shows as the panel closes.
+    const burst = given => {
+      const dots = s("pattern", { id: "gain-dots", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, s("circle", { cx: 3, cy: 3, r: 1.7 }));
+      const at = (r, k) => { const a = k * Math.PI / BURST.length; return `${(r * Math.sin(a)).toFixed(1)} ${(-r * Math.cos(a)).toFixed(1)}`; };
+      const star = "M" + BURST.map((r, i) => `${at(r, i * 2 + (r % 5 - 2) * .22)}L${at(66 + r % 4 * 2, i * 2 + 1)}`).join("L") + "Z";
+      const shape = (cls, k) => given ? s("path", { class: cls, d: star, transform: `scale(${k})` }) : s("circle", { class: cls, r: 88 * k });
+      return s("svg", { class: "bang", viewBox: "-110 -110 220 220", "aria-hidden": "true" }, s("defs", null, dots), shape("edge", 1), shape("flat", 1), s("g", { fill: "url(#gain-dots)" }, shape("tone", 1)), shape("lit", .8), s("circle", { class: "ring", r: 104 }));
+    };
     const hand = (sign, id) => {
-      const item = SK.story.items[id], given = sign === "+", art = SK.items.art(id), at = performance.now();
-      const take = button(given ? "Take it" : "Hand it over", () => { if (performance.now() - at > GAIN_MS) closeModal(); }, ".take");
-      const box = openModal("gain", `${given ? "You have been given" : "You hand back"}: ${item.name}`, [h("div.rays"), h("div.dots"),
-        h("div.what", null, h("small", null, given ? `From ${nameOf(item.from)}` : `Back to ${nameOf(item.from)}`), h("div.thing", null, h("div.bang"), art), h("h2", null, letters(item.name)), h("p", null, item.text), take)],
+      const item = SK.story.items[id], given = sign === "+", at = performance.now(), [name, rest] = item.name.split(", ");
+      let timer = 0;
+      const thing = h("div.thing", null, h("div.sky", null, h("div.rays"), h("div.dots")), burst(given), SK.items.art(id));
+      // The panel closes to a disc round the thing, and the disc goes where the thing goes: into the notebook, or down to
+      // the hands of whoever is having it back, in the part of the window the conversation leaves clear.
+      const stow = () => {
+        if (timer || performance.now() - at < GAIN_MS) return;
+        if (calm()) return closeModal();
+        const from = thing.getBoundingClientRect(), look = getComputedStyle(thing.querySelector(".bang")), x = from.left + from.width / 2, y = from.top + from.height / 2;
+        const book = T.book.getBoundingClientRect(), page = talkBox.getBoundingClientRect(), side = page.top < innerHeight * .2;
+        const [tx, ty] = given ? [book.left + book.width / 2, book.top + book.height / 2] : side ? [page.left / 2, innerHeight * .72] : [innerWidth / 2, page.top];
+        const vars = { "--x": x, "--y": y, "--tx": tx, "--ty": ty, "--dx": tx - x, "--dy": ty - y, "--disc": Math.min(parseFloat(look.width), parseFloat(look.height)) * 108 / 220 };
+        for (const v in vars) box.style.setProperty(v, `${vars[v].toFixed(1)}px`);
+        box.classList.add("leaving");
+        timer = setTimeout(closeModal, STOW_MS);
+      };
+      const take = button(given ? "Take it" : "Hand it over", stow, ".take", given && "book");
+      // Holding Enter to hurry the talk along does not also answer this.
+      take.addEventListener("keydown", e => { if (e.repeat) e.preventDefault(); });
+      const box = openModal("gain", `${given ? "You have been given" : "You hand back"}: ${item.name}`, [thing,
+        h("p.tag", { vars: { "--who": WHO[item.from].ink } }, given ? "From " : "Back to ", letters(nameOf(item.from))),
+        h("div.plate", null, h("h2", null, letters(rest ? name + "," : name, true), rest && letters(rest, true)), h("div.strip", null, h("p", null, item.text), take))],
       { closable: false, onclose() {
+        clearTimeout(timer);
         if (!T) return;
         const row = entry("news", SK.items.art(id), h("p", null, h("b", null, item.name + "."), given ? " It’s with your things, in the notebook." : " Handed back."));
         row.dataset.kind = "item";
         T.last = row;
+        if (given && !calm()) { T.book.addEventListener("animationend", () => T?.book.classList.remove("got"), { once: true }); T.book.classList.add("got"); }
         if (T.i < T.lines.length) nextLine(); else spoken();
       } });
       box.classList.toggle("back", !given);
@@ -457,8 +486,8 @@
       T.next = h("button.next", { onclick: advance });
       T.foot = h("div.foot", null, T.next);
       T.id = h("div.id");
-      T.header = h("header", null, T.id,
-        h("div.side", null, T.pips, musicButton(), h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book"))));
+      T.book = h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book"));
+      T.header = h("header", null, T.id, h("div.side", null, T.pips, musicButton(), T.book));
       talkBox.replaceChildren(T.header, h("div.body", null, T.scroll, T.more), T.foot);
       talkBox.hidden = false;
       guard();

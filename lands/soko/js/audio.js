@@ -101,7 +101,7 @@
       else if (layer.kind === "shaker") hit(t, 6200, g * (value ? 1 : 0.55), value ? 0.07 : 0.04, 0.8);
       else { pluck(t, value ? 66 : 98, { gain: g * (value ? 1 : 0.6), long: value ? 0.42 : 0.2, mix: 0.05, ratio: 1.5, bright: 420, pan, bend: 0.6 }); hit(t, value ? 190 : 420, g * 0.35, 0.05); }
     };
-    const chord = (notes, gap, o) => { if (!open()) return; const t = ctx.currentTime + 0.02; notes.forEach((n, i) => pluck(t + i * gap, hz(n), { gain: 0.16, long: 1.1, mix: 0.25, ratio: 3, sound: true, ...o })); };
+    const chord = (notes, gap, { at = 0, ...o } = {}) => { if (!open()) return; const t = ctx.currentTime + 0.02 + at; notes.forEach((n, i) => pluck(t + i * gap, hz(n), { gain: 0.16, long: 1.1, mix: 0.25, ratio: 3, sound: true, ...o })); };
     const CUES = {
       note: () => chord([77, 81, 84], 0.09),
       trustUp: () => chord([72, 77], 0.08, { long: 0.5 }),
@@ -109,8 +109,9 @@
       bad: () => { chord([54, 53, 48], 0.07, { wave: "sawtooth", bright: 700, long: 0.35, gain: 0.12 }); },
       cleared: () => chord([65, 72, 77, 81], 0.08),
       lantern: () => chord([65, 69, 72, 77, 81, 84], 0.11, { long: 1.8 }),
-      item: () => { if (!open()) return; const t = ctx.currentTime; hit(t, 150, 0.5, 0.22, 0.8, true); chord([60, 65, 69], 0.03, { long: 0.5, wave: "triangle" }); setTimeout(() => chord([72, 77, 84], 0.09, { long: 1.6 }), 260); },
-      handover: () => chord([77, 72, 69, 65], 0.12, { long: 1.2 }),
+      // On the beats of the screen in style.css ("Something changes hands"): who, the thing lands, its name, the words, the button.
+      item: () => { if (!open()) return; const t = ctx.currentTime; hit(t, 1700, 0.06, 0.05, 0.6, true); hit(t + 0.22, 150, 0.55, 0.26, 0.8, true); chord([53, 60, 65], 0, { at: 0.2, long: 0.6, wave: "triangle" }); chord([72, 77, 84], 0.14, { at: 0.38, long: 1.5 }); },
+      handover: () => chord([77, 72, 69, 65], 0.2, { at: 0.04, long: 1.7, gain: 0.12, mix: 0.16 }),
       zap: () => { if (!open()) return; const t = ctx.currentTime; pluck(t, 1500, { gain: 0.12, long: 0.3, wave: "square", bright: 5000, sound: true, bend: 1.2 }); hit(t, 5200, 0.12, 0.14, 0.7, true); chord([84, 89], 0.1); },
       tap: () => { if (!open()) return; hit(ctx.currentTime, 2300, 0.05, 0.03, 2, true); },
       page: () => { if (!open()) return; hit(ctx.currentTime, 1700, 0.09, 0.12, 0.5, true); },
