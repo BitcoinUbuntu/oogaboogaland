@@ -519,9 +519,10 @@
   const down = (r, m) => r.set(m, 0.300, -0.495, m > 0 ? 0.045 : 0.070, 0.04, -1, 0.20, -1, 0, -0.30, "relax", 0.5);
   const BORROWED = {
     hang(r) { down(r, 1); down(r, -1); },
-    hip(r) { r.set(1, 0.215, -0.335, 0.045, -0.50, -0.66, 0.50, -0.86, 0.12, -0.50, "lay", 2.4); down(r, -1); },
-    crossed(r) { r.set(1, -0.032, -0.276, 0.311, -0.913, -0.048, 0.122, -0.152, 0.099, -0.951, "lay", 1.63); r.set(-1, -0.028, -0.167, 0.258, -0.810, 0.178, -0.243, 0.038, -0.355, -0.950, "lay", 0.76); },
-    chin(r) { r.set(1, 0.045, 0.030, 0.200, -0.12, 0.92, -0.18, -0.45, -0.25, -0.85, "chin", 0.3); r.set(-1, -0.066, -0.300, 0.250, -0.927, 0.051, 0.052, -0.1, 0.549, -0.747, "relax", 1.07); },
+    hip(r) { r.set(1, 0.215, -0.335, 0.045, -0.50, -0.66, 0.50, -0.86, 0.12, -0.50, "rest", 2.4); down(r, -1); },
+    crossed(r) { r.set(1, -0.098, -0.263, 0.188, -0.808, 0.142, -0.430, 0.395, 0.056, -0.817, "tuck", 1.52); r.set(-1, -0.019, -0.114, 0.321, -0.872, 0.128, -0.190, 0.015, -0.319, -0.968, "hug", 2.26); },
+    // The elbow rests in the other palm.
+    chin(r) { r.set(1, 0.045, 0.030, 0.200, -0.12, 0.92, -0.18, -0.45, -0.25, -0.85, "chin", 0.1); r.set(-1, -0.080, -0.256, 0.250, -0.95, 0.05, 0, -0.1, 0.95, -0.25, "rest", 1.4); },
     open(r, t) { const b = Math.sin(t * 4.2) * 0.018; r.set(1, 0.250, -0.225 + b, 0.310, 0.32, 0.22, 0.9, -0.15, 0.97, -0.18, "open", 0.6); down(r, -1); },
     both(r, t) { const b = Math.sin(t * 4.0) * 0.016; for (const m of [1, -1]) r.set(m, 0.235, -0.245 + b * m, 0.315, 0.35, 0.15, 0.9, -0.2, 0.95, -0.15, "open", 0.7); },
     point(r, t) { const b = Math.max(0, Math.sin(t * 5.0)) * 0.03; r.set(1, 0.205, -0.080 + b, 0.280, -0.08, 0.95, 0.25, -0.35, 0.2, 0.9, "point", 0.6); down(r, -1); },
@@ -533,7 +534,7 @@
   };
   for (const [name, as] of [["hips", "hip"], ["there", "point"], ["fist", "point"], ["explain", "both"], ["shrug", "both"], ["droop", "hang"], ["clasp", "hang"]]) BORROWED[name] = BORROWED[as];
   // The way in and out, where the straight way would cut through an arm: left hand, then right.
-  const VIA = { crossed: [[0.24, -0.12, 0.13], [0.24, 0.24, 0.08]], chin: [[0.22, 0.0, 0.08], [0.18, 0.11, 0.06]], count: [[0.21, -0.06, 0.12], [0.24, 0.03, 0.08]], work: [[0.21, -0.15, -0.09], [0.22, 0.24, 0.07]], heart: [[0.10, -0.08, 0.06], [0, 0, 0]] };
+  const VIA = { crossed: [[0.24, -0.12, 0.13], [0.24, 0.24, 0.08]], chin: [[0.22, -0.09, -0.06], [0.14, -0.16, 0.19]], count: [[0.21, -0.06, 0.12], [0.24, 0.03, 0.08]], work: [[0.21, -0.15, -0.09], [0.22, 0.24, 0.07]], heart: [[0.10, -0.08, 0.06], [0, 0, 0]] };
   // Poses with no room for what the working hand was holding.
   const FULL = new Set(["crossed", "chin", "count", "hips", "clasp", "droop", "explain", "both", "shrug"]);
   // Which gestures suit each mood when the words come.
