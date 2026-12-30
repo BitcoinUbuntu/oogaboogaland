@@ -264,6 +264,17 @@ Two faults to hunt for, and curing one must not cause the other.
 
 An inner voice adds something the player missed, or it stays quiet. Keep the jokes, each trader's own way of talking, and every bitcoin fact exactly right.
 
+### Name the thing (the owner's rule, for every line and every choice)
+
+The player reads one line at a time. A word that points backwards must find its thing at once.
+
+- No "that", "it", "this", "them", "they", "he", "she" or "one" unless the thing or person it means is named in the same line or in the line before. Otherwise say the name again. Write "Read the bill before you pay", not "Read it before you pay".
+- No bare amount. "A third", "half", "the rest", "nine of them", "seven hundred and sixty": say what it is an amount of. Write "She has saved only one third of the school fees" and "seven hundred and sixty sats".
+- If a line only makes sense once the reader has worked out who or what is meant, name the person or thing. Write "The Professor was kind with other people's money too", not "I have met that before".
+- A choice is read on its own, often after an inner voice has spoken, so a choice names its own subject. Write "I told you the price of bitcoin only goes up. That was wrong", not "I told you it only goes up".
+- No shorthand that leaves out the people. Write "This customer sends me money from her phone. My phone buzzes, and I give her the bag", not "She sends, it buzzes, I bag".
+- This is not a request for more explaining. Keep the line short. Just name the thing.
+
 ## The look: a cel-shaded playable cartoon
 
 Not a Borderlands lookalike. That look is hatched shadows, black scratchy outlines, airbrushed wrinkled skin and goggles on foreheads, so none of those are used here.
