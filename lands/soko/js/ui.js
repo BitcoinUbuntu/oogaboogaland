@@ -1,0 +1,792 @@
+// Everything on the page in front of the market: the conversation column, the phone, the notebook, the stall screens,
+// the title cover, the settings and the small HUD. It drives a story state (story.js) and reports to main.js through
+// `hooks`; it never touches the 3D view. All words from data go in as text nodes. Headings are drawn letters (LETTERS),
+// so the page looks the same on every machine without shipping a font.
+(() => {
+  "use strict";
+  const SK = window.SK = window.SK || {};
+  const SVG = "http://www.w3.org/2000/svg", HOME = "https://oogabooga.land/", PREFS_KEY = "soko.settings";
+  const TYPE_CPS = 62, TOAST_MS = 5200, PLACE_MS = 2800, TRANSCRIPT_MAX = 140, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
+
+  // Who can speak: the name, the line under it, and an ink that reads on the paper.
+  const WHO = {
+    ziada: { name: "Ziada", role: "The Mender, from Tanzania", ink: "#9a3412" },
+    chiso: { name: "Chisomo", role: "Messages and airtime, from Malawi", ink: "#0b6a68" },
+    kito: { name: "Mzee Kito", role: "Bao under the baobab, from Uganda", ink: "#6b4a12" },
+    njeri: { name: "Njeri", role: "Vegetables, from Kenya", ink: "#0a6b33", sells: "Vegetables", where: "south-west of the baobab", carries: "What a sat is, how Lightning travels, and why anyone would bother when mobile money works." },
+    vusi: { name: "Vusi", role: "Spaza shop and grill, from South Africa", ink: "#1f3f9c", sells: "Spaza shop and grill", where: "south-east of the baobab", carries: "Fees, settlement, records, and what to do when the rate moves." },
+    adjoa: { name: "Adjoa", role: "Chop bar, from Ghana", ink: "#a3172c", sells: "Chop bar", where: "west of the baobab", carries: "Inflation, saving, and a price that jumps about." },
+    sunday: { name: "Sunday", role: "Barber, from Nigeria", ink: "#7a3b00", sells: "Barber", where: "east of the baobab", carries: "Promises, scams, and checking who you pay." },
+    graca: { name: "Graça", role: "Cloth and tailoring, from Mozambique", ink: "#8d1d6b", sells: "Capulana cloth and tailoring", where: "north-west of the baobab", carries: "Sending money across a border, and who gets to say no." },
+    mulenga: { name: "Mulenga", role: "Phone and radio repair, from Zambia", ink: "#4a3aa0", sells: "Phone and radio repair", where: "north-east of the baobab", carries: "Mining, nodes, energy, and who is in charge." },
+    speciose: { name: "Spéciose", role: "Coffee co-op treasurer, from Burundi", ink: "#6d3218", sells: "Coffee co-op", where: "up on the western terrace", carries: "Keys, backups, and a box with three padlocks." },
+    professor: { name: "The Professor", role: "From nowhere he will name", ink: "#b3201a" },
+    you: { name: "You", ink: "#1d1026" }
+  };
+  const VOICE = {
+    LEDGER: { name: "Ledger", ink: "#7fd4ff" }, HAGGLE: { name: "Haggle", ink: "#ffb52e" }, UBUNTU: { name: "Ubuntu", ink: "#ff9a8a" },
+    LOCK: { name: "Lock", ink: "#c9abff" }, HYPE: { name: "Hype", ink: "#ff7dbd" }, STATIC: { name: "Static", ink: "#9fe6b8" }
+  };
+
+  // Drawn letters: centre lines on a 3 by 5 grid, struck with a square pen. [path, width].
+  const O = "M.9 0H2.1L3 1V4L2.1 5H.9L0 4V1Z", E = "M2.8 0H0V5H2.8M0 2.5H2.3", C = "M3 1.3V1L2.1 0H.9L0 1V4L.9 5H2.1L3 4V3.7";
+  const LETTERS = {
+    A: ["M0 5V1.2L1 0H2L3 1.2V5M0 3.3H3", 3], B: ["M0 0H2L2.7 .7V1.7L2 2.4H0M2 2.4L3 3.2V4.1L2.1 5H0V0", 3], C: [C, 3],
+    D: ["M0 0H1.8L3 1.2V3.8L1.8 5H0Z", 3], E: [E, 2.8], F: ["M2.8 0H0V5M0 2.6H2.3", 2.8], G: ["M3 1.2V1L2.1 0H.9L0 1V4L.9 5H3V2.8H1.8", 3],
+    H: ["M0 0V5M3 0V5M0 2.5H3", 3], I: ["M0 0V5", 0], J: ["M2.5 0V4L1.7 5H.8L0 4V3.6", 2.5], K: ["M0 0V5M2.9 0L.5 2.5L2.9 5", 2.9], L: ["M0 0V5H2.5", 2.5],
+    M: ["M0 5V0L1.9 2.7L3.8 0V5", 3.8], N: ["M0 5V0L3 5V0", 3], O: [O, 3], P: ["M0 5V0H2.1L3 .8V2.2L2.1 3H0", 3], Q: [O + "M1.7 3.4L3.3 5.3", 3],
+    R: ["M0 5V0H2.1L3 .8V2L2.1 2.8H0M1.5 2.8L3 5", 3], S: ["M3 1L2.1 0H.9L0 .8V1.7L.9 2.4H2.1L3 3.2V4.2L2.1 5H.9L0 4", 3], T: ["M0 0H2.6M1.3 0V5", 2.6],
+    U: ["M0 0V4L.9 5H2.1L3 4V0", 3], V: ["M0 0V2.3L1.5 5L3 2.3V0", 3], W: ["M0 0V4L1 5L2 3.4L3 5L4 4V0", 4], X: ["M0 0L3 5M3 0L0 5", 3],
+    Y: ["M0 0V1.2L1.5 2.8L3 1.2V0M1.5 2.8V5", 3], Z: ["M0 0H3L0 5H3", 3], "É": [E + "M1 -1.3L2.2 -1.9", 2.8], "Ç": [C + "M1.6 5V6.3H1", 3],
+    0: [O, 3], 1: ["M0 .9L1.1 0V5", 1.1], 2: ["M0 1L.9 0H2.1L3 .9V1.8L0 5H3", 3], 3: ["M0 0H3L1.5 2.1H2.1L3 3V4L2.1 5H.9L0 4.1", 3], 4: ["M2.3 5V0L0 3.6H3.1", 3], 5: ["M3 0H0V2.2H2.1L3 3.1V4L2.1 5H0", 3],
+    6: ["M2.7 0H.9L0 1V4L.9 5H2.1L3 4V3L2.1 2.2H0", 3], 7: ["M0 0H3L1.2 5", 3], 8: ["M.8 0H2.2L2.9 .7V1.7L2.2 2.4H.8L0 3.2V4.2L.8 5H2.2L3 4.2V3.2L2.2 2.4H.8L.1 1.7V.7Z", 3], 9: ["M.3 5H2.1L3 4V1L2.1 0H.9L0 1V2L.9 2.8H3", 3],
+    ".": ["M0 4.6V5.4", 0], ",": ["M.3 4.6V5.4L-.2 6.2", .3], ":": ["M0 1.2V2M0 3.8V4.6", 0], "!": ["M0 -.2V3.2M0 4.5V5.3", 0], "?": ["M0 1L.9 0H2.1L3 .9V1.8L1.5 2.8V3.4M1.5 4.5V5.3", 3], "'": ["M.2 -.3V1.1", .4], "-": ["M0 2.6H1.4", 1.4]
+  };
+
+  // Icons on a 24 grid: ink line, one flat fill.
+  const ICON = {
+    book: "M4 4h11a3 3 0 0 1 3 3v14H7a3 3 0 0 1-3-3zM18 7h2v14M8 9h6M8 13h6", gear: "M10 2h4l.6 3 2.6 1.4L20 5.200l2 3.500-2.300 2.100v2.500L22 15.300l-2 3.500-2.800-1.200L14.600 19l-.6 3h-4l-.6-3-2.600-1.400L4 18.800l-2-3.500 2.300-2V10.800L2 8.700l2-3.500 2.800 1.200L9.400 5zM12 8.500a3.500 3.500 0 1 0 .01 0z",
+    lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.500", unlock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.800-1.200M12 15v2.500", close: "M5 5l14 14M19 5L5 19", tick: "M4 13l5.500 5.500L20 6", play: "M7 4l13 8-13 8z",
+    out: "M10 5H4v15h15v-6M14 3h7v7M21 3L11 13", bolt: "M14 2L4 14h7l-2 8L20 9h-7z", key: "M8 7a5 5 0 1 0 .01 0zM13 12h9v5M18 12v4M8 11v2", paper: "M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 15h8", photo: "M3 7h5l2-3h4l2 3h5v13H3zM12 9.500a4 4 0 1 0 .01 0z",
+    mail: "M3 5h18v14H3zM3 6l9 7 9-7", person: "M12 3a4.500 4.500 0 1 0 .01 0zM3.500 21c.5-6 4-8 8.500-8s8 2 8.500 8z", back: "M11 4l-8 8 8 8v-5h10V9H11z", film: "M3 4h18v16H3zM8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5", down: "M5 9l7 7 7-7", next: "M7 4l10 8-10 8z", sound: "M3 9h4l6-5v16l-6-5H3zM17 8q3 4 0 8", eye: "M2 12q10-13 20 0q-10 13-20 0zM12 9a3 3 0 1 0 .01 0z", coin: "M12 2.500a9.500 9.500 0 1 0 .01 0zM9.500 7.500h4q2.500 0 2.500 2.200t-2.500 2.300h-4h4.500q2.600 0 2.600 2.300t-2.600 2.300h-4.500zM11 5.500v2M11 16.500v2"
+  };
+
+  const add = (node, kids) => { for (const k of kids) if (Array.isArray(k)) add(node, k); else if (k != null && k !== false) node.append(k); return node; };
+  // h("button.big", { onclick, "aria-label": "…" }, children…)
+  const h = (spec, props, ...kids) => {
+    const [tag, ...cls] = spec.split("."), n = document.createElement(tag || "div");
+    if (cls.length) n.className = cls.join(" ");
+    if (tag === "button") n.type = "button";
+    for (const k in props || {}) {
+      const v = props[k];
+      if (v == null || v === false && !k.startsWith("aria-")) continue;
+      if (k.startsWith("aria-")) n.setAttribute(k, v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (k === "vars") for (const c in v) n.style.setProperty(c, v[c]);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    return add(n, kids);
+  };
+  const s = (tag, props, ...kids) => {
+    const n = document.createElementNS(SVG, tag);
+    for (const k in props || {}) if (props[k] != null) n.setAttribute(k, props[k]);
+    return add(n, kids);
+  };
+  const icon = (name, cls = "") => s("svg", { class: "icon " + cls, viewBox: "0 0 24 24", "aria-hidden": "true" }, s("path", { d: ICON[name] }));
+  const say = text => h("span.sr", null, text);
+  const hash = text => { let n = 2166136261; for (const c of text) n = Math.imul(n ^ c.charCodeAt(0), 16777619); return n >>> 0; };
+
+  // A heading in drawn letters, one svg a word so it can wrap. `cut` gives it the heavy outline and shadow.
+  const letters = (text, cut = false) => {
+    const up = text.toUpperCase().normalize("NFC");
+    if ([...up].some(c => c !== " " && !LETTERS[c])) return h("span.plain-letters", null, text);
+    const words = up.split(" ").filter(Boolean).map((word, wi) => {
+      const pen = cut ? 1.75 : 1.5, pad = cut ? 1.75 : .8, under = s("g", { class: "l-under" }), face = s("g", { class: "l-face" });
+      let x = pad;
+      [...word].forEach((c, i) => {
+        const [d, w] = LETTERS[c], r = (hash(word + i + wi) % 100 / 100 - .5) * (cut ? 5 : 2.4), t = `translate(${x.toFixed(2)} ${pad + .75}) rotate(${r.toFixed(2)} ${w / 2} 2.5)`;
+        if (cut) under.append(s("path", { d, transform: t, "stroke-width": pen + 1.7 }), s("path", { d, transform: `translate(.65 .7) ${t}`, "stroke-width": pen + 1.7 }));
+        face.append(s("path", { d, transform: t, "stroke-width": pen }));
+        x += w + pen + (cut ? .75 : .7);
+      });
+      return s("svg", { viewBox: `0 0 ${(x - pen - .7 + pad + .4).toFixed(2)} ${5 + pad * 2 + 1.5}`, "aria-hidden": "true" }, under, face);
+    });
+    return h("span.letters" + (cut ? ".cut" : ""), null, say(text), words);
+  };
+
+  // PoWBoT's head as the last O of the logo.
+  const botHead = () => s("g", { class: "bot" },
+    s("path", { class: "k", d: "M-5 -7L-9 -14M5 -7L9 -14", "stroke-width": 1.5 }), s("circle", { class: "k gold", cx: -9.3, cy: -14.6, r: 1.5, "stroke-width": 1 }), s("circle", { class: "k gold", cx: 9.3, cy: -14.6, r: 1.500, "stroke-width": 1 }),
+    s("circle", { class: "k shell", r: 11.800, "stroke-width": 2.2 }), s("path", { class: "shade", d: "M-6.500 7.600A10 10 0 0 0 9.900 -1.500Q9 6 -6.500 7.600Z" }),
+    s("rect", { class: "k steel", x: -13.600, y: -3.800, width: 4.200, height: 7.600, rx: 1.600, "stroke-width": 1.4 }), s("rect", { class: "k steel", x: 9.400, y: -3.800, width: 4.200, height: 7.600, rx: 1.600, "stroke-width": 1.4 }),
+    s("circle", { class: "k gold", r: 7.400, "stroke-width": 1.8 }), s("circle", { class: "rim", r: 6.300 }),
+    s("path", { class: "k", d: "M-4.300 -1.300V.7M4.300 -1.300V.7", "stroke-width": 1.7, "stroke-linecap": "round" }), s("path", { class: "k mouth", d: "M-2.600 2.200H2.600Q2 5.200 0 5.200T-2.600 2.200Z", "stroke-width": .9 }),
+    s("path", { class: "k", d: "M-1.200 -5V.6M-1.200 -4.300H.6Q1.900 -4.200 1.900 -3.200T.6 -2.200H-1.200M.6 -2.200Q2.200 -2.100 2.200 -1T.6 0H-1.200M.2 -5V-4.300M.2 0V.6", "stroke-width": .95 }));
+  const logo = () => {
+    const under = s("g", { class: "l-under" }), face = s("g", { class: "l-face" }), put = [["S", 3, -3], ["O", 13.400, 2.500], ["K", 23.900, -2]];
+    for (const [c, x, r] of put) {
+      const d = LETTERS[c][0], t = `translate(${x} 6.500) rotate(${r} 3 5) scale(2)`;
+      for (let i = 0; i <= 5; i++) under.append(s("path", { d, transform: `translate(${i * .32} ${i * .36}) ${t}`, "stroke-width": 3.1 }));
+      face.append(s("path", { d, transform: t, "stroke-width": 1.95 }));
+    }
+    return s("svg", { class: "logo", viewBox: "-1 -1 49 25", role: "img", "aria-label": "SOKO" }, under, face, s("g", { transform: "translate(39.300 12) rotate(4) scale(.66)" }, botHead()));
+  };
+
+  const lantern = lit => s("svg", { class: "lantern" + (lit ? " lit" : ""), viewBox: "0 0 24 34", "aria-hidden": "true" },
+    s("path", { class: "glow", d: "M12 6l3 5 5-3-1 6 5 3-5 3 1 6-5-2-3 6-3-6-5 2 1-6-5-3 5-3-1-6 5 3z" }), s("path", { class: "line", d: "M12 0v6" }), s("path", { class: "body", d: "M7 9h10l3 6-3 11H7L4 15z" }), s("path", { class: "cap", d: "M7 6h10v3.500H7zM8 26h8v3H8z" }), s("path", { class: "line thin", d: "M12 10v16M8.500 10l-1 5 1 11M15.500 10l1 5-1 11" }));
+  const pennant = id => {
+    const c = SK.videos?.COUNTRIES.find(x => x.id === id);
+    return c && s("svg", { class: "pennant", viewBox: "0 0 30 20", role: "img", "aria-label": `Pennant in the colours of ${c.country}` },
+      c.bands.map((fill, i) => s("rect", { x: 1, y: 1 + i * 18 / c.bands.length, width: 28, height: 18 / c.bands.length + .3, fill })), s("path", { class: "cutout", d: "M30 -1V21L20 10Z" }), s("path", { class: "edge", d: "M1.500 1.500H28L20 10L28 18.500H1.500Z" }));
+  };
+  const button = (label, onclick, cls = "", ic = null) => h("button.btn" + cls, { onclick }, ic && icon(ic), h("span", null, label));
+
+  const readPrefs = () => {
+    const p = { text: 1, calm: null, sound: .8, music: .6 };
+    try {
+      const q = JSON.parse(localStorage.getItem(PREFS_KEY));
+      if ([0, 1, 2].includes(q?.text)) p.text = q.text;
+      if (typeof q?.calm === "boolean") p.calm = q.calm;
+      for (const k of ["sound", "music"]) if (q?.[k] >= 0 && q[k] <= 1) p[k] = q[k];
+    } catch { /* A blocked or damaged store means the defaults. */ }
+    return p;
+  };
+
+  const create = ({ root, state, hooks = {} }) => {
+    const coarse = matchMedia("(pointer: coarse)"), slow = matchMedia("(prefers-reduced-motion: reduce)");
+    const prefs = readPrefs(), stick = { x: 0, y: 0 };
+    const calm = () => prefs.calm ?? slow.matches;
+    const call = (name, ...a) => hooks[name]?.(...a);
+    let off = null, raf = 0, modal = null, T = null, cover = null, promptAct = null, placeTimer = 0, gone = false;
+
+    const live = h("div.sr", { "aria-live": "polite", "aria-atomic": "true" });
+    const lanternRow = h("div.lanterns", { role: "img" });
+    const promptBox = h("button.prompt", { hidden: true, onclick: () => promptAct?.() });
+    const placeBox = h("div.place", { hidden: true });
+    const knob = h("i"), pad = h("div.stick", { "aria-hidden": "true" }, knob);
+    const hud = h("div.hud", null, lanternRow,
+      h("div.hud-buttons", null, h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book")), h("button.tool", { onclick: () => settings(), "aria-label": "Settings", title: "Settings (Esc)" }, icon("gear"))),
+      placeBox, promptBox, pad);
+    const talkBox = h("section.talk", { hidden: true }), layer = h("div.layer", { hidden: true }), toasts = h("div.toasts", { role: "status" }), coverBox = h("div.cover", { hidden: true });
+    root.classList.add("soko-ui");
+    root.append(hud, talkBox, coverBox, layer, toasts, live);
+
+    const applyPrefs = () => {
+      document.documentElement.dataset.text = prefs.text;
+      root.classList.toggle("calm", calm());
+    };
+    const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* Settings last for this visit only. */ } };
+    applyPrefs();
+    slow.addEventListener("change", applyPrefs);
+
+    // What may take input: the top layer only.
+    const guard = () => {
+      hud.inert = !!(T || modal || cover);
+      talkBox.inert = !!modal; coverBox.inert = !!modal;
+      root.classList.toggle("busy", hud.inert);
+      if (hud.inert) stick.x = stick.y = 0;
+    };
+
+    // ---- HUD ----
+    const lanterns = n => {
+      lanternRow.setAttribute("aria-label", `${n} of 7 lanterns lit`);
+      if (lanternRow.childElementCount !== 7) lanternRow.replaceChildren(...Array.from({ length: 7 }, () => lantern(false)));
+      [...lanternRow.children].forEach((l, i) => l.classList.toggle("lit", i < n));
+    };
+    const prompt = (text, onAct) => {
+      promptAct = text ? onAct || null : null;
+      if (promptBox.dataset.text === (text || "")) return;
+      promptBox.dataset.text = text || "";
+      promptBox.hidden = !text;
+      if (text) promptBox.replaceChildren(h("kbd", null, "E"), h("span", null, text));
+    };
+    const place = name => {
+      clearTimeout(placeTimer);
+      placeBox.replaceChildren(letters(name));
+      placeBox.hidden = true;
+      void placeBox.offsetWidth;
+      placeBox.hidden = false;
+      placeTimer = setTimeout(() => { placeBox.hidden = true; }, PLACE_MS);
+    };
+    const TOAST_ICON = { note: "book", bad: "close", fixed: "key", cleared: "tick", onboard: "coin", lantern: "coin", trust: "person", save: "tick" };
+    const toast = (kind, title, text) => {
+      const same = [...toasts.children].find(t => t.dataset.title === title);
+      if (same) return;
+      const drop = () => { clearTimeout(timer); t.remove(); };
+      const t = h("button.toast", { "data-kind": kind, "data-title": title, onclick: drop }, h("span.badge", null, icon(TOAST_ICON[kind] || "bolt")), h("span.words", null, h("b", null, title), text && h("span", null, text)));
+      const timer = setTimeout(drop, TOAST_MS + (text ? text.length * 25 : 0));
+      toasts.append(t);
+      while (toasts.childElementCount > 3) toasts.firstChild.remove();
+    };
+    const noteTitle = id => SK.story.notes[id]?.title || id;
+    const nameOf = id => WHO[id]?.name || id;
+
+    // What the story just did, as [kind, title, text]; shown in the transcript during a talk, as a toast outside one.
+    const news = (type, id, n) => {
+      if (type === "note") return ["note", `Note: ${noteTitle(id)}`, "It is in your notebook."];
+      if (type === "bad") return ["bad", "Bad block", `“${blockClaim(id)}” That did not verify. The notebook has a lead.`];
+      if (type === "fixed") return ["fixed", "Bad block corrected", "You know the truth of it now. Go back and own it."];
+      if (type === "cleared") return ["cleared", "Bad block cleared", "You said you were wrong, and put it right."];
+      if (type === "onboard") return ["onboard", `${nameOf(id)} hangs a lantern`, n === 7 ? "All seven are lit." : `${n} of 7 lit. The stall screen has every clip now.`];
+      return null;
+    };
+    const blockClaim = id => String(SK.story.blocks[id]?.claim || id).replace(/^[“"]|[”"]$/g, "");
+    const listen = () => {
+      off?.();
+      off = state.on((type, id, n) => {
+        if (type === "onboard") lanterns(state.count);
+        if (type === "trust" && T && id === T.who) { showTrust(n); return; }
+        const row = news(type, id, n);
+        if (!row) return;
+        if (T) T.news.push(row); else toast(...row);
+      });
+      lanterns(state.count);
+    };
+
+    // ---- Conversation ----
+    const pips = n => h("span.pips", { role: "img", "aria-label": `Trust ${n} of 5` }, Array.from({ length: 5 }, (_, i) => h("i" + (i < n ? ".on" : ""))));
+    const showTrust = change => {
+      const box = pips(state.trust(T.who));
+      box.classList.add(change > 0 ? "up" : "down");
+      box.append(h("b.change", null, change > 0 ? `+${change}` : `−${-change}`));
+      T.pips.replaceWith(box);
+      T.pips = box;
+    };
+    const entry = (cls, ...kids) => {
+      const n = h("div.say." + cls, null, kids);
+      T.log.append(n);
+      while (T.log.childElementCount > TRANSCRIPT_MAX) T.log.firstChild.remove();
+      return n;
+    };
+    const follow = node => {
+      const box = T.scroll, end = box.scrollHeight - box.clientHeight, top = node ? node.offsetTop - 14 : end;
+      box.scrollTo({ top: Math.max(0, Math.min(end, top)), behavior: calm() ? "auto" : "smooth" });
+    };
+    const more = () => { if (T) T.more.hidden = T.mode !== "ask" || T.scroll.scrollHeight - T.scroll.clientHeight - T.scroll.scrollTop < 12; };
+    const lineNode = (who, text) => {
+      const shown = h("span"), rest = h("span.rest"), voice = VOICE[who], body = h("p", null, shown, rest);
+      rest.textContent = text;
+      const n = who === "*" ? entry("narration", body) : voice ? entry("voice", h("b.who", null, voice.name), body) : entry(who === "you" ? "you" : "person", h("b.who", null, nameOf(who)), body);
+      n.style.setProperty("--who", voice ? voice.ink : WHO[who]?.ink || "#1d1026");
+      return { n, shown, rest, text, at: 0 };
+    };
+    const typeTick = now => {
+      raf = 0;
+      const L = T?.typing;
+      if (!L) return;
+      L.at = Math.min(L.text.length, L.at + (now - L.last) * TYPE_CPS * (L.quick ? 1.6 : 1) / 1000);
+      L.last = now;
+      const k = Math.floor(L.at);
+      L.shown.textContent = L.text.slice(0, k);
+      L.rest.textContent = L.text.slice(k);
+      if (k >= L.text.length) typed(); else raf = requestAnimationFrame(typeTick);
+    };
+    const typed = () => {
+      const L = T.typing;
+      T.typing = null;
+      cancelAnimationFrame(raf); raf = 0;
+      L.shown.textContent = L.text; L.rest.textContent = "";
+      if (T.i >= T.lines.length) spoken();
+      else setFoot(null);
+    };
+    const nextLine = () => {
+      const [who, text, mood] = T.lines[T.i++];
+      if (mood) T.moods[who] = mood;
+      const L = T.typing = lineNode(who, text);
+      L.quick = who === "*"; L.last = performance.now();
+      T.last = L.n;
+      live.textContent = who === "*" ? text : `${VOICE[who]?.name || nameOf(who)}: ${text}`;
+      call("onLine", who, text, T.moods[who] || "neutral");
+      follow(L.n);
+      setFoot(null);
+      if (calm()) typed(); else { cancelAnimationFrame(raf); raf = requestAnimationFrame(typeTick); }
+    };
+    // The bar under the transcript: one button that always does the next thing.
+    const setFoot = label => {
+      T.foot.hidden = label === false;
+      if (label !== false) T.next.replaceChildren(h("span", null, label || "Continue"), icon("next"));
+    };
+    const spoken = () => {
+      for (const [kind, title, text] of T.news.splice(0)) { entry("news", icon(TOAST_ICON[kind]), h("p", null, h("b", null, title), " ", text)).dataset.kind = kind; live.textContent += ` ${title}.`; }
+      const node = T.node;
+      if (node.ask) return ask();
+      T.mode = "wait";
+      setFoot(node.phone ? "Look at the phone" : node.go && node.go !== "end" ? "Continue" : "Leave the conversation");
+      follow();
+    };
+    const goesTo = i => SK.story.files[T.who]?.nodes[state.node]?.ask?.[i]?.go;
+    const ask = () => {
+      const rows = state.options();
+      T.mode = "ask";
+      T.sel = -1;
+      setFoot(false);
+      if (!rows.length) rows.push({ i: -1, text: "[Leave]", voice: null, seen: false, need: null, locked: null });
+      T.rows = rows.map((r, k) => {
+        const v = r.voice && VOICE[r.voice], act = /^\[.*\]$/.test(r.text);
+        const need = r.locked ? (r.locked.note ? `Needs: ${noteTitle(r.locked.note)}` : `Needs more trust: ${r.locked.trust} of 5`) : null;
+        const hint = r.locked?.note && SK.story.notes[r.locked.note]?.hint;
+        const b = h("button.choice" + (r.locked ? ".locked" : "") + (r.seen ? ".seen" : "") + (v ? ".voiced" : "") + (act ? ".act" : ""), { onclick: () => pick(k), "aria-disabled": r.locked ? "true" : null, vars: v ? { "--who": v.ink } : null },
+          h("span.num", { "aria-hidden": "true" }, r.locked ? icon("lock") : String(k + 1)),
+          h("span.txt", null, v && h("b.who", null, v.name), act ? r.text.slice(1, -1) : r.text,
+            need && h("small", null, need, hint && h("span", null, ` ${hint}`)), !r.locked && r.need && h("small.known", null, icon("book"), `You know this: ${noteTitle(r.need)}`), r.seen && say(" (asked before)")));
+        return { ...r, b };
+      });
+      T.choices = h("div.choices", { role: "group", "aria-label": "What you can say", tabindex: "-1" }, T.rows.map(r => r.b));
+      T.log.append(T.choices);
+      T.choices.focus({ preventScroll: true });
+      follow(T.last);
+      more();
+    };
+    const choose = k => {
+      const n = T.rows.length;
+      T.sel = (k + n) % n;
+      T.rows[T.sel].b.focus({ preventScroll: true });
+      T.rows[T.sel].b.scrollIntoView({ block: "nearest" });
+    };
+    const pick = k => {
+      const r = T?.mode === "ask" && T.rows[k];
+      if (!r) return;
+      if (r.locked) {
+        r.b.classList.remove("no"); void r.b.offsetWidth; r.b.classList.add("no");
+        live.textContent = r.locked.note ? `Locked. Needs ${noteTitle(r.locked.note)}` : `Locked. Needs trust ${r.locked.trust}`;
+        return;
+      }
+      T.choices.remove();
+      if (r.i < 0) { state.leave(); return finish(); }
+      const next = () => state.choose(r.i);
+      if (!/^\[.*\]$/.test(r.text)) { const L = lineNode("you", r.text); L.shown.textContent = r.text; L.rest.textContent = ""; T.last = L.n; T.said = r.text; }
+      play(next());
+    };
+    const play = node => {
+      if (!node) return finish();
+      T.node = node;
+      T.mode = "line";
+      T.i = 0;
+      T.lines = node.say || [];
+      // A node that opens by repeating the choice just taken has already been said.
+      if (T.said && T.lines[0]?.[0] === "you" && T.lines[0][1] === T.said) T.lines = T.lines.slice(1);
+      T.said = null;
+      if (node.cam) call("onCam", node.cam);
+      T.next.focus({ preventScroll: true });
+      if (T.lines.length) nextLine(); else spoken();
+    };
+    const advance = () => {
+      if (!T || modal) return;
+      if (T.typing) return typed();
+      if (T.mode === "line" && T.i < T.lines.length) return nextLine();
+      if (T.mode !== "wait") return;
+      const node = T.node;
+      if (node.phone) return phone(node.phone);
+      play(state.go(node.go || "end"));
+    };
+    const finish = () => {
+      if (!T) return;
+      const t = T;
+      cancelAnimationFrame(raf); raf = 0;
+      T = null;
+      talkBox.hidden = true;
+      talkBox.replaceChildren();
+      guard();
+      for (const row of t.news) toast(...row);
+      call("onTalk", null);
+      t.done();
+    };
+    const talk = (who, node) => new Promise(done => {
+      if (!node) return done();
+      if (T) finish();
+      const p = WHO[who] || { name: who, role: "" }, trader = SK.story.TRADERS.includes(who);
+      T = { who, done, news: [], moods: {}, rows: [], typing: null, mode: "line", last: null, said: null };
+      T.pips = trader ? pips(state.trust(who)) : h("span");
+      T.log = h("div.log");
+      T.more = h("button.more", { hidden: true, "aria-label": "More choices below", onclick: () => follow() }, icon("down"));
+      T.scroll = h("div.scroll", { onscroll: more, onclick: () => { if (T?.mode !== "ask" && !getSelection().toString()) advance(); } }, T.log);
+      T.next = h("button.next", { onclick: advance });
+      T.foot = h("div.foot", null, T.next);
+      talkBox.replaceChildren(h("header", { vars: { "--who": p.ink } }, h("div.id", null, h("h2", null, letters(p.name)), h("p", null, pennant(who), h("span", null, p.role))),
+        h("div.side", null, T.pips, h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book")))), h("div.body", null, T.scroll, T.more), T.foot);
+      talkBox.setAttribute("aria-label", `Talking to ${p.name}`);
+      talkBox.hidden = false;
+      guard();
+      placeBox.hidden = true; call("onTalk", who);
+      play(node);
+    });
+
+    // ---- Modals ----
+    const openModal = (kind, label, content, { closable = true, onclose = null } = {}) => {
+      if (modal) closeModal();
+      const back = document.activeElement;
+      const box = h("div.modal." + kind, { role: "dialog", "aria-modal": "true", "aria-label": label, tabindex: "-1" }, content, closable && h("button.tool.shut", { onclick: () => closeModal(), "aria-label": "Close", title: "Close (Esc)" }, icon("close")));
+      modal = { kind, box, back, closable, onclose };
+      layer.replaceChildren(box);
+      layer.hidden = false;
+      guard();
+      box.focus({ preventScroll: true });
+      return box;
+    };
+    const closeModal = () => {
+      if (!modal) return;
+      const m = modal;
+      modal = null;
+      layer.hidden = true;
+      layer.replaceChildren();
+      guard();
+      m.onclose?.();
+      if (m.back?.isConnected) m.back.focus({ preventScroll: true });
+    };
+    layer.addEventListener("pointerdown", e => { if (e.target === layer && modal?.closable) closeModal(); });
+
+    // ---- The phone ----
+    const finger = cls => s("svg", { class: "finger " + cls, viewBox: "0 0 46 150", "aria-hidden": "true" }, [0, 1, 2, 3].map(i => s("g", { transform: `translate(${i === 0 || i === 3 ? 5 : 0} ${i * 37})` }, s("path", { d: "M46 3H20Q4 3 4 18T20 33H46Z" }), s("path", { d: "M22 4V32M35 4V32" }))));
+    const screen = {};
+    const phone = p => {
+      T.mode = "phone";
+      const face = h("div.screen"), out = name => { closeModal(); play(state.go(p[name] || p.done || p.good || p.paid || "end")); };
+      openModal("phone", "Your phone", [finger("left"), finger("right"), h("div.device", null, h("i.ear"), face, h("i.home"))], { closable: false });
+      screen[p.kind](p, face, out);
+    };
+    const swap = (face, ...kids) => { face.replaceChildren(); add(face, kids); face.scrollTop = 0; modal.box.focus({ preventScroll: true }); };
+    const sats = n => n.toLocaleString("en-GB");
+
+    screen.invoice = (p, face, out) => {
+      const short = p.sats > state.sats;
+      const ticket = () => h("dl.ticket", null, h("div", null, h("dt", null, "Pay to"), h("dd.big", null, p.to)), h("div", null, h("dt", null, "For"), h("dd", null, p.for)),
+        h("div.sum", null, h("dt", null, "Amount"), h("dd", null, h("strong", null, sats(p.sats)), h("span", null, p.sats === 1 ? "sat" : "sats"))), h("div.fee", null, h("dt", null, "Network fee"), h("dd", null, "about 1 sat or less")));
+      const odd = () => !p.ok && h("div.odd", null, h("b", null, "What was odd"), h("p", null, p.odd));
+      const stamped = (cls, word) => h("div.stamped", null, ticket(), h("div.stamp." + cls, null, letters(word)));
+      const refuse = () => {
+        swap(face, stamped("no", "Refused"), h("p.lead", null, p.ok ? "Nothing left your wallet. An invoice is only a request." : "Good. Nothing left your wallet."), odd(), button("Put the phone away", () => out("refused"), ".wide"));
+        live.textContent = `Refused. ${p.ok ? "" : p.odd}`;
+      };
+      const pay = () => {
+        state.pay(p.sats);
+        const hops = [[24, 150], [92, 104], [150, 142], [210, 84], [276, 118]], path = "M" + hops.map(q => q.join(" ")).join("L");
+        const bolt = s("g", { class: "bolt" }, s("path", { d: ICON.bolt, transform: "scale(2) translate(-12 -12)" }));
+        const net = s("svg", { class: "net", viewBox: "0 0 300 200", role: "img", "aria-label": "The payment hops from node to node to reach the other phone" }, s("path", { class: "faint", d: "M24 150L60 60L150 40L210 84M92 104L60 60M150 142L210 170L276 118M150 40L276 118M92 104L150 40" }), s("path", { class: "faint", d: path }), s("path", { class: "run", d: path, pathLength: 1 }),
+          [[60, 60], [150, 40], [210, 170]].map(q => s("circle", { class: "dot", cx: q[0], cy: q[1], r: 6 })), hops.map((q, i) => s("circle", { class: i === 0 || i === 4 ? "dot end" : "dot on", cx: q[0], cy: q[1], r: i === 0 || i === 4 ? 14 : 8 })), bolt);
+        swap(face, h("p.lead", null, `Sending ${sats(p.sats)} sats…`), net, h("p.under", null, h("span", null, "You"), h("span", null, p.to)));
+        const done = () => {
+          if (gone || !face.isConnected) return;
+          swap(face, stamped("yes", "Paid"), h("p.lead", null, `${sats(p.sats)} sats reached ${p.to}. Nobody can call it back, and that includes you.`), odd(), h("p.left", null, `${sats(state.sats)} sats left`), button("Put the phone away", () => out("paid"), ".wide"));
+          live.textContent = `Paid ${sats(p.sats)} sats. ${p.ok ? "" : p.odd}`;
+        };
+        if (calm()) { bolt.setAttribute("transform", "translate(276 118)"); net.classList.add("still"); return void setTimeout(done, 700); }
+        const run = net.querySelector(".run"), len = run.getTotalLength(), t0 = performance.now();
+        const step = now => {
+          if (gone || !face.isConnected) return;
+          const t = Math.min(1, (now - t0) / SEND_MS), q = run.getPointAtLength(len * t);
+          bolt.setAttribute("transform", `translate(${q.x} ${q.y})`);
+          run.setAttribute("stroke-dasharray", `${t} 2`);
+          if (t < 1) requestAnimationFrame(step); else done();
+        };
+        requestAnimationFrame(step);
+      };
+      swap(face, h("h3", null, icon("bolt"), "Lightning invoice"), ticket(), h("p.left", null, short ? `You have ${sats(state.sats)} sats. That is not enough to pay this.` : `You have ${sats(state.sats)} sats. Read every line first. A payment cannot be undone.`),
+        h("div.pair", null, button("Refuse", refuse, ".red", "close"), (() => { const b = button("Pay", pay, ".green", "bolt"); b.disabled = short; return b; })()));
+      live.textContent = `Invoice. Pay to ${p.to}, for ${p.for}, ${sats(p.sats)} sats.`;
+    };
+
+    const WORDS = ["baobab", "lantern", "kiosk", "cassava", "tailor", "papaya", "sandal", "teapot", "charcoal", "thimble", "doorstep", "drumbeat"];
+    const KEEP = [
+      { ic: "paper", t: "On paper, in two safe places", good: true, r: "Fire, flood or a thief can take one. The other still opens your savings. No screen has ever seen the words." },
+      { ic: "photo", t: "A photo on this phone", r: "The photo is copied to an account online, and to anyone who ever repairs or steals the phone. Whoever can see it can take everything." },
+      { ic: "mail", t: "An email to yourself", r: "Now the words sit on somebody else’s computer for years. One guessed password and the coins are gone, quietly, at night." },
+      { ic: "person", t: "The helpful stranger who offered to look after them", r: "The stranger says thank you. The balance says zero. Nobody honest ever asks for these words." }
+    ];
+    screen.words = (p, face, out) => {
+      const choose = k => {
+        swap(face, h("div.stamp." + (k.good ? "yes" : "no"), null, letters(k.good ? "Safe" : "Exposed")), h("p.chosen" + (k.good ? ".good" : ""), null, icon(k.ic), k.t), h("p.lead", null, k.r), !k.good && h("p.left", null, "If this ever happens for real, make a new wallet and move the coins at once. These words were only an example."), button("Put the phone away", () => out(k.good ? "good" : "poor"), ".wide"));
+        live.textContent = k.r;
+      };
+      swap(face, h("h3", null, icon("key"), "Your twelve words"), h("div.words", null, h("p.example", null, "Example only. Real words are never shown to anyone."), h("ol", null, WORDS.map((w, i) => h("li", null, h("i", null, String(i + 1)), w)))),
+        h("p.left", null, "Whoever has the words has the coins. Where do you keep them?"), h("div.keep", null, KEEP.map(k => h("button", { onclick: () => choose(k) }, icon(k.ic), h("span", null, k.t)))));
+    };
+
+    screen.locks = (p, face, out) => {
+      const names = ["Red key", "Blue key", "Gold key"], cols = ["#e8402a", "#3f8fe0", "#ffb52e"], turned = [false, false, false];
+      let lost = -1, step = 0;
+      const text = h("p.lead", { "aria-live": "polite" }), foot = h("div");
+      const lock = i => s("g", { class: "padlock", transform: `translate(${62 + i * 68} 118)` }, s("path", { class: "shackle", d: "M-13 2V-12A13 13 0 0 1 13 -12V2" }), s("rect", { x: -20, y: 0, width: 40, height: 34, rx: 4, fill: cols[i] }), s("path", { class: "hole", d: "M0 11v11" }));
+      const locks = [0, 1, 2].map(lock), box = s("svg", { class: "chest", viewBox: "0 0 260 206", role: "img", "aria-label": "A savings box with three padlocks" },
+        s("g", { class: "inside" }, s("path", { class: "rays", d: "M130 92L60 20M130 92L95 8M130 92L130 2M130 92L165 8M130 92L200 20" }), [70, 100, 130, 160, 190].map((x, i) => s("circle", { cx: x, cy: 88 - i % 2 * 9, r: 17 }))),
+        s("rect", { class: "wood", x: 14, y: 92, width: 232, height: 106 }), s("path", { class: "grain", d: "M14 128H246M14 164H246M34 92V198M226 92V198" }), s("g", { class: "lid" }, s("path", { class: "wood", d: "M8 94V72Q8 44 40 44H220Q252 44 252 72V94Z" }), s("path", { class: "grain", d: "M34 46V94M226 46V94M60 68H200" })), locks);
+      const keys = names.map((n, i) => h("button.keybtn", { onclick: () => tap(i), vars: { "--key": cols[i] } }, icon("key"), h("b", null, n), h("span")));
+      const draw = () => {
+        const open = turned.filter(Boolean).length >= 2;
+        box.classList.toggle("open", open);
+        locks.forEach((l, i) => { l.classList.toggle("turned", turned[i]); l.classList.toggle("lost", i === lost); });
+        keys.forEach((k, i) => { k.disabled = i === lost; k.setAttribute("aria-pressed", turned[i]); k.lastChild.textContent = i === lost ? "Lost" : step === 1 ? "Lose this one" : turned[i] ? "Turned" : "Turn it"; });
+        const n = turned.filter(Boolean).length;
+        text.textContent = step === 1 ? "Now something goes wrong. Choose a key to lose." : step === 0
+          ? n === 0 ? "Any two of the three keys open this box. Try one." : n === 1 ? "One key turned, and the box stays shut. A thief with one key gets nothing. Try another." : "Two keys, and it opens. No keyholder can empty it alone."
+          : n === 0 ? `The ${names[lost].toLowerCase()} is at the bottom of a river. Try the two that are left.` : n === 1 ? "One turned. One more." : "Still open. Losing one key lost you nothing. Move the savings to three fresh keys soon, so you have a spare again.";
+        foot.replaceChildren(...(open && step === 0 ? [button("Now lose a key", () => { step = 1; turned.fill(false); draw(); }, ".wide")] : open ? [button("Put the phone away", () => out("done"), ".wide")] : []));
+      };
+      const tap = i => {
+        if (step === 1) { lost = i; step = 2; } else turned[i] = !turned[i];
+        draw();
+      };
+      swap(face, h("h3", null, icon("lock"), "Two of three"), box, text, h("div.keys", null, keys), foot);
+      draw();
+    };
+
+    screen.sign = (p, face, out) => {
+      const MESSAGE = p.text || "I am PoWBoT, and I am standing on this stage.", SIG = "3f9a 71c4 e02b 88d6 5ac1 0e7f b293 46fd", bar = h("i");
+      let t0 = 0, held = 0;
+      const card = (title, sig, ok) => h("div.sig" + (ok ? ".good" : ".poor"), null, h("b", null, title), h("p.msg", null, `“${MESSAGE}”`), h("p.code", null, sig), h("p.verdict", null, icon(ok ? "tick" : "close"), ok ? "Matches the published key" : "Does not match the published key"));
+      const head = other => s("svg", { class: "face" + (other ? " other" : ""), viewBox: "-20 -18 40 31", "aria-hidden": "true" }, botHead());
+      const signed = () => {
+        swap(face, h("h3", null, icon("key"), "Check the signature"), head(false), card("PoWBoT signed", SIG, true), h("p.left", null, "The matching public key was printed, with a date, before anyone here had heard of Golden Block."), button("Ask the Other One to sign", other, ".wide"));
+        live.textContent = "Signed. It matches the published key.";
+      };
+      const other = () => {
+        swap(face, h("h3", null, icon("key"), "Check the signature"), head(true), card("The Other One signed", "tru5 tthe bloc ktru stth ebl0 ck!! ----", false), h("p.lead", null, "Same shell, same coin, same smile. A face can be painted on. The key cannot."), button("Hold up the phone", () => out("done"), ".wide"));
+        live.textContent = "The Other One’s signature does not match the published key.";
+      };
+      const stop = () => { t0 = 0; cancelAnimationFrame(held); bar.style.transform = "scaleX(0)"; };
+      const tick = now => {
+        if (gone || !t0 || !face.isConnected) return;
+        const t = Math.min(1, (now - t0) / HOLD_MS);
+        bar.style.transform = `scaleX(${t})`;
+        if (t < 1) held = requestAnimationFrame(tick); else signed();
+      };
+      const start = () => { if (t0) return; t0 = performance.now(); held = requestAnimationFrame(tick); };
+      const hold = h("button.btn.wide.hold", { onpointerdown: e => { if (e.button === 0) start(); }, onpointerup: stop, onpointerleave: stop, onpointercancel: stop, onblur: stop, oncontextmenu: e => e.preventDefault(),
+        onkeydown: e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); start(); } }, onkeyup: e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); stop(); } },
+        // A click with no press behind it comes from a screen reader or a switch, which cannot hold.
+        onclick: e => { if (e.detail === 0 && !t0) signed(); } }, bar, icon("key"), h("span", null, "Hold to sign"));
+      swap(face, h("h3", null, icon("key"), "Sign with your key"), head(false), h("div.sig", null, h("b", null, "Message"), h("p.msg", null, `“${MESSAGE}”`)), h("p.lead", null, "Your private key was made the first time you were switched on. It has never left you, and it is not leaving now."), h("p.left", null, "Hold the button until the bar is full."), hold);
+    };
+
+    // ---- Notebook ----
+    let page = "notes";
+    const parts = v => (Array.isArray(v) ? v : [v]).filter(x => typeof x === "string" && x).map(x => h("p", null, x));
+    const PAGES = {
+      notes: { name: "Notes", make() {
+        const rows = state.notes(), total = Object.keys(SK.story.notes).length;
+        return [h("p.count", null, rows.length ? `${rows.length} of ${total} things you can now say and mean.` : "Nothing yet. Every trader knows something you don’t. Ask, and it is written here."),
+          h("div.cards", null, rows.map(n => h("article.note", null, h("h4", null, n.title), parts(n.text ?? n.card ?? n.body), parts(n.more), n.from && h("p.from", null, `From ${nameOf(n.from)}`))))];
+      } },
+      blocks: { name: "Bad blocks", make() {
+        const rows = state.blocks(), order = { fixed: 0, open: 1, cleared: 2 }, tag = { open: "Not verified", fixed: "Corrected. Go and own it", cleared: "Cleared" };
+        return [h("p.count", null, rows.length ? "Things you said that did not verify." : "None. You have not said anything untrue yet. Hype is working on it."),
+          h("div.cards", null, rows.sort((a, b) => order[a.state] - order[b.state]).map(b => { const lead = b.state === "cleared" ? b.why || b.lead : b.state === "fixed" ? b.fixed || b.why || b.lead : b.lead; return h("article.block." + b.state, null, h("span.tag", null, icon({ open: "close", fixed: "key", cleared: "tick" }[b.state]), tag[b.state]), h("h4", null, `“${blockClaim(b.id)}”`), b.to && h("p.from", null, `You told ${nameOf(b.to)}`), parts(lead)); }))];
+      } },
+      traders: { name: "Traders", make() {
+        return [h("p.count", null, `${state.count} of 7 stalls take sats.`), h("div.cards", null, SK.story.TRADERS.map(id => {
+          const w = WHO[id], met = state.has("met." + id) || state.has("onboard." + id), lit = state.has("onboard." + id);
+          return h("article.trader" + (lit ? ".lit" : ""), { vars: { "--who": w.ink } }, lantern(lit), h("div", null, h("h4", null, w.name, pennant(id)), h("p.sells", null, `${w.sells}, ${w.where}`), pips(state.trust(id)), h("p", null, lit || met ? w.carries : "You have not spoken yet."), lit && button("Watch the clips", () => videos(id), ".small", "film")));
+        }))];
+      } }
+    };
+    const notebook = (which = page) => {
+      if (cover) return;
+      page = PAGES[which] ? which : "notes";
+      const sheet = h("div.sheet", { tabindex: "0", role: "tabpanel" });
+      const tabs = Object.keys(PAGES).map(id => h("button.tab", { role: "tab", onclick: () => show(id) }, PAGES[id].name, id === "blocks" && (() => { const n = state.blocks().filter(b => b.state !== "cleared").length; return n > 0 && h("i", null, String(n)); })()));
+      const show = id => { page = id; tabs.forEach((t, i) => t.setAttribute("aria-selected", Object.keys(PAGES)[i] === id)); sheet.replaceChildren(); add(sheet, PAGES[id].make()); sheet.scrollTop = 0; };
+      openModal("notebook", "Notebook", [h("header", null, h("h2", null, letters("Notebook")), h("p.purse", null, icon("coin"), h("b", null, sats(state.sats)), " sats")), h("div.tabs", { role: "tablist" }, tabs), sheet]);
+      show(page);
+    };
+
+    // ---- Stall screens ----
+    const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const niceDate = d => DATE.format(new Date(d + "T00:00:00Z"));
+    const length = n => n ? `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, "0")}` : "";
+    const videos = which => {
+      const V = SK.videos, all = which === "all", C = V.COUNTRIES;
+      if (!all && !C.some(c => c.id === which)) which = C.find(c => c.country === which)?.id;
+      if (!which) return;
+      let country = which, project = null, current = null, film = null;
+      const mine = C.find(c => c.id === which), stage = h("div.stage"), about = h("div.about"), filters = h("div.filters"), rows = h("div.rows", { tabindex: "-1" });
+      const drop = () => { if (!film) return; film.pause(); film.removeAttribute("src"); film.load(); film = null; call("onVideo", false); };
+      // The three latest of a country are open to anyone; the rest open with its lantern.
+      const open = () => {
+        const out = { clips: [], shut: [] };
+        for (const c of C) {
+          if (country !== "all" && c.id !== country) continue;
+          const list = V.list(c.id), lit = state.has("onboard." + c.id);
+          out.clips.push(...(lit ? list : list.slice(0, LATEST)));
+          if (!lit && list.length > LATEST) out.shut.push([c, list.length - LATEST]);
+        }
+        out.clips.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+        return out;
+      };
+      const poster = clip => {
+        drop();
+        stage.replaceChildren(h("button.poster", { onclick: () => start(clip), "aria-label": `Play ${clip.merchant}` }, h("span.pbtn", null, icon("play")), h("b", null, clip.merchant), h("span", null, `${clip.project}, ${clip.country}`)));
+      };
+      const failed = clip => {
+        drop();
+        stage.replaceChildren(h("div.fail", { role: "alert" }, h("b", null, "This clip did not load"), h("p", null, "It lives on a public Nostr media server, and that server did not answer. Try again, or watch it where it was first posted."), h("div.pair", null, button("Try again", () => start(clip)), h("a.btn", { href: clip.post, target: "_blank", rel: "noopener noreferrer" }, icon("out"), h("span", null, "Open the post")))));
+      };
+      const start = clip => {
+        drop();
+        const v = film = h("video", { controls: true, playsinline: true, preload: "none", width: clip.w, height: clip.h, "aria-label": `${clip.merchant}, ${clip.project}` });
+        const wait = h("p.wait", null, "Fetching the clip…");
+        v.addEventListener("error", () => { if (film === v) failed(clip); });
+        v.addEventListener("playing", () => { wait.remove(); call("onVideo", true); });
+        for (const e of ["pause", "ended"]) v.addEventListener(e, () => { if (film === v) call("onVideo", false); });
+        v.src = clip.video;
+        stage.replaceChildren(v, wait);
+        v.play().catch(e => { if (film === v && e.name !== "AbortError" && e.name !== "NotSupportedError") wait.remove(); });
+      };
+      const select = (clip, playing) => {
+        current = clip;
+        about.replaceChildren(h("h3", null, clip.merchant), h("p", null, `${clip.project}, ${clip.country}. ${niceDate(clip.date)}${clip.duration ? `, ${length(clip.duration)}` : ""}.`), h("a", { href: clip.post, target: "_blank", rel: "noopener noreferrer" }, icon("out"), "See the original post"));
+        for (const r of rows.querySelectorAll(".clip")) r.setAttribute("aria-current", r.dataset.post === clip.post);
+        if (playing) { start(clip); stage.scrollIntoView({ block: "nearest" }); } else poster(clip);
+      };
+      const drawList = () => {
+        const { clips, shut } = open(), names = [...new Set(clips.map(c => c.project))].sort();
+        if (!names.includes(project)) project = null;
+        const chip = (label, on, act) => h("button.chip", { "aria-pressed": on, onclick: act }, label);
+        filters.replaceChildren();
+        if (all) filters.append(h("div", { role: "group", "aria-label": "Country" }, chip("Every country", country === "all", () => { country = "all"; project = null; drawList(); }), C.map(c => chip(c.country, country === c.id, () => { country = c.id; project = null; drawList(); }))));
+        if (country !== "all" && names.length > 1) filters.append(h("div.sub", { role: "group", "aria-label": "Project" }, chip("Every project", !project, () => { project = null; drawList(); }), names.map(n => chip(n, project === n, () => { project = n; drawList(); }))));
+        const seen = clips.filter(c => !project || c.project === project);
+        rows.replaceChildren(...seen.map(c => h("div.clip", { "data-post": c.post, "aria-current": c.post === current?.post },
+          h("button", { onclick: () => select(c, true) }, h("span.pic", null, icon("play")), h("span.what", null, h("b", null, c.merchant), h("span", null, all ? `${c.project}, ${c.country}` : c.project), h("span.when", null, h("span", null, niceDate(c.date)), c.duration > 0 && h("span", null, length(c.duration))))),
+          h("a", { href: c.post, target: "_blank", rel: "noopener noreferrer", "aria-label": `Original post for ${c.merchant}`, title: "Original post" }, icon("out")))),
+          ...shut.map(([c, n]) => h("div.shut-row", null, icon("lock"), h("span", null, `${n} more when ${c.trader} hangs the lantern`))));
+        if (!current && clips[0]) select(clips[0], false);
+      };
+      const head = all ? "Night cinema" : `${mine.country}`;
+      openModal("videos", all ? "Night cinema" : `Clips from ${mine.country}`, [h("header", null, h("h2", null, !all && pennant(which), letters(head)), h("p", null, "Real people paying real merchants in bitcoin, filmed for PoWBoT.")), h("div.halves", null, h("div.watch", null, stage, about), h("div.pick", null, filters, rows))], { onclose: drop });
+      drawList();
+      const box = modal.box;
+      V.refresh().then(fresh => { if (fresh && box.isConnected) drawList(); });
+    };
+
+    // ---- Settings ----
+    const controls = () => h("dl.controls", null, coarse.matches
+      ? [["Left thumb", "Walk"], ["Drag the view", "Look around"], ["Tap a name", "Talk"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v)))
+      : [["W A S D", "Walk"], ["Drag", "Look around"], ["E", "Talk"], ["N", "Notebook"], ["1 to 9", "Choose"], ["Esc", "Back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
+    const settings = () => {
+      const size = h("div.seg", { role: "group", "aria-label": "Text size" }, ["Small", "Medium", "Large"].map((t, i) => h("button", { "aria-pressed": prefs.text === i, onclick: () => { prefs.text = i; applyPrefs(); savePrefs(); [...size.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i)); } }, t)));
+      const move = h("button.switch", { role: "switch", "aria-checked": calm(), "aria-label": "Reduced motion", onclick: () => { prefs.calm = !calm(); move.setAttribute("aria-checked", prefs.calm); applyPrefs(); savePrefs(); call("onMotion", prefs.calm); } }, h("i"));
+      const volume = (id, label) => { const v = h("input", { type: "range", min: 0, max: 100, step: 5, value: prefs[id] * 100, "aria-label": label, oninput: () => { prefs[id] = v.value / 100; v.style.setProperty("--at", v.value + "%"); savePrefs(); call("setVolume", id, prefs[id]); } }); v.style.setProperty("--at", prefs[id] * 100 + "%"); return v; };
+      const reset = h("div.reset"), idle = () => reset.replaceChildren(button("Erase the saved story", sure, ".red"));
+      const sure = () => { reset.replaceChildren(h("p", null, "Every note, lantern and bit of trust goes, for good. Erase it?"), h("div.pair", null, button("Keep it", idle), button("Erase", () => { closeModal(); call("onReset"); }, ".red"))); reset.querySelector("button").focus(); };
+      idle();
+      const row = (t, c) => h("div.row", null, h("span", null, t), c);
+      openModal("settings", "Settings", [h("header", null, h("h2", null, letters("Settings"))), h("div.sheet", null, row("Text size", size), row("Reduced motion", move), row("Sound", volume("sound", "Sound volume")), row("Music", volume("music", "Music volume")), h("h3", null, "Controls"), controls(), h("h3", null, "Your story"), h("p", null, "It saves itself in this browser as you go."), reset, h("a.homelink", { href: HOME }, icon("back"), "Return to Ooga Booga Land"))]);
+    };
+
+    // ---- Title cover ----
+    const credits = () => openModal("credits", "About SOKO", [h("header", null, h("h2", null, letters("About"))), h("div.sheet", null,
+      h("p", null, "SOKO is a story by the PoWBoT project, made as a neighbour to Ooga Booga Land. This is an unofficial preview. The traders, the market and the Professor are made up."),
+      h("h3", null, "The clips"), h("p", null, "The videos are real. Circular economy projects in seven African countries film themselves paying local merchants in bitcoin and post the clips publicly on Nostr. The list comes from powbot.africa; the files play from the public servers they were posted to."),
+      h("h3", null, "Your privacy"), h("p", null, "Your story and settings stay in this browser. There is no sign-in and no tracking. Opening a stall screen asks powbot.africa for the latest list, and playing a clip asks the server that holds it."),
+      h("h3", null, "About the money"), h("p", null, "The sats in the game are pretend. Nothing here is financial advice."), h("p", null, h("a", { href: "https://powbot.africa/", target: "_blank", rel: "noopener noreferrer" }, icon("out"), "Visit powbot.africa")))]);
+    const title = ({ onStart, onContinue, hasSave }) => {
+      const go = fn => { cover = null; coverBox.hidden = true; coverBox.replaceChildren(); guard(); for (const k of ["sound", "music"]) call("setVolume", k, prefs[k]); fn?.(); };
+      const acts = h("div.acts"), again = () => {
+        acts.replaceChildren(h("p.warn", null, "Starting again replaces your saved story."), button("Keep my story", main), button("Start again", () => go(onStart), ".red"));
+        acts.querySelector("button").focus();
+      };
+      const main = () => {
+        acts.replaceChildren(...(hasSave ? [button("Continue the story", () => go(onContinue), ".start"), button("Start again", again)] : [button("Enter the market", () => go(onStart), ".start")]));
+        acts.querySelector("button").focus({ preventScroll: true });
+      };
+      cover = { go: () => acts.querySelector("button").click() };
+      coverBox.replaceChildren(h("div.frame", null, h("div.mast", null, h("div.burst"), h("h1", null, logo()), h("p.strap", null, "A proof of work story")), h("p.tagbox", null, "Unofficial preview"),
+        h("div.lower", null, h("p.premise", null, "Someone with your face robbed this market. They remember. You don’t."), acts, controls()),
+        h("nav.links", null, h("a", { href: HOME }, icon("back"), "Return to Ooga Booga Land"), h("button", { onclick: credits }, "About and credits"), h("button", { onclick: settings }, "Settings"))));
+      coverBox.hidden = false;
+      guard();
+      main();
+    };
+
+    // ---- Input ----
+    const step = d => {
+      if (T?.mode === "ask" && !modal) return choose(T.sel < 0 ? (d > 0 ? 0 : -1) : T.sel + d);
+      const box = modal ? modal.box : cover ? coverBox : null;
+      if (!box) return;
+      const all = [...box.querySelectorAll("button:not(:disabled), a[href], input, video")].filter(n => n.offsetParent), i = all.indexOf(document.activeElement);
+      all[(i < 0 ? (d > 0 ? 0 : -1) : i + d + all.length) % all.length]?.focus();
+    };
+    const leaveTalk = () => {
+      if (T?.mode !== "ask") return;
+      const k = T.rows.findIndex(r => !r.locked && (r.i < 0 || r.text.startsWith("[") && goesTo(r.i) === "end"));
+      if (k >= 0) pick(k);
+    };
+    // The same few verbs for the keyboard and a game pad: "act", "back", "up", "down", "notebook".
+    const press = verb => {
+      if (verb === "up" || verb === "down") return step(verb === "up" ? -1 : 1);
+      if (verb === "notebook") return modal?.kind === "notebook" ? closeModal() : (!modal || modal.closable) && notebook();
+      if (verb === "back") return modal ? modal.closable && closeModal() : T ? leaveTalk() : cover ? undefined : settings();
+      if (verb !== "act") return;
+      if (modal || cover) { const a = document.activeElement; if (a && a !== modal?.box && root.contains(a)) a.click(); else step(1); }
+      else if (T) T.mode === "ask" ? T.sel >= 0 && pick(T.sel) : advance();
+      else promptAct?.();
+    };
+    const onKey = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key, a = document.activeElement, field = a && (a.tagName === "INPUT" || a.tagName === "VIDEO");
+      const take = verb => { e.preventDefault(); if (!e.repeat || verb === "up" || verb === "down") press(verb); };
+      if (k === "Escape") return take("back");
+      if (k === "n" || k === "N") return take("notebook");
+      if (T && !modal) {
+        if (k === "ArrowDown" || k === "ArrowUp") return take(k === "ArrowUp" ? "up" : "down");
+        if (/^[1-9]$/.test(k) && T.mode === "ask") { e.preventDefault(); if (!e.repeat) pick(+k - 1); return; }
+        if (k === " " || k === "Enter") {
+          if (a?.classList.contains("tool")) return;
+          const at = T.rows.findIndex(r => r.b === a);
+          if (T.mode === "ask" && at >= 0) T.sel = at;
+          return take("act");
+        }
+        if (k === "PageDown" || k === "PageUp") { e.preventDefault(); T.scroll.scrollBy(0, (k === "PageUp" ? -.8 : .8) * T.scroll.clientHeight); }
+        return;
+      }
+      if (modal || cover) {
+        if (k === "Tab" && modal) {
+          const all = [...modal.box.querySelectorAll("button:not(:disabled), a[href], input, video, [tabindex='0']")].filter(n => n.offsetParent), edge = e.shiftKey ? all[0] : all.at(-1);
+          if (all.length && (a === edge || (a === modal.box && e.shiftKey))) { e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0]).focus(); }
+          return;
+        }
+        if (field || a?.classList.contains("sheet")) return;
+        if (k === "ArrowDown" || k === "ArrowUp" || k === "ArrowLeft" || k === "ArrowRight") take(k === "ArrowUp" || k === "ArrowLeft" ? "up" : "down");
+        return;
+      }
+      if (k === "e" || k === "E") take("act");
+    };
+    addEventListener("keydown", onKey);
+
+    let thumb = null, cx = 0, cy = 0;
+    const moveStick = e => {
+      if (e.pointerId !== thumb) return;
+      let x = (e.clientX - cx) / STICK_R, y = (e.clientY - cy) / STICK_R;
+      const l = Math.hypot(x, y);
+      if (l > 1) { x /= l; y /= l; }
+      stick.x = l < .12 ? 0 : x; stick.y = l < .12 ? 0 : y;
+      knob.style.transform = `translate(${x * STICK_R}px, ${y * STICK_R}px)`;
+    };
+    const dropStick = e => {
+      if (e.pointerId !== thumb) return;
+      thumb = null;
+      stick.x = stick.y = 0;
+      knob.style.transform = "";
+    };
+    pad.addEventListener("pointerdown", e => {
+      if (thumb !== null) return;
+      e.preventDefault();
+      const r = pad.getBoundingClientRect();
+      thumb = e.pointerId; cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      pad.setPointerCapture(thumb);
+      moveStick(e);
+    });
+    pad.addEventListener("pointermove", moveStick);
+    for (const e of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(e, dropStick);
+
+    listen();
+    guard();
+
+    return {
+      talk, notebook: which => modal?.kind === "notebook" && !which ? closeModal() : notebook(which), videos, title, prompt, toast, lanterns, place, settings, stick, press,
+      close: closeModal,
+      // A new game or a loaded one: the same page over another story state.
+      setState(next) { if (T) finish(); state = next; listen(); },
+      get busy() { return !!(T || modal || cover); },
+      get calm() { return calm(); },
+      get prefs() { return { ...prefs, calm: calm() }; },
+      // How much of the window a conversation covers, in pixels, for the camera to frame around.
+      get inset() {
+        const r = T && talkBox.getBoundingClientRect(), side = r && r.top < innerHeight * .2;
+        return { right: side ? innerWidth - r.left : 0, bottom: r && !side ? innerHeight - r.top : 0 };
+      },
+      dispose() {
+        gone = true;
+        off?.();
+        if (T) { const t = T; T = null; t.done(); }
+        closeModal();
+        cancelAnimationFrame(raf);
+        clearTimeout(placeTimer);
+        removeEventListener("keydown", onKey);
+        slow.removeEventListener("change", applyPrefs);
+        root.replaceChildren();
+      }
+    };
+  };
+
+  SK.ui = { create, letters };
+})();

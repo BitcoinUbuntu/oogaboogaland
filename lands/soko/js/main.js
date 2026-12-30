@@ -1,0 +1,350 @@
+// SOKO itself: the frame loop, PoWBoT's wheels and the camera, who can be talked to from where, the day that moves on
+// with every lantern, and the save. `?debug=1` puts the handles on window.__soko for the checks in tools/.
+(() => {
+  "use strict";
+  const SK = window.SK;
+  const { clamp, lerp, damp, smooth, turn, vec, node, add } = SK.math;
+  const SAVE_KEY = "soko.save.1", HOME = "https://oogabooga.land/";
+  const TOP = 5.4, REACH = 3.0, FOV = 0.82, EYE_LOW = 0.35;
+  // Where the sun stands with 0 to 7 lanterns lit.
+  const DAYS = [0.03, 0.16, 0.30, 0.46, 0.62, 0.76, 0.88, 1];
+  const NAMES = { ziada: "Ziada", chiso: "Chisomo", kito: "Mzee Kito", njeri: "Njeri", vusi: "Vusi", adjoa: "Adjoa", sunday: "Sunday", graca: "Graça", mulenga: "Mulenga", speciose: "Spéciose", professor: "the man in the white suit" };
+  const LANDS = { njeri: "Kenya", vusi: "South Africa", adjoa: "Ghana", sunday: "Nigeria", graca: "Mozambique", mulenga: "Zambia", speciose: "Burundi" };
+  const query = new URLSearchParams(location.search), DEBUG = query.get("debug") === "1";
+
+  const canvas = document.getElementById("view"), ui0 = document.getElementById("ui");
+  const ink = SK.ink.create(canvas);
+  if (!ink) {
+    const p = document.createElement("p");
+    p.className = "noscript"; p.textContent = "SOKO needs WebGL2, which this browser has turned off or does not have.";
+    document.body.append(p);
+    return;
+  }
+  const env = SK.ink.createEnv(), root = node();
+  const world = SK.world.create(), people = SK.people.create({ world, crowd: matchMedia("(pointer: coarse)").matches ? 60 : undefined }), audio = SK.audio.create();
+  add(root, world.root, people.root);
+  const cover = SK.cover.create(world.root, world.groundAt);
+  const { bot, cast } = people;
+
+  const read = () => { try { const t = localStorage.getItem(SAVE_KEY); return t && SK.story.readSave(t); } catch { return null; } };
+  const write = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state.save())); } catch { /* Private windows play without a save. */ } };
+  let state = SK.story.create(), playing = false, over = null;
+
+  const me = { x: world.spawn.x, z: world.spawn.z, y: 0, yaw: world.spawn.yaw, speed: 0 };
+  const cam = { position: vec(), target: vec(), fov: FOV, near: 0.12, far: 420, fade: 0 };
+  const orbit = { yaw: world.spawn.yaw + Math.PI, pitch: 0.24, dist: 5.4 };
+  const eye = vec(), look = vec(), wantEye = vec(), wantLook = vec(), spot = vec(), held = new Set();
+  let talkTo = null, mood = 0, near = null, day = DAYS[0], fade = 1, place = "", video = false, moving = 0, last = 0, elapsed = 0, cut = true;
+
+  // ---- The gathering: for the finale the whole cast stands at the stage, and the picture cuts to whoever is speaking ----
+  // Two rows on an arc, facing the boards, so every face has the lit market behind it.
+  const FRONT = ["graca", "njeri", "adjoa", "speciose", "sunday", "vusi"], BACK = ["mulenga", "ziada", "chiso", "kito"], STAGE = { x: 0, z: -36 };
+  const homes = new Map();
+  let subject = null;
+  const gather = on => {
+    if (on === homes.size > 0) return;
+    people.setBusy(on ? 0.4 : 1);
+    if (!on) {
+      for (const [id, h] of homes) { const n = cast[id].node; n.position.x = h.x; n.position.y = h.y; n.position.z = h.z; n.rotation.y = h.yaw; }
+      homes.clear();
+      return;
+    }
+    const stand = (row, r, spread) => row.forEach((id, i) => {
+      const n = cast[id].node, a = (i / (row.length - 1) - 0.5) * spread;
+      homes.set(id, { x: n.position.x, y: n.position.y, z: n.position.z, yaw: n.rotation.y });
+      n.position.x = STAGE.x + Math.sin(a) * r; n.position.z = STAGE.z + Math.cos(a) * r; n.position.y = world.groundAt(n.position.x, n.position.z);
+      n.rotation.y = a + Math.PI;
+    });
+    stand(FRONT, 7.6, 1.5); stand(BACK, 9.4, 1.1);
+    me.x = STAGE.x + 1.1; me.z = STAGE.z + 5.6; me.yaw = Math.PI;
+  };
+
+  // ---- The story moves the world ----
+  const settle = instant => {
+    const n = state.count;
+    for (const id of SK.story.TRADERS) { const lit = state.has("onboard." + id); world.setLantern(id, lit, instant); audio.layer(id, lit); }
+    if (instant) day = DAYS[n];
+    const finale = n === SK.story.TRADERS.length && !state.has("story.done");
+    cast.professor.node.visible = finale;
+    if (cast.other) cast.other.node.visible = finale;
+    ui.lanterns(n);
+  };
+  const onStory = (type, id, n) => {
+    if (type === "onboard") { settle(false); audio.cue("lantern"); }
+    else if (type === "note") audio.cue("note");
+    else if (type === "trust") audio.cue(n > 0 ? "trustUp" : "trustDown");
+    else if (type === "bad") audio.cue("bad");
+    else if (type === "cleared") audio.cue("cleared");
+    else if (type === "sats" && n < 0) audio.cue("zap");
+    if (type !== "flag") write();
+  };
+  let speaking = 0, letters = 0;
+  const hooks = {
+    onLine(who, text, how) {
+      for (const id in cast) cast[id].setTalking(id === who);
+      if (cast[who] && how) cast[who].setMood(how);
+      if (cast[who]?.gesture && text.length > 60) cast[who].gesture("talk");
+      if (who === "you") bot.nod?.();
+      if (cast[who]?.node.visible && (homes.size || who === talkTo) && subject !== who) { subject = who; cut = homes.size > 0; }
+      speaking = who; letters = Math.min(26, Math.ceil(text.length / 5)); mood = 0;
+    },
+    onTalk(who) {
+      if (talkTo && !who) for (const id in cast) { cast[id].setTalking(false); cast[id].lookAt(null); cast[id].setMood("neutral"); }
+      gather(who === "professor" && cast.professor.node.visible);
+      talkTo = subject = who; letters = 0;
+      audio.setTalking(!!who);
+      if (!who) { orbit.yaw = turn(me.yaw + Math.PI); orbit.pitch = 0.22; settle(false); write(); }
+    },
+    onCam: kind => { shot = kind; },
+    onVideo: on => { video = on; audio.setVolume("music", on ? 0 : ui.prefs.music); },
+    setVolume: (kind, v) => audio.setVolume(kind, v),
+    onReset() { try { localStorage.removeItem(SAVE_KEY); } catch { /* Nothing was kept. */ } location.reload(); },
+    onMotion: calm => { env.wind = calm ? 0.25 : 1; }
+  };
+  let shot = "close";
+  const ui = SK.ui.create({ root: ui0, state, hooks });
+  const listen = () => state.on(onStory);
+  listen();
+
+  // ---- Who is near ----
+  const frontOf = id => { const s = world.stalls[id]; return s ? s.front : null; };
+  const placeOf = id => cast[id].node.position;
+  const approach = (id, instant) => {
+    const f = frontOf(id), p = placeOf(id);
+    if (f && instant) { me.x = f.x; me.z = f.z; }
+    me.yaw = Math.atan2(p.x - me.x, p.z - me.z); me.speed = 0;
+  };
+  const talk = async id => {
+    const first = state.begin(id);
+    if (!first) return;
+    ui.prompt(null);
+    shot = "close"; cut = false;
+    approach(id);
+    await ui.talk(id, first);
+    near = null;
+  };
+    const actions = [];
+  for (const id in NAMES) if (cast[id]) actions.push({ kind: "talk", id, text: "Talk to " + NAMES[id] });
+  for (const id in LANDS) actions.push({ kind: "video", id, text: `Watch the ${LANDS[id]} screen` });
+  actions.push({ kind: "video", id: "all", text: "Watch the night cinema" });
+  actions.push({ kind: "gate", id: "gate", text: "Leave for Ooga Booga Land" });
+  const act = a => {
+    if (a.kind === "talk") talk(a.id);
+    else if (a.kind === "video") { audio.cue("page"); ui.videos(a.id); }
+    else { write(); const link = document.createElement("a"); link.href = HOME; link.click(); }
+  };
+  const find = () => {
+    let best = null, bestD = 1e9;
+    for (const a of actions) {
+      let x, z, r = REACH, bias = 0;
+      if (a.kind === "talk") {
+        if (a.id === "professor" && !cast.professor.node.visible) { x = 0; z = -31; a.text = "Look at the poster"; }
+        else { const f = frontOf(a.id), p = placeOf(a.id); a.text = "Talk to " + NAMES[a.id]; x = f ? f.x : p.x; z = f ? f.z : p.z; r = f ? 2.4 : 2.6; }
+      } else if (a.kind === "gate") { x = 0; z = 43; r = 1.9; }
+      else if (a.id === "all") { x = 12; z = -32; r = 3.4; bias = 0.5; }
+      else { const s = world.stalls[a.id].screen; x = s.x; z = s.z; r = 2.6; bias = 0.9; }
+      const d = Math.hypot(me.x - x, me.z - z);
+      if (d < r && d + bias < bestD) { best = a; bestD = d + bias; }
+    }
+    return best;
+  };
+
+  // ---- Input ----
+  const KEYS = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", KeyQ: "turnL", ShiftLeft: "fast", ShiftRight: "fast" };
+  addEventListener("keydown", e => {
+    audio.open();
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || ui.busy || !playing) return;
+    const k = KEYS[e.code];
+    if (!k) return;
+    held.add(k); e.preventDefault();
+  });
+  addEventListener("keyup", e => held.delete(KEYS[e.code]));
+  addEventListener("blur", () => held.clear());
+  const fingers = new Map();
+  let pinch = 0;
+  canvas.addEventListener("pointerdown", e => { audio.open(); if (ui.busy) return; canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinch = 0; });
+  canvas.addEventListener("pointermove", e => {
+    const f = fingers.get(e.pointerId);
+    if (!f || ui.busy) return;
+    if (fingers.size === 1) { orbit.yaw = turn(orbit.yaw - (e.clientX - f.x) * 0.0052); orbit.pitch = clamp(orbit.pitch + (e.clientY - f.y) * 0.0038, -0.08, 1.15); }
+    f.x = e.clientX; f.y = e.clientY;
+    if (fingers.size === 2) { const [a, b] = [...fingers.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) orbit.dist = clamp(orbit.dist * pinch / d, 2.6, 11); pinch = d; }
+  });
+  const lift = e => { fingers.delete(e.pointerId); pinch = 0; };
+  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(t, lift);
+  canvas.addEventListener("wheel", e => { e.preventDefault(); if (!ui.busy) orbit.dist = clamp(orbit.dist * Math.exp(e.deltaY * 0.001), 2.6, 11); }, { passive: false });
+  addEventListener("pointerdown", () => audio.open());
+  document.addEventListener("visibilitychange", () => { audio.pause(document.hidden); held.clear(); last = 0; if (document.hidden && playing) write(); });
+  const pad = { x: 0, y: 0, lx: 0, ly: 0, was: 0 };
+  const dead = v => Math.abs(v) < 0.18 ? 0 : v;
+  const readPad = () => {
+    pad.x = pad.y = pad.lx = pad.ly = 0;
+    const p = navigator.getGamepads?.()[0];
+    if (!p) return;
+    pad.x = dead(p.axes[0]); pad.y = dead(p.axes[1]); pad.lx = dead(p.axes[2] || 0); pad.ly = dead(p.axes[3] || 0);
+    let now = 0;
+    for (let i = 0; i < 16; i++) if (p.buttons[i]?.pressed) now |= 1 << i;
+    const down = now & ~pad.was;
+    pad.was = now;
+    if (!down) return;
+    audio.open();
+    if (ui.busy) { if (down & 1) ui.press("act"); if (down & 2) ui.press("back"); if (down & 1 << 12) ui.press("up"); if (down & 1 << 13) ui.press("down"); }
+    else if (playing) { if (down & 1 && near) act(near); if (down & 8) ui.notebook(); }
+  };
+
+  // ---- Moving ----
+  const step = dt => {
+    let x = 0, y = 0;
+    if (playing && !ui.busy) {
+      x = (held.has("right") ? 1 : 0) - (held.has("left") ? 1 : 0) + ui.stick.x + pad.x;
+      y = (held.has("up") ? 1 : 0) - (held.has("down") ? 1 : 0) + ui.stick.y * -1 - pad.y;
+      orbit.yaw = turn(orbit.yaw - (pad.lx * 2.4 - (held.has("turnL") ? 1.8 : 0)) * dt);
+      orbit.pitch = clamp(orbit.pitch + pad.ly * 1.4 * dt, -0.08, 1.15);
+    }
+    const size = Math.min(1, Math.hypot(x, y));
+    if (size > 0.05) {
+      // Up is away from the camera, whichever way it looks.
+      const want = Math.atan2(-Math.sin(orbit.yaw) * y + Math.cos(orbit.yaw) * x, -Math.cos(orbit.yaw) * y - Math.sin(orbit.yaw) * x);
+      const off = turn(want - me.yaw);
+      me.yaw = turn(me.yaw + off * damp(9, dt));
+      me.speed += (size * TOP * (held.has("fast") ? 1.45 : 1) * Math.max(0.15, Math.cos(off)) - me.speed) * damp(6, dt);
+      // The view drifts round behind him only while he is steered sideways, and only gently.
+      if (!fingers.size) orbit.yaw = turn(orbit.yaw + turn(me.yaw + Math.PI - orbit.yaw) * damp(0.75 * Math.abs(x), dt));
+    } else me.speed += -me.speed * damp(8, dt);
+    if (Math.abs(me.speed) > 0.01) {
+      const px = me.x, pz = me.z;
+      world.resolve(me.x + Math.sin(me.yaw) * me.speed * dt, me.z + Math.cos(me.yaw) * me.speed * dt, 0.42, spot);
+      me.x = spot.x; me.z = spot.z;
+      const gone = Math.hypot(me.x - px, me.z - pz) / Math.max(dt, 1e-4);
+      if (gone < me.speed) me.speed = lerp(me.speed, gone, 0.3);
+    }
+    me.y += (world.groundAt(me.x, me.z) - me.y) * damp(14, dt);
+    moving = clamp(me.speed / TOP);
+    const b = bot.node;
+    b.position.x = me.x; b.position.y = me.y; b.position.z = me.z; b.rotation.y = me.yaw;
+    bot.setMove(clamp(me.speed / TOP, 0, 1.4));
+  };
+
+  // ---- Camera ----
+  const tangent = Math.tan(FOV / 2);
+  const frameTalk = () => {
+    const poster = talkTo === "professor" && !cast.professor.node.visible, c = cast[subject], n = c.node.position, stand = homes.size ? null : world.stalls[subject];
+    const W = canvas.clientWidth, H = canvas.clientHeight, inset = ui.inset;
+    const freeW = clamp((W - inset.right) / W, 0.3, 1), freeH = clamp((H - inset.bottom) / H, 0.3, 1);
+    const seen = shot === "wide" ? 2.5 : shot === "two" ? 1.95 : 1.35;
+    let d = seen * lerp(0.80, 1, freeH) / freeH * lerp(freeH, 1, 0.25) / (2 * tangent);
+    d = Math.max(d, 1.25);
+    const yaw = (poster ? 0 : homes.size ? c.node.rotation.y : stand ? stand.yaw : Math.atan2(me.x - n.x, me.z - n.z)) + (shot === "two" ? 0.75 : 0.42);
+    const hx = poster ? STAGE.x : n.x, hz = poster ? STAGE.z : n.z, hy = poster ? 2.6 : n.y + c.headY;
+    const ey = hy + 0.02;
+    wantEye.x = hx + Math.sin(yaw) * d; wantEye.z = hz + Math.cos(yaw) * d; wantEye.y = Math.max(ey, world.groundAt(wantEye.x, wantEye.z) + 0.5);
+    env.key.x = hx + Math.sin(yaw + 0.35) * 1.25; env.key.z = hz + Math.cos(yaw + 0.35) * 1.25; env.key.y = hy + 0.45; env.key.reach = 2.5;
+    // Slide the whole view so the face sits in the part of the window the words leave free.
+    const right = ((1 - freeW)) * tangent * d * (W / H), down = (1 - freeH + (freeH < 0.9 ? 0.02 : 0.20) * freeH) * tangent * d;
+    const rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    wantEye.x += rx * right; wantEye.z += rz * right; wantEye.y -= down;
+    wantLook.x = hx + rx * right; wantLook.z = hz + rz * right; wantLook.y = wantEye.y;
+  };
+  let room = orbit.dist;
+  const frameWalk = dt => {
+    const c = Math.cos(orbit.pitch), h = me.y + 1.35;
+    const dx = Math.sin(orbit.yaw) * c, dy = Math.sin(orbit.pitch), dz = Math.cos(orbit.yaw) * c;
+    // In at once when something solid is behind, out again gently; the closer it is, the more it looks over his head.
+    const free = cover.reach(me.x, h, me.z, dx, dy, dz, orbit.dist);
+    room = free < room || cut ? free : room + (free - room) * damp(2.5, dt);
+    const over = Math.max(0, 2.6 - room) * 0.28;
+    wantLook.x = me.x; wantLook.y = h + over; wantLook.z = me.z;
+    wantEye.x = me.x + dx * room; wantEye.z = me.z + dz * room; wantEye.y = Math.max(h + dy * room + over, world.groundAt(wantEye.x, wantEye.z) + EYE_LOW);
+  };
+  const frameTitle = () => {
+    const t = ui.calm ? 0 : elapsed * 0.05, tall = canvas.clientHeight > canvas.clientWidth;
+    wantEye.x = world.spawn.x + 3.5 + Math.sin(t) * 2.5; wantEye.y = 3.4 + Math.sin(t * 0.7) * 0.4; wantEye.z = world.spawn.z - (tall ? 1 : 5);
+    wantLook.x = -1; wantLook.y = tall ? 2 : 4.2; wantLook.z = 0;
+  };
+  const view = dt => {
+    env.key.reach = 0;
+    if (over) { wantEye.x = over[0]; wantEye.y = over[1]; wantEye.z = over[2]; wantLook.x = over[3]; wantLook.y = over[4]; wantLook.z = over[5]; }
+    else if (talkTo) frameTalk(); else if (playing) frameWalk(dt); else frameTitle();
+    const k = cut || over ? 1 : damp(talkTo ? 4.5 : 11, dt);
+    cut = false;
+    eye.x += (wantEye.x - eye.x) * k; eye.y += (wantEye.y - eye.y) * k; eye.z += (wantEye.z - eye.z) * k;
+    look.x += (wantLook.x - look.x) * k; look.y += (wantLook.y - look.y) * k; look.z += (wantLook.z - look.z) * k;
+    cam.position.x = eye.x; cam.position.y = eye.y; cam.position.z = eye.z; cam.target.x = look.x; cam.target.y = look.y; cam.target.z = look.z;
+  };
+
+  // ---- One frame ----
+  let slow = 0, counted = 0, spent = 0;
+  const judge = dt => {
+    // Step the picture down when frames keep missing; never back up in one visit.
+    counted++; spent += dt;
+    if (spent < 2) return;
+    slow = spent / counted > 0.027 ? slow + 1 : 0;
+    counted = spent = 0;
+    if (slow >= 2 && ink.quality > 0.5 && !DEBUG) { ink.quality = Math.max(0.5, ink.quality * 0.8); slow = 0; }
+  };
+  let blipAt = 0;
+  const update = dt => {
+    elapsed += dt;
+    readPad(); step(dt);
+    const target = DAYS[state.count];
+    if (day !== target) day += clamp(target - day, -dt * 0.022, dt * 0.022);
+    SK.ink.daylight(day, env);
+    env.time = elapsed; env.shadowX = talkTo || playing ? me.x : 0; env.shadowZ = talkTo || playing ? me.z : 26;
+    env.shadowHalf = talkTo ? 16 : 34;
+    world.setNight(smooth(0.6, 1, day));
+    if (talkTo) {
+      const c = cast[subject];
+      c.lookAt(eye.x * 0.65 + me.x * 0.35, me.y + 1.3, eye.z * 0.65 + me.z * 0.35);
+      bot.look?.(c.node.position.x, c.node.position.y + c.headY, c.node.position.z);
+      if (letters > 0 && elapsed > blipAt) { audio.blip(speaking, Math.floor(Math.random() * 97)); letters--; blipAt = elapsed + 0.062 + Math.random() * 0.03; if (!letters) cast[speaking]?.setTalking(false); }
+    }
+    view(dt);
+    world.update(dt, env);
+    people.update(dt, elapsed, eye);
+    audio.update(moving, smooth(0.85, 1, day), video ? 0 : 1);
+    if (playing && !ui.busy) {
+      const found = find();
+      if (found !== near) { near = found; if (near) ui.prompt(near.text, () => near && act(near)); else ui.prompt(null); }
+      let here = "";
+      let far = 1;
+      for (const p of world.places) { const d = Math.hypot(me.x - p.x, me.z - p.z) / p.r; if (d < far) { far = d; here = p.name; } }
+      if (here && here !== place) ui.place(here);
+      if (here) place = here;
+    } else if (near) { near = null; ui.prompt(null); }
+    cam.fade += (fade - cam.fade) * damp(5, dt);
+  };
+  const frame = now => {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    if (last) judge((now - last) / 1000);
+    last = now;
+    if (DEBUG && __soko.frozen) return;
+    update(dt);
+    ink.render(root, cam, env);
+  };
+
+  // ---- Starting ----
+  const start = fresh => {
+    if (fresh) { state = SK.story.create(); }
+    else state = SK.story.create(read());
+    ui.setState(state); listen(); settle(true);
+    playing = true; cut = true; cam.fade = 0;
+    audio.open();
+    const wake = !state.has("story.awake");
+    const at = world.stalls.ziada?.front || { x: cast.ziada.node.position.x + 1.6, z: cast.ziada.node.position.z + 1.2 };
+    me.x = at.x; me.z = at.z; me.y = world.groundAt(at.x, at.z);
+    approach("ziada");
+    orbit.yaw = turn(me.yaw + Math.PI);
+    if (wake) { talk("ziada"); cut = true; }
+  };
+  settle(true);
+  bot.node.position.x = me.x; bot.node.position.z = me.z;
+  ui.title({ onStart: () => start(true), onContinue: () => start(false), hasSave: !!read() });
+  if (DEBUG) window.__soko = {
+    frozen: false, cover, hooks, state: () => state, me, orbit, cam, env, world, people, ui, ink, audio, start, talk, find, update,
+    setDay(v) { day = v; DAYS.fill(v); }, at(...v) { over = v.length ? v : null; }, go(x, z, yaw = me.yaw) { me.x = x; me.z = z; me.yaw = yaw; orbit.yaw = turn(yaw + Math.PI); cut = true; },
+    onboard(...ids) { for (const id of ids) state.setFlag("onboard." + id); settle(true); }, draw() { ink.render(root, cam, env); }
+  };
+  requestAnimationFrame(frame);
+})();
