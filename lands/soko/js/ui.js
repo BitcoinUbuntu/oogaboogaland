@@ -108,7 +108,7 @@
 
   // PoWBoT's head as the last O of the logo: a picture of the real model, never a drawing. The helmet is a circle of
   // radius 11.8 about the origin.
-  const botHead = () => s("image", { class: "bot", href: "art/bot/head.webp", x: -16.56, y: -14.7, width: 35.89, height: 27.8 });
+  const botHead = () => s("image", { class: "bot", href: "art/bot/head.webp", x: -16.56, y: -14.7, width: 35.89, height: 29.34 });
   const logo = () => {
     const under = s("g", { class: "l-under" }), face = s("g", { class: "l-face" }), put = [["S", 3, -3], ["O", 13.400, 2.500], ["K", 23.900, -2]];
     for (const [c, x, r] of put) {
