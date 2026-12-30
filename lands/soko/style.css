@@ -34,18 +34,17 @@ a { color: var(--ink); font-weight: 700; text-decoration-thickness: 2px; text-un
 .plain-letters { font-weight: 900; font-size: 1.5rem; }
 .logo { display: block; width: 100%; overflow: visible; }
 .logo .l-face { stroke: var(--gold); }
+.sticker { width: 30px; height: 30px; overflow: visible; }
+.sticker .rim { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 4 3.2; opacity: .55; }
+.sticker.on .rim { fill: #fff; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: none; opacity: 1; }
+.sticker .face { fill: #f7931a; }
+.sticker .mark { fill: none; stroke: #fff; stroke-width: 2; }
+.stickers { position: absolute; top: calc(var(--t) + 12px); left: calc(var(--l) + 14px); display: flex; gap: 7px; pointer-events: none; }
+.stickers .sticker:nth-child(odd) { rotate: -7deg; }
+.stickers .sticker:nth-child(even) { rotate: 6deg; }
 .pennant { width: 1.9em; height: 1.25em; flex: none; vertical-align: -.2em; }
 .pennant .cutout { fill: var(--behind, var(--paper)); }
 .pennant .edge { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
-.lantern { width: 24px; height: 34px; overflow: visible; }
-.lantern .body { fill: #6c5a78; }
-.lantern .cap { fill: var(--ink); }
-.lantern path { stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.lantern .line { fill: none; }
-.lantern .thin { stroke-width: 1.2; }
-.lantern .glow { fill: var(--hot); stroke: none; transform: translate(0, 1px) scale(1.06); display: none; }
-.lantern.lit .glow { display: block; }
-.lantern.lit .body { fill: var(--gold); }
 .pips { display: inline-flex; align-items: center; gap: 5px; position: relative; }
 .pips i { width: 15px; height: 15px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--white); }
 .pips i.on { background: var(--gold); box-shadow: inset -2px -2px 0 #d97f00; }
@@ -74,10 +73,6 @@ a { color: var(--ink); font-weight: 700; text-decoration-thickness: 2px; text-un
 /* HUD */
 .hud { position: fixed; inset: 0; pointer-events: none; }
 .hud > *, .hud-buttons > * { pointer-events: auto; }
-.lanterns { position: absolute; top: calc(var(--t) + 8px); left: calc(var(--l) + 14px); display: flex; gap: 9px; padding: 0 6px; pointer-events: none; }
-.lanterns::before { content: ""; position: absolute; left: -14px; right: -10px; top: 5px; height: 4px; background: var(--ink); transform: rotate(-.6deg); }
-.lanterns .lantern { margin-top: 5px; width: 26px; height: 37px; }
-.lanterns .lantern:nth-child(even) { margin-top: 9px; }
 .hud-buttons { position: absolute; top: calc(var(--t) + 12px); right: calc(var(--r) + 14px); display: flex; gap: 10px; }
 .busy .hud-buttons, .busy .prompt, .busy .stick { display: none; }
 .prompt { position: absolute; left: 50%; bottom: calc(var(--b) + 11%); translate: -50% 0; display: flex; align-items: center; gap: .6em; min-height: 52px; max-width: min(88vw, 26rem); padding: .4em 1.1em .4em .6em; border: var(--line) solid var(--ink); border-radius: 4px 12px 5px 10px; background: var(--white); font-weight: 800; font-size: 1.1rem; line-height: 1.2; text-align: left; box-shadow: 5px 5px 0 var(--ink); }
@@ -197,7 +192,8 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 .block.cleared .tag { background: #2fbf71; color: var(--ink); }
 .block.cleared h4 { text-decoration: line-through; text-decoration-thickness: 2px; }
 .trader { display: flex; gap: 16px; }
-.trader .lantern { width: 40px; height: 58px; flex: none; }
+.trader .sticker { width: 52px; height: 52px; flex: none; }
+.trader .sticker:not(.on) .rim { stroke: var(--ink); }
 .trader h4 { display: flex; align-items: center; gap: .5em; color: var(--who); font-size: 1.25rem; }
 .trader .sells { font-size: .92rem; font-weight: 700; margin-bottom: 6px; }
 .trader .pips { margin-bottom: 4px; }
@@ -408,9 +404,8 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
   .talk .side > :empty { display: none; }
   .talk .side .pips { order: 1; flex: 1 0 100%; justify-content: center; }
   .hud-buttons { gap: 7px; }
-  .lanterns { gap: 3px; padding: 0 2px; left: calc(var(--l) + 9px); }
-  .lanterns::before { right: -4px; }
-  .lanterns .lantern { width: 18px; height: 26px; }
+  .stickers { gap: 3px; left: calc(var(--l) + 9px); }
+  .stickers .sticker { width: 22px; height: 22px; }
   .pips { gap: 3px; }
   .pips i { width: 13px; height: 13px; }
   .scroll { padding: 13px 14px 18px; }

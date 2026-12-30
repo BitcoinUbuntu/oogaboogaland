@@ -7,7 +7,7 @@
   const SK = root.SK = root.SK || {};
 
   const BASE = "https://powbot.africa/", REFRESH_MS = 15000, TEXT_MAX = 90;
-  // One stall a country. `bands` are the flag's colours, for the pennants; they are not drawn as the flag itself.
+  // One stall a country. `bands` are the flag's colours, for the country pennants; they are not drawn as the flag itself.
   const COUNTRIES = [
     { id: "njeri", country: "Kenya", trader: "Njeri", bands: ["#1c1c1c", "#c8202f", "#0b7a3b"] },
     { id: "vusi", country: "South Africa", trader: "Vusi", bands: ["#0b7a4b", "#ffb81c", "#de3831", "#1a2f86"] },

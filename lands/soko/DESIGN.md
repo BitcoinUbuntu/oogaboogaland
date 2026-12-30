@@ -44,7 +44,7 @@ are talking about, and above all by saying so when you were wrong.
 | STATIC | Static | #9fe6b8 | Your cracked memory. Odd, quiet, poetic; notices the thing nobody mentioned. |
 
 Voices arrive one at a time, each with a card saying what it is. Ubuntu, Hype and Ledger come in the prologue. After that the engine (`TURN` in `js/story.js`)
-brings in at most one per conversation: Haggle at the first stall, FUD once one trader has heard why bitcoin is different, Lock after one lantern, Static after two.
+brings in at most one per conversation: Haggle at the first stall, FUD once one trader has heard why bitcoin is different, Lock after one stall takes bitcoin, Static after two.
 Until then their lines are left out; a line the player needs is marked `"keep"`, and Ledger says it instead.
 
 No dice anywhere. "Proof, not luck." An option that needs knowledge shows what it needs.
@@ -55,9 +55,9 @@ No dice anywhere. "Proof, not luck." An option that needs knowledge shows what i
 2. Conversations offer choices. Wrong or oily claims cost trust **and** open a **bad block** in the journal: a claim that did not verify, with a lead on who can put it right.
 3. Go and learn it (from another trader, Mzee Kito, Ziada, the notice board). That gives a **note** (a thing you now know).
 4. Go back and own it: "I told you wrong." That clears the bad block and pays +2 trust, more than the mistake cost.
-5. At trust 4 or more, with the trader's own question answered, they take a **first payment** (a phone moment: read the invoice, then pay or refuse). They hang the lantern: onboarded.
+5. At trust 4 or more, with the trader's own question answered, they take a **first payment** (a phone moment: read the invoice, then pay or refuse). They put bitcoin stickers and a "Bitcoin accepted here" sign on the stall: onboarded.
 6. Their stall screen now opens the country's **whole video library**. Before that, everyone can see the latest three.
-7. Traders begin buying from each other. The sun moves with every trader: the game starts at first light and ends in a lantern-lit night market.
+7. Traders begin buying from each other. The sun moves with every trader: the game starts at first light and ends in a lamplit night market.
 8. With all seven, the Professor comes back. The market takes him apart with what it has learned.
 
 Any order. Nothing can be failed permanently. About 90 minutes, saves itself.
@@ -227,7 +227,7 @@ Check any story file with `node tools/check-story.mjs <id>`.
 - Ziada's proof: PoWBoT holds a private key made on first boot. The builders published the matching public key, with a date, long before Golden Block. A signature from PoWBoT checks against it. The Other One can never make one.
 - The Professor returns at the end as **Dr. Goodwill**, new suit, new scheme "Harvest Coin", and brings the Other One, repainted.
 - PoWBoT speaks in plain, warm, slightly odd sentences. It is curious and sincere, has no idea how to be cool, and is funny by accident. Not caveman talk.
-- Common words: "the market", "the baobab", "the stage", "the board" (notice board by the gate with the day's rate chalked up), "the lantern" (hung by a stall that takes sats).
+- Common words: "the market", "the baobab", "the stage", "the board" (notice board by the gate with the day's rate chalked up), "the stickers" (a stall that takes bitcoin has them).
 
 ## World and people contracts
 
@@ -243,7 +243,7 @@ world.stalls[id] = { x, z, yaw,     // where the trader stands and faces
   screen: { x, z } };               // the video screen beside the stall
 world.places = [{ name, x, z, r }]; // caption boxes
 world.update(dt, env);              // wind, smoke, flags; writes env.lights and env.lightCount, nearest the player first (env.shadowX, env.shadowZ)
-world.setLantern(id, lit, instant); // a stall takes sats: lantern hung and lit, pennant up, "sats" sign out
+world.setTaking(id, on, instant); // a stall takes bitcoin: stickers slapped on, "Bitcoin accepted here" sign out
 world.setNight(k);                  // 0..1, the strings of bulbs come on in turn
 world.walkways = [[x, z], ...][];   // loops the crowd may walk
 world.seats = [{ x, z, yaw, h }];   // for sitting people
@@ -260,7 +260,7 @@ people.setBusy(k);                  // 0..1 share of the crowd that is out
 Two faults to hunt for, and curing one must not cause the other.
 
 - **Obtuse.** A line that needs an image from several lines back, an "it" with nothing to point at, a neat saying where a person would just say the thing. Write it plainly.
-- **Over-explained.** A voice saying what the player has just seen; a character reciting the rules of the game (lanterns, corrections, who to ask); a moral at the end of a scene. Cut it. The player finds out by doing.
+- **Over-explained.** A voice saying what the player has just seen; a character reciting the rules of the game (stickers, corrections, who to ask); a moral at the end of a scene. Cut it. The player finds out by doing.
 
 An inner voice adds something the player missed, or it stays quiet. Keep the jokes, each trader's own way of talking, and every bitcoin fact exactly right.
 
@@ -291,6 +291,6 @@ How bodies behave (`people-tailor.js`, `people-cast.js`):
 - **Show, never tell.** A narration line gives what a sensor would pick up, never what it means.
 - **Things change hands on a line**: `["+", "screw"]` gives, `["-", "screw"]` takes back. Each item is a row in `js/story/items.js`, a drawing in `js/items.js`, and is given in exactly one place (the story check enforces it). Every one gets the same full-screen reveal and then a place in the inventory (`bag` in `js/ui.js`, I), with the sats. The journal (`notebook` in the code, J) holds only what is written or known. The reveal is one comic panel: the giver in the corner, the thing breaking out of its burst, its name and words in one block at the foot. Its beats in `style.css` and the `item` and `handover` cues in `js/audio.js` share the same times, so change them together. Taking a thing closes the panel round it and drops it into the notebook button. Giving one back is quieter: a plain round sun, no blow. The hit whitens the burst and nothing else. The screw is carried all game and handed back in the last scene.
 - **Nobody threatens the robot.** Ziada is tired and funny, never violent.
-- **The song rests**: about 37 seconds of music, then 100 without, and it starts again when a lantern goes up. The music button is on screen beside the inventory and the journal (M).
+- **The song rests**: about 37 seconds of music, then 100 without, and it starts again when a stall takes bitcoin. The music button is on screen beside the inventory and the journal (M).
 - **A new voice gets a screen of its own** (`meet` in `js/ui.js`, faces in `js/voices.js`): the inside of PoWBoT's own head. An item arrives from outside, bright and loud; a voice was in here all along, so it wakes. Each voice has one seat round the head for the whole game, asleep until its turn. The new one comes to the middle, opens its eyes, takes its colour and moves in character, once; "Listen" sends it back to its seat. Anybody already met can be called to the middle again. Hype and FUD, the two that mislead, are printed out of line. The beats in `style.css` and the `voice` cue in `js/audio.js` share the same times. Never place this and an item within a few lines of each other.
 - **Nothing full-screen and white, and no layer larger than the screen**: a reveal once left the page blank on a real graphics card.

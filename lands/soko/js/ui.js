@@ -119,8 +119,9 @@
     return s("svg", { class: "logo", viewBox: "-1 -1 49 25", role: "img", "aria-label": "SOKO" }, under, face, s("g", { transform: "translate(39.300 12) rotate(4) scale(.66)" }, botHead()));
   };
 
-  const lantern = lit => s("svg", { class: "lantern" + (lit ? " lit" : ""), viewBox: "0 0 24 34", "aria-hidden": "true" },
-    s("path", { class: "glow", d: "M12 6l3 5 5-3-1 6 5 3-5 3 1 6-5-2-3 6-3-6-5 2 1-6-5-3 5-3-1-6 5 3z" }), s("path", { class: "line", d: "M12 0v6" }), s("path", { class: "body", d: "M7 9h10l3 6-3 11H7L4 15z" }), s("path", { class: "cap", d: "M7 6h10v3.500H7zM8 26h8v3H8z" }), s("path", { class: "line thin", d: "M12 10v16M8.500 10l-1 5 1 11M15.500 10l1 5-1 11" }));
+  // A bitcoin sticker, or the empty place where one could go.
+  const sticker = on => s("svg", { class: "sticker" + (on ? " on" : ""), viewBox: "0 0 26 26", "aria-hidden": "true" }, s("circle", { class: "rim", cx: 13, cy: 13, r: 11.500 }), on && s("circle", { class: "face", cx: 13, cy: 13, r: 9.500 }),
+    on && s("path", { class: "mark", transform: "rotate(14 13 13)", d: "M9 8.500h4.400q2.700 0 2.700 2.300T13.400 13H10.300M13.400 13q3.200 0 3.200 2.400T13.400 17.700H9M10.300 8.500v9.200M11.700 6.500v2M14 6.500v2M11.700 17.700v2M14 17.700v2" }));
   const pennant = id => {
     const c = SK.videos?.COUNTRIES.find(x => x.id === id);
     return c && s("svg", { class: "pennant", viewBox: "0 0 30 20", role: "img", "aria-label": `Pennant in the colours of ${c.country}` },
@@ -147,12 +148,12 @@
     let off = null, raf = 0, modal = null, T = null, cover = null, promptAct = null, placeTimer = 0, gone = false;
 
     const live = h("div.sr", { "aria-live": "polite", "aria-atomic": "true" });
-    const lanternRow = h("div.lanterns", { role: "img" });
+    const stickerRow = h("div.stickers", { role: "img" });
     const bagButton = () => h("button.tool", { onclick: () => bag(), "aria-label": "Inventory", title: "Inventory (I)" }, icon("bag"));
     const promptBox = h("button.prompt", { hidden: true, onclick: () => promptAct?.() });
     const placeBox = h("div.place", { hidden: true });
     const knob = h("i"), pad = h("div.stick", { "aria-hidden": "true" }, knob);
-    const hud = h("div.hud", null, lanternRow,
+    const hud = h("div.hud", null, stickerRow,
       h("div.hud-buttons", null, bagButton(), h("button.tool", { onclick: () => notebook(), "aria-label": "Journal", title: "Journal (J)" }, icon("book")), h("button.tool", { onclick: () => settings(), "aria-label": "Settings", title: "Settings (Esc)" }, icon("gear"))),
       placeBox, promptBox, pad);
     const talkBox = h("section.talk", { hidden: true }), layer = h("div.layer", { hidden: true }), toasts = h("div.toasts", { role: "status" }), coverBox = h("div.cover", { hidden: true });
@@ -188,10 +189,10 @@
     hud.querySelector(".hud-buttons").prepend(musicButton());
 
     // ---- HUD ----
-    const lanterns = n => {
-      lanternRow.setAttribute("aria-label", `${n} of 7 lanterns lit`);
-      if (lanternRow.childElementCount !== 7) lanternRow.replaceChildren(...Array.from({ length: 7 }, () => lantern(false)));
-      [...lanternRow.children].forEach((l, i) => l.classList.toggle("lit", i < n));
+    const stickers = n => {
+      stickerRow.setAttribute("aria-label", `${n} of 7 stalls take bitcoin`);
+      if (stickerRow.childElementCount !== 7) stickerRow.replaceChildren(...Array.from({ length: 7 }, () => sticker(false)));
+      [...stickerRow.children].forEach((l, i) => { if (l.classList.contains("on") !== i < n) l.replaceWith(sticker(i < n)); });
     };
     const prompt = (text, onAct) => {
       promptAct = text ? onAct || null : null;
@@ -208,7 +209,7 @@
       placeBox.hidden = false;
       placeTimer = setTimeout(() => { placeBox.hidden = true; }, PLACE_MS);
     };
-    const TOAST_ICON = { note: "book", bad: "close", fixed: "key", cleared: "tick", onboard: "coin", lantern: "coin", trust: "person", save: "tick" };
+    const TOAST_ICON = { note: "book", bad: "close", fixed: "key", cleared: "tick", onboard: "coin", open: "coin", trust: "person", save: "tick" };
     const toast = (kind, title, text) => {
       const same = [...toasts.children].find(t => t.dataset.title === title);
       if (same) return;
@@ -227,20 +228,20 @@
       if (type === "bad") return ["bad", "Bad block", `“${blockClaim(id)}” That did not verify.`];
       if (type === "fixed") return ["fixed", "Bad block corrected", "Somebody ought to hear it."];
       if (type === "cleared") return ["cleared", "Bad block cleared", "You said you were wrong, and put it right."];
-      if (type === "onboard") return ["onboard", `${nameOf(id)} hangs a lantern`, n === 7 ? "All seven are lit." : `${n} of 7 lit.`];
+      if (type === "onboard") return ["onboard", `${nameOf(id)} takes bitcoin`, n === 7 ? "That’s all seven stalls." : `${n} of 7 stalls.`];
       return null;
     };
     const blockClaim = id => String(SK.story.blocks[id]?.claim || id).replace(/^[“"]|[”"]$/g, "");
     const listen = () => {
       off?.();
       off = state.on((type, id, n) => {
-        if (type === "onboard") lanterns(state.count);
+        if (type === "onboard") stickers(state.count);
         if (type === "trust" && T && id === T.who) { showTrust(n); return; }
         const row = news(type, id, n);
         if (!row) return;
         if (T) T.news.push(row); else toast(...row);
       });
-      lanterns(state.count);
+      stickers(state.count);
     };
 
     // ---- Conversation ----
@@ -696,9 +697,9 @@
           h("div.cards", null, met.map(v => h("article.voice-card", { vars: { "--who": VOICE[v].ink } }, SK.faces.art(v, VOICE[v].ink), h("div", null, h("h4", null, VOICE[v].name), h("b", null, MEET[v].job), h("p", null, MEET[v].text)))))];
       } },
       traders: { name: "Traders", make() {
-        return [h("p.count", null, `${state.count} of 7 stalls take sats.`), h("div.cards", null, SK.story.TRADERS.map(id => {
+        return [h("p.count", null, `${state.count} of 7 stalls take bitcoin.`), h("div.cards", null, SK.story.TRADERS.map(id => {
           const w = WHO[id], met = state.has("met." + id) || state.has("onboard." + id), lit = state.has("onboard." + id);
-          return h("article.trader" + (lit ? ".lit" : ""), { vars: { "--who": w.ink } }, lantern(lit), h("div", null, h("h4", null, w.name, pennant(id)), h("p.sells", null, `${w.sells}, ${w.where}`), pips(state.trust(id)), h("p", null, lit || met ? w.carries : "You have not spoken yet."), lit && button("Watch the clips", () => videos(id), ".small", "film")));
+          return h("article.trader" + (lit ? ".lit" : ""), { vars: { "--who": w.ink } }, sticker(lit), h("div", null, h("h4", null, w.name, pennant(id)), h("p.sells", null, `${w.sells}, ${w.where}`), pips(state.trust(id)), h("p", null, lit || met ? w.carries : "You have not spoken yet."), lit && button("Watch the clips", () => videos(id), ".small", "film")));
         }))];
       } }
     };
@@ -731,7 +732,7 @@
       let country = which, project = null, current = null, film = null;
       const mine = C.find(c => c.id === which), stage = h("div.stage"), about = h("div.about"), filters = h("div.filters"), rows = h("div.rows", { tabindex: "-1" });
       const drop = () => { if (!film) return; film.pause(); film.removeAttribute("src"); film.load(); film = null; call("onVideo", false); };
-      // The three latest of a country are open to anyone; the rest open with its lantern.
+      // The three latest of a country are open to anyone; the rest open when its trader takes bitcoin.
       const open = () => {
         const out = { clips: [], shut: [] };
         for (const c of C) {
@@ -783,7 +784,7 @@
         rows.replaceChildren(...seen.map(c => h("div.clip", { "data-post": c.post, "aria-current": c.post === current?.post },
           h("button", { onclick: () => select(c, true) }, h("span.pic", null, icon("play")), h("span.what", null, h("b", null, c.merchant), h("span", null, all ? `${c.project}, ${c.country}` : c.project), h("span.when", null, h("span", null, niceDate(c.date)), c.duration > 0 && h("span", null, length(c.duration))))),
           h("a", { href: c.post, target: "_blank", rel: "noopener noreferrer", "aria-label": `Original post for ${c.merchant}`, title: "Original post" }, icon("out")))),
-          ...shut.map(([c, n]) => h("div.shut-row", null, icon("lock"), h("span", null, `${n} more when ${c.trader} hangs the lantern`))));
+          ...shut.map(([c, n]) => h("div.shut-row", null, icon("lock"), h("span", null, `${n} more when ${c.trader} takes bitcoin`))));
         if (!current && clips[0]) select(clips[0], false);
       };
       const head = all ? "Night cinema" : `${mine.country}`;
@@ -802,7 +803,7 @@
       const move = h("button.switch", { role: "switch", "aria-checked": calm(), "aria-label": "Reduced motion", onclick: () => { prefs.calm = !calm(); move.setAttribute("aria-checked", prefs.calm); applyPrefs(); savePrefs(); call("onMotion", prefs.calm); } }, h("i"));
       const volume = (id, label) => { const v = h("input", { type: "range", min: 0, max: 100, step: 5, value: prefs[id] * 100, "aria-label": label, oninput: () => { prefs[id] = v.value / 100; v.style.setProperty("--at", v.value + "%"); if (id === "music") return setMusic(prefs.music); savePrefs(); call("setVolume", id, prefs[id]); } }); v.style.setProperty("--at", prefs[id] * 100 + "%"); return v; };
       const reset = h("div.reset"), idle = () => reset.replaceChildren(button("Erase the saved story", sure, ".red"));
-      const sure = () => { reset.replaceChildren(h("p", null, "Every note, lantern and bit of trust goes, for good. Erase it?"), h("div.pair", null, button("Keep it", idle), button("Erase", () => { closeModal(); call("onReset"); }, ".red"))); reset.querySelector("button").focus(); };
+      const sure = () => { reset.replaceChildren(h("p", null, "Every note, sticker and bit of trust goes, for good. Erase it?"), h("div.pair", null, button("Keep it", idle), button("Erase", () => { closeModal(); call("onReset"); }, ".red"))); reset.querySelector("button").focus(); };
       idle();
       const row = (t, c) => h("div.row", null, h("span", null, t), c);
       openModal("settings", "Settings", [h("header", null, h("h2", null, letters("Settings"))), h("div.sheet", null, row("Text size", size), row("Reduced motion", move), row("Sound", volume("sound", "Sound volume")), row("Music", volume("music", "Music volume")), h("h3", null, "Controls"), controls(), h("h3", null, "Your story"), h("p", null, "It saves itself in this browser as you go."), reset, h("a.homelink", { href: HOME }, icon("back"), "Return to Ooga Booga Land"))]);
@@ -924,7 +925,7 @@
     guard();
 
     return {
-      talk, notebook: which => modal?.kind === "notebook" && !which ? closeModal() : notebook(which), bag, videos, title, prompt, toast, lanterns, place, settings, stick, press,
+      talk, notebook: which => modal?.kind === "notebook" && !which ? closeModal() : notebook(which), bag, videos, title, prompt, toast, stickers, place, settings, stick, press,
       close: closeModal,
       // A new game or a loaded one: the same page over another story state.
       setState(next) { if (T) finish(); state = next; listen(); },

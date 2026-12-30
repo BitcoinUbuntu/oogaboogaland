@@ -115,19 +115,20 @@
 
     // ---- the hero stalls ---------------------------------------------------------------------------------------------
     const stalls = {}, takers = {};
-    const lanternShape = G.lantern(1), pennantShape = (() => { const k = kit.mesh().cyl({ r: 0.035, top: 0.025, h: 2.6, at: [0, 1.3, 0], sides: 6, color: C.cream }).ball({ r: 0.08, at: [0, 2.64, 0], sides: 7, rings: 4, color: C.yellow }); k.add(G.sheet({ nu: 6, nv: 2, ink: 7, color: u => u < 0.34 ? "#ffc233" : u < 0.67 ? "#3a1f63" : "#ff5d8f", sway: u => u * 1.1, f: (u, v) => [0.04 + u * 1.5, 2.05 + (v - 0.5) * 0.62 * (1 - u * 0.82) + 0.2, Math.sin(u * 6) * 0.08] })); return k.done(); })();
-    const satsShape = kit.mesh().box({ size: [1.16, 0.55, 0.05], at: [0, -0.32, 0], color: C.ink }).picture({ patch: P.sats, w: 1.1, at: [0, -0.32, 0.03], both: false, glow: 0.25 }).tube({ path: [[-0.4, 0, 0], [-0.4, -0.08, 0]], r: 0.012, sides: 3, color: C.ink }).tube({ path: [[0.4, 0, 0], [0.4, -0.08, 0]], r: 0.012, sides: 3, color: C.ink }).done();
+    // A bitcoin sticker, 1 across: a white rim, an orange face, and the mark. The mark's square sits inside the circle.
+    const stickerShape = kit.mesh().cyl({ r: 0.5, h: 0.03, sides: 28, rot: [PI / 2, 0, 0], color: C.white, glow: 0.2 }).cyl({ r: 0.445, h: 0.02, at: [0, 0, 0.015], sides: 28, rot: [PI / 2, 0, 0], color: "#f7931a", glow: 0.25, ink: false }).picture({ patch: P.btc, w: 0.6, at: [0, 0, 0.027], glow: 0.25, ink: false }).done();
+    const satsShape = kit.mesh().box({ size: [1.56, 0.6, 0.05], at: [0, -0.32, 0], color: C.ink }).picture({ patch: P.sats, w: 1.5, at: [0, -0.32, 0.03], both: false, glow: 0.25 }).tube({ path: [[-0.6, 0.06, 0], [-0.6, -0.05, 0]], r: 0.012, sides: 3, color: C.ink }).tube({ path: [[0.6, 0.06, 0], [0.6, -0.05, 0]], r: 0.012, sides: 3, color: C.ink }).done();
     for (const id of Object.keys(SPOTS)) {
       const s = SPOTS[id], y0 = groundAt(s.x, s.z), cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), X = (x, z) => s.x + x * cy + z * sy, Z = (x, z) => s.z - x * sy + z * cy, items = [], hold = node({ position: vec(s.x, y0, s.z), rotation: vec(0, s.yaw, 0) });
-      const stall = stalls[id] = { x: s.x, z: s.z, yaw: s.yaw, front: { x: X(0, s.front), z: Z(0, s.front) }, screen: null }, take = takers[id] = { t: 0, lit: false, lantern: null, pennant: null, sats: null, lamp: null, py: 0 };
+      const stall = stalls[id] = { x: s.x, z: s.z, yaw: s.yaw, front: { x: X(0, s.front), z: Z(0, s.front) }, screen: null }, take = takers[id] = { t: 0, lit: false, stickers: [], sats: null };
       const S = {
         k: kit.mesh(), i: kit.mesh(), put: (g, x, y, z, yaw = 0, sc = 1, o = null) => { items.push(G.place(g, x, y, z, yaw, sc, o)); },
         solid: (x, z, hw, hd, yaw = 0) => solid(X(x, z), Z(x, z), hw, hd, s.yaw + yaw), round: (x, z, r) => round(X(x, z), Z(x, z), r),
         light: (x, y, z, reach, r, g, b, fire) => lamp(X(x, z), y0 + y, Z(x, z), reach, r, g, b, fire), smoke: (x, y, z, size) => smokes.push({ x: X(x, z), y: y0 + y, z: Z(x, z), size }),
         seat: (x, z, yaw, h) => seats.push({ x: X(x, z), z: Z(x, z), yaw: s.yaw + yaw, h }), screen: (x, z, yaw, y, w) => { stall.screen = { x: X(x, z), z: Z(x, z), y: y0 + y, yaw: s.yaw + yaw, w }; },
-        lantern: (x, y, z) => { add(hold, take.lantern = node({ geometry: lanternShape, position: vec(x, y, z), visible: false, glow: 0.95 })); take.lamp = lamp(X(x, z), y0 + y - 0.5, Z(x, z), 7, 0, 0, 0, false, null, take); },
-        pennant: (x, y, z) => { add(hold, take.pennant = node({ geometry: pennantShape, position: vec(x, y, z), rotation: vec(0, -s.yaw + 0.5, 0), visible: false })); take.py = y; },
-        sats: (x, y, z, yaw) => { add(hold, take.sats = node({ geometry: satsShape, position: vec(x, y, z), rotation: vec(0, yaw, 0), visible: false, glow: 0.4 })); }
+        // Stuck on in turn when the trader starts taking bitcoin; `turn` is how crooked it went on.
+        stick: (x, y, z, size, turn = 0, rx = 0) => { const n = node({ geometry: stickerShape, position: vec(x, y, z), rotation: vec(rx, 0, turn), visible: false }); add(hold, n); take.stickers.push({ n, z, size, turn }); },
+        sats: (x, y, z, yaw) => { add(hold, take.sats = node({ geometry: satsShape, position: vec(x, y, z), rotation: vec(0, yaw, 0), visible: false, glow: 0.4 })); lamp(X(x, z + 0.9), y0 + y - 0.3, Z(x, z + 0.9), 5, 0, 0, 0, false, null, take); }
       };
       SK.marketStalls.build[id](S);
       items.push(G.place(S.k.done(), 0, 0, 0), G.place(S.i.done(), 0, 0, 0, 0, 1, { glow: 0.3 }));
@@ -321,7 +322,7 @@
     for (const [key, items] of chunks) add(root, node({ geometry: G.merge(items), fixed: true, castShadow: !/^(town|far|wire)/.test(key) }));
 
     // ---- things that move ----------------------------------------------------------------------------------------------
-    const puffShape = kit.mesh().ball({ r: 0.40, squash: 0.8, sides: 14, rings: 8, color: "#fff6e6", glow: 0.8 }).ball({ r: 0.31, at: [0.34, 0.02, 0.08], sides: 12, rings: 7, color: "#fff6e6", glow: 0.8, ink: false }).ball({ r: 0.29, at: [-0.33, 0.06, -0.06], sides: 12, rings: 7, color: "#fff6e6", glow: 0.8, ink: false }).ball({ r: 0.24, at: [0.05, 0.27, 0.05], sides: 12, rings: 7, color: "#fff6e6", glow: 0.8, ink: false }).done(), puffs = [];
+    const puffShape = kit.mesh().ball({ r: 0.40, squash: 0.8, sides: 14, rings: 8, color: "#fff6e6", glow: 0.3 }).ball({ r: 0.31, at: [0.34, 0.02, 0.08], sides: 12, rings: 7, color: "#fff6e6", glow: 0.3, ink: false }).ball({ r: 0.29, at: [-0.33, 0.06, -0.06], sides: 12, rings: 7, color: "#fff6e6", glow: 0.3, ink: false }).ball({ r: 0.24, at: [0.05, 0.27, 0.05], sides: 12, rings: 7, color: "#fff6e6", glow: 0.3, ink: false }).done(), puffs = [];
     for (const s of smokes) for (let i = 0; i < 4; i++) { const n = node({ geometry: puffShape, castShadow: false }); puffs.push({ n, s, at: i / 4, turn: i * 2.4 }); add(root, n); }
     const birdBody = kit.mesh().ball({ r: 0.16, squash: 0.7, scale: [1, 1, 2.4], sides: 7, rings: 4, color: "#4a3350" }).done(), birdWing = (() => { const g = G.raw(), c = hex("#5a3f60"), d = hex("#ffe9c8"); for (const s of [1, -1]) { const a = g.v(0, 0, 0.26, 0, s, 0, c, 3), b = g.v(1.1, 0, 0.1, 0, s, 0, c, 3), e = g.v(1.5, 0, -0.18, 0, s, 0, d, 3), f = g.v(0, 0, -0.26, 0, s, 0, c, 3); s > 0 ? g.quad(a, b, e, f) : g.quad(a, f, e, b); } return g.done(); })(), birds = [];
     for (let i = 0; i < 6; i++) { const b = node({ geometry: birdBody, castShadow: false }), l = node({ geometry: birdWing, castShadow: false }), r = node({ geometry: birdWing, rotation: vec(0, PI, 0), castShadow: false }); add(b, l, r); add(root, b); birds.push({ b, l, r, a: i * 0.5, rad: i < 4 ? 15 + i * 2.2 : 34 + i * 3, h: i < 4 ? 19 + i : 24 + i, v: i < 4 ? 0.19 : -0.12, cx: i < 4 ? 0 : 22, cz: i < 4 ? 0 : -18 }); }
@@ -393,9 +394,8 @@
       for (let i = 0; i < portal.length; i++) portal[i].n.rotation.z = time * portal[i].rate;
       for (let i = 0; i < birds.length; i++) { const b = birds[i]; b.a += b.v * dt; const f = Math.sin(time * 5 + i * 2), flap = (Math.sin(time * 0.4 + i) > 0.2 ? f * 0.5 : 0.12); b.b.position.x = b.cx + Math.cos(b.a) * b.rad; b.b.position.z = b.cz + Math.sin(b.a) * b.rad; b.b.position.y = b.h + Math.sin(time * 0.3 + i) * 1.2; b.b.rotation.y = -b.a + (b.v < 0 ? PI : 0); b.b.rotation.z = b.v * -1.2; b.l.rotation.z = flap; b.r.rotation.z = flap; }
       for (let i = 0; i < leaves.length; i++) { const l = leaves[i], t = (l.at + time * l.v) % 1, a = l.a + t * 1.2; l.n.position.x = Math.cos(a) * l.r + Math.sin(time * 1.3 + i) * 0.4; l.n.position.z = Math.sin(a) * l.r + Math.cos(time * 1.1 + i) * 0.3; l.n.position.y = 0.05 + (1 - t) * 8; l.n.rotation.x = Math.sin(time * 2 + i) * 0.9; l.n.rotation.y = time + i; }
-      for (let i = 0; i < takerIds.length; i++) { const s = takers[takerIds[i]]; if (!s.lit && !s.t) continue; s.t = clamp(s.t + (s.lit ? dt / 2.4 : -dt / 0.8)); const t = s.t, a = pop(t * 2.2), b = smooth(0.25, 0.7, t), c = pop((t - 0.5) * 2.4);
-        s.lantern.visible = t > 0.001; s.lantern.scale.x = s.lantern.scale.y = s.lantern.scale.z = Math.max(0.01, a) * 1.15; s.lantern.rotation.z = Math.sin(time * 5) * 0.55 * (1 - t) + Math.sin(time * 1.6 + i) * 0.05;
-        s.pennant.visible = t > 0.25; s.pennant.position.y = s.py - 2.4 * (1 - b); s.pennant.scale.y = Math.max(0.05, b);
+      for (let i = 0; i < takerIds.length; i++) { const s = takers[takerIds[i]]; if (!s.lit && !s.t) continue; s.t = clamp(s.t + (s.lit ? dt / 2.4 : -dt / 0.8)); const t = s.t, c = pop((t - 0.5) * 2.4);
+        for (let j = 0; j < s.stickers.length; j++) { const p = s.stickers[j], u = clamp((t - j * 0.22) * 7), k = p.size * (1.7 - 0.7 * u); p.n.visible = u > 0; p.n.scale.x = p.n.scale.y = p.n.scale.z = k; p.n.position.z = p.z + (1 - u) * 0.5; p.n.rotation.z = p.turn + (1 - u) * 0.6; } // slapped on, one after another
         s.sats.visible = t > 0.5; s.sats.scale.x = s.sats.scale.y = s.sats.scale.z = Math.max(0.01, c); s.sats.rotation.x = Math.sin(time * 4) * 0.35 * (1 - t); }
       light(env);
     };
@@ -419,7 +419,7 @@
         [[-20, 32.4], [-28.4, 27.8], [-34.6, 21.4], [-35.4, 10.8], [-34.8, 0.6], [-32.4, 9], [-27.4, 18.8], [-22.4, 27.4]],
         [[20, 32], [26.4, 31.4], [33.4, 23.4], [37, 13.4], [37.6, 1], [35.6, 8.4], [29.4, 17.8], [23, 26]]
       ].map(clear).map(clear),
-      setLantern(id, lit, instant) { const s = takers[id]; if (!s) return; s.lit = !!lit; if (instant) s.t = lit ? 1 : 0; if (!lit && instant) s.lantern.visible = s.pennant.visible = s.sats.visible = false; },
+      setTaking(id, lit, instant) { const s = takers[id]; if (!s) return; s.lit = !!lit; if (instant) s.t = lit ? 1 : 0; if (!lit && instant) { s.sats.visible = false; for (const p of s.stickers) p.n.visible = false; } },
       setNight(k) { night = clamp(k); },
       counts: { lamps: lamps.length, solids: solids.length, bulbs: strings.reduce((n, s) => n + s.list.length, 0), chunks: chunks.size }
     };

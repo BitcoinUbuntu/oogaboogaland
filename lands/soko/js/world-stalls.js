@@ -29,7 +29,6 @@
     S.put(k.done(), x, 0, z, yaw); S.screen(x, z, yaw, y, w); S.solid(x, z, 1.05, 0.3, yaw); S.light(x + Math.sin(yaw) * 0.9, y, z + Math.cos(yaw) * 0.9, 3.6, 0.42, 0.55, 0.7);
   };
   const post = (k, x, z, h, c = C.wood, r = 0.07) => k.cyl({ r, top: r * 0.85, h, at: [x, h / 2, z], sides: 7, color: c });
-  const bracket = (S, x, y, z, dx) => { S.k.tube({ path: [[x, y - 0.3, z], [x + dx * 0.55, y + 0.05, z], [x + dx, y, z]], r: 0.028, sides: 5, color: C.ink }).tube({ path: [[x, y, z], [x + dx, y, z]], r: 0.022, sides: 5, color: C.ink }); S.lantern(x + dx, y, z); };
 
   const build = {
     // Kenya. Tiers of vegetables under two great umbrellas, a green kiosk behind.
@@ -64,8 +63,8 @@
       S.round(-1.9, 0.75, 0.35); S.round(2.1, 0.62, 0.5);
       sign(S, "veg", 0.62, -1.62, 1.28, -1.6, { rx: -0.08, frame: C.wood });
       screen(S, "scrKE", 4.7, 0.5, -0.75, 0);
-      post(k, -1.75, -2.4, 3.0, C.bark, 0.05); bracket(S, -1.75, 2.62, -2.4, 0.75);
-      S.pennant(2.3, 3.0, -3.2); S.sats(1.35, 2.2, -2.45, -0.1);
+      post(k, -1.75, -2.4, 3.0, C.bark, 0.05);
+      S.stick(-2.4, 4.1, -2.27, 0.95, -0.2); S.stick(1.0, 0.5, -0.98, 0.52, 0.16); S.sats(1.35, 2.2, -2.45, -0.1);
       S.light(0, 2.4, -1.2, 6.5, 1.0, 0.66, 0.3); S.light(-3, 2.2, 0, 5, 1.0, 0.5, 0.22); S.light(3, 2.0, 0, 5, 0.9, 0.62, 0.3);
     },
 
@@ -105,7 +104,7 @@
       S.solid(-1.75, -1.85, 0.55, 0.3);
       S.put(G.table(0.9, 0.9, 0.74, C.white, C.white), -3.4, 0, 1.0, 0.2); S.put(G.chair(C.red), -4.2, 0, 1.0, 1.6); S.put(G.chair(C.white), -3.4, 0, 0.2, 0.1); S.put(G.umbrella(1.55, 2.45, [C.cobalt, C.cream, C.red, C.cream]), -3.4, 0, 1.0); S.round(-3.4, 1.0, 0.75); S.round(-4.2, 1, 0.35);
       screen(S, "scrZA", 4.75, 0.55, -0.8, 2);
-      bracket(S, 2.3, 2.9, -2.35, 0.7); S.pennant(-2.7, 3.6, -3.4); S.sats(1.6, 2.5, -2.28, 0);
+      S.stick(2.35, 4.7, -2.67, 1.0, 0.18); S.stick(1.6, 1.45, -2.32, 0.5, -0.14); S.sats(1.6, 2.5, -2.28, 0);
       S.light(-0.4, 2.4, -1.4, 6.5, 0.95, 0.72, 0.42); S.light(-3.4, 2.1, 1.0, 4.5, 0.6, 0.6, 0.85);
     },
 
@@ -144,7 +143,7 @@
       // Her tally slate: everything twice.
       k.box({ size: [0.5, 0.66, 0.05], at: [-2.75, 1.7, -1.03], color: C.bark }).box({ size: [0.42, 0.57, 0.03], at: [-2.75, 1.7, -1.0], color: "#2b2030" }); for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) k.box({ size: [0.014, 0.08, 0.01], at: [-2.9 + (i % 5) * 0.05 + (r % 2) * 0.03, 1.88 - r * 0.12, -0.98], rot: [0, 0, i === 4 ? 1.1 : 0], color: C.cream, ink: false }).box({ size: [0.014, 0.08, 0.01], at: [-2.7 + (i % 4) * 0.045, 1.88 - r * 0.12, -0.98], color: C.yellow, ink: false });
       screen(S, "scrGH", -5.4, 0.9, 0.7, 1);
-      bracket(S, 3, 2.45, -1.2, -0.7); S.pennant(3.1, 4.0, -2.2); S.sats(-1.3, 2.62, -0.98, 0);
+      S.stick(2.62, 4.0, 0.08, 1.0, 0.2, -0.06); S.stick(1.0, 0.52, -1.94, 0.56, -0.12); S.sats(-1.3, 2.62, -0.98, 0);
       S.light(0, 2.3, -1.6, 6.5, 1.0, 0.62, 0.26); S.light(4.9, 1.9, -0.4, 4.5, 1.0, 0.6, 0.3);
     },
 
@@ -177,7 +176,7 @@
       sign(S, "cuts", 0.62, 1.72, 2.62, -1.93, { frame: C.pink }); k.tube({ path: [[1.72, 3.2, -1.95], [1.72, 3.0, -1.95]], r: 0.02, sides: 4, color: C.ink });
       k.tube({ path: [[-2.4, 2.75, -2.9], [0, 2.62, -2.9], [2.4, 2.75, -2.9]], r: 0.012, sides: 3, color: C.ink }); for (let i = 0; i < 6; i++) n.box({ size: [0.42, 0.55, 0.02], at: [-1.9 + i * 0.75, 2.38, -2.9], sway: 0.15, color: [C.cream, C.pink, C.teal][i % 3] });
       screen(S, "scrNG", 5.9, 0.7, -0.75, 2);
-      bracket(S, -2.5, 2.75, z0 + 0.1, 0.72); S.pennant(0, 6.6, z0); S.sats(-1.55, 2.62, z0 + 0.2, 0);
+      S.stick(2.5, 3.6, z0 + 0.32, 0.9, -0.18); S.stick(-2.2, 1.5, z0 + 0.2, 0.55, 0.14); S.sats(-1.55, 2.62, z0 + 0.2, 0);
       S.light(0, 2.4, -3.4, 5.5, 1.0, 0.55, 0.72); S.light(0, 3.2, -0.9, 6, 0.95, 0.5, 0.75); S.light(-4, 2.4, 0.5, 4, 1.0, 0.7, 0.4);
     },
 
@@ -206,7 +205,7 @@
       S.put(G.basket("#efcf8f", C.violet, 0.34, 0.42), 1.75, 0, -1.65); for (let i = 0; i < 3; i++) S.put(G.bolt(["chevron", "fans", "suns"][i], 0.95, 0.07), 1.65 + i * 0.1, 0.75, -1.65 + i * 0.05, 0.4 * i, 1, { rz: 1.35 });
       S.put(G.table(1.5, 0.7, 0.7, C.plank, C.bark, "suns"), 4.7, 0, -1.3, -0.5); S.put(G.folded([C.red, C.yellow, C.violet, C.cream, C.teal, C.pink]), 4.4, 0.74, -1.15, -0.5); S.put(G.folded([C.lime, C.pink, C.cobalt, C.cream]), 5.0, 0.74, -1.45, -0.5); S.solid(4.7, -1.3, 0.8, 0.4, -0.5);
       screen(S, "scrMZ", -4.9, 0.2, 0.65, 0);
-      bracket(S, 3, 3.1, -0.9, -0.75); S.pennant(0, 4.7, -4.2); S.sats(-1.9, 2.98, -0.8, 0);
+      S.stick(2.72, 4.95, -0.67, 0.9, 0.18); S.stick(0.1, 0.48, -2.22, 0.56, 0.14); S.sats(-1.9, 2.98, -0.8, 0);
       S.light(0, 2.7, -2, 6.5, 1.0, 0.6, 0.36); S.light(-2, 2.0, -0.6, 4.2, 1.0, 0.74, 0.4); S.light(4.2, 2.2, 0, 4.5, 0.95, 0.4, 0.6);
     },
 
@@ -239,7 +238,7 @@
       for (let i = 0; i < 3; i++) k.box({ size: [0.36, 0.3, 0.24], at: [2.2 + i * 0.0, 0.27 + i * 0.31, -2.6], color: i % 2 ? C.ink : C.cobalt }); for (const [a, b, s] of [[-2.7, -0.6, 0.5], [-0.6, 1.4, 0.35], [1.4, 2.7, 0.55], [-2.2, 0.8, 0.75]]) k.tube({ path: Array.from({ length: 7 }, (_, i) => [a + (b - a) * i / 6, 2.98 - 4 * s * (i / 6) * (1 - i / 6), -1.7]), r: 0.018, sides: 4, color: [C.ink, C.red, C.cobalt, C.yellow][Math.round(s * 10) % 4] });
       S.put(G.stool(C.wood, C.yellow), -2.2, 0, -1.6); sign(S, "repairs", 0.8, 3.3, 1.9, -1.55, { frame: C.orange, yaw: -0.2 });
       screen(S, "scrZM", 5.6, 0.5, -0.7, 1);
-      bracket(S, 2.8, 2.75, -1.6, -0.72); S.pennant(2.2, 3.9, -1.5); S.sats(1.45, 2.72, -1.45, 0);
+      S.stick(2.85, 3.42, -1.27, 0.95, 0.2); S.stick(-1.0, 0.5, -1.57, 0.56, -0.14); S.sats(1.45, 2.72, -1.45, 0);
       S.light(0.7, 1.9, -1.2, 5.5, 1.0, 0.72, 0.4); S.light(0, 2.7, -3.2, 5.5, 0.5, 0.75, 0.8); S.light(-3.6, 2.3, 0.2, 4.5, 1.0, 0.6, 0.28);
     },
 
@@ -267,7 +266,7 @@
       k.lathe({ points: [[0.24, 0], [0.2, 0.18], [0.36, 0.55], [0.4, 0.95], [0.38, 1.02], [0, 1.03]], at: [-2.55, 0, -1.0], sides: 14, color: "#8a4b2a" }).lathe({ points: [[0.405, 0.8], [0.4, 1.0], [0.37, 1.035], [0, 1.04]], at: [-2.55, 0, -1.0], sides: 14, color: "#f0dcb4" }).lathe({ points: [[0.31, 0.42], [0.375, 0.6]], at: [-2.55, 0, -1.0], sides: 14, color: C.red }); for (let i = 0; i < 10; i++) { const a = TAU * i / 10; k.tube({ path: [[-2.55 + Math.cos(a) * 0.36, 0.76, -1 + Math.sin(a) * 0.36], [-2.55 + Math.cos(a) * 0.48, 0.8, -1 + Math.sin(a) * 0.48]], r: 0.025, sides: 4, color: C.bark }); } for (const s of [-1, 1]) k.tube({ path: [[-2.55 + s * 0.05, 1.07, -1.15], [-2.4 + s * 0.12, 1.08, -0.7]], r: 0.02, sides: 4, color: C.plank }); S.round(-2.55, -1, 0.5);
       for (const [x, y, z, l] of [[-3.7, 0, -1.6, 0], [-3.7, 0, -1.0, 0], [-3.75, 0.45, -1.3, 1], [-4.3, 0, -1.4, 0]]) S.put(l ? G.lying("#d9b27c", "#17807a") : G.sack("#d9b27c", null, "#17807a"), x, y + (l ? 0.2 : 0), z, l ? 1.5 : x, l ? 1.1 : 1); S.solid(-3.95, -1.3, 0.75, 0.65);
       screen(S, "scrBI", 5.35, 0.1, -0.65, 0);
-      bracket(S, 1.45, 2.85, -2.2, -0.75); S.pennant(-3.9, 4.3, -3.2); S.sats(-1.45, 2.55, -1.98, 0);
+      S.stick(-2.55, 4.3, -0.8, 0.95, -0.18, -0.05); S.stick(-1.09, 0.48, -1.3, 0.5, -0.12); S.sats(-1.45, 2.55, -1.98, 0);
       S.light(0, 2.7, -1.2, 6.5, 1.0, 0.64, 0.34); S.light(-2.9, 2.0, -3, 4.2, 1.0, 0.6, 0.3); S.light(2.9, 2.0, -3, 4.2, 1.0, 0.6, 0.3);
     },
 
@@ -297,7 +296,7 @@
       S.put(G.stackTyres(4), -3.6, 0, -0.6); S.put(G.stackTyres(2), -4.2, 0, -1.1); S.solid(-3.85, -0.8, 0.7, 0.55, 0.6); S.put(G.drum(C.orange, C.ink), 3.7, 0, -1.6); S.put(G.drum(C.cobalt), 4.25, 0, -2.2); S.solid(4.0, -1.9, 0.65, 0.6, 0.8); S.put(G.radio("#8a4b2a", 0.42, 0.32, 2), 3.7, 0.89, -1.6, -0.3, 1.4);
       S.put(G.bicycle(C.pink), -4.6, 0, -2.9, 1.2, 1, { rz: 0 }); S.put(G.jerry(C.red), 2.5, 0, -0.9); S.put(G.speaker(0.6, 1.0, C.brick), -2.35, 0, -3.5, 0.5);
       screen(S, "scrTZ", 5.2, 0.3, -0.75, 2);
-      bracket(S, 3, 2.9, -1.3, -0.75); S.pennant(-2.6, 3.5, -2.2); S.sats(1.8, 2.85, -1.2, 0);
+
       S.light(-0.4, 2.0, -1.2, 5.5, 1.0, 0.74, 0.42); S.light(2, 2.4, -0.4, 5, 1.0, 0.6, 0.28);
     }
   };

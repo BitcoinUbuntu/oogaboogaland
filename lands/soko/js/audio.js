@@ -1,5 +1,5 @@
 // Sound, all synthesised: the market's hum, speech blips, small cues, and one song that grows. The song starts as a lone
-// thumb piano; every trader who hangs a lantern brings an instrument, so with seven lit the whole band is playing.
+// thumb piano; every trader who starts taking bitcoin brings an instrument, so with all seven the whole band is playing.
 // Voices are built once and reused: a cue only schedules changes on one of them. Nothing is created until the visitor's
 // first press, and `update` keeps the song scheduled a little way ahead of the clock.
 (() => {
@@ -112,7 +112,7 @@
       trustDown: () => chord([65, 61], 0.12, { long: 0.5, wave: "triangle" }),
       bad: () => { chord([54, 53, 48], 0.07, { wave: "sawtooth", bright: 700, long: 0.35, gain: 0.12 }); },
       cleared: () => chord([65, 72, 77, 81], 0.08),
-      lantern: () => chord([65, 69, 72, 77, 81, 84], 0.11, { long: 1.8 }),
+      sticker: () => chord([65, 69, 72, 77, 81, 84], 0.11, { long: 1.8 }),
       // On the beats of the screen in style.css ("Something changes hands"): who, the thing lands, its name, the words, the button.
       item: () => { if (!open()) return; const t = ctx.currentTime; hit(t, 1700, 0.06, 0.05, 0.6, true); hit(t + 0.22, 150, 0.55, 0.26, 0.8, true); chord([53, 60, 65], 0, { at: 0.2, long: 0.6, wave: "triangle" }); chord([72, 77, 84], 0.14, { at: 0.38, long: 1.5 }); },
       handover: () => chord([77, 72, 69, 65], 0.2, { at: 0.04, long: 1.7, gain: 0.12, mix: 0.16 }),

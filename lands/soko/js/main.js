@@ -1,12 +1,12 @@
 // SOKO itself: the frame loop, PoWBoT's wheels and the camera, who can be talked to from where, the day that moves on
-// with every lantern, and the save. `?debug=1` puts the handles on window.__soko for the checks in tools/.
+// with every stall that takes bitcoin, and the save. `?debug=1` puts the handles on window.__soko for the checks in tools/.
 (() => {
   "use strict";
   const SK = window.SK;
   const { clamp, lerp, damp, smooth, turn, vec, node, add } = SK.math;
   const SAVE_KEY = "soko.save.1", HOME = "https://oogabooga.land/";
   const TOP = 5.4, REACH = 3.0, FOV = 0.82, EYE_LOW = 0.35;
-  // Where the sun stands with 0 to 7 lanterns lit.
+  // Where the sun stands with 0 to 7 stalls taking bitcoin.
   const DAYS = [0.03, 0.16, 0.30, 0.46, 0.62, 0.76, 0.88, 1];
   const NAMES = { ziada: "Ziada", chiso: "Chisomo", kito: "Mzee Kito", njeri: "Njeri", vusi: "Vusi", adjoa: "Adjoa", sunday: "Sunday", graca: "Graça", mulenga: "Mulenga", speciose: "Spéciose", professor: "the man in the white suit" };
   const LANDS = { njeri: "Kenya", vusi: "South Africa", adjoa: "Ghana", sunday: "Nigeria", graca: "Mozambique", mulenga: "Zambia", speciose: "Burundi" };
@@ -64,15 +64,15 @@
   // ---- The story moves the world ----
   const settle = instant => {
     const n = state.count;
-    for (const id of SK.story.TRADERS) { const lit = state.has("onboard." + id); world.setLantern(id, lit, instant); audio.layer(id, lit); }
+    for (const id of SK.story.TRADERS) { const lit = state.has("onboard." + id); world.setTaking(id, lit, instant); audio.layer(id, lit); }
     if (instant) day = DAYS[n];
     const finale = n === SK.story.TRADERS.length && !state.has("story.done");
     cast.professor.node.visible = finale;
     if (cast.other) cast.other.node.visible = finale;
-    ui.lanterns(n);
+    ui.stickers(n);
   };
   const onStory = (type, id, n) => {
-    if (type === "onboard") { settle(false); audio.cue("lantern"); }
+    if (type === "onboard") { settle(false); audio.cue("sticker"); }
     else if (type === "note") audio.cue("note");
     else if (type === "trust") audio.cue(n > 0 ? "trustUp" : "trustDown");
     else if (type === "bad") audio.cue("bad");
@@ -111,7 +111,7 @@
   const listen = () => state.on(onStory);
   listen();
 
-  // ---- Who still wants a word: a speech bubble hangs over every trader without a lantern, and over the stage at the end ----
+  // ---- Who still wants a word: a speech bubble hangs over every trader who does not take bitcoin yet, and over the stage at the end ----
   const bubble = SK.kit.mesh().ball({ r: 0.30, scale: [1.25, 0.86, 0.34], sides: 18, rings: 10, color: "#fff6e0", glow: 0.9 })
     .cyl({ r: 0.10, top: 0.001, h: 0.24, sides: 6, at: [-0.10, -0.31, 0], rot: [Math.PI, 0, 0.25], color: "#fff6e0", glow: 0.9, ink: false })
     .ball({ r: 0.052, at: [-0.16, 0, 0.09], sides: 8, rings: 5, color: "#d9371f", glow: 0.9 }).ball({ r: 0.052, at: [0, 0, 0.105], sides: 8, rings: 5, color: "#ffb52e", glow: 0.9 }).ball({ r: 0.052, at: [0.16, 0, 0.09], sides: 8, rings: 5, color: "#17a69b", glow: 0.9 }).done();
@@ -153,7 +153,7 @@
       const s = world.stalls.ziada, yaw = s ? s.yaw : 0;
       world.resolve(me.x + Math.sin(yaw) * 4, me.z + Math.cos(yaw) * 4, 0.42, spot);
       me.x = spot.x; me.z = spot.z; me.yaw = Math.atan2(4 - me.x, 8 - me.z); orbit.yaw = turn(me.yaw + Math.PI); orbit.pitch = 0.2; cut = true;
-      ui.toast("lantern", "The market is open", "");
+      ui.toast("open", "The market is open", "");
     }
     said.x = me.x; said.z = me.z;
   };

@@ -195,7 +195,14 @@
     c.strokeStyle = INK; c.lineWidth = 4; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(w / 2 + 6 + i * 15, h * 0.62 - 20 + i * 5); c.lineTo(w / 2 - 14 + i * 13, h * 0.62 + 20); c.stroke(); }
     brush(c, "GREET FIRST. THEN BUSINESS.", w * 0.05, h * 0.25, w * 0.9, h * 0.12, { color: CREAM, drop: "#2c1450" }); wear(c, w, h, 14);
   };
-  const satsSign = (c, w, h) => { bar(c, 0, 0, w, h, INK); bar(c, 6, 6, w - 12, h - 12, "#ffc233"); bar(c, 12, 12, w - 24, h - 24, "#3a1f63"); bolt(c, h * 0.42, h * 0.5, h * 0.33, "#ffc233"); brush(c, "SATS", h * 0.78, h * 0.15, w - h * 0.95, h * 0.42, { color: "#ffc233", drop: "#e8432e" }); brush(c, "TAKEN HERE", h * 0.78, h * 0.68, w - h * 0.95, h * 0.15, { color: CREAM, edge: null }); };
+  // The bitcoin mark: a white B with its four ticks, leaning right, on orange.
+  const btc = (c, x, y, s, color = "#fff") => {
+    c.save(); c.translate(x, y); c.rotate(0.24); c.scale(s, s); c.strokeStyle = color; c.lineWidth = 0.3; c.lineJoin = "miter"; c.lineCap = "butt"; c.beginPath();
+    c.moveTo(-0.52, -0.62); c.lineTo(0.12, -0.62); c.bezierCurveTo(0.62, -0.62, 0.62, -0.02, 0.12, -0.02); c.lineTo(-0.3, -0.02); c.moveTo(0.12, -0.02); c.bezierCurveTo(0.76, -0.02, 0.76, 0.64, 0.12, 0.64); c.lineTo(-0.52, 0.64); c.moveTo(-0.3, -0.62); c.lineTo(-0.3, 0.64); c.stroke();
+    c.lineWidth = 0.2; c.beginPath(); for (const v of [-0.12, 0.2]) { c.moveTo(v, -0.98); c.lineTo(v, -0.6); c.moveTo(v, 0.62); c.lineTo(v, 1); } c.stroke(); c.restore();
+  };
+  const sticker = (c, w, h) => { bar(c, 0, 0, w, h, "#f7931a"); btc(c, w * 0.49, h / 2, h * 0.44); };
+  const satsSign = (c, w, h) => { bar(c, 0, 0, w, h, "#fff"); bar(c, 7, 7, w - 14, h - 14, "#f7931a"); btc(c, h * 0.5, h / 2, h * 0.3); brush(c, "BITCOIN", h * 0.92, h * 0.15, w - h * 1.04, h * 0.4, { color: "#fff", edge: null, drop: "#8a3d08" }); brush(c, "ACCEPTED HERE", h * 0.92, h * 0.64, w - h * 1.04, h * 0.18, { color: INK, edge: null }); };
   const bao = (c, w, h) => { bar(c, 0, 0, w, h, "#8a4b2a"); bar(c, 6, 6, w - 12, h - 12, "#b06a38"); c.strokeStyle = "#5a2c18"; c.lineWidth = 3; c.beginPath(); c.moveTo(6, h / 2); c.lineTo(w - 6, h / 2); c.stroke(); const r = random(4); for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { const x = (i + 0.5) * (w - 16) / 8 + 8, y = (j + 0.5) * (h - 12) / 4 + 6; disc(c, x, y, h * 0.095, "#4a2415", INK, 2); const n = Math.floor(r() * 4); for (let k = 0; k < n; k++) disc(c, x + (r() - 0.5) * 9, y + (r() - 0.5) * 9, 3.2, "#cfe0d0"); } };
   const price = (rows, bg, head) => (c, w, h) => { bar(c, 0, 0, w, h, "#7a4326"); bar(c, 7, 7, w - 14, h - 14, bg); brush(c, head, 14, 14, w - 28, h * 0.15, { color: "#ffd23f", edge: null }); rows.forEach((r, i) => brush(c, r, 16, h * 0.27 + i * h * 0.70 / rows.length, w - 32, h * 0.46 / rows.length, { color: "#f4f0e2", edge: null, weight: 700, align: "left", face: SLAB })); wear(c, w, h, 21, 0.7); };
 
@@ -222,7 +229,7 @@
     ["cuts", 190, 210, price(["Cut", "Cut & shave", "Cut & advice", "Advice only"], "#3a1f63", "PRICES")], ["repairs", 230, 210, price(["Screens", "Batteries", "Radios", "Honest opinions"], "#143a44", "WE FIX")],
     ["scrTZ", 224, 144, card("LATEST", "#1f9d57", "#15803f", "#ffd23f")], ["scrKE", 224, 144, card("KENYA", "#d8281f", "#a81c1a", "#1f9d57")], ["scrZA", 224, 144, card("SOUTH AFRICA", "#2457c5", "#1a3f96", "#ffd23f")], ["scrGH", 224, 144, card("GHANA", "#f5b52b", "#d8871f", "#d8281f")],
     ["scrNG", 224, 144, card("NIGERIA", "#1f9d6a", "#13774c", "#1f9d6a")], ["scrMZ", 224, 144, card("MOZAMBIQUE", "#17a69b", "#0c7f78", "#d8281f")], ["scrZM", 224, 144, card("ZAMBIA", "#f28c28", "#cf6a14", "#1f9d57")], ["scrBI", 224, 144, card("BURUNDI", "#c22f3c", "#93202f", "#1f9d57")],
-    ["sats", 300, 130, satsSign], ["bao", 256, 110, bao],
+    ["sats", 360, 130, satsSign], ["btc", 150, 150, sticker], ["bao", 256, 110, bao],
     ["s1", 340, 96, plain("CROSSROADS HOTEL", "#0f8f86", "#fff1d6", "#0a4a52", "#ffd23f")], ["s2", 320, 96, plain("SHOE DOCTOR", "#ffd23f", "#d8281f", "#fff1d6", "#2b1a33", { slant: 0.1 })],
     ["s3", 320, 96, plain("GRACE BAKERY", "#fbd0c6", "#8c1f4a", "#fff1d6", "#8c1f4a", { face: SLAB })], ["s4", 300, 96, plain("CHEMIST", "#f6f0e0", "#1f9d57", "#a7dcc0", "#1f9d57")],
     ["s5", 340, 96, plain("PHOTO STUDIO", "#5a2f86", "#7fe0d6", "#2c1450", "#ff5d8f")], ["s6", 320, 96, plain("TYRES & AIR", "#2b1a33", "#ffd23f", "#c5521f", "#ffd23f")],
