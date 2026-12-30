@@ -40,6 +40,20 @@
     }
     return best;
   };
+  // A quick look first: does a straight line from the point, along x or along z, come out of the surface more often than it
+  // goes in? Only then is it worth the long sum. Triangles are filed in squares so a line meets few of them.
+  const G = 48;
+  const file = (s, u, v) => {
+    const cell = Array.from({ length: G * G }, () => []), P = s.P, I = s.I, su = G / (s.hi[u] - s.lo[u] + 1e-6), sv = G / (s.hi[v] - s.lo[v] + 1e-6), at = (p, k, z) => Math.min(G - 1, Math.max(0, Math.floor((p - s.lo[k]) * z)));
+    for (let i = 0; i < I.length; i += 3) { const p = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3], a = p.map(q => P[q + u]), b = p.map(q => P[q + v]); for (let y = at(Math.min(...b), v, sv); y <= at(Math.max(...b), v, sv); y++) for (let x = at(Math.min(...a), u, su); x <= at(Math.max(...a), u, su); x++) cell[y * G + x].push(i); }
+    return { cell, u, v, w: 3 - u - v, su, sv };
+  };
+  const crossings = (s, f, p) => {
+    const { u, v, w } = f, P = s.P, I = s.I, l = f.cell[Math.min(G - 1, Math.max(0, Math.floor((p[v] - s.lo[v]) * f.sv))) * G + Math.min(G - 1, Math.max(0, Math.floor((p[u] - s.lo[u]) * f.su)))]; let n = 0;
+    for (const i of l) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, x0 = P[a + u] - p[u], y0 = P[a + v] - p[v], x1 = P[b + u] - p[u], y1 = P[b + v] - p[v], x2 = P[c + u] - p[u], y2 = P[c + v] - p[v], A = x1 * y2 - x2 * y1, B = x2 * y0 - x0 * y2, C = x0 * y1 - x1 * y0; if ((A < 0 || B < 0 || C < 0) && (A > 0 || B > 0 || C > 0)) continue; const d = A + B + C; if (Math.abs(d) < 1e-14) continue; if ((P[a + w] * A + P[b + w] * B + P[c + w] * C) / d > p[w]) n += Math.sign(d); }
+    return n;
+  };
+  const maybe = (s, x, y, z) => { s.files ||= [file(s, 1, 2), file(s, 0, 1)]; const p = [x, y, z]; return crossings(s, s.files[0], p) !== 0 || crossings(s, s.files[1], p) !== 0; };
   // The deepest point of `a` inside `b`, in millimetres.
   const depth = (a, b) => {
     let worst = 0;
@@ -48,7 +62,7 @@
     for (let i = 0; i < P.length; i += 3) {
       const x = P[i], y = P[i + 1], z = P[i + 2];
       if (x < b.lo[0] || y < b.lo[1] || z < b.lo[2] || x > b.hi[0] || y > b.hi[1] || z > b.hi[2]) continue;
-      if (winding(b, x, y, z) > 0.5) worst = Math.max(worst, gap(b, x, y, z) * 1000);
+      if (maybe(b, x, y, z) && winding(b, x, y, z) > 0.5) worst = Math.max(worst, gap(b, x, y, z) * 1000);
     }
     return worst;
   };

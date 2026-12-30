@@ -135,5 +135,5 @@
     };
     return { root, size, H, B, P, spots, turns, local, reach, tree, flesh, mount, flat, rest, set lift(v) { lift = v; }, chin: me.chin, shells, by, plus, sub, unit, cross };
   };
-  SK.body = { load, create, vec3: { sub, plus, dot, cross, len, unit, spin, mul, by } };
+  SK.body = { ...SK.body, load, create, vec3: { sub, plus, dot, cross, len, unit, spin, mul, by } };
 })();

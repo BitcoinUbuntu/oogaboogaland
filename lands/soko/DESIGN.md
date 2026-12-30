@@ -255,6 +255,10 @@ people.update(dt, elapsed, eye);    // crowd, animals, idles; fewer updates far 
 people.setBusy(k);                  // 0..1 share of the crowd that is out
 ```
 
+A person in `CAST` with `borrowed` has a body from `js/body-model.js` (never edit it; run `tools/body.mjs`) instead of `body`, `sleeve`
+and `dress`, small hard things from `trim`, and poses from `BORROWED`, not `POSES`. After any change to those poses, to `VIA` or to the
+body, run `node tools/poses/check.mjs`: it must find nothing.
+
 ## The writing: clear, never explained
 
 Two faults to hunt for, and curing one must not cause the other.

@@ -91,7 +91,18 @@ Heads, faces, blinking, talking, moods, prints, shoes, story and voices all stay
 
 ### Not proven yet
 
-Skirts, sitting, walking, moving between poses, the bend running on the graphics card, and speed on a phone. The trial's hands still look a little stiff, and only standing, folded arms and holding up a screw have been made.
+Skirts, sitting, and speed on a phone.
+
+## Step 1 is done: Ziada is in the game
+
+Ziada alone now has a borrowed body, on this branch only. Everybody else is as before.
+
+- **What she can do:** eleven poses, her work at the bench with a screwdriver and a small radio, and a stroll in front of the stall while PoWBoT is away. She walks home as PoWBoT comes near.
+- **The check:** `node tools/poses/check.mjs` measures every pose, every change from one pose to another and a walk. It takes about ten seconds. Nothing goes in further than 4 mm, and no wrist bends further than wrists go.
+- **Download:** the packed game grows from 693 KB to 821 KB zipped. About 114 KB of that is her body.
+- **Graphics card:** about 18,000 triangles, against 13,000 before. That is over the target above. Her head, unchanged, is 6,000 of them. From about 13 metres away she is the same simple figure as before, at 500.
+- **Not tested:** a real phone. The pictures and checks were made on a computer without a graphics card, so they say nothing about frame rate.
+- **How it is made:** `tools/body.mjs` cuts the body and clothes from MakeHuman's files into `js/body-model.js`; `js/people-body.js` moves it; `js/ink.js` bends it on the graphics card.
 
 ## The plan
 

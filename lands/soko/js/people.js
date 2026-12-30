@@ -36,6 +36,25 @@
       } else if (near) kid.node.rotation.y = SK.math.turn(kid.node.rotation.y + SK.math.turn(Math.atan2(b.x - p.x, b.z - p.z) - kid.node.rotation.y) * SK.math.damp(5, dt));
       p.y += (world.groundAt(p.x, p.z) - p.y) * SK.math.damp(12, dt); run.px = p.x; run.pz = p.z; kid.setWalk(run.speed / 1.9);
     };
+    // Ziada stretches her legs in front of her bench now and then, while nobody needs her: a few steps, a look, and back to
+    // where she stands to talk. As PoWBoT comes near she turns for home at once.
+    const zi = cast.ziada, at = zi.home, STOPS = [[1.9, 0.9], [0, 0], [-1.7, 1.2], [0, 0]], stroll = { n: 3, wait: 5, speed: 0, px: at.x, pz: at.z };
+    const stretch = dt => {
+      const p = zi.node.position, b = bot.node.position, R = zi.node.rotation, c = Math.cos(at.yaw), s = Math.sin(at.yaw);
+      // Put down somewhere else (the finale does that), she stays there until she is put back.
+      if (Math.abs(p.x - stroll.px) + Math.abs(p.z - stroll.pz) > 0.5) { stroll.speed = 0; stroll.wait = 5; stroll.n = 3; stroll.px = p.x; stroll.pz = p.z; zi.setWalk(0); }
+      if (Math.hypot(p.x - at.x, p.z - at.z) > 4) return;
+      const near = Math.hypot(at.x - b.x, at.z - b.z) < 9;
+      if (near && stroll.n % 2 === 0) { stroll.n++; stroll.wait = 0; }
+      const [x, z] = STOPS[stroll.n], dx = at.x + x * c + z * s - p.x, dz = at.z - x * s + z * c - p.z, d = Math.hypot(dx, dz), go = d > 0.12;
+      if (!go && (stroll.wait -= dt) <= 0 && !near) { stroll.n = (stroll.n + 1) % STOPS.length; stroll.wait = stroll.n % 2 ? 9 : 4; }
+      // She turns on the spot first, then goes; and the last of the way she slows.
+      const face = go ? Math.atan2(dx, dz) : at.yaw + (stroll.n === 0 ? 0.7 : stroll.n === 2 ? -0.6 : 0), off = SK.math.turn(face - R.y);
+      if (go || Math.abs(off) > 0.01) R.y = SK.math.turn(R.y + SK.math.clamp(off * SK.math.damp(6, dt), -3.2 * dt, 3.2 * dt));
+      stroll.speed += ((go && Math.abs(off) < 0.9 ? Math.min(near ? 1.0 : 0.78, 0.25 + d * 1.6) : 0) - stroll.speed) * SK.math.damp(7, dt);
+      if (go && stroll.speed > 0.01) { const l = Math.min(d, stroll.speed * dt) / d; world.resolve(p.x + dx * l, p.z + dz * l, 0.3, spot); p.x = spot.x; p.z = spot.z; p.y = world.groundAt(p.x, p.z); }
+      stroll.px = p.x; stroll.pz = p.z; zi.setWalk(stroll.speed < 0.03 ? 0 : (Math.sqrt(0.3025 + 2.535 * stroll.speed) - 0.55) / 0.9);
+    };
     const late = {}, botEye = { x: 0, y: 0, z: 0 };
     for (const id in cast) late[id] = 0;
     let frame = 0;
@@ -46,7 +65,7 @@
         frame++;
         const b = bot.node.position; botEye.x = b.x; botEye.y = b.y + 1.1; botEye.z = b.z;
         bot.update(dt, elapsed);
-        errands(dt, elapsed);
+        errands(dt, elapsed); stretch(dt);
         for (const id in cast) {
           const c = cast[id]; if (!c.node.visible) continue;
           const p = c.node.position, d = Math.hypot(p.x - eye.x, p.z - eye.z);

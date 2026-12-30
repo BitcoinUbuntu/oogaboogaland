@@ -39,26 +39,36 @@
         const e = H(1.12, 0.74, [0, 0, 0], 0.024);
         c.group({ at: e, rot: [1.18, 0.10, 0.10] }, g => g.cyl({ r: 0.0068, h: 0.135, sides: 6, color: "#e8432e", id: 107 }).cyl({ r: 0.0066, top: 0.0012, h: 0.022, sides: 6, at: [0, 0.078, 0], color: "#ffe3b0", id: 108 }).cyl({ r: 0.0072, h: 0.014, sides: 6, at: [0, -0.066, 0], color: STEEL, id: 109 }));
       },
-      body: { ch: 1.0, wa: 1.12, hp: 1.08, bust: 0.022, belly: 0.012 }, arm: 1.08,
-      sleeve: { len: 0.17, loose: 0.014, color: "#f2b134", folds: [[[-0.6, -0.05], [0.1, -0.08], [0.7, -0.06]]] },
-      fore: watch(-0.215, "#5a3a2a", STEEL),
-      dress(c, B, s) {
-        T.cloth(c, B, { color: "#f2b134", y0: 0.0, y1: 0.415, id: 60 });
-        T.neckline(c, B, s.skin, { dip: 0.385, wide: 0.7, round: true, trim: "#d9912a", trimW: 0.014 });
-        T.cloth(c, B, { color: "#2f63ad", y0: -0.05, y1: 0.03, off: 0.010, id: 62 });
-        T.apron(c, B, { color: "#2f63ad", y0: 0.0, y1: 0.285, off: 0.011, trim: "#234a86", id: 62, band: false });
-        for (const m of [-1, 1]) c.cyl({ r: 0.013, h: 0.008, sides: 10, at: B(m * 0.60, 0.272, [0, 0, 0], 0.020), rot: [PI / 2, 0, 0], color: GOLD, id: 88 });
-        T.pocket(c, B, 0, 0.215, { color: "#3f7acb", trim: "#234a86", off: 0.012 });
-        const p = B(0.10, 0.205, [0, 0, 0], 0.024), q = B(-0.10, 0.205, [0, 0, 0], 0.024);
-        c.cyl({ r: 0.007, h: 0.06, sides: 7, at: [p[0], p[1] + 0.03, p[2]], color: "#e8432e", id: 89 }).cyl({ r: 0.0045, h: 0.085, sides: 6, at: [q[0], q[1] + 0.03, q[2]], color: GOLD, id: 90 }).cyl({ r: 0.0045, top: 0.001, h: 0.014, sides: 6, at: [q[0], q[1] + 0.079, q[2]], color: CREAM, id: 91 });
-        T.fold(c, B, [[0.9, 0.05], [1.1, 0.10], [1.25, 0.18]]); T.fold(c, B, [[-0.9, 0.05], [-1.05, 0.10], [-1.2, 0.16]]);
+      // A borrowed body (js/people-body.js) in clothes cut by tools/body.mjs; here only the small hard things on them.
+      borrowed: { size: 0.945 },
+      trim({ on, bone, tie }) {
+        const brass = "#e0a43a", bib = bone("spine01")[1] - 0.012;
+        tie("spine01", c => {
+          for (const m of [-1, 1]) { const p = on(m * 0.073, bib - 0.012); c.cyl({ r: 0.0125, h: 0.008, sides: 12, at: p.at, rot: [PI / 2 + p.rot[0], p.rot[1], 0], color: brass, id: 88 }); }
+          // A pencil and a pen, clipped in the pocket.
+          const a = on(0.030, bib - 0.046).at, b = on(-0.022, bib - 0.046).at;
+          c.group({ at: [a[0], a[1] + 0.014, a[2] + 0.002], rot: [-0.06, 0, -0.06] }, g => g.cyl({ r: 0.0066, h: 0.062, sides: 8, color: "#e8432e", id: 89 }).box({ size: [0.004, 0.040, 0.004], at: [0, 0.008, 0.008], color: STEEL, id: 92 }));
+          c.group({ at: [b[0], b[1] + 0.016, b[2] + 0.002], rot: [-0.06, 0, 0.07] }, g => g.cyl({ r: 0.0050, h: 0.070, sides: 6, color: "#f7c948", id: 90 }).cyl({ r: 0.0050, top: 0.0008, h: 0.016, sides: 6, at: [0, 0.043, 0], color: CREAM, id: 91 }));
+        });
+        // Her watch, on the left.
+        { const w = bone("wrist.L"), e = bone("lowerarm01.L"), k = 0.13, d = [0, 1, 2].map(i => w[i] - e[i]), l = Math.hypot(...d);
+          tie("lowerarm02.L", c => c.group({ at: d.map((v, i) => w[i] - v * k), rot: [-Math.acos(clamp(-d[1] / l, -1, 1)), Math.atan2(d[0], d[2]), 0] }, g => { g.lathe({ points: [[0.0315, -0.009], [0.0345, -0.009], [0.0345, 0.009], [0.0315, 0.009]], sharp: true, sides: 16, color: "#5a3a2a", id: 141 }); g.group({ rot: [0, 0.5, 0] }, f => f.cyl({ r: 0.0185, h: 0.010, sides: 14, at: [0, 0, 0.035], rot: [PI / 2, 0, 0], color: STEEL, id: 142 }).cyl({ r: 0.0145, h: 0.012, sides: 14, at: [0, 0, 0.035], rot: [PI / 2, 0, 0], color: CREAM, id: 143 })); })); }
+        // Work shoes.
+        for (const [s, m] of [["L", 1], ["R", -1]]) { const f = bone("foot." + s); tie("foot." + s, c => c.group({ at: [f[0], 0, f[2] - 0.030], rot: [0, m * 0.12, 0], scale: 1.06 }, g => T.shoe(g, 0, { color: "#4a332c", sole: "#2a2028", lace: GOLD }))); }
+        // A rag hanging out of the back pocket.
+        const q = on(-0.085, bone("root")[1] + 0.045, -1);
+        if (q) tie("root", c => c.surf({ at: (u, v, o) => { o[0] = q.at[0] - u * (0.026 + 0.012 * v); o[1] = q.at[1] - v * 0.19; o[2] = q.at[2] - 0.010 - 0.010 * v - Math.sin(u * 3 + v * 2) * 0.006; return o; }, us: steps(-1, 1, 6), vs: [0, 0.2, 0.4, 0.6, 0.76, 0.77, 0.9, 0.91, 1], color: (u, v) => v > 0.765 && v < 0.905 ? "#ffd9a0" : "#c93a34", both: true, id: 93 }));
       },
-      lower: c => T.trousers(c, { color: "#2f63ad", hip: 1.08, fat: 1.08, id: 62, skin: "#7a4a30", shoe: { color: "#4a332c", sole: "#2a2028", lace: GOLD } }),
-      tool: { R: c => c.cyl({ r: 0.013, top: 0.011, h: 0.085, sides: 8, at: [0.026, -0.072, 0.005], rot: [PI / 2, 0, 0], color: "#e8432e", id: 150 }).cyl({ r: 0.004, h: 0.10, sides: 6, at: [0.026, -0.072, 0.095], rot: [PI / 2, 0, 0], color: STEEL, id: 151 }) },
+      tool: {
+        R: c => c.cyl({ r: 0.0145, top: 0.012, h: 0.090, sides: 8, at: [0.030, -0.082, 0.005], rot: [PI / 2, 0, 0], color: "#e8432e", id: 150 }).cyl({ r: 0.0042, h: 0.105, sides: 6, at: [0.030, -0.082, 0.100], rot: [PI / 2, 0, 0], color: STEEL, id: 151 }),
+        // Whatever she is mending: the inside of a small radio.
+        L: c => c.box({ size: [0.034, 0.080, 0.118], bevel: 0.006, at: [-0.036, -0.088, 0.004], color: "#1f8f86", id: 152 }).box({ size: [0.006, 0.066, 0.100], at: [-0.054, -0.088, 0.004], color: "#2b2430", id: 153 }).cyl({ r: 0.021, h: 0.010, sides: 14, at: [-0.057, -0.088, 0.026], rot: [0, 0, PI / 2], color: STEEL, id: 154 }).box({ size: [0.008, 0.030, 0.026], at: [-0.058, -0.088, -0.026], color: "#f2b134", id: 155 })
+      },
+      holds: { L: "cup" },
       work(r, t) {
-        const k = t % 9, tw = k < 6 ? Math.sin(t * 5) * 0.5 : 0;
-        r.set(1, 0.05, 0.10, 0.27, -0.5, 0.1, 0.8, 0.1, 0.95, 0, "flat", 0.6); r.set(-1, 0.09, 0.19 + Math.sin(t * 5) * 0.004, 0.25, -0.55, -0.45, 0.6, -0.6 + tw, -0.6, 0.2, "grip", 0.8);
-        r.gaze(0.05, 0.42);
+        const k = t % 9, tw = k < 6 ? Math.sin(t * 5) * 0.45 : 0;
+        r.set(1, 0.038, -0.318, 0.337, -0.706, 0.143, 0.637, -0.054, 0.947, -0.22, "cup", 0.70); r.set(-1, 0.114, -0.147 + Math.sin(t * 5) * 0.003, 0.298, -0.435, -0.513, 0.524, -0.731 + tw * 0.3, -0.507, tw, "grip", 1.11);
+        r.gaze(0.03, 0.46);
       }
     },
     chiso: {
@@ -504,6 +514,26 @@
     fist(r, t) { const b = Math.max(0, Math.sin(t * 7)) * 0.04; r.set(1, 0.17, 0.17 - b, 0.29, -0.15, 0.35, 0.85, -0.95, 0.1, -0.1, "grip", 0.6); },
     droop(r, t) { r.set(1, 0.05, -0.015, 0.20, -0.75, -0.58, 0.15, -0.2, -0.2, -0.95, "relax", 0.6); r.set(-1, 0.065, 0.0, 0.17, -0.75, -0.58, 0.15, -0.2, -0.2, -0.95, "relax", 0.6); }
   };
+  // The same for borrowed bodies, and fewer of them. Here a hand's place is measured from between the shoulders, in shares of
+  // the arm (0.52 is an arm's length). Poses where flesh meets flesh are worked loose by tools/poses, never by eye.
+  const down = (r, m) => r.set(m, 0.300, -0.495, m > 0 ? 0.045 : 0.070, 0.04, -1, 0.20, -1, 0, -0.30, "relax", 0.5);
+  const BORROWED = {
+    hang(r) { down(r, 1); down(r, -1); },
+    hip(r) { r.set(1, 0.215, -0.335, 0.045, -0.50, -0.66, 0.50, -0.86, 0.12, -0.50, "lay", 2.4); down(r, -1); },
+    crossed(r) { r.set(1, -0.032, -0.276, 0.311, -0.913, -0.048, 0.122, -0.152, 0.099, -0.951, "lay", 1.63); r.set(-1, -0.028, -0.167, 0.258, -0.810, 0.178, -0.243, 0.038, -0.355, -0.950, "lay", 0.76); },
+    chin(r) { r.set(1, 0.045, 0.030, 0.200, -0.12, 0.92, -0.18, -0.45, -0.25, -0.85, "chin", 0.3); r.set(-1, -0.066, -0.300, 0.250, -0.927, 0.051, 0.052, -0.1, 0.549, -0.747, "relax", 1.07); },
+    open(r, t) { const b = Math.sin(t * 4.2) * 0.018; r.set(1, 0.250, -0.225 + b, 0.310, 0.32, 0.22, 0.9, -0.15, 0.97, -0.18, "open", 0.6); down(r, -1); },
+    both(r, t) { const b = Math.sin(t * 4.0) * 0.016; for (const m of [1, -1]) r.set(m, 0.235, -0.245 + b * m, 0.315, 0.35, 0.15, 0.9, -0.2, 0.95, -0.15, "open", 0.7); },
+    point(r, t) { const b = Math.max(0, Math.sin(t * 5.0)) * 0.03; r.set(1, 0.205, -0.080 + b, 0.280, -0.08, 0.95, 0.25, -0.35, 0.2, 0.9, "point", 0.6); down(r, -1); },
+    count(r, t) { const b = Math.max(0, Math.sin(t * 6)) * 0.018; r.set(1, 0.108, -0.272, 0.278, -0.5, 0.309, 0.634, -0.004, 0.801, -0.541, "open", 0.62); r.set(-1, 0.094, -0.096 - b, 0.396, -0.563, -0.257, 0.644, -0.284, -0.863, -0.183, "point", 0.98); },
+    heart(r) { r.set(1, 0.030, -0.160, 0.225, -0.92, 0.36, 0.02, -0.02, 0, -1, "flat", 0.9); down(r, -1); },
+    wave(r, t) { r.set(1, 0.290, 0.075, 0.170, 0.05 + Math.sin(t * 9) * 0.42, 1, 0.08, 0, -0.05, 1, "open", 0.6); down(r, -1); },
+    // Something small between finger and thumb, held up to be looked at.
+    hold(r) { down(r, 1); r.set(-1, 0.255, -0.085, 0.290, -0.22, 0.95, 0.10, -0.75, -0.05, 0.62, "show", 0.5); }
+  };
+  for (const [name, as] of [["hips", "hip"], ["there", "point"], ["fist", "point"], ["explain", "both"], ["shrug", "both"], ["droop", "hang"], ["clasp", "hang"]]) BORROWED[name] = BORROWED[as];
+  // The way in and out, where the straight way would cut through an arm: left hand, then right.
+  const VIA = { crossed: [[0.24, -0.12, 0.13], [0.24, 0.24, 0.08]], chin: [[0.22, 0.0, 0.08], [0.18, 0.11, 0.06]], count: [[0.21, -0.06, 0.12], [0.24, 0.03, 0.08]], work: [[0.21, -0.15, -0.09], [0.22, 0.24, 0.07]], heart: [[0.10, -0.08, 0.06], [0, 0, 0]] };
   // Poses with no room for what the working hand was holding.
   const FULL = new Set(["crossed", "chin", "count", "hips", "clasp", "droop", "explain", "both", "shrug"]);
   // Which gestures suit each mood when the words come.
@@ -529,7 +559,9 @@
     n.rotation.x = Math.asin(clamp(-zy, -1, 1)); n.rotation.y = Math.atan2(zx, zz); n.rotation.z = Math.atan2(xy, yy);
   };
   const gear = {};
+  const hold = (s, out) => { if (s.tool) for (const k of ["L", "R"]) if (s.tool[k]) { const g = clay(); s.tool[k](g); out["tool" + k] = g.done(); } return out; };
   const build = (id, s) => {
+    if (s.borrowed) return hold(s, { head: T.buildHead(s) });
     const skin = s.face.skin, sleeve = { ...s.sleeve };
     if (sleeve.tileName) { sleeve.tile = T.print(sleeve.tileName); sleeve.color = sleeve.color || "#ffffff"; }
     const B = T.torso(s.body), chest = clay();
@@ -550,7 +582,7 @@
       sh.group({ at: [0, -0.43, 0] }, g => T.shoe(g, 0, l.shoe));
       out.hips = hip.done(); out.thigh = th.done(); out.shin = sh.done();
     }
-    if (s.tool) for (const k of ["L", "R"]) if (s.tool[k]) { const g = clay(); s.tool[k](g); out["tool" + k] = g.done(); }
+    hold(s, out);
     if (s.extraL) { const g = clay(); s.extraL(g); out.extraL = g.done(); }
     return out;
   };
@@ -574,19 +606,25 @@
   let stoolShape = null;
   const person = (id, s, place) => {
     const g = gear[id] ||= build(id, s), rand = random(id.length * 977 + id.charCodeAt(0) * 31 + id.charCodeAt(1));
-    const size = s.tall / 1.72, root = node({ position: { x: place.x, y: place.y || 0, z: place.z }, rotation: { x: 0, y: place.yaw || 0, z: 0 }, scale: { x: size, y: size, z: size } });
+    const flesh = s.borrowed ? SK.body.rig(id, s.trim) : null, size = s.borrowed ? s.borrowed.size : s.tall / 1.72, root = node({ position: { x: place.x, y: place.y || 0, z: place.z }, rotation: { x: 0, y: place.yaw || 0, z: 0 }, scale: { x: size, y: size, z: size } });
     const drop = s.seated ? s.seated / size + 0.13 - WAIST : 0, still = { castShadow: false };
     const body = node({ position: { x: 0, y: drop, z: 0 } }), chest = node({ geometry: g.torso, position: { x: 0, y: WAIST, z: 0 } }), hs = (s.headSize || 1) * 1.18;
     const head = node({ geometry: g.head.still, position: { x: 0, y: HEADY - (s.headDown || 0), z: 0.012 }, scale: { x: hs, y: hs, z: hs } });
     const eyes = node({ geometry: g.head.eyes.geometry, uvShift: [0, 0], ...still }), lower = node({ geometry: g.head.lower.geometry, uvShift: [0, 0], ...still }), balls = node({ geometry: g.head.balls, uvShift: [0, 0], ...still });
     add(head, eyes, lower, balls); add(chest, head); add(body, chest); add(root, body);
+    if (flesh) { chest.geometry = null; chest.position.y = 0; chest.matrix = flesh.neckAt; head.position.y = 0; const k = hs * 0.95; head.scale.x = head.scale.y = head.scale.z = k; add(body, node({ geometry: flesh.geometry, bones: flesh.bones })); }
     if (g.lower) add(body, node({ geometry: g.lower }));
     let legs = null;
     if (g.thigh) {
       const hips = node({ geometry: g.hips, position: { x: 0, y: WAIST, z: 0 } }); add(body, hips);
       legs = [1, -1].map(m => { const th = node({ geometry: g.thigh, position: { x: m * 0.078, y: WAIST - 0.11, z: 0 } }), sh = node({ geometry: g.shin, position: { x: 0, y: -0.39, z: 0 } }); add(th, sh); add(body, th); return { th, sh }; });
     }
-    const arm = [1, -1].map(m => {
+    const arm = [1, -1].map((m, i) => {
+      if (flesh) {
+        const hand = node({ matrix: flesh.arms[i].matrix }), shape = g["tool" + (m > 0 ? "L" : "R")], tool = shape ? node({ geometry: shape }) : null;
+        add(body, hand); if (tool) add(hand, tool);
+        return { m, hand, tool, now: new Float32Array(10), want: new Float32Array(10), shape: "relax", held: (s.holds || {})[m > 0 ? "L" : "R"] };
+      }
       const up = node({ geometry: g.upper, position: { x: m * SHX * (s.body.sh || 1), y: SHY, z: -0.006 } }), fore = node({ geometry: g.fore }), hand = node({ geometry: C.hand("relax", m), tint: g.skin, scale: { x: 0.94 * Math.sqrt(s.arm || 1), y: 0.94, z: 0.94 * Math.sqrt(s.arm || 1) } });
       add(chest, up, fore, hand);
       const tool = g["tool" + (m > 0 ? "L" : "R")] ? node({ geometry: g["tool" + (m > 0 ? "L" : "R")] }) : null;
@@ -595,14 +633,23 @@
       return { m, up, fore, hand, tool, now: new Float32Array(10), want: new Float32Array(10), shape: "relax", was: "relax", swing: 0 };
     });
     const r = {
-      wide: (s.wideArm || 0) + ((s.body.hp || 1) - 1) * 0.10, rise: 0, at: "", gx: 0, gp: 0, gazing: false,
-      set(m, x, y, z, fx, fy, fz, px, py, pz, shape, out) { const a = arm[m > 0 ? 0 : 1], w = a.want; w[0] = x * m; w[1] = y; w[2] = z; w[3] = fx * m; w[4] = fy; w[5] = fz; w[6] = px * m; w[7] = py; w[8] = pz; w[9] = out; a.shape = shape; },
+      wide: (s.wideArm || 0) + ((s.body?.hp || 1) - 1) * 0.10, rise: 0, at: "", gx: 0, gp: 0, gazing: false,
+      set(m, x, y, z, fx, fy, fz, px, py, pz, shape, out) { const a = arm[m > 0 ? 0 : 1], w = a.want; w[0] = x * m; w[1] = y; w[2] = z; w[3] = fx * m; w[4] = fy; w[5] = fz; w[6] = px * m; w[7] = py; w[8] = pz; w[9] = out; a.shape = shape; a.key = r.at; },
       gaze(x, p) { r.gx = x; r.gp = p; r.gazing = true; },
-      pose(name, t) { r.at = name; POSES[name](r, t); }
+      pose(name, t) { r.at = name; (flesh ? BORROWED[name] : POSES[name])(r, t); }
     };
     let mood = "neutral", talking = false, gesture = null, gestureT = 0, beat = 0, said = null, blinkAt = 1 + rand() * 3, blink = 0, syllable = 0, mouth = "neutral", look = null, wander = 0, wanderAt = 0, glance = 0, walk = 0, pace = 0, still2 = 0;
     const seen = { x: 0, y: 0, z: 0 }, b = new Float32Array(4), h = { yaw: 0, pitch: 0, roll: 0, ex: 0, ey: 0 };
     let hooked = false;
+    // A borrowed body's own bookkeeping: how it stands, and hands easing from pose to pose, round whatever is in the way.
+    const stand = { lean: 0, turn: 0, tip: 0, shift: 0, sink: 0, roll: 0, hipTurn: 0, nod: 0, look: 0, rise: 0, pace: 0, go: 0, long: 0.21 }, shown = [new Float32Array(10), new Float32Array(10)], shapes = ["relax", "relax"];
+    if (flesh) arm.forEach(a => { a.goal = new Float32Array(10); a.last = new Float32Array(10); a.since = 9; a.was = a.from = null; });
+    const glide = (a, i, dt) => {
+      const n = a.now, w = a.want, k = damp(8.5, dt);
+      if (a.key !== a.was) { a.from = VIA[a.was]?.[i]; a.was = a.key; a.last.set(a.goal); a.since = 0; } a.goal.set(w); a.since += dt;
+      const away = a.from && a.since < 0.22, v = away ? a.from : VIA[a.key]?.[i], to = away ? a.last : w, d = Math.hypot(n[0] - w[0], n[1] - w[1], n[2] - w[2]), q = !v ? 0 : away ? 1 : smooth(0.05, 0.20, d) * (1 - smooth(0.40, 0.75, a.since));
+      for (let j = 0; j < 10; j++) n[j] += (to[j] + (j < 3 && v ? v[j] * q * (j ? 1 : a.m) : 0) - n[j]) * k;
+    };
     const lips = s.lips || MOUTH_FOR, face = (n, set, k) => { const v = set[k] || set[first0(set)]; n.uvShift[0] = v[0]; n.uvShift[1] = v[1]; };
     // Flesh against cloth: how far out a point must be scaled from the body's middle to clear it by `room`. 1 is clear.
     const girth = g.girth, sq = 2.3, clear = (x, y, z, room) => {
@@ -649,7 +696,7 @@
       turnHand(a.hand, m, n[3], n[4], n[5], n[6], n[7], n[8]);
     };
     // Detail by distance: a plain figure stands in for the shadow when near, and for the whole person further off.
-    const L = FAR[id], far = T.far({ skin: s.face.skin, wide: Math.min(1.12, s.body.ch || 1), ...L }), rig = [], had = [];
+    const L = FAR[id], far = T.far({ skin: s.face.skin, wide: Math.min(1.12, s.body?.ch || 1), ...L }), rig = [], had = [];
     far.node.position.y = WAIST; add(body, far.node);
     if (s.seated) { stoolShape ||= C.clay().cyl({ r: 0.19, h: 0.06, sides: 9, at: [0, 0, 0], color: "#8a4b2a", id: 1 }).cyl({ r: 0.13, top: 0.05, h: 0.44, sides: 5, at: [0, -0.24, 0], color: "#5a2c18", id: 2 }).done(); add(far.node, node({ geometry: stoolShape, position: { x: 0, y: -0.17, z: 0 } })); }
     { const walk = n => { if (n === far.node) return; if (n.geometry) { rig.push(n); had.push(n.castShadow); } for (const k of n.children) walk(k); }; walk(body); }
@@ -663,12 +710,12 @@
       for (let i = 0; i < rig.length; i++) rig[i].castShadow = want === 2 && had[i];
     };
     const me = {
-      node: root, id, x: place.x, z: place.z, headY: (HEADY + WAIST + drop + 0.145 * hs) * size, home: place, person: true,
+      node: root, id, x: place.x, z: place.z, headY: (flesh ? flesh.chin + 0.145 * head.scale.y : HEADY + WAIST + drop + 0.145 * hs) * size, home: place, person: true, flesh, arm,
       get mood() { return mood; },
       setMood(m) { if (BEARING[m]) mood = m; },
       setTalking(on) { if (on && !talking) { beat = 0; said = null; } talking = !!on; },
       lookAt(x, y, z) { if (x === null || x === undefined) look = null; else { seen.x = x; seen.y = y; seen.z = z; look = seen; } },
-      gesture(name) { if (name === "talk" || !POSES[name]) { const list = SAYS[mood]; name = list[Math.floor(rand() * list.length)]; } gesture = name; gestureT = 1.9; },
+      gesture(name) { if (name === null) { gestureT = 0; return; } if (name === "talk" || !(flesh ? BORROWED : POSES)[name]) { const list = SAYS[mood]; name = list[Math.floor(rand() * list.length)]; } gesture = name; gestureT = 1.9; },
       setWalk(v) { walk = v; },
       // eyeD: metres to PoWBoT, whose eye is `bot`; d: metres to the camera.
       update(dt, t, eyeD, bot, d = 0) {
@@ -677,7 +724,7 @@
         if (detail < 1 && !talking) {
           far.body.rotation.z = Math.sin(t * 0.43 + place.z) * 0.03; far.body.rotation.y = Math.sin(t * 0.6 + place.x) * 0.12;
           pace += dt * walk * 5.4;
-          for (let i = 0; i < 2; i++) { const sw = Math.sin(pace + i * PI) * walk; far.arms[i].rotation.x = s.seated ? -0.55 : legs ? sw * 0.5 : -0.75 + Math.sin(t * 1.7 + i * 2 + place.x) * 0.12; far.arms[i].rotation.z = (i ? -1 : 1) * 0.10; if (legs) far.legs[i].rotation.x = -sw * 0.5; }
+          for (let i = 0; i < 2; i++) { const sw = Math.sin(pace + i * PI) * walk; far.arms[i].rotation.x = s.seated ? -0.55 : legs || flesh ? sw * 0.5 : -0.75 + Math.sin(t * 1.7 + i * 2 + place.x) * 0.12; far.arms[i].rotation.z = (i ? -1 : 1) * 0.10; if (legs || flesh) far.legs[i].rotation.x = -sw * 0.5; }
           return;
         }
         r.rise = 0; r.gazing = false;
@@ -691,9 +738,9 @@
         // Called away from the stall, nobody stirs a pot that is not there.
         const at = s.seated || Math.abs(me.x - place.x) + Math.abs(me.z - place.z) < 6;
         const busy = at && (!look && !talking && mood === "neutral" || mood === "busy"), stance = gesture || said;
-        if (busy && !stance && walk < 0.05) s.work(r, t + place.x);
+        if (busy && !stance && walk < 0.05) { r.at = "work"; s.work(r, t + place.x); }
         else { r.pose(STAND[mood] || s.rest || "hang", t); if (stance) r.pose(stance, t); }
-        for (const a of arm) if (a.tool) { const on = !(stance && a.m > 0 && a.shape !== "grip"); a.tool.visible = on && (busy || a.m > 0 || !FULL.has(r.at)) && (at || id === "professor") && (busy || a.m < 0 || !g.toolR); if (a.tool.visible) a.shape = "grip"; }
+        for (const a of arm) if (a.tool) { const on = !(stance && a.m > 0 && a.shape !== "grip") && !(flesh && FULL.has(r.at)); a.tool.visible = on && (busy || a.m > 0 || !FULL.has(r.at)) && (at || id === "professor") && (busy || a.m < 0 || !g.toolR); if (a.tool.visible) a.shape = a.held || "grip"; }
         if (!hooked) { hooked = true; for (const a of arm) a.now.set(a.want); }
         // Body: breath, weight from foot to foot, how the mood sits.
         const w = BEARING[mood], ease = damp(5, dt), breath = Math.sin(t * 1.55 + place.x), sway = Math.sin(t * 0.43 + place.z);
@@ -702,7 +749,7 @@
         chest.position.y = WAIST + breath * 0.0028 + laugh; chest.rotation.x = (s.lean || 0) + b[2] + breath * 0.007 + (busy ? 0.05 : 0); chest.rotation.y = (busy ? Math.sin(t * 0.6) * 0.06 : sway * 0.03); chest.rotation.z = s.seated ? sway * 0.015 : sway * 0.022;
         if (!s.seated) { body.position.x = sway * 0.012; body.rotation.z = -sway * 0.010; }
         const lift = b[3] + r.rise + breath * 0.0022;
-        for (const a of arm) { a.up.position.y += (SHY + lift - a.up.position.y) * damp(10, dt); solve(a, dt); }
+        if (!flesh) for (const a of arm) { a.up.position.y += (SHY + lift - a.up.position.y) * damp(10, dt); solve(a, dt); }
         // Head and eyes: who is being looked at, else the work, else round the market.
         let yaw = 0, pitch = 0;
         const target = look || (bot && eyeD < 5.5 && glance > 0 ? bot : null);
@@ -723,6 +770,16 @@
         const E = T.eyeMove;
         h.ex += (clamp((yaw - h.yaw) * 13, -5, 5) - h.ex) * ek; h.ey += (clamp(-(pitch + b[0] - h.pitch - chest.rotation.x * 0.7) * 11, -3.2, 2.6) - h.ey) * ek;
         balls.uvShift[0] = -h.ex * E.du; balls.uvShift[1] = h.ey * E.dv;
+        if (flesh) {
+          still2 += (walk - still2) * damp(6, dt); pace += dt * 5.6 * (walk > 0.02 ? 0.55 + 0.45 * walk : 0);
+          stand.lean = chest.rotation.x; stand.turn = chest.rotation.y - Math.sin(pace) * 0.10 * still2; stand.tip = chest.rotation.z; stand.shift = sway * 0.016 * (1 - still2) + Math.sin(pace) * 0.012 * still2; stand.roll = sway * -0.018 * (1 - still2) + Math.sin(pace) * 0.035 * still2; stand.sink = 0.007 + (0.026 - Math.abs(Math.sin(pace)) * 0.020) * still2 - breath * 0.0008; stand.hipTurn = Math.sin(pace) * 0.10 * still2;
+          stand.nod = h.pitch; stand.look = h.yaw; stand.rise = (b[3] + r.rise) * 6 + breath * 0.008; stand.pace = pace; stand.go = still2;
+          for (let i = 0; i < 2; i++) {
+            const a = arm[i], n = shown[i]; glide(a, i, dt); n.set(a.now); shapes[i] = a.shape;
+            if (still2 > 0.02 && a.key === "hang") { const sw = Math.sin(pace + (i ? 0 : PI)); n[2] += (sw * 0.17 - 0.02) * still2; n[1] += Math.abs(sw) * 0.02 * still2; n[0] += a.m * 0.03 * still2; n[5] += sw * 0.25 * still2; }
+          }
+          flesh.drive(stand, shown, shapes, dt);
+        }
         // Lids and lips.
         blinkAt -= dt; blink -= dt;
         if (blinkAt <= 0) { blinkAt = rand() < 0.2 ? 0.25 : 1.8 + rand() * 3.6; blink = 0.12; }
@@ -745,5 +802,5 @@
   };
   // Filled when the first head is made.
   Object.defineProperty(T, "eyeMove", { get: () => T.eyePaint() });
-  SK.cast = { CAST, person, POSES, BEARING, EYES_FOR, MOUTH_FOR, aim, turnHand };
+  SK.cast = { CAST, person, POSES, BORROWED, VIA, BEARING, EYES_FOR, MOUTH_FOR, aim, turnHand };
 })();

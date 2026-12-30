@@ -9,7 +9,7 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const { mat4, clamp, lerp, smooth, updateWorld } = SK.math;
-  const FLOATS = SK.kit.FLOATS, STRIDE = 24, LIGHTS = 24, MAX_PIXELS = 1.8e6;
+  const FLOATS = SK.kit.FLOATS, STRIDE = 24, LIGHTS = 24, BONES = 54, MAX_PIXELS = 1.8e6;
 
   // The day in keys: `at` 0 is first light, 1 is deep night market. Every colour is what the print shows.
   const KEYS = [
@@ -50,17 +50,22 @@
     float t = uTime * 1.7 + p.x * 0.55 + p.z * 0.4;
     return p + vec3(sin(t) * 0.10 + sin(t * 2.3) * 0.03, sin(t * 1.4 + 1.0) * 0.05, cos(t * 0.9) * 0.08) * w * uWind;
   }`;
-  const SCENE_VS = `#version 300 es
+  // A skin over bones: every point follows up to four of them. Three rows a bone, in the person's own frame.
+  const BENT = `
+  layout(location=11) in uvec4 aBone; layout(location=12) in vec4 aHold; uniform vec4 uBones[${BONES * 3}];
+  mat3x4 bent() { ivec4 b = ivec4(aBone) * 3; mat3x4 m = mat3x4(0.0); for (int k = 0; k < 4; k++) m += mat3x4(uBones[b[k]], uBones[b[k] + 1], uBones[b[k] + 2]) * aHold[k]; return m; }`;
+  const sceneVs = skin => `#version 300 es
   precision highp float;
   layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec3 aColor; layout(location=3) in vec3 aMark; layout(location=4) in vec2 aUv;
   layout(location=5) in vec4 i0; layout(location=6) in vec4 i1; layout(location=7) in vec4 i2; layout(location=8) in vec4 i3; layout(location=9) in vec4 iTint; layout(location=10) in vec4 iMore;
   uniform mat4 uViewProj; uniform float uTime, uWind;
   out vec3 vWorld, vNormal, vColor; out vec2 vUv; out float vGlow; flat out float vInk;
-  ${SWAY}
+  ${SWAY}${skin ? BENT : ""}
   void main() {
-    mat4 m = mat4(i0, i1, i2, i3);
-    vec3 w = swayed((m * vec4(aPos, 1.0)).xyz, aMark.z);
-    vWorld = w; vNormal = mat3(m) * aNormal; vColor = aColor * iTint.rgb;
+    mat4 m = mat4(i0, i1, i2, i3); vec3 at = aPos, normal = aNormal;
+    ${skin ? "mat3x4 q = bent(); at = vec4(aPos, 1.0) * q; normal = vec4(aNormal, 0.0) * q;" : ""}
+    vec3 w = swayed((m * vec4(at, 1.0)).xyz, aMark.z);
+    vWorld = w; vNormal = mat3(m) * normal; vColor = aColor * iTint.rgb;
     vUv = aUv.x < 0.0 ? aUv : aUv + iMore.xy;
     vGlow = max(aMark.x, iTint.a); vInk = aMark.y < 0.5 ? 0.0 : 1.0 + mod(aMark.y + iMore.z, 254.0);
     gl_Position = uViewProj * vec4(w, 1.0);
@@ -112,13 +117,13 @@
     oColor = vec4(col, g * (vGlow > 1.5 ? 1.0 : 0.7));
     oMark = vec4(n * 0.5 + 0.5, vInk / 255.0);
   }`;
-  const SHADOW_VS = `#version 300 es
+  const shadowVs = skin => `#version 300 es
   precision highp float;
   layout(location=0) in vec3 aPos; layout(location=3) in vec3 aMark; layout(location=4) in vec2 aUv;
   layout(location=5) in vec4 i0; layout(location=6) in vec4 i1; layout(location=7) in vec4 i2; layout(location=8) in vec4 i3; layout(location=10) in vec4 iMore;
   uniform mat4 uViewProj; uniform float uTime, uWind; out vec2 vUv;
-  ${SWAY}
-  void main() { vUv = aUv.x < 0.0 ? aUv : aUv + iMore.xy; gl_Position = uViewProj * vec4(swayed((mat4(i0, i1, i2, i3) * vec4(aPos, 1.0)).xyz, aMark.z), 1.0); }`;
+  ${SWAY}${skin ? BENT : ""}
+  void main() { vUv = aUv.x < 0.0 ? aUv : aUv + iMore.xy; vec3 at = ${skin ? "vec4(aPos, 1.0) * bent()" : "aPos"}; gl_Position = uViewProj * vec4(swayed((mat4(i0, i1, i2, i3) * vec4(at, 1.0)).xyz, aMark.z), 1.0); }`;
   const SHADOW_FS = `#version 300 es
   precision mediump float; in vec2 vUv; uniform sampler2D uSheet;
   void main() { if (vUv.x >= 0.0 && texture(uSheet, vUv).a < 0.5) discard; }`;
@@ -234,7 +239,7 @@
       for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name.replace("[0]", ""); u[name] = gl.getUniformLocation(p, name); }
       return { p, u };
     };
-    let scene, shadow, bloom, print, sheetTexture, sheetSeen = -1, targets = null, shadowMap = null, lost = false;
+    let scenes, shadows, bloom, print, sheetTexture, sheetSeen = -1, targets = null, shadowMap = null, lost = false;
     let records = new Map(), pool = new Float32Array(STRIDE * 512), stream, empty;
     let width = 0, height = 0, scale = 1, quality = 1;
     const view = mat4.create(), proj = mat4.create(), viewProj = mat4.create(), unproject = mat4.create(), lightView = mat4.create(), lightProj = mat4.create(), lightViewProj = mat4.create();
@@ -242,7 +247,7 @@
     const stats = { draws: 0, triangles: 0, instances: 0 };
 
     const setup = () => {
-      scene = program(SCENE_VS, SCENE_FS); shadow = program(SHADOW_VS, SHADOW_FS); bloom = program(QUAD_VS, BLOOM_FS); print = program(QUAD_VS, PRINT_FS);
+      scenes = [false, true].map(b => program(sceneVs(b), SCENE_FS)); shadows = [false, true].map(b => program(shadowVs(b), SHADOW_FS)); bloom = program(QUAD_VS, BLOOM_FS); print = program(QUAD_VS, PRINT_FS);
       stream = gl.createBuffer(); empty = gl.createVertexArray(); records = new Map(); targets = null; shadowMap = null; sheetSeen = -1; width = 0;
       sheetTexture = gl.createTexture();
     };
@@ -317,8 +322,10 @@
       [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 3, 36], [4, 2, 48]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, B, o); });
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.index, gl.STATIC_DRAW);
       for (let l = 5; l < 11; l++) { gl.enableVertexAttribArray(l); gl.vertexAttribDivisor(l, 1); }
+      const sb = g.skin ? gl.createBuffer() : null;
+      if (sb) { gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, g.skin, gl.STATIC_DRAW); gl.enableVertexAttribArray(11); gl.vertexAttribIPointer(11, 4, gl.UNSIGNED_BYTE, 8, 0); gl.enableVertexAttribArray(12); gl.vertexAttribPointer(12, 4, gl.UNSIGNED_BYTE, true, 8, 4); }
       gl.bindVertexArray(null);
-      r = { vao, vb, ib, version: g.version, count: g.count, nodes: [], n: 0, start: 0, seen: 0, shadowStart: 0, shadowN: 0 };
+      r = { vao, vb, ib, sb, bones: null, version: g.version, count: g.count, nodes: [], n: 0, start: 0, seen: 0, shadowStart: 0, shadowN: 0 };
       records.set(g, r);
       return r;
     };
@@ -355,6 +362,7 @@
           const n = r.nodes[i];
           if ((forShadow ? !n.castShadow : n.castShadow === "only") || !inside(n)) continue; // "only": a stand-in that casts and is never seen
           if ((at + 1) * STRIDE > pool.length) { const bigger = new Float32Array(pool.length * 2); bigger.set(pool); pool = bigger; }
+          if (n.bones) r.bones = n.bones; // whoever has bones has a geometry of their own
           const o = at++ * STRIDE, t = n.tint, u = n.uvShift;
           pool.set(n.world, o);
           pool[o + 16] = t ? t[0] : 1; pool[o + 17] = t ? t[1] : 1; pool[o + 18] = t ? t[2] : 1; pool[o + 19] = n.glow;
@@ -364,10 +372,12 @@
       }
       return at;
     };
-    const draw = (forShadow) => {
+    // First everything stiff, then (`bent`) whoever is skin over bones.
+    const draw = (forShadow, bent) => {
       for (const r of live) {
         const n = forShadow ? r.shadowN : r.shown;
-        if (!n) continue;
+        if (!n || !r.bones !== !bent) continue;
+        if (bent) gl.uniform4fv(bent.u.uBones, r.bones);
         const base = (forShadow ? r.shadowStart : r.start) * STRIDE * 4;
         gl.bindVertexArray(r.vao);
         gl.bindBuffer(gl.ARRAY_BUFFER, stream);
@@ -409,27 +419,30 @@
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
       gl.bindFramebuffer(gl.FRAMEBUFFER, shadowMap.f);
       gl.viewport(0, 0, shadowMap.size, shadowMap.size); gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(shadow.p);
-      gl.uniformMatrix4fv(shadow.u.uViewProj, false, lightViewProj); gl.uniform1f(shadow.u.uTime, env.time); gl.uniform1f(shadow.u.uWind, env.wind);
-      unit(0, sheetTexture); gl.uniform1i(shadow.u.uSheet, 0);
-      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
-      draw(true);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2); unit(0, sheetTexture);
+      for (const s of shadows) {
+        gl.useProgram(s.p);
+        gl.uniformMatrix4fv(s.u.uViewProj, false, lightViewProj); gl.uniform1f(s.u.uTime, env.time); gl.uniform1f(s.u.uWind, env.wind); gl.uniform1i(s.u.uSheet, 0);
+        draw(true, s === shadows[1] ? s : null);
+      }
       gl.disable(gl.POLYGON_OFFSET_FILL);
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, targets.main);
       gl.viewport(0, 0, width, height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(scene.p);
-      const u = scene.u;
-      gl.uniformMatrix4fv(u.uViewProj, false, viewProj); gl.uniformMatrix4fv(u.uLightViewProj, false, lightViewProj);
-      gl.uniform1f(u.uTime, env.time); gl.uniform1f(u.uWind, env.wind); gl.uniform1f(u.uLamp, env.lamp); gl.uniform4f(u.uKey, env.key.x, env.key.y, env.key.z, env.key.reach); gl.uniform1f(u.uShadowTexel, 1 / shadowMap.size);
-      gl.uniform3f(u.uEye, e.x, e.y, e.z); gl.uniform3f(u.uLight, L.x, L.y, L.z); gl.uniform3fv(u.uSun, env.sun); gl.uniform3fv(u.uShade, env.shade);
       // Nearest lamps win the slots: env.lights is x y z reach, r g b 0, already in the caller's order.
       const n = Math.min(env.lightCount, LIGHTS);
       lightData.set(env.lights.subarray(0, n * 8));
-      gl.uniform4fv(u.uLights, lightData); gl.uniform1i(u.uLightCount, n);
-      unit(0, sheetTexture); gl.uniform1i(u.uSheet, 0); unit(1, shadowMap.t); gl.uniform1i(u.uShadow, 1);
-      draw(false);
+      unit(0, sheetTexture); unit(1, shadowMap.t);
+      for (const s of scenes) {
+        const u = s.u; gl.useProgram(s.p);
+        gl.uniformMatrix4fv(u.uViewProj, false, viewProj); gl.uniformMatrix4fv(u.uLightViewProj, false, lightViewProj);
+        gl.uniform1f(u.uTime, env.time); gl.uniform1f(u.uWind, env.wind); gl.uniform1f(u.uLamp, env.lamp); gl.uniform4f(u.uKey, env.key.x, env.key.y, env.key.z, env.key.reach); gl.uniform1f(u.uShadowTexel, 1 / shadowMap.size);
+        gl.uniform3f(u.uEye, e.x, e.y, e.z); gl.uniform3f(u.uLight, L.x, L.y, L.z); gl.uniform3fv(u.uSun, env.sun); gl.uniform3fv(u.uShade, env.shade);
+        gl.uniform4fv(u.uLights, lightData); gl.uniform1i(u.uLightCount, n);
+        gl.uniform1i(u.uSheet, 0); gl.uniform1i(u.uShadow, 1);
+        draw(false, s === scenes[1] ? s : null);
+      }
       gl.bindVertexArray(empty);
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
 
@@ -460,7 +473,7 @@
       out.y = (0.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * 0.5) * canvas.clientHeight;
       return true;
     };
-    const release = g => { const r = records.get(g); if (r) { gl.deleteVertexArray(r.vao); gl.deleteBuffer(r.vb); gl.deleteBuffer(r.ib); records.delete(g); } };
+    const release = g => { const r = records.get(g); if (r) { gl.deleteVertexArray(r.vao); gl.deleteBuffer(r.vb); gl.deleteBuffer(r.ib); gl.deleteBuffer(r.sb); records.delete(g); } };
     return { render, project, release, stats, set quality(q) { if (q !== quality) { quality = q; width = 0; } }, get quality() { return quality; } };
   };
   SK.ink = { create, createEnv, daylight, LIGHTS };
