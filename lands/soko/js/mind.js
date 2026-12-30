@@ -12,7 +12,7 @@
   const create = ({ onSound, onTap, calm }) => {
     const root = document.createElement("div"), screen = document.createElement("div"), lids = [document.createElement("i"), document.createElement("i")], clips = new Map();
     root.className = "mind"; root.hidden = true;
-    screen.className = "screen"; screen.setAttribute("role", "img"); screen.setAttribute("aria-label", "Looking up from the floor of a wooden crate");
+    screen.className = "film"; screen.setAttribute("role", "img"); screen.setAttribute("aria-label", "Looking up from the floor of a wooden crate");
     root.append(screen, ...lids);
     root.addEventListener("click", () => onTap());
     let timer = 0, sound = null, playing = null, order = 0;

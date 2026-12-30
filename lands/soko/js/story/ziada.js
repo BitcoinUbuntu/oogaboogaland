@@ -63,7 +63,7 @@ SK.story.add("ziada", {
         ["*", "Light, in far too many pieces. They settle into a face, and a sky that hasn't picked a colour yet."],
         ["ziada", "Ziada. They call me the Mender. You've been on my bench four months and awake for one minute, so don't rush."],
         ["ziada", "This was left over.", "thinking"],
-        ["*", "She is holding up a small brass screw."],
+        ["*", "She is holding up one small screw."],
         ["you", "Left over from where?"],
         ["ziada", "There's always one. Open your hand."],
         ["+", "screw"],
