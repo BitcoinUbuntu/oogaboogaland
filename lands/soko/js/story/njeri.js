@@ -23,7 +23,7 @@ SK.story.add("njeri", {
       set: ["met.njeri"], cam: "wide",
       say: [
         ["you", "Good morning. My name is PoWBoT."],
-        ["njeri", "I know your name. You shouted it at the bread man, and the whole avenue heard. Hold your bag open, Mama Achieng. Wider.", "busy"]
+        ["njeri", "I know your name. You shouted it at the bread man, and everybody on this road heard. Hold your bag open, Mama Achieng. Wider.", "busy"]
       ],
       go: "onions"
     },
@@ -214,7 +214,7 @@ SK.story.add("njeri", {
       go: "light_cost"
     },
     light_cost: {
-      say: [["njeri", "And do these people in the middle pass my money along for nothing? What does a payment cost, and who pays?", "thinking"]],
+      say: [["njeri", "And do these people in the middle pass my money along without being paid? What does a payment cost, and who pays?", "thinking"]],
       ask: [
         { t: "You would pay the cost, out of the onion money.", go: "cost_you" },
         { t: "Nothing. Bitcoin payments are always free.", as: "HYPE", if: "!bad.bb.free && !cleared.bb.free", bad: "bb.free", trust: -1, go: "free" },

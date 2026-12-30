@@ -16,19 +16,19 @@ SK.story.add("chiso", {
       ],
       ask: [
         { t: "Take your time.", go: "scream" },
-        { t: "Don't scream! I am the real robot!", as: "HYPE", go: "scream_real" }
+        { t: "Don't scream! I am not the Professor's robot!", as: "HYPE", go: "scream_real" }
       ]
     },
     scream_real: {
-      say: [["chiso", "A fake robot would say that as well.", "wary"]],
+      say: [["chiso", "The Professor's robot would say that as well.", "wary"]],
       go: "scream"
     },
     scream: {
       set: ["met.chiso"],
       say: [
         ["chiso", "I have decided not to scream. The Professor's robot never stopped to talk to anybody. It only waved, as if it were cleaning a window.", "neutral"],
-        ["chiso", "I am Chisomo. I sell airtime, and I carry messages. I know everything that happens in this market until nine o'clock. After nine I have to be in bed.", "proud"],
-        ["chiso", "Ziada gave me her roll of stickers to look after. I have bet Mzee Kito one mango that you never get seven stickers up. Don't be offended. It is a very big mango."]
+        ["chiso", "I am Chisomo. I sell airtime, the minutes for people's phones, and I carry messages. I know everything that happens in this market until nine o'clock. After nine I have to be in bed.", "proud"],
+        ["chiso", "Ziada gave me her roll of stickers to look after. I have bet Mzee Kito one mango that you will never get seven stickers onto seven stalls. Don't be offended. It is a very big mango."]
       ],
       go: "hub"
     },
@@ -37,7 +37,7 @@ SK.story.add("chiso", {
       go: "hub"
     },
     on_first: {
-      say: [["chiso", "I have put up the first sticker! I pressed it down myself. Mzee Kito says that one sticker is not seven stickers.", "happy"]],
+      say: [["chiso", "The first sticker is up! I carried the roll myself. Mzee Kito says that one sticker is not seven stickers.", "happy"]],
       go: "hub"
     },
     hub: {
@@ -52,7 +52,7 @@ SK.story.add("chiso", {
         { t: "You went quiet when I asked about the Professor's last Saturday.", if: "count.onboard >= 2 && !chiso.bag && seen.chiso.saturday", go: "bag" },
         { t: "Were you in the market on the Professor's last Saturday?", if: "count.onboard >= 2 && !chiso.bag && !seen.chiso.saturday", go: "bag" },
         { t: "Do you still have the Professor's banknote?", if: "chiso.bag", go: "note" },
-        { t: "[Let him run]", go: "end" }
+        { t: "[Let Chisomo run]", go: "end" }
       ]
     },
     message: {
@@ -71,13 +71,13 @@ SK.story.add("chiso", {
       go: "hub"
     },
     mango_lost: {
-      say: [["chiso", "I took the mango to Mzee Kito. He cut it in two, and he gave me the bigger piece. He says that I would make a terrible banker.", "laugh"]],
+      say: [["chiso", "I lost the bet, so I took the mango to Mzee Kito. He cut the mango in two, and he gave me the bigger piece. He says that he would make a terrible banker.", "laugh"]],
       go: "hub"
     },
 
     // ---- What the market says about a wrong claim ------------------------------------------------------------------------
     heard: {
-      say: [["chiso", "Do you want it kindly, or do you want it the way they said it?", "thinking"]],
+      say: [["chiso", "Do you want to hear it kindly, or in the words that the traders used?", "thinking"]],
       ask: [
         { t: "What did Njeri say about me?", if: "bad.bb.free || bad.bb.anon || bad.bb.late", go: "b_njeri" },
         { t: "What did Vusi say about me?", if: "bad.bb.refund || bad.bb.offline", go: "b_vusi" },
@@ -94,11 +94,11 @@ SK.story.add("chiso", {
       go: "heard"
     },
     b_vusi: {
-      say: [["chiso", "Vusi says that you talk like the back of his card. He wrote the back of that card himself, so he half means it kindly.", "neutral"]],
+      say: [["chiso", "Vusi says that you talk like a salesman. Vusi was a salesman himself, so he half means it kindly.", "neutral"]],
       go: "heard"
     },
     b_adjoa: {
-      say: [["chiso", "Adjoa said nothing. She only looked into her pot. When Adjoa says nothing, you have until supper.", "wary"]],
+      say: [["chiso", "Adjoa said nothing. She only looked into her pot. When Adjoa says nothing, she is angry. Go and correct it before supper.", "wary"]],
       go: "heard"
     },
     b_sunday: {
@@ -106,11 +106,11 @@ SK.story.add("chiso", {
       go: "heard"
     },
     b_graca: {
-      say: [["chiso", "Graça did your voice. It was very good. She did your wheels as well.", "laugh"]],
+      say: [["chiso", "Graça copied your voice. She was very good. She copied the sound of your wheels as well.", "laugh"]],
       go: "heard"
     },
     b_mulenga: {
-      say: [["chiso", "Mulenga wrote it down. He keeps a list called \"Things that customers have told me\". You are number nine on the list.", "neutral"]],
+      say: [["chiso", "Mulenga wrote down what you said. He keeps a list called \"Things that customers have told me\". You are number nine on the list.", "neutral"]],
       go: "heard"
     },
     b_speciose: {
@@ -130,16 +130,16 @@ SK.story.add("chiso", {
     saturday: {
       say: [
         ["chiso", "Everybody was in the market that Saturday.", "neutral"],
-        ["*", "He looks down at one of his phones, and he does not look up again."],
-        ["UBUNTU", "Leave that question alone today."]
+        ["*", "Chisomo looks down at one of his phones, and he does not look up again."],
+        ["UBUNTU", "Don't ask Chisomo that question again today."]
       ],
       go: "hub"
     },
     bag: {
       cam: "close",
-      say: [["chiso", "If you did a bad thing, and you did not know that it was bad, does it count?", "thinking"]],
+      say: [["chiso", "If you did a bad thing, and you did not know that it was bad, does it still count as a bad thing?", "thinking"]],
       ask: [
-        { t: "It counts in a different way. What happened?", go: "bag_tell" },
+        { t: "A bad thing still counts, but in a different way. What happened?", go: "bag_tell" },
         { t: "I may have done a bad thing myself. I can't remember.", go: "bag_same" },
         { t: "Nothing counts if you tell nobody!", as: "HYPE", go: "bag_hype" }
       ]
@@ -158,9 +158,9 @@ SK.story.add("chiso", {
     bag_tell: {
       set: ["chiso.bag"],
       say: [
-        ["chiso", "It was that Saturday night, after nine. I had climbed out of bed. The Professor said that I looked strong, and he asked me to carry a bag to his van.", "sad"],
-        ["chiso", "The bag was very heavy, and I was proud that I could lift it. He gave me a big banknote, and he said, \"This is our secret.\""],
-        ["*", "He opens the smallest of his phone cases. Inside is a banknote, folded eight times. It has never been spent."],
+        ["chiso", "It was the night of the Professor's last Saturday, after nine o'clock. I had climbed out of bed. The Professor said that I looked strong, and he asked me to carry a bag to his van.", "sad"],
+        ["chiso", "The bag was very heavy, and I was proud that I could lift it. The Professor gave me a big banknote, and he said, \"This is our secret.\""],
+        ["*", "Chisomo opens the smallest of his phone cases. Inside is a banknote, folded eight times. The banknote has never been spent."],
         ["chiso", "This banknote would buy two hundred mangoes. Nobody pays two hundred mangoes for carrying one bag."]
       ],
       ask: [

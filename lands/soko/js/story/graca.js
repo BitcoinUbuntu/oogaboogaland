@@ -297,7 +297,7 @@ SK.story.add("graca", {
       ],
       ask: [
         { t: "Why did you tell nobody that the Professor had cheated you?", go: "secret" },
-        { t: "It sounds like a beautiful suit.", trust: 1, go: "beautiful" }
+        { t: "The Professor's suit sounds beautiful.", trust: 1, go: "beautiful" }
       ]
     },
     beautiful: {

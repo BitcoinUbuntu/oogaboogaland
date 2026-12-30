@@ -172,7 +172,7 @@ SK.story.add("sunday", {
       ],
       ask: [
         { t: "The maker of bitcoin kept only a fair share for himself, for all his work.", trust: -1, go: "crypto_no" },
-        { t: "He gave himself no bitcoins. He had to earn them by the same rules as everybody else. The first bitcoins were easier to earn, because very few people were trying.", trust: 1, go: "crypto_yes" },
+        { t: "The maker of bitcoin gave himself no bitcoins. He had to earn them by the same rules as everybody else. The first bitcoins were easier to earn, because very few people were trying.", trust: 1, go: "crypto_yes" },
         { t: "Who cares who had the first bitcoins? Buy bitcoin now, and you will be one of the early people.", as: "HYPE", trust: -1, go: "crypto_hype" },
         { t: "The maker of bitcoin kept most of the coins for himself, I am sure. The makers of coins always do.", as: "FUD", trust: -1, go: "crypto_fud" }
       ]
@@ -213,10 +213,10 @@ SK.story.add("sunday", {
         ["sunday", "So I had proof. I had held the doubled money in my hand. Now tell me, robot. What did that doubled money prove?", "thinking"]
       ],
       ask: [
-        { t: "It proved that Golden Block worked, until the Professor got greedy.", go: "pr_worked" },
-        { t: "It proved that the Professor had somebody else's money to give you.", go: "pr_other", trust: 1 },
-        { t: "It proved nothing that you could check for yourself, without asking the Professor.", need: "signature", go: "pr_check", trust: 2 },
-        { t: "It proved that you should have asked forty-one questions.", go: "pr_blame", trust: -1 }
+        { t: "The doubled money proved that Golden Block worked, until the Professor got greedy.", go: "pr_worked" },
+        { t: "The doubled money proved that the Professor had somebody else's money to give you.", go: "pr_other", trust: 1 },
+        { t: "The doubled money proved nothing that you could check for yourself, without asking the Professor.", need: "signature", go: "pr_check", trust: 2 },
+        { t: "The doubled money proved that you should have asked forty-one questions.", go: "pr_blame", trust: -1 }
       ]
     },
     pr_other: {
@@ -462,7 +462,7 @@ SK.story.add("sunday", {
         ["sunday", "Did old Kito laugh at you?", "neutral"],
         ["you", "Yes. Then he put one seed in a hole on his game board, and he told me to call him when the one seed had become two seeds."],
         ["sunday", "And did the one seed become two seeds?"],
-        ["you", "No. We waited a long time, and it was still one seed."],
+        ["you", "No. One seed in a hole stays one seed."],
         ["sunday", "I know. I have been waiting a year for my money to come back.", "sad"]
       ],
       go: "own_back"

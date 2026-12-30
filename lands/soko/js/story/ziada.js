@@ -170,7 +170,7 @@ SK.story.add("ziada", {
     money: {
       say: [["ziada", "You will need money. And I want to know what you still remember. What is a sat?", "thinking"]],
       ask: [
-        { t: "It is the money of the future!", as: "HYPE", go: "sat_hype" },
+        { t: "A sat is the money of the future!", as: "HYPE", go: "sat_hype" },
         { t: "A sat is the smallest piece of a bitcoin. A hundred million sats make one bitcoin.", as: "LEDGER", go: "sat_yes" },
         { t: "I don't know.", go: "sat_no" }
       ]
@@ -210,7 +210,7 @@ SK.story.add("ziada", {
     out: {
       cam: "wide", set: ["story.awake"],
       say: [
-        ["*", "She holds up an orange sticker. It has the same B on it as your face."],
+        ["*", "Ziada holds up an orange sticker. It has the same B on it as your face."],
         ["ziada", "Lorry drivers pay me in sats, because the phone money of their own countries does not work on this side of the border. One driver left me a roll of these stickers. In his town, a shop that takes bitcoin puts this sticker on its door.", "neutral"],
         ["ziada", "In this market, nobody will have that B on a stall. So I am paid in money that I can't spend, even on a loaf. You saw the bread man shake his head at my phone.", "sad"],
         ["ziada", "A trader who takes your sats may take a sticker as well. Chisomo, the boy who sells airtime, has the roll of stickers. On the day there are seven stickers up, I will hold out my phone to the bread man again."],
