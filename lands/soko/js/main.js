@@ -15,9 +15,11 @@
   const canvas = document.getElementById("view"), ui0 = document.getElementById("ui");
   const ink = SK.ink.create(canvas);
   if (!ink) {
-    const p = document.createElement("p");
-    p.className = "noscript"; p.textContent = "SOKO needs WebGL2, which this browser has turned off or does not have.";
-    document.body.append(p);
+    // Browsers switch 3D off for a page after a crash, and only a full restart brings it back.
+    const box = document.createElement("div"), h = document.createElement("h1"), p = document.createElement("p"), b = document.createElement("button");
+    box.className = "no3d"; h.textContent = "The market can’t be drawn"; b.className = "btn"; b.textContent = "Try again"; b.addEventListener("click", () => location.reload());
+    p.textContent = "Your browser has 3D graphics switched off just now. Quit the browser completely, every window, and open it again. If that doesn’t help, turn on “graphics acceleration” in its settings. Your progress is saved.";
+    box.append(h, p, b); document.body.append(box);
     return;
   }
   const env = SK.ink.createEnv(), root = node();
@@ -317,8 +319,7 @@
         const a = Math.sin(t * 10.5) * 0.2 * smooth(0, 0.25, t) * (1 - smooth(0.9, 2.1, t)), x = wantLook.x - eye.x, z = wantLook.z - eye.z;
         look.x = eye.x + x * Math.cos(a) + z * Math.sin(a); look.z = eye.z + z * Math.cos(a) - x * Math.sin(a);
       }
-      const blur = gone ? 0 : 20 * (1 - smooth(0.5, WAKE, woke));
-      canvas.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "";
+      cam.blur = gone ? 0 : 34 * (1 - smooth(0.5, WAKE, woke));
       if (gone) woke = ui.mind.waking ? WAKE : -1;
     }
     cam.position.x = eye.x; cam.position.y = eye.y; cam.position.z = eye.z; cam.target.x = look.x; cam.target.y = look.y; cam.target.z = look.z;
@@ -367,13 +368,15 @@
   };
   const frame = now => {
     requestAnimationFrame(frame);
-    if (document.hidden) return;
+    // Sixty pictures a second at most, whatever the screen can show.
+    if (document.hidden || now - last < 1000 / 60 - 3) return;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     if (last) judge((now - last) / 1000);
     last = now;
     if (DEBUG && __soko.frozen) return;
     update(dt);
-    ink.render(root, cam, env);
+    // Nothing is drawn behind the dream: it covers the market.
+    if (!ui.mind.on) ink.render(root, cam, env);
   };
 
   // ---- Starting ----
