@@ -81,6 +81,7 @@
   let speaking = 0, letters = 0;
   const hooks = {
     onDream: name => audio.setDream(name),
+    onVoice: () => audio.cue("voice"),
     onItem: (id, given) => audio.cue(given ? "item" : "handover"),
     onLine(who, text, how) {
       for (const id in cast) cast[id].setTalking(id === who);
@@ -389,6 +390,16 @@
     orbit.yaw = turn(me.yaw + Math.PI);
     if (wake) { talk("ziada"); cut = true; }
   };
+  // A broken page says so, in words that can be sent to whoever is mending it, instead of going quiet.
+  const trouble = what => {
+    if (document.querySelector(".trouble")) return;
+    const p = document.createElement("p");
+    p.className = "trouble"; p.setAttribute("role", "alert"); p.textContent = `Something broke. Reload the page to carry on from your last save. (${String(what).slice(0, 200)})`;
+    document.body.append(p);
+  };
+  addEventListener("error", e => { if (e.message) trouble(e.message); });
+  addEventListener("unhandledrejection", e => trouble(e.reason?.message || e.reason));
+  document.getElementById("view").addEventListener("webglcontextlost", () => trouble("the graphics card let go of the picture"));
   settle(true);
   bot.node.position.x = me.x; bot.node.position.z = me.z;
   ui.title({ onStart: () => start(true), onContinue: () => start(false), hasSave: !!read() });

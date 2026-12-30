@@ -112,6 +112,7 @@
       // On the beats of the screen in style.css ("Something changes hands"): who, the thing lands, its name, the words, the button.
       item: () => { if (!open()) return; const t = ctx.currentTime; hit(t, 1700, 0.06, 0.05, 0.6, true); hit(t + 0.22, 150, 0.55, 0.26, 0.8, true); chord([53, 60, 65], 0, { at: 0.2, long: 0.6, wave: "triangle" }); chord([72, 77, 84], 0.14, { at: 0.38, long: 1.5 }); },
       handover: () => chord([77, 72, 69, 65], 0.2, { at: 0.04, long: 1.7, gain: 0.12, mix: 0.16 }),
+      voice: () => { chord([48, 55], 0.02, { long: 1.6, wave: "triangle", bright: 700 }); chord([79, 74, 82], 0.16, { long: 1.5, gain: 0.10, ratio: 2.01 }); },
       zap: () => { if (!open()) return; const t = ctx.currentTime; pluck(t, 1500, { gain: 0.12, long: 0.3, wave: "square", bright: 5000, sound: true, bend: 1.2 }); hit(t, 5200, 0.12, 0.14, 0.7, true); chord([84, 89], 0.1); },
       tap: () => { if (!open()) return; hit(ctx.currentTime, 2300, 0.05, 0.03, 2, true); },
       page: () => { if (!open()) return; hit(ctx.currentTime, 1700, 0.09, 0.12, 0.5, true); },

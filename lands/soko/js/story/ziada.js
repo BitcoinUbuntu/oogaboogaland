@@ -62,7 +62,6 @@ SK.story.add("ziada", {
       say: [
         ["*", "Light, in far too many pieces. They settle into a face, and a sky that hasn't picked a colour yet."],
         ["ziada", "Ziada. They call me the Mender. You've been on my bench four months and awake for one minute, so don't rush."],
-        ["UBUNTU", "She's been up all night. She's hoping it doesn't show."],
         ["ziada", "This was left over.", "thinking"],
         ["*", "She is holding up a small brass screw."],
         ["you", "Left over from where?"],
@@ -94,7 +93,8 @@ SK.story.add("ziada", {
     memory: {
       say: [
         ["ziada", "And what do you remember, PoWBoT?", "thinking"],
-        ["*", "You look. Rain, and the inside of a box. Before that there's a hole in your memory, more than a year wide."]
+        ["*", "You look. Rain, and the inside of a box. Before that there's a hole in your memory, more than a year wide."],
+        ["UBUNTU", "She's been up all night. She's hoping it doesn't show."]
       ],
       ask: [
         { t: "Rain on a box. That's all I have.", go: "mem_true" },

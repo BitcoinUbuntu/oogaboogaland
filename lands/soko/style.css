@@ -563,14 +563,53 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
 .dreaming .choice:not(.locked):hover, .dreaming .choice:not(.locked):focus { border-bottom-color: #ffd58a; color: #ffd58a; }
 .dreaming .choice .num { display: none; }
 
-/* Meeting a voice */
-.meet { display: flex; gap: 14px; align-items: flex-start; margin: 6px 8px 8px 4px; padding: 13px 15px 14px; background: var(--ink); color: #fff6e3; border: 4px solid var(--who); box-shadow: 6px 6px 0 rgba(29, 16, 38, .32); animation: pop .4s cubic-bezier(.3, 1.6, .5, 1); }
-.v-badge { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--who); color: var(--ink); }
-.v-badge .icon { width: 32px; height: 32px; }
-.meet small { display: block; font-size: .82rem; font-weight: 700; }
-.meet h3 { font-size: 1.35rem; line-height: 1.2; font-weight: 900; color: var(--who); }
-.meet h3 span { margin-left: .5em; font-size: .95rem; color: #fff6e3; }
-.meet p { margin-top: .35em; }
+/* Meeting a voice: a menu of who is in there */
+.layer:has(.nv) { padding: 0; }
+.nv::before, .nv::after { display: none; }
+.nv { --who: #fff; width: 100%; height: 100%; align-items: center; justify-content: center; gap: clamp(10px, 2.6vh, 26px); padding: 16px; overflow: hidden auto; background: #160b22; color: #fff6e3; animation: fade-in .2s; }
+.nv-bg { position: absolute; inset: 0; color: var(--who); opacity: .3; background: var(--dots) 0 0 / 18px 18px; mask-image: radial-gradient(circle at 30% 40%, #000, transparent 62%); -webkit-mask-image: radial-gradient(circle at 30% 40%, #000, transparent 62%); }
+.nv > * { position: relative; }
+.nv > .nv-bg { position: absolute; }
+.nv-stage { display: grid; grid-template-columns: auto minmax(0, 26rem); align-items: center; gap: clamp(24px, 6vw, 84px); }
+.nv-face { position: relative; display: grid; place-items: center; width: min(44vh, 32vw, 340px); aspect-ratio: 1; }
+.nv-face i { position: absolute; inset: 4%; border: 5px solid var(--who); border-radius: 50%; opacity: 0; animation: ring 2.7s ease-out infinite; }
+.nv-face i:nth-child(2) { animation-delay: .9s; }
+.nv-face i:nth-child(3) { animation-delay: 1.8s; }
+.nv-face .face { position: relative; width: 84%; height: 84%; overflow: visible; animation: speak-up .55s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.nv-words small { display: inline-block; padding: .2em .8em; background: var(--who); color: var(--ink); font-size: 1rem; font-weight: 900; animation: slip .3s .15s backwards; }
+.nv-words h2 { display: block; margin: .3em 0 .15em; color: var(--who); animation: slip .3s .23s backwards; }
+.nv-words h2 .letters { font-size: clamp(2.2rem, 6.5vw, 4.2rem); }
+.nv-words b { display: block; font-size: 1.35rem; font-weight: 900; animation: slip .3s .31s backwards; }
+.nv-words p { margin-top: .5em; font-size: 1.12rem; animation: slip .3s .39s backwards; }
+.nv .take { min-width: 200px; justify-content: center; background: var(--who); color: var(--ink); }
+.nv-row { display: flex; gap: clamp(4px, 1vw, 12px); padding: 12px clamp(8px, 1.6vw, 18px); border-top: 3px solid #49315f; }
+.nv-slot { display: grid; justify-items: center; gap: 4px; width: clamp(42px, 8.6vw, 92px); padding: 6px 2px; border: 3px solid transparent; border-radius: 6px 3px 7px 4px; background: none; color: #a994bb; font-size: clamp(.62rem, 1.7vw, .92rem); font-weight: 800; line-height: 1.2; }
+.nv-slot .face { width: 80%; height: auto; }
+button.nv-slot { color: #fff6e3; }
+.nv-slot[aria-pressed="true"] { border-color: var(--ink-of); background: #2f1a45; }
+.nv-slot.new .face { animation: speak-up .5s .5s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+.news .face { flex: none; width: 44px; height: 44px; margin: -3px 0; }
+.news[data-kind="voice"] { align-items: center; background: #160b22; border-style: solid; color: #fff6e3; }
+.news[data-kind="voice"] b { color: var(--who); }
+.voice-card .face { flex: none; width: 78px; height: 78px; }
+.trouble { position: fixed; z-index: 99; left: 50%; bottom: 16px; width: min(560px, calc(100% - 32px)); transform: translateX(-50%); padding: 12px 16px; border: 3px solid var(--ink); background: #ffd9cd; color: var(--ink); font-weight: 700; user-select: text; }
+@keyframes ring { from { transform: scale(.72); opacity: .8; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes speak-up { from { transform: scale(.3) rotate(-14deg); opacity: 0; } }
+@keyframes slip { from { transform: translateX(28px); opacity: 0; } }
+@media (max-width: 700px) and (orientation: portrait) {
+  .nv-stage { grid-template-columns: 1fr; justify-items: center; gap: 14px; text-align: center; }
+  .nv-face { width: min(34vh, 66vw); }
+  .nv-row { padding: 10px 0; gap: 2px; }
+  .nv-slot { width: 47px; padding: 5px 0; font-size: .62rem; }
+}
+@media (max-height: 520px) {
+  .nv { gap: 8px; padding: 6px 16px; }
+  .nv-words h2 .letters { font-size: 2rem; }
+  .nv-words p { font-size: .95rem; margin-top: .2em; }
+  .nv-row { padding: 4px 8px; }
+  .nv-slot { width: 68px; padding: 2px 0; }
+  .nv-slot .face { width: 44px; }
+}
 .cards .voice-card { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: var(--line) solid var(--ink); background: var(--white); }
 
 .music { position: relative; }
@@ -581,17 +620,18 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
    The beats are the sound's (item and handover in audio.js): who, the thing lands, its name, the words, the button. */
 .layer:has(.gain) { padding: 0; }
 .layer:has(.leaving) { background: none; }
-.gain { --hit: .22s; --tag: 0s; --name: .4s; --words: .54s; --act: .68s; --flat: var(--red); display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); justify-items: center; gap: 26px; width: 100%; height: 100%; padding: calc(var(--t) + 36px) calc(var(--r) + 30px) calc(var(--b) + 40px) calc(var(--l) + 24px); overflow: hidden; background: var(--ink); animation: none; }
+.gain { --hit: .22s; --tag: 0s; --name: .4s; --words: .54s; --act: .68s; --flat: var(--red); --eye: 50% 37.5%; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); justify-items: center; gap: 26px; width: 100%; height: 100%; padding: calc(var(--t) + 36px) calc(var(--r) + 30px) calc(var(--b) + 40px) calc(var(--l) + 24px); overflow: hidden; background: var(--gold); animation: none; }
 .gain::before { z-index: 1; inset: 0; border: 12px solid var(--paper); box-shadow: inset 0 0 0 5px var(--ink); background: none; clip-path: none; pointer-events: none; }
-.gain::after { z-index: 5; background: #fff; clip-path: none; opacity: 0; pointer-events: none; animation: gain-flash .24s var(--hit) ease-out; }
+.gain::after { content: none; }
 .thing { position: relative; width: 100%; min-height: 0; }
-.sky { position: absolute; left: 50%; top: 50%; width: 170vmax; height: 170vmax; margin: -85vmax; border-radius: 50%; background: repeating-conic-gradient(var(--plum) 0 9deg, #35164a 9deg 18deg); }
-.rays, .gain .dots { position: absolute; inset: 0; border-radius: 50%; }
-.rays { background: repeating-conic-gradient(var(--gold) 0 9deg, #ff9a2b 9deg 18deg); animation: gain-open .3s var(--hit) cubic-bezier(.2, .8, .3, 1) backwards, gain-turn 90s linear infinite; }
-.gain .dots { color: var(--red); background: var(--dots) 0 0 / 15px 15px; mask-image: radial-gradient(closest-side, transparent 24%, #000 78%); -webkit-mask-image: radial-gradient(closest-side, transparent 24%, #000 78%); }
-.bang { position: absolute; z-index: 2; left: -9%; top: -9%; width: 118%; height: 118%; overflow: visible; animation: gain-bang .42s var(--hit) cubic-bezier(.2, .7, .3, 1) backwards, gain-breathe 4s 1.2s ease-in-out infinite; }
+/* Nothing here is larger than the window, and nothing covers all of it in white: --eye is where the thing sits */
+.sky, .rays, .gain .dots { position: absolute; inset: 0; }
+.sky { background: repeating-conic-gradient(from 4deg at var(--eye), var(--plum) 0 9deg, #35164a 9deg 18deg); }
+.rays { background: repeating-conic-gradient(from 4deg at var(--eye), var(--gold) 0 9deg, #ff9a2b 9deg 18deg); animation: gain-open .3s var(--hit) cubic-bezier(.2, .8, .3, 1) backwards; }
+.gain .dots { color: var(--red); background: var(--dots) 0 0 / 15px 15px; mask-image: radial-gradient(circle at var(--eye), transparent 26%, #000 95%); -webkit-mask-image: radial-gradient(circle at var(--eye), transparent 26%, #000 95%); }
+.bang { position: absolute; z-index: 2; left: 0; top: -9%; width: 100%; height: 118%; overflow: visible; animation: gain-bang .42s var(--hit) cubic-bezier(.2, .7, .3, 1) backwards, gain-breathe 4s 1.2s ease-in-out infinite; }
 .bang .edge { fill: var(--ink); stroke: var(--ink); stroke-width: 11; stroke-linejoin: miter; }
-.bang .flat { fill: var(--flat); }
+.bang .flat { fill: var(--flat); animation: gain-hot .3s var(--hit) ease-in backwards; }
 .bang .tone { opacity: .3; }
 .bang .lit { fill: var(--white); stroke: var(--ink); stroke-width: 3.5; }
 .bang .ring { fill: none; stroke: var(--ink); stroke-width: 8; opacity: 0; }
@@ -613,9 +653,9 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
 .gain .take:focus-visible { outline: 4px solid var(--ink); outline-offset: -10px; }
 /* Giving something back is the quiet one: late sun, a round of teal, no blow and no flash */
 .gain.back { --hit: .04s; --name: .24s; --tag: .44s; --words: .64s; --act: .64s; --flat: var(--teal); }
-.gain.back::after { content: none; }
 .back .sky { background: var(--paper); }
-.back .rays { background: repeating-conic-gradient(#ffe7b0 0 9deg, #ffd98c 9deg 18deg); animation: gain-fade .6s backwards, gain-turn 140s linear infinite; }
+.back .rays { background: repeating-conic-gradient(from 4deg at var(--eye), #ffe7b0 0 9deg, #ffd98c 9deg 18deg); animation: gain-fade .6s backwards; }
+.back .bang .flat { animation: none; }
 .back .dots { color: #f2a65a; }
 .back .bang .tone { opacity: .18; }
 .back .bang { animation: gain-rise .6s var(--hit) cubic-bezier(.2, .8, .3, 1) backwards; }
@@ -623,18 +663,17 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
 .back h2, .back .tag, .back .strip { animation-name: gain-rise; animation-duration: .4s; animation-timing-function: ease-out; }
 /* And away: the panel closes round the thing, and the disc goes into the notebook, or over to them */
 .gain.leaving { animation: gain-iris .52s both; }
-.gain.leaving::after { animation: none; }
 .gain.leaving .bang, .gain.leaving .art { animation: gain-put .52s both; }
 .gain.leaving .ring { opacity: 1; }
 .gain.leaving .plate, .gain.leaving .tag { opacity: 0; transition: opacity .14s; }
 .tool.got { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes gain-flash { from { opacity: .95; } }
-@keyframes gain-open { from { transform: scale(0); } }
+@keyframes gain-hot { from, 25% { fill: var(--white); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes gain-open { from { clip-path: circle(0 at var(--eye)); } to { clip-path: circle(120vmax at var(--eye)); } }
 @keyframes gain-fade { from { opacity: 0; } }
-@keyframes gain-turn { to { rotate: 360deg; } }
-@keyframes gain-bang { from { transform: scale(.1) rotate(-30deg); opacity: 0; } 1% { opacity: 1; } 45% { transform: scale(1.14) rotate(4deg); } 75% { transform: scale(.98) rotate(-1deg); } }
+@keyframes gain-bang { from { transform: scale(.1) rotate(-30deg); opacity: 0; } 1% { opacity: 1; } 45% { transform: scale(1.08) rotate(4deg); } 75% { transform: scale(.98) rotate(-1deg); } }
 @keyframes gain-breathe { 50% { scale: 1.025; } }
-@keyframes gain-land { from { transform: translateY(-12%) scale(2.8) rotate(-16deg); opacity: 0; } 50% { opacity: 1; } }
+@keyframes gain-land { from { transform: translateY(-12%) scale(1.45) rotate(-16deg); opacity: 0; } 50% { opacity: 1; } }
 @keyframes gain-squash { from { transform: scale(1.18, .8); } 30% { transform: scale(.92, 1.09); } 60% { transform: scale(1.04, .97); } }
 @keyframes gain-bob { 50% { translate: 0 -8px; rotate: 1.5deg; } }
 @keyframes gain-tag { from { transform: translateX(-110%); } }
@@ -662,13 +701,14 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
 @media (max-width: 700px) and (orientation: portrait) {
   .gain { gap: 30px; padding: calc(var(--t) + 84px) calc(var(--r) + 28px) calc(var(--b) + 38px) calc(var(--l) + 22px); }
   .thing { width: calc(100% + 36px); }
+  .bang { left: -9%; width: 118%; }
   .plate { width: 100%; }
   .strip { grid-template-columns: minmax(0, 1fr); text-align: center; }
   .gain .take { border-left: 0; border-top: 5px solid var(--ink); }
 }
 /* Landscape phone: the thing on the left, its title block beside it */
 @media (max-height: 520px) and (orientation: landscape) {
-  .gain { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: 22px; padding: calc(var(--t) + 34px) calc(var(--r) + 36px) calc(var(--b) + 34px) calc(var(--l) + 30px); }
+  .gain { --eye: 25% 50%; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: 22px; padding: calc(var(--t) + 34px) calc(var(--r) + 36px) calc(var(--b) + 34px) calc(var(--l) + 30px); }
   .thing { height: 100%; }
   .plate { min-width: 0; width: 100%; }
   .gain .take { min-width: 0; }
