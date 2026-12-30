@@ -172,7 +172,7 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 .tab i { display: grid; place-items: center; min-width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--red); color: #fff; font-style: normal; font-size: .85rem; }
 /* Your things, set out on a cloth */
 .bag { width: 780px; height: auto; max-height: 640px; }
-/* SOKO bubblegum paper: yellow with blue and red stripes, the logo across them and his real head in between. */
+/* Bubblegum paper: yellow with blue and red stripes, PoWBoT across them and his real head in between. */
 .bag .sheet { padding-top: 24px; background: #ffd21c url(art/bag/paper.png) 50% 0 / 144px 96px; margin: 0 4px 5px 3px; border-top: 4px solid var(--ink); }
 .bag .count { padding: 14px 18px; border: var(--line) solid var(--ink); background: var(--paper); }
 .notebook .sheet { background: repeating-linear-gradient(transparent 0 29px, rgba(15, 143, 136, .22) 29px 31px), var(--white); margin: 0 4px 5px 3px; }
