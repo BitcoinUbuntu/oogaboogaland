@@ -16,6 +16,21 @@ are talking about, and above all by saying so when you were wrong.
 
 **The question the player carries:** was it me? **The answer:** no, and a face proves nothing, but a signature does.
 
+## The story on one page
+
+This replaces the first outline. The owner asked for a bolder story, and the answer to the robot's question has changed.
+
+**In one line.** A robot wakes with no memory in a market that was robbed by a man with a robot just like him. He goes from stall to stall to find out whether he was that robot. He was.
+
+1. **The bench.** PoWBoT wakes on Ziada's bench. Ziada mends things. She hums a tune that always stops at the same place, and she gives him one screw that fits no hole he has. A year ago a man called the Professor sold a fake coin from the market's stage, with a robot beside him that had PoWBoT's face. PoWBoT asks, "Was I that robot?" Ziada says, "I don't know." She lends him sats and sends him to buy one thing from each of seven traders, so that they will look at him.
+2. **The seven stalls.** A trader sells to him only when he has earned it: by listening, by helping, and by giving true answers about bitcoin that fit that trader's own trouble. Each trader has kept one secret about the Professor for a year, out of shame, and tells it to PoWBoT. Each trader also tests him. The Professor's robot was carried by two men, had a cable in its back and spoke from a tape. PoWBoT has wheels, a smooth back and his own voice. The news looks good. Meanwhile parcels come from "a friend": a tin of polish, an umbrella, and kind, funny notes.
+3. **The tin.** After three stickers Ziada asks him to pass a spanner from the tin under her bench. There are two tins. In the wrong one he finds a tape player and a plate with three screws and one empty hole. His loose screw fits. He presses the button and hears the tune that Ziada hums, and then a voice: "Trust the block!" Ziada tells him the truth. He was the robot on the stage. Somebody had tied a knot in the cable that lets him think, and had screwed a tape player into his chest. She took the tape player out, closed his back and gave him wheels. Every sign that it was not him was made on her bench. She lied so that he would not have to.
+4. **Knowing.** Now the player decides which traders to tell, and when. Telling a trader costs trust on that day. What the trader says on the next day is worth more.
+5. **The return.** When seven stalls have a sticker, the Professor comes back. Graça the tailor unmasks him in one minute. He does not run. He says sorry, very well, and offers to pay back every person on his list in a new coin "built on bitcoin, like your orange stickers", for a small fee first. People begin to queue. Then he puts an arm round PoWBoT: "You have met my robot."
+6. **The ending.** The Professor invites PoWBoT to sign one sentence that everybody can check: "I was never the Professor's robot." A signature proves who said a sentence. It cannot make the sentence true. What the player does here, and what the player told the traders before, decides how hard the night is. The market does not beat the Professor by trusting PoWBoT. It beats him by checking, each trader with the one thing that trader knows best. An old man and a boy turn out to have seen the two things that matter. In the morning the loose screw finds its place, and the tune is sung to the end.
+
+**What it is about.** Trust is work, and a cheat does that work too. So the market learns to check, and the robot learns that the truth about him has to be said by him.
+
 ## Rules of tone (everyone who writes a word follows these)
 
 - Model: Disco Elysium's shape (inner voices that interrupt, dense choice, comedy next to grief), not its text or setting. Everything original.
