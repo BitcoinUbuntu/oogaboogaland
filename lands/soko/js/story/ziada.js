@@ -1,4 +1,4 @@
-// Ziada, the Mender: the prologue on her bench, then hints, two corrections and the lesson about signatures.
+// Ziada, the Mender: PoWBoT wakes on her bench. Afterwards she gives hints, puts two wrong claims right and teaches signatures.
 SK.story.add("ziada", {
   start: [
     { if: "story.done", go: "after" },
@@ -10,153 +10,135 @@ SK.story.add("ziada", {
     { go: "again" }
   ],
   nodes: {
-    // ---- The safety net: nobody is ever too poor to finish ----------------------------------------------------------
-    float: {
-      sats: 6000,
-      say: [
-        ["*", "Ziada holds out her hand for your phone, looks at what's left on it, and breathes out through her nose."],
-        ["ziada", "I lent you that to trade with, not to shower on people. Here. Six thousand. It goes in the book.", "wary"],
-        ["HAGGLE", "There really is a book. We have a whole page of it to ourselves."]
-      ],
-      go: "again"
-    },
-
-    // ---- The cold open -------------------------------------------------------------------------------------------
+    // ---- Waking up. The four lines of `dark` play over the four dream films, in this order (js/mind.js) -------------
     dark: {
       cam: "close",
       say: [
-        ["*", "Rain on wood."],
-        ["*", "The light goes across. It goes across again."],
-        ["*", "A scrape."],
-        ["*", "Somebody is humming."]
+        ["*", "It is dark. Rain is falling on the lid of a box. You are inside the box."],
+        ["*", "Light comes through the cracks, and goes away again. That is one day. Many days go by."],
+        ["*", "Something scrapes on the wood. The lid comes off. After that you remember nothing, for a long time."],
+        ["*", "Now it is light again. A woman is looking down at you. She is humming a tune."]
       ],
       ask: [
-        { t: "[Listen]", go: "hum" },
-        { t: "[Reach]", go: "arm" },
-        { t: "[Say something]", go: "hello", set: ["ziada.hello"] }
+        { t: "[Listen to the tune]", go: "hum" },
+        { t: "[Try to move]", go: "arm" },
+        { t: "[Say hello]", go: "hello" }
       ]
     },
     hum: {
       say: [
-        ["*", "It climbs. It gets to a difficult part, and stops there."],
-        ["ziada", "You went warm just now. So you're in there.", "thinking"]
+        ["*", "The tune goes up, and stops. She starts it again. It stops at the same place."],
+        ["ziada", "You are listening. Good morning.", "happy"]
       ],
       go: "eyes"
     },
     arm: {
       say: [
-        ["*", "Something of yours swings out and hits something of hers. A tin goes over. It takes a long time to finish going over."],
-        ["ziada", "I spent an hour sorting those. Good morning.", "neutral"]
+        ["*", "Your arm jumps. It knocks a cup off the bench."],
+        ["ziada", "That was my tea. The arm works, then. Good morning.", "laugh"]
       ],
       go: "eyes"
     },
     hello: {
       say: [
-        ["*", "'HELLO, WINNERS!' Like a spoon in a bucket. The humming stops."],
-        ["ziada", "Not those words. Not on my bench.", "wary"]
+        ["you", "HELLO."],
+        ["ziada", "Not so loud. The market is still asleep.", "wary"],
+        ["you", "Hello."],
+        ["ziada", "Better. Good morning.", "happy"]
       ],
       go: "eyes"
     },
     eyes: {
       cam: "two",
       say: [
-        ["*", "Light, in far too many pieces. They settle into a face, and a sky that hasn't picked a colour yet."],
-        ["ziada", "Ziada. They call me the Mender. You've been on my bench four months and awake for one minute, so don't rush."],
-        ["ziada", "This was left over.", "thinking"],
-        ["*", "She is holding up one small screw."],
-        ["you", "Left over from where?"],
-        ["ziada", "There's always one. Open your hand."],
+        ["ziada", "I am Ziada. I mend things, and this is my bench. You have been lying on it for four months.", "neutral"],
+        ["ziada", "This morning I finished you, except for one screw. I have tried it in every hole you have. It fits none of them.", "thinking"],
         ["+", "screw"],
-        ["ziada", "Now. What do you call yourself?"]
+        ["ziada", "You keep it. If a piece of you falls off one day, we will know which screw it was."],
+        ["ziada", "Do you know your name?"]
       ],
       ask: [
-        { t: "PoWBoT.", go: "name_yes" },
-        { t: "I don't know. Is it written on me somewhere?", go: "name_no" },
-        { t: "They call me... The Future.", go: "name_future" }
+        { t: "My name is PoWBoT.", go: "name_yes" },
+        { t: "No. Is it written on me?", go: "name_no" },
+        { t: "I think it begins with P.", go: "name_p" }
       ]
     },
     name_yes: {
-      say: [["ziada", "It's stamped under your arm. I wanted to see if you knew without looking.", "happy"]],
+      say: [["ziada", "It is. It is stamped under your left arm, with a long number after it. I wanted to hear you say it without looking.", "happy"]],
       go: "memory"
     },
     name_no: {
-      say: [
-        ["*", "She lifts your left arm and reads the underside."],
-        ["ziada", "PoWBoT. Capitals all over the place, like a ransom note.", "laugh"]
-      ],
+      say: [["ziada", "Lift your left arm and look underneath. PoWBoT, and a long number after it.", "neutral"]],
       go: "memory"
     },
-    name_future: {
-      say: [["ziada", "The future was in last week. It needed a new fan belt. It says PoWBoT under your arm, so we'll go with that.", "neutral"]],
+    name_p: {
+      say: [["ziada", "It does. PoWBoT. It is stamped under your left arm, with a long number after it.", "laugh"]],
       go: "memory"
     },
     memory: {
       say: [
-        ["ziada", "And what do you remember, PoWBoT?", "thinking"],
-        ["*", "You look. Rain, and the inside of a box. Before that there's a hole in your memory, more than a year wide."],
-        ["UBUNTU", "She's been up all night. She's hoping it doesn't show."]
+        ["ziada", "Here is a harder question, PoWBoT. Take your time. Where were you a year ago?", "thinking"],
+        ["UBUNTU", "Her hands have stopped moving."]
       ],
       ask: [
-        { t: "Rain on a box. That's all I have.", go: "mem_true" },
-        { t: "I am working perfectly.", go: "mem_fine" },
-        { t: "Why? Is there something I should remember?", go: "mem_why" }
+        { t: "Why a year ago?", go: "mem_why" },
+        { t: "I don't know. I remember rain on a box. Then you.", go: "mem_true" },
+        { t: "Everything is working. I feel fine.", go: "mem_fine" }
       ]
-    },
-    mem_true: {
-      say: [["ziada", "Good. I can mend a machine that says 'I don't know'. The other kind I use for spare parts.", "happy"]],
-      go: "bread"
-    },
-    mem_fine: {
-      say: [["ziada", "There's a hole in your memory I could post a loaf through. Don't start by lying to your mechanic.", "wary"]],
-      go: "bread"
     },
     mem_why: {
       say: [
-        ["*", "She picks up a screwdriver and wipes it."],
-        ["UBUNTU", "That screwdriver was already clean."]
+        ["ziada", "Answer first. Then I will tell you why.", "neutral"],
+        ["you", "I don't know. I remember rain on a box. Then you."]
+      ],
+      go: "mem_true"
+    },
+    mem_fine: {
+      say: [
+        ["ziada", "A radio that has lost a year of its stations is not fine. Where were you?", "wary"],
+        ["you", "I don't know. I remember rain on a box. Then you."]
+      ],
+      go: "mem_true"
+    },
+    mem_true: {
+      say: [
+        ["ziada", "Rain. All those evenings, and you give me rain.", "sad"],
+        ["ziada", "I will write it in my book."]
       ],
       go: "bread"
     },
     bread: {
       say: [
-        ["*", "A bicycle bell. A man with a tower of loaves strapped behind him leans over and puts two on the bench, still riding, as he must do every morning."],
-        ["*", "Then he sees your face, and forgets to pedal."],
-        ["*", "'You should have left that thing in its crate,' he tells Ziada. He looks at the two loaves. He takes one back."],
-        ["UBUNTU", "That was fear."]
+        ["*", "A man on a bicycle stops at the bench with two loaves. Ziada holds out her phone to pay him. He shakes his head, as he does every morning, and she counts out coins."],
+        ["*", "Then he sees that your eyes are open. He picks one of the loaves up again."],
+        ["*", "\"You should have left that thing in its box,\" he tells her. He rides away fast."]
       ],
       ask: [
-        { t: "What is wrong with my face?", go: "mirror" },
-        { t: "Sir! You have forgotten your payment!", go: "calling" },
-        { t: "He recognised us! We're FAMOUS!", as: "HYPE", go: "famous" }
+        { t: "Why is he afraid of me?", go: "mirror" },
+        { t: "[Call after him]", go: "calling" },
+        { t: "He knows me! I must be famous!", as: "HYPE", go: "famous" }
       ]
     },
     calling: {
       say: [
-        ["*", "He pedals faster. A loaf leaves the tower and rolls under a cart, where a goat has clearly been waiting for this."],
-        ["ziada", "You meant that kindly. He won't have heard it that way.", "sad"]
+        ["you", "Good morning! My name is PoWBoT!"],
+        ["*", "He doesn't look back. The loaf falls off his bicycle. A brown goat with one bad ear walks away with it."],
+        ["ziada", "Let him go. He has brought me two loaves every morning for years. He has never taken one back before.", "sad"]
       ],
       go: "mirror"
     },
     famous: {
-      say: [["ziada", "Yes. Hold on to that thought for as long as you can.", "sad"]],
+      say: [["ziada", "You are. Everybody in this market knows your face.", "sad"]],
       go: "mirror"
     },
     mirror: {
       cam: "close",
       say: [
-        ["*", "She unhooks a motorbike mirror from the wall. White shell. A seam of fresh weld. And in the middle, where a face goes, a gold coin with you looking out of it."],
-        ["HYPE", "Oh, we are GORGEOUS."],
-        ["ziada", "That's bitcoin, that sign. The people who use it never got as far as this market. Crypto got here first, a bit more than a year ago, on the stage up at the top.", "neutral"],
-        ["ziada", "White suit. Called himself the Professor. He had his own crypto coin, Golden Block. 'The next bitcoin, only faster.' Hand him your money, and it would double every thirty days."],
-        ["ziada", "He had a robot next to him. White shell, gold coin for a face. It waved.", "sad"]
-      ],
-      go: "saturday"
-    },
-    saturday: {
-      say: [
-        ["HYPE", "Doubles every thirty days. I mean. As a LINE..."],
-        ["ziada", "He paid the first people with the next people's money, so everyone had a cousin who'd seen it work. Three weeks. The third Saturday was the biggest. On Sunday the stage was empty."],
-        ["ziada", "And there was no bitcoin in it anywhere, only the word. He took cash and mobile money. His coin was numbers he typed on a web page.", "angry"]
+        ["*", "She holds up a mirror from a motorbike. Your face is a gold coin with a B on it."],
+        ["ziada", "Now read that poster.", "neutral"],
+        ["you", "GOLDEN BLOCK. DOUBLES EVERY 30 DAYS. THE NEXT BIG CRYPTO."],
+        ["ziada", "A year ago the man on that poster stood on the stage, at the far end of this market, for three Saturdays. He called himself the Professor. Beside him stood a robot with your face. It waved, and it said, \"Trust the block.\"", "sad"],
+        ["ziada", "On the third Saturday half the market gave him their savings. On the Sunday morning he was gone, and the robot with him.", "angry"]
       ],
       ask: [
         { t: "Was it me?", go: "wasitme" },
@@ -165,117 +147,142 @@ SK.story.add("ziada", {
     },
     lost: {
       say: [
-        ["ziada", "Nothing. I'd just bought a water pump that didn't work. People tell me I was wise. I was broke.", "laugh"],
-        ["UBUNTU", "Ask her the other question. You're putting it off."]
+        ["ziada", "Nothing. I had no money that month. I had just bought a water pump that doesn't pump.", "laugh"],
+        ["ziada", "That is the only reason. I listened to him as hard as anybody."],
+        ["you", "Was it me?"]
       ],
-      ask: [{ t: "Was it me?", go: "wasitme" }]
+      go: "wasitme"
     },
     wasitme: {
       say: [
-        ["ziada", "I don't think so.", "thinking"],
-        ["ziada", "I found you four months ago, in a crate of scrap by the gate. Switched off, no papers. Where you were before that, I can't say. I don't believe it was you. But I can't prove it yet, and I won't pretend I can."],
-        ["*", "You search your memory for a stage. There isn't one. There's only the hole, and a stage would fit in it."]
+        ["ziada", "I don't know.", "thinking"],
+        ["ziada", "Four months ago I found a box of scrap by the gate. I took the lid off, and you were at the bottom, switched off. I can't tell how long you had been in there."]
       ],
       ask: [
-        { t: "There's a hole in my memory where it could be.", go: "why", set: ["ziada.hole"] },
-        { t: "Then why did you wake me up?", go: "why" }
+        { t: "I hope it was not me.", go: "hope" },
+        { t: "And if it was me?", go: "whatif" },
+        { t: "If it was me, I must pay them back.", go: "payback" }
       ]
     },
-    why: {
-      say: [
-        ["ziada", "I'd rather have a robot that admits it doesn't know. The last one was sure of everything.", "neutral"],
-        ["ziada", "I woke you because he took more than the money. He used the word 'bitcoin' to sell his coin, so now they think it's all the same thing. Say 'bitcoin' out there and they stop listening."],
-        ["LEDGER", "They are not the same thing. Bitcoin has no owner. Golden Block had one, and he had a suitcase."],
-        ["ziada", "Good. Now try saying that to people who watched him do it."],
-        ["ziada", "They'll start with an easy one. How much bitcoin do you need to buy a tomato?", "thinking"]
-      ],
-      ask: [
-        { t: "One! A whole shining one!", as: "HYPE", go: "whole" },
-        { t: "A piece of one. How small do the pieces get?", go: "pieces" },
-        { t: "I have the face for it, and I don't know.", go: "pieces" }
-      ]
+    hope: {
+      say: [["ziada", "So do I. I have put a great many evenings into you.", "neutral"]],
+      go: "test"
     },
-    whole: {
-      say: [
-        ["LEDGER", "That would be the dearest tomato in the history of agriculture."],
-        ["ziada", "And that's why half this market thinks it's for rich people. Listen.", "neutral"]
-      ],
-      go: "pieces"
+    whatif: {
+      say: [["ziada", "Then I have mended the thing that robbed my neighbours, and nobody will bring me a radio again.", "sad"]],
+      go: "test"
     },
-    pieces: {
-      learn: ["sat", "crypto"],
+    payback: {
+      say: [["ziada", "With what? You own one screw.", "laugh"]],
+      go: "test"
+    },
+    test: {
       say: [
-        ["ziada", "A bitcoin breaks into a hundred million pieces. One piece is a sat. You pay in sats, and nobody has to own a whole anything."],
-        ["*", "She taps your chest plate."],
-        ["ziada", "There are twenty-one thousand sats in the wallet in there. They came out of my tin. It's no fortune, and it's no gift either.", "neutral"],
+        ["ziada", "Seven traders in this market stood close to that robot, for three Saturdays. I have asked every one of them to come and look at you on this bench. Not one has come.", "thinking"],
+        ["ziada", "So you will go to them. They won't talk to that face, but they might serve a customer. Buy one thing from each of the seven, and let them look at you."]
+      ],
+      go: "money"
+    },
+    money: {
+      learn: ["sat"],
+      say: [
+        ["ziada", "This phone is yours now. There is a wallet on it, with twenty-one thousand sats inside.", "neutral"],
         ["+", "wallet"],
-        ["LEDGER", "A loan, then. I'll write it down."]
-      ],
-      go: "task"
-    },
-    task: {
-      say: [
-        ["ziada", "Seven stalls hold this place up. When those seven do a thing, everyone else is doing it by Friday."],
-        ["ziada", "Go and meet them. He did all the talking, so try listening.", "thinking"]
+        ["you", "What is a sat?"],
+        ["ziada", "Money that goes from one phone to another. A sat is the smallest piece of a bitcoin. A tomato costs about forty sats today. Ask me next month, and it will be a different number."],
+        ["ziada", "It is a loan. I have written it in my book."],
+        ["LEDGER", "Owed to Ziada: twenty-one thousand sats. I have written it down as well."]
       ],
       ask: [
-        { t: "And when they ask if it was me?", go: "ask_me" },
-        { t: "What if they have no use for me?", go: "ask_use" },
-        { t: "Seven stalls by lunch. Easy.", as: "HYPE", go: "ask_lunch" }
+        { t: "Twenty-one THOUSAND! We are rich!", as: "HYPE", go: "rich" },
+        { t: "Bitcoin. Is that the B on my face?", go: "sign" },
+        { t: "I don't want it. If I was his robot, you are lending money to a thief.", go: "thief" }
       ]
     },
-    ask_me: { say: [["ziada", "Tell them the truth. You remember rain and a box, and nothing before that. It isn't much, but it's honest."]], go: "out" },
-    ask_use: { say: [["ziada", "Then thank them, and carry something heavy for them. At least they'll have met one robot with that face who took no for an answer.", "happy"]], go: "out" },
-    ask_lunch: { say: [["ziada", "He was quick too.", "wary"], ["HYPE", "...Seven by a reasonable hour."]], go: "out" },
-    out: {
-      cam: "wide",
-      say: [
-        ["*", "She undoes the clamp. Your wheels touch the ground, and each one tries to go its own way. The first sun comes over the roofs and somebody's radio starts mid-song."],
-        ["ziada", "Mzee Kito is under the baobab, if you want history. Chisomo will find you whether you want it or not. Njeri's to the left, and she's too busy to hate you for long."],
-        ["*", "She has started humming again. It stops in the same place."]
-      ],
-      go: "awake"
+    rich: {
+      say: [["ziada", "It is about five hundred tomatoes. Please don't come back with five hundred tomatoes.", "laugh"]],
+      go: "sign"
     },
-    awake: {
-      set: ["story.awake"],
-      say: [["UBUNTU", "Go on, then. Slowly. Let them see you coming."]],
+    thief: {
+      say: [["ziada", "If you were his robot, I will know by tonight. You will be gone, and my sats with you. Take the phone.", "neutral"]],
+      go: "sign"
+    },
+    sign: {
+      learn: ["crypto"],
+      say: [
+        ["ziada", "Look in the mirror again. That B on your face is the sign for bitcoin. The Professor put the same B on his robot, to make his Golden Block look like it.", "sad"],
+        ["ziada", "It worked. People here call both of them crypto, and they will have neither."],
+        ["you", "Are they the same?"],
+        ["ziada", "No. But don't take my word for it. Taking a man's word is how this market was robbed. Spend them, and see what they do.", "thinking"]
+      ],
+      go: "out"
+    },
+    out: {
+      cam: "wide", set: ["story.awake"],
+      say: [
+        ["ziada", "I have made seven lanterns. When a trader takes your sats, Chisomo will hang one on that stall. He is the boy who sells airtime.", "neutral"],
+        ["ziada", "On the day I can see seven lanterns from this bench, I am going to pay the bread man for two loaves with my phone."],
+        ["you", "What do I say to them?"],
+        ["ziada", "There is a wall in this market that says GREET FIRST. THEN BUSINESS. Start with that. And start with Njeri. Hers is the nearest stall, and she is too busy to stay angry.", "happy"],
+        ["*", "She undoes a clamp. Your wheels touch the ground. One goes left and one goes right."],
+        ["ziada", "You will get used to them.", "laugh"],
+        ["*", "She goes back to her work, humming. The tune goes up and stops, and she starts it again."]
+      ],
       end: true
     },
 
     // ---- The bench, afterwards -------------------------------------------------------------------------------------
-    one: {
+    // The safety net: nobody is ever too poor to finish.
+    float: {
+      sats: 6000,
       say: [
-        ["ziada", "I can see a lantern from here. I had to put my distance glasses on, in case it was a fire.", "happy"],
-        ["ziada", "Don't grin. You can't, but I can tell when you're trying."]
+        ["ziada", "Show me your phone. You have almost nothing left.", "wary"],
+        ["ziada", "Here is six thousand more, and it goes in the book with the rest. Read every bill before you pay it."]
       ],
-      go: "again"
+      go: "hub"
+    },
+    one: {
+      say: [["ziada", "I can see a lantern from here. I looked twice, in case it was a fire.", "happy"]],
+      go: "hub"
     },
     again: {
       say: [["ziada", "Talk while I work. I only need my hands for this.", "busy"]],
+      go: "hub"
+    },
+    hub: {
       ask: [
         { t: "Who should I go and see?", if: "count.onboard < 7", go: "who" },
-        { t: "I told Sunday I'm the real one, and to trust me.", if: "bad.bb.trustme && !fixed.bb.trustme", go: "fix_trustme" },
+        { t: "I told Sunday that I'm the real one, and that he should trust me.", if: "bad.bb.trustme && !fixed.bb.trustme", go: "fix_trustme" },
         { t: "I told Mulenga that mining uses hardly any energy.", if: "bad.bb.waste && !fixed.bb.waste", go: "fix_waste" },
-        { t: "Graça made his suit. She still has his measurements.", if: "clue.graca", once: true, go: "c_graca" },
-        { t: "Mulenga says the robot was a tape deck.", if: "clue.mulenga", once: true, go: "c_mulenga" },
-        { t: "The speakers were Vusi's. He thinks that makes him part of it.", if: "clue.vusi", once: true, go: "c_vusi" },
-        { t: "Sunday brought eleven friends in with him.", if: "clue.sunday", once: true, go: "c_sunday" },
-        { t: "He tried to borrow the co-op's box.", if: "clue.speciose", once: true, go: "c_speciose" },
-        { t: "Njeri never went to the stage. It bothers her.", if: "clue.njeri", once: true, go: "c_njeri" },
+        { t: "Graça made the Professor's suit. She still has his measurements.", if: "clue.graca", once: true, go: "c_graca" },
+        { t: "Mulenga says the robot on the stage was a tape player.", if: "clue.mulenga", once: true, go: "c_mulenga" },
+        { t: "The speakers on the stage were Vusi's.", if: "clue.vusi", once: true, go: "c_vusi" },
+        { t: "Sunday brought eleven friends to the Professor.", if: "clue.sunday", once: true, go: "c_sunday" },
+        { t: "The Professor tried to borrow the coffee co-op's box.", if: "clue.speciose", once: true, go: "c_speciose" },
+        { t: "Njeri knew he was a cheat before anybody. She told nobody.", if: "clue.njeri", once: true, go: "c_njeri" },
         { t: "Adjoa told me something. It isn't mine to repeat.", if: "clue.adjoa", once: true, go: "c_adjoa" },
-        { t: "Any idea where this screw goes?", if: "!story.done", once: true, go: "screw" },
-        { t: "[Leave her to it.]", go: "end" }
+        { t: "Do you know where this screw goes yet?", if: "!story.done", once: true, go: "screw" },
+        { t: "How do you know that bitcoin is not another Golden Block?", once: true, go: "catch" },
+        { t: "[Leave her to her work]", go: "end" }
       ]
     },
     screw: {
       say: [
-        ["ziada", "No, and I've had your diagrams out twice. Does anything rattle?", "thinking"],
-        ["LOCK", "Everything rattles. I assumed that was us."]
+        ["ziada", "No, and I have looked twice more. Does anything on you rattle?", "thinking"],
+        ["you", "No. Your chair rattles."],
+        ["ziada", "My chair has rattled for four months. We are talking about you.", "neutral"]
       ],
-      go: "again"
+      go: "hub"
+    },
+    catch: {
+      say: [
+        ["ziada", "He made Golden Block himself, at a desk, and he could make more whenever he liked. So I tried to make more bitcoin.", "thinking"],
+        ["ziada", "I tried to spend the same sats twice. I looked for the person in charge, to ask for some extra. I am good at getting into things, and I couldn't get into that.", "laugh"]
+      ],
+      go: "hub"
     },
     who: {
-      say: [["ziada", "Any order. They'll have heard about you before you arrive, so there's no use sneaking."]],
+      say: [["ziada", "Any order you like. They will all have heard about you before you get there."]],
       ask: [
         { t: "Njeri, vegetables.", if: "!onboard.njeri", go: "h_njeri" },
         { t: "Vusi, the shop and grill.", if: "!onboard.vusi", go: "h_vusi" },
@@ -283,107 +290,108 @@ SK.story.add("ziada", {
         { t: "Sunday, the barber.", if: "!onboard.sunday", go: "h_sunday" },
         { t: "Graça, the tailor.", if: "!onboard.graca", go: "h_graca" },
         { t: "Mulenga, phones and radios.", if: "!onboard.mulenga", go: "h_mulenga" },
-        { t: "Spéciose, up on the coffee terrace.", if: "!onboard.speciose", go: "h_speciose" },
-        { t: "Something else.", go: "again" }
+        { t: "Spéciose, the coffee co-op.", if: "!onboard.speciose", go: "h_speciose" },
+        { t: "Something else.", go: "hub" }
       ]
     },
-    h_njeri: { say: [["ziada", "She already takes mobile money and it works. So don't tell her it doesn't. Find out what it costs her and whether she minds."]], go: "who" },
-    h_vusi: { say: [["ziada", "He sold card machines for years, so he knows every trick a payment can play on a shop. Ask before you explain. He'll enjoy it more, and you'll learn something."]], go: "who" },
-    h_adjoa: { say: [["ziada", "She has watched prices climb for forty years with a spoon in her hand. Don't bring her good news. She'll want to know what happens in a bad month.", "thinking"]], go: "who" },
-    h_sunday: { say: [["ziada", "Your face is the last one he wants in his mirror. He'll shout. Stay in the chair. Everyone else around here went quiet on him, and that was worse.", "sad"]], go: "who" },
-    h_graca: { say: [["ziada", "Her son works over the border and sends money home. Ask what reaches her, and how long it takes. Then stop talking."]], go: "who" },
-    h_mulenga: { say: [["ziada", "He'll ask who is in charge of bitcoin and wait for you to make up a company. He's an engineer. 'I'll find out' is an answer he respects."]], go: "who" },
-    h_speciose: { say: [["ziada", "Three padlocks, one box, forty-one families. Before she asks what bitcoin is, she'll ask who is holding it. You should know that before you climb the steps."]], go: "who" },
+    h_njeri: { say: [["ziada", "She is always busy. Don't talk first. Hold a bag open for her, and wait."]], go: "who" },
+    h_vusi: { say: [["ziada", "He sold card machines for years, so he knows every trick a payment can play. Let him ask the questions."]], go: "who" },
+    h_adjoa: { say: [["ziada", "She will tell you to sit. Sit.", "laugh"]], go: "who" },
+    h_sunday: { say: [["ziada", "He lost the most, and he will shout. Let him. Everybody else went quiet on him, and that was worse.", "sad"]], go: "who" },
+    h_graca: { say: [["ziada", "Her son works across the border. Ask her what it costs to get his wages home."]], go: "who" },
+    h_mulenga: { say: [["ziada", "He will ask who is in charge of bitcoin. If you don't know a thing, say so. He respects that."]], go: "who" },
+    h_speciose: { say: [["ziada", "She keeps the savings of forty-one families in one box. She will ask you who holds the key."]], go: "who" },
 
     fix_trustme: {
       fix: "bb.trustme",
       say: [
-        ["ziada", "Oh, PoWBoT. What do you suppose the other one would have told him?", "sad"],
-        ["you", "I'm the real one. Trust me."],
-        ["ziada", "Word for word. A face can be copied with a tin of paint. If you want him to believe you, give him something he can test when you're out of the room."],
-        ["ziada", "Go and tell him you had no right to ask for that. There is a way to prove who you are, and I'll show you. But I want three lanterns up first. I don't teach it to anyone in a hurry.", "thinking"]
+        ["ziada", "What did the robot on the stage say, all day, for three weeks?", "sad"],
+        ["you", "Trust the block."],
+        ["ziada", "The same word. Anybody can say it, and anybody can paint a face."],
+        ["ziada", "Go back and tell him you had no right to ask for it. Then give him something he can check when you are not in the room.", "thinking"]
       ],
-      go: "again"
+      go: "hub"
     },
     fix_waste: {
       fix: "bb.waste",
       say: [
-        ["ziada", "You said that to a man who has worked in a power station.", "laugh"],
-        ["ziada", "It uses as much electricity in a year as some whole countries. People argue over the exact figure, and nobody honest puts it at 'hardly any'."],
-        ["LEDGER", "Correct. I tried to say so. I was shouted over by a colleague."],
-        ["ziada", "Some of that power had no other buyer. Some of it is coal. The spending is what makes the record so dear to forge, and whether it's worth it is a fair thing to argue about. He can only argue if you give him the real price."]
+        ["ziada", "You said that to a man who worked at a power station?", "laugh"],
+        ["ziada", "Mining uses a great deal of electricity. As much as some whole countries. Nobody honest calls that hardly any."],
+        ["ziada", "The power is what makes the record so hard to fake. Whether that is worth it is a fair argument, and he can't have it until you tell him the true cost."]
       ],
-      go: "again"
+      go: "hub"
     },
-    c_graca: { say: [["ziada", "Has she! He can change his name on the bus. Changing his inside leg would take a surgeon.", "laugh"]], go: "again" },
+    c_graca: { say: [["ziada", "Does she! A man can change his name on the bus. He can't change the length of his arms.", "laugh"]], go: "hub" },
     c_mulenga: {
       say: [
-        ["ziada", "Does he have it? The tape itself?", "thinking"],
-        ["*", "She has put her screwdriver down. You haven't seen her do that before."],
-        ["ziada", "I've been in every corner of you. There isn't a tape deck, and there never was a bracket for one. That's not proof. It's the best thing I've heard since Tuesday, though."]
+        ["ziada", "Has he still got the tape?", "thinking"],
+        ["ziada", "I have been inside every part of you. There is no tape player in you, and no place where one was ever fixed."],
+        ["ziada", "It isn't proof yet. It is the best news I have had this year.", "happy"]
       ],
-      go: "again"
+      go: "hub"
     },
-    c_vusi: { say: [["ziada", "I mended one of those speakers for him the week before. So that's two of us.", "sad"]], go: "again" },
-    c_sunday: { say: [["ziada", "Nine of them went a year without walking past his door. The other two come in for haircuts they don't need, and never say what it's about.", "sad"]], go: "again" },
-    c_speciose: { say: [["ziada", "I made the hinges for that box. People admired the hinges. It was the arguing about keys that saved it.", "proud"]], go: "again" },
-    c_njeri: { say: [["ziada", "So that's what it is. I thought she was cross with me.", "thinking"]], go: "again" },
+    c_vusi: { say: [["ziada", "I mended one of those speakers for him the week before. So I helped to make that man loud as well.", "sad"]], go: "hub" },
+    c_sunday: { say: [["ziada", "Nine of them have not walked past his door for a year. The other two come for haircuts they don't need.", "sad"]], go: "hub" },
+    c_speciose: { say: [["ziada", "I made the hinges for that box, and everybody praised the hinges. It was three people arguing about keys that saved it.", "proud"]], go: "hub" },
+    c_njeri: { say: [["ziada", "So that is what it is. All year I thought she was cross with me.", "thinking"]], go: "hub" },
     c_adjoa: {
       say: [
-        ["ziada", "Then don't."],
-        ["*", "She goes on working. After a while she nudges the good stool towards you with her foot."]
+        ["ziada", "Then don't repeat it. Not even to me.", "neutral"],
+        ["ziada", "Sit down for a minute. Take the good stool, and I'll keep the chair.", "happy"]
       ],
-      go: "again"
+      go: "hub"
     },
 
-    // ---- The key ---------------------------------------------------------------------------------------------------
+    // ---- The key: after three lanterns -------------------------------------------------------------------------------
     sig: {
       cam: "two",
       say: [
-        ["ziada", "Sit. Three lanterns. I've been wanting to show you this, and I wanted you to have a reason to use it well.", "proud"],
-        ["*", "She turns a cracked tablet round. On it, a date, and a line of letters and numbers that looks like a cat crossed the keyboard."],
-        ["ziada", "The first time you were ever switched on, you made yourself a secret number. A private key. It's in you now. It has never left."],
-        ["LOCK", "It has NEVER left. I sleep on it."],
-        ["ziada", "This is its other half, the public key. Your builders published it, with a date, long before Golden Block. Anyone may have it."]
+        ["ziada", "Three lanterns. Sit down, I want to show you something.", "proud"],
+        ["ziada", "Lift your left arm. That long number after your name is called a public key. Anybody may read it. I copied it into my book on the day I found you."],
+        ["ziada", "It has a partner, a secret number inside you, called a private key. You made it the first time you were ever switched on, and it has never come out."]
       ],
       ask: [
-        { t: "So I show people the secret number, and they know it's me.", go: "sig_no" },
-        { t: "What does one half do without the other?", go: "sig_yes" }
+        { t: "So I show people my secret number, and they know it is me.", go: "sig_no" },
+        { t: "What can I do with a secret number?", go: "sig_yes" }
       ]
     },
     sig_no: {
       say: [
-        ["LOCK", "NO. No! Absolutely not! I'm shutting the lid!"],
-        ["ziada", "Show it once and anybody can be you. You use it, and you keep it to yourself.", "wary"]
+        ["LOCK", "No! Never! Not to her, not to anybody!"],
+        ["ziada", "Never show it. Anybody who sees it can be you. You keep it, and you use it.", "wary"]
       ],
       go: "sig_yes"
     },
     sig_yes: {
       learn: ["signature"],
       say: [
-        ["ziada", "Give me any sentence. You sign it with the private half. I check it with the public half. If it fits, whoever signed had your key. Change one letter of the sentence and it won't fit any more."],
-        ["ziada", "Bitcoin moves the same way. Nobody at a desk looks at your face. The key signs, and everyone can check."],
-        ["STATIC", "So there is a part of us that was there before the hole."],
-        ["ziada", "It proves which machine you are. It won't prove you're good, or where you were on a Saturday. Don't let anyone sell it to you as more than that.", "thinking"]
+        ["ziada", "Somebody gives you a sentence, and you sign it with the secret number. Then anybody can check the signature against the number under your arm.", "neutral"],
+        ["ziada", "If it fits, you signed it. Change one letter of the sentence, and it stops fitting. Bitcoin moves the same way. It moves for a signature, and never for a face."],
+        ["STATIC", "We made that number before the box. It is the oldest thing we have."],
+        ["ziada", "Be careful what it proves. It proves which robot you are. It doesn't prove where you were on a Saturday.", "thinking"]
       ],
-      go: "again"
+      go: "hub"
     },
+
+    // ---- All seven lanterns ----------------------------------------------------------------------------------------
     eve: {
       say: [
-        ["ziada", "Seven. I counted from the roof, and then I came down and went up again.", "proud"],
-        ["ziada", "Now listen. There's a van behind the stage. Someone's hired the speakers. And there's something under a cloth, about your height.", "wary"],
-        ["LOCK", "I have been waiting for this my entire life, which I'm told is mostly rain."]
+        ["ziada", "Seven lanterns. I went up on the roof and counted them.", "proud"],
+        ["ziada", "Now listen. A van has stopped behind the stage. Two men lifted something out of it, under a cloth. It is about your height.", "wary"]
       ],
       ask: [
-        { t: "I'm going up there.", go: "eve_go" },
-        { t: "Before that, I wanted to talk.", go: "again" }
+        { t: "I'm going up to the stage.", go: "eve_go" },
+        { t: "Not yet. I wanted to talk first.", go: "hub" }
       ]
     },
-    eve_go: { say: [["ziada", "I'll shut the bench. Don't make a speech, he's better at those. You've got to know these people. To him they were only customers.", "thinking"]], end: true },
+    eve_go: {
+      say: [["ziada", "I'll shut the bench and follow you. Don't make a speech up there, he is better at speeches. But you know these people now, and he never did.", "thinking"]],
+      end: true
+    },
     after: {
       say: [
-        ["*", "The bench has a lantern of its own now. Under it, a queue: a fan, two radios, and a boy holding a shoe."],
-        ["ziada", "I don't do shoes. Come here, let me see the shoe.", "busy"]
+        ["*", "There is a lantern over Ziada's bench now, and a queue: a fan, two radios, and a boy holding a shoe."],
+        ["ziada", "I don't mend shoes. Give it here, let me look.", "busy"]
       ],
       end: true
     }
