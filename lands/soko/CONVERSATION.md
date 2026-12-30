@@ -217,7 +217,7 @@ It appears only for `node.phone`. The trader and her last words stay in view bes
 - **Trust:** five bars that rise like a signal meter, next to the trader's name. When it changes, the bars change and "Trust +1" is stamped by the trader's face for 1.9 s. Announce "Trust up: 3 of 5."
 - **Notes, corrections, a stall that takes bitcoin:** a paper slip at the top right for 3.6 s, then it folds into the journal button, which shows a count. Several stack. Announce the text.
 - **Reading back:** a button and the key `R` open everything said so far, styled like the talk. It replaces the scrolling transcript, so nothing is lost. `PageUp` opens it too.
-- **Journal** (`J`), **inventory** (`I`) and **music** (`M`) work as today, restyled. The inventory's striped cloth is part of the market: keep it.
+- **Journal** (`J`), **inventory** (`I`) and **music** (`M`) work as today, restyled. The inventory's bubblegum stripes (yellow, with red and blue) are the owner's pick: keep them.
 - **A new voice** (`meet`, line 302) and **an item changing hands** (`hand`, line 352) keep their own screens. Recolour them with the tokens and leave the artwork alone. The item still flies to the bag, now at the top right.
 
 ## First time playing
