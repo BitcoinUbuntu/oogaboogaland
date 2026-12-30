@@ -29,13 +29,13 @@
   };
   // How each voice is introduced, the first time it speaks up: what it is, and what to do about it.
   const MEET = {
-    UBUNTU: { icon: "person", job: "Reads people", text: "PoWBoT has voices in its head, the way we all do. This one notices how people feel. Listen to it when you meet somebody." },
-    HYPE: { icon: "horn", job: "Gets carried away", text: "This voice makes everything sound amazing, and it’s nearly always wrong. When an answer is marked Hype, you can still choose it. You may have to go back and say sorry." },
-    LEDGER: { icon: "book", job: "Keeps the facts", text: "Dry, exact, and always right about bitcoin. It also writes down what you learn. Your notebook is Ledger’s work." },
-    HAGGLE: { icon: "coin", job: "Knows prices", text: "This voice knows what things cost and what people really want for them. It helps you see how a stall makes its money." },
-    FUD: { icon: "storm", job: "Fears the worst", text: "FUD means fear, uncertainty and doubt. It’s Hype’s opposite: everything is doomed. It sounds careful, but it’s just as wrong. Watch for answers marked FUD." },
-    LOCK: { icon: "lock", job: "Keeps things safe", text: "This one is careful about money and secrets. FUD only tells you to be afraid. Lock tells you what to check." },
-    STATIC: { icon: "wave", job: "Notices odd things", text: "Scraps of old memory, and small details that don’t fit. It’s quiet and a bit strange. What it notices usually matters later." }
+    UBUNTU: { job: "Reads people", text: "PoWBoT has voices in its head, the way we all do. This one notices how people feel. Listen to it when you meet somebody." },
+    HYPE: { job: "Gets carried away", text: "This voice makes everything sound amazing, and it’s nearly always wrong. When an answer is marked Hype, you can still choose it. You may have to go back and say sorry." },
+    LEDGER: { job: "Keeps the facts", text: "Dry, exact, and always right about bitcoin. It also writes down what you learn. Your notebook is Ledger’s work." },
+    HAGGLE: { job: "Knows prices", text: "This voice knows what things cost and what people really want for them. It helps you see how a stall makes its money." },
+    FUD: { job: "Fears the worst", text: "FUD means fear, uncertainty and doubt. It’s Hype’s opposite: everything is doomed. It sounds careful, but it’s just as wrong. Watch for answers marked FUD." },
+    LOCK: { job: "Keeps things safe", text: "This one is careful about money and secrets. FUD only tells you to be afraid. Lock tells you what to check." },
+    STATIC: { job: "Notices odd things", text: "Scraps of old memory, and small details that don’t fit. It’s quiet and a bit strange. What it notices usually matters later." }
   };
 
   // Drawn letters: centre lines on a 3 by 5 grid, struck with a square pen. [path, width].
@@ -295,13 +295,31 @@
       if (T.i >= T.lines.length) spoken();
       else setFoot(null);
     };
-    // A voice nobody has heard before gets a card to itself, and then says its line.
-    const meet = who => {
-      const m = MEET[who], v = VOICE[who], n = entry("meet", h("span.v-badge", null, icon(m.icon)), h("div", null, h("small", null, "A new voice in your head"), h("h3", null, v.name, h("span", null, m.job)), h("p", null, m.text)));
-      n.style.setProperty("--who", v.ink);
-      T.meet = null; T.last = n;
-      live.textContent = `A new voice in your head: ${v.name}. ${m.job}. ${m.text}`;
-      setFoot(null); follow(n);
+    // A voice nobody has heard before stops the screen too: a menu of who is in PoWBoT's head, with the new one lit.
+    const meet = (who, then) => {
+      const at = performance.now(), known = state.voices(), v = VOICE[who], stage = h("div.nv-stage"), listen = button("Listen", () => { if (performance.now() - at > GAIN_MS) closeModal(); }, ".take");
+      T.meet = null;
+      const show = id => {
+        const m = MEET[id], isNew = id === who;
+        box.style.setProperty("--who", VOICE[id].ink);
+        slots.forEach(([k, b]) => b.setAttribute("aria-pressed", k === id));
+        stage.replaceChildren(h("div.nv-face", null, h("i"), h("i"), h("i"), SK.faces.art(id, VOICE[id].ink)),
+          h("div.nv-words", null, h("small", null, isNew ? "New voice in your head" : "You’ve met"), h("h2", null, letters(VOICE[id].name)), h("b", null, m.job), h("p", null, m.text)));
+      };
+      const slots = SK.story.VOICES.filter(id => known.includes(id)).map(id => [id, h("button.nv-slot" + (id === who ? ".new" : ""), { onclick: () => show(id), "aria-label": VOICE[id].name, vars: { "--ink-of": VOICE[id].ink } }, SK.faces.art(id, VOICE[id].ink), h("span", null, VOICE[id].name))]);
+      const empty = SK.story.VOICES.slice(slots.length).map(() => h("span.nv-slot", { "aria-hidden": "true" }, SK.faces.art(), h("span", null, "?")));
+      const box = openModal("nv", `A new voice in your head: ${v.name}`, [h("div.nv-bg"), stage, listen, h("div.nv-row", { role: "group", "aria-label": "Voices you’ve met" }, slots.map(([, b]) => b), empty)],
+      { closable: false, onclose() {
+        if (!T) return;
+        const row = entry("news", SK.faces.art(who, v.ink), h("p", null, h("b", null, `${v.name}.`), ` ${MEET[who].job}. It’s with the voices, in the notebook.`));
+        row.dataset.kind = "voice"; row.style.setProperty("--who", v.ink);
+        T.last = row;
+        then();
+      } });
+      show(who);
+      live.textContent = `A new voice in your head: ${v.name}. ${MEET[who].job}. ${MEET[who].text}`;
+      listen.focus({ preventScroll: true });
+      call("onVoice", who);
     };
     // Something changes hands: the whole screen stops for it. The same moment every time, whatever the thing is.
     const hand = (sign, id) => {
@@ -323,7 +341,7 @@
     };
     const nextLine = () => {
       if (T.lines[T.i][0] === "+" || T.lines[T.i][0] === "-") return hand(...T.lines[T.i++]);
-      if (T.meet && T.meet === T.lines[T.i][0]) return meet(T.meet);
+      if (T.meet && T.meet === T.lines[T.i][0]) return meet(T.meet, nextLine);
       const [who, text, mood] = T.lines[T.i++];
       mind.show(T.who === "ziada" ? state.node : null, T.i);
       if (mood) T.moods[who] = mood;
@@ -344,7 +362,7 @@
     const spoken = () => {
       for (const [kind, title, text] of T.news.splice(0)) { entry("news", icon(TOAST_ICON[kind]), h("p", null, h("b", null, title), " ", text)).dataset.kind = kind; live.textContent += ` ${title}.`; }
       const node = T.node;
-      if (node.ask && T.meet) { T.mode = "meet"; meet(T.meet); T.last = null; return; }
+      if (node.ask && T.meet) return meet(T.meet, () => { T.last = null; ask(); });
       if (node.ask) return ask();
       T.mode = "wait";
       setFoot(node.phone ? "Look at the phone" : node.go && node.go !== "end" ? "Continue" : "Leave the conversation");
@@ -412,7 +430,6 @@
       if (!T || modal) return;
       if (T.typing) return typed();
       if (T.mode === "line" && T.i < T.lines.length) return nextLine();
-      if (T.mode === "meet") return ask();
       if (T.mode !== "wait") return;
       const node = T.node;
       if (node.phone) return phone(node.phone);
@@ -634,7 +651,7 @@
       voices: { name: "Voices", make() {
         const met = state.voices();
         return [h("p.count", null, met.length ? "The voices in PoWBoT’s head that you’ve met so far." : "It’s quiet in here. So far."),
-          h("div.cards", null, met.map(v => h("article.voice-card", { vars: { "--who": VOICE[v].ink } }, h("span.v-badge", null, icon(MEET[v].icon)), h("div", null, h("h4", null, VOICE[v].name), h("b", null, MEET[v].job), h("p", null, MEET[v].text)))))];
+          h("div.cards", null, met.map(v => h("article.voice-card", { vars: { "--who": VOICE[v].ink } }, SK.faces.art(v, VOICE[v].ink), h("div", null, h("h4", null, VOICE[v].name), h("b", null, MEET[v].job), h("p", null, MEET[v].text)))))];
       } },
       traders: { name: "Traders", make() {
         return [h("p.count", null, `${state.count} of 7 stalls take sats.`), h("div.cards", null, SK.story.TRADERS.map(id => {
@@ -744,6 +761,7 @@
       h("h3", null, "Your privacy"), h("p", null, "Your story and settings stay in this browser. There is no sign-in and no tracking. Opening a stall screen asks powbot.africa for the latest list, and playing a clip asks the server that holds it."),
       h("h3", null, "About the money"), h("p", null, "The sats in the game are pretend. Nothing here is financial advice."), h("p", null, h("a", { href: "https://powbot.africa/", target: "_blank", rel: "noopener noreferrer" }, icon("out"), "Visit powbot.africa")))]);
     const title = ({ onStart, onContinue, hasSave }) => {
+      setTimeout(mind.build, 600);
       const go = fn => { cover = null; coverBox.hidden = true; coverBox.replaceChildren(); guard(); for (const k of ["sound", "music"]) call("setVolume", k, prefs[k]); fn?.(); };
       const acts = h("div.acts"), again = () => {
         acts.replaceChildren(h("p.warn", null, "Starting again replaces your saved story."), button("Keep my story", main), button("Start again", () => go(onStart), ".red"));

@@ -267,3 +267,5 @@ cones that don't follow the hips, and sleeves meet shoulders at a hard edge. Che
 - **Things change hands on a line**: `["+", "screw"]` gives, `["-", "screw"]` takes back. Each item is a row in `js/story/items.js`, a drawing in `js/items.js`, and is given in exactly one place (the story check enforces it). Every one gets the same full-screen reveal and then a place in the notebook, under Things. The screw is carried all game and handed back in the last scene.
 - **Nobody threatens the robot.** Ziada is tired and funny, never violent.
 - **The song rests**: about 37 seconds of music, then 100 without, and it starts again when a lantern goes up. The music button is on screen beside the notebook (M).
+- **A new voice gets a screen of its own** (`meet` in `js/ui.js`, faces in `js/voices.js`): a dark menu of everyone in PoWBoT's head, with the new one lit and the rest as question marks. It is inside the head, so it is dark and quiet where the reveal is bright and loud. Never place the two within a few lines of each other.
+- **Nothing full-screen and white, and no layer larger than the screen**: a reveal once left the page blank on a real graphics card.

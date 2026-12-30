@@ -110,6 +110,7 @@
       cleared: () => chord([65, 72, 77, 81], 0.08),
       lantern: () => chord([65, 69, 72, 77, 81, 84], 0.11, { long: 1.8 }),
       item: () => { if (!open()) return; const t = ctx.currentTime; hit(t, 150, 0.5, 0.22, 0.8, true); chord([60, 65, 69], 0.03, { long: 0.5, wave: "triangle" }); setTimeout(() => chord([72, 77, 84], 0.09, { long: 1.6 }), 260); },
+      voice: () => { chord([48, 55], 0.02, { long: 1.6, wave: "triangle", bright: 700 }); chord([79, 74, 82], 0.16, { long: 1.5, gain: 0.10, ratio: 2.01 }); },
       handover: () => chord([77, 72, 69, 65], 0.12, { long: 1.2 }),
       zap: () => { if (!open()) return; const t = ctx.currentTime; pluck(t, 1500, { gain: 0.12, long: 0.3, wave: "square", bright: 5000, sound: true, bend: 1.2 }); hit(t, 5200, 0.12, 0.14, 0.7, true); chord([84, 89], 0.1); },
       tap: () => { if (!open()) return; hit(ctx.currentTime, 2300, 0.05, 0.03, 2, true); },
