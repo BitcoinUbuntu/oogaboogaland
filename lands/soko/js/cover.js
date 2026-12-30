@@ -41,7 +41,12 @@
       full,
       // How far the lens can back away from (x, y, z) along (dx, dy, dz), up to `most`, before it meets something.
       reach(x, y, z, dx, dy, dz, most) {
-        for (let s = 0.8; s <= most + 0.3; s += CELL * 0.5) if (full(x + dx * s, y + dy * s, z + dz * s)) return Math.max(0.9, s - 0.45);
+        // A beam as wide as the head it has to show, so the lens never peers through a gap between two awnings.
+        const flat = Math.hypot(dx, dz) || 1, sx = dz / flat * 0.38, sz = -dx / flat * 0.38;
+        for (let s = 0.8; s <= most + 0.3; s += CELL * 0.5) {
+          const px = x + dx * s, py = y + dy * s, pz = z + dz * s;
+          if (full(px, py, pz) || full(px, py + 0.35, pz) || full(px, py - 0.3, pz) || full(px + sx, py, pz + sz) || full(px - sx, py, pz - sz)) return Math.max(0.9, s - 0.45);
+        }
         return most;
       }
     };
