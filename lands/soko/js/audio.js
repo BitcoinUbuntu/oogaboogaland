@@ -6,6 +6,7 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const STEP = 60 / 104 / 3, AHEAD = 0.28, BARS = 4, STEPS = 12;
+  const SET = 4, REST = 100; // the song goes round this many times, then leaves the market to itself for this many seconds
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   // Four bars of twelve pulses in F: chords as roots, the scale they are played from.
   const ROOTS = [53, 58, 60, 53], SCALE = [0, 2, 4, 7, 9];
@@ -24,7 +25,7 @@
   const VOICE = { ziada: 176, chiso: 330, kito: 118, njeri: 232, vusi: 142, adjoa: 196, sunday: 128, graca: 208, mulenga: 134, speciose: 172, professor: 112, you: 290 };
 
   const create = () => {
-    let ctx = null, master, musicBus, soundBus, ambientBus, noise, plucks = [], hits = [], next = 0, nextHit = 0, motor, murmur, crickets;
+    let ctx = null, master, musicBus, soundBus, ambientBus, noise, plucks = [], hits = [], next = 0, nextHit = 0, motor, murmur, crickets, rain, hum, dream = null, humAt = 0;
     let step = 0, when = 0, talking = 0, volume = { music: 0.7, sound: 0.8, on: true }, dead = false;
     const on = new Set(["base"]);
     const open = () => {
@@ -67,6 +68,13 @@
       const m = ctx.createOscillator(), mf = ctx.createBiquadFilter();
       motor = { osc: m, g: gain(0, soundBus) };
       m.type = "sawtooth"; m.frequency.value = 50; mf.type = "lowpass"; mf.frequency.value = 240; m.connect(mf); mf.connect(motor.g); m.start();
+      // The dream: rain on a wooden lid, and somebody humming on the other side of it.
+      rain = gain(0, soundBus);
+      for (const [freq, q, level] of [[420, 0.6, 0.55], [1900, 0.8, 0.16]]) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(); s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; s.connect(f); f.connect(gain(level, rain)); s.start(0, q); }
+      const voice = ctx.createOscillator(), nose = ctx.createBiquadFilter(), shake = ctx.createOscillator();
+      hum = { osc: voice, g: gain(0, soundBus) };
+      voice.type = "triangle"; voice.frequency.value = 196; nose.type = "lowpass"; nose.frequency.value = 520; shake.frequency.value = 5.1; shake.connect(gain(2.2, voice.frequency));
+      voice.connect(nose); nose.connect(hum.g); hum.g.connect(room); voice.start(); shake.start();
       when = ctx.currentTime + 0.4;
       return ctx;
     };
@@ -101,12 +109,35 @@
       bad: () => { chord([54, 53, 48], 0.07, { wave: "sawtooth", bright: 700, long: 0.35, gain: 0.12 }); },
       cleared: () => chord([65, 72, 77, 81], 0.08),
       lantern: () => chord([65, 69, 72, 77, 81, 84], 0.11, { long: 1.8 }),
+      item: () => { if (!open()) return; const t = ctx.currentTime; hit(t, 150, 0.5, 0.22, 0.8, true); chord([60, 65, 69], 0.03, { long: 0.5, wave: "triangle" }); setTimeout(() => chord([72, 77, 84], 0.09, { long: 1.6 }), 260); },
+      handover: () => chord([77, 72, 69, 65], 0.12, { long: 1.2 }),
       zap: () => { if (!open()) return; const t = ctx.currentTime; pluck(t, 1500, { gain: 0.12, long: 0.3, wave: "square", bright: 5000, sound: true, bend: 1.2 }); hit(t, 5200, 0.12, 0.14, 0.7, true); chord([84, 89], 0.1); },
       tap: () => { if (!open()) return; hit(ctx.currentTime, 2300, 0.05, 0.03, 2, true); },
       page: () => { if (!open()) return; hit(ctx.currentTime, 1700, 0.09, 0.12, 0.5, true); },
       refuse: () => chord([60, 60], 0.12, { long: 0.18, wave: "triangle" })
     };
+    // An old tune, taken slowly. It climbs, gets to a difficult part, and stops there. [half steps from G, beats]
+    const TUNE = [[0, 1], [3, 1], [5, 2], [3, 1], [5, 1], [7, 2], [5, 1], [7, 1], [10, 2], [12, 1], [10, 1], [14, 0.6]], BEAT = 0.62;
+    const sing = t => {
+      let at = t;
+      for (const [n, long] of TUNE) {
+        hum.osc.frequency.setTargetAtTime(196 * 2 ** (n / 12), at, 0.045);
+        hum.g.gain.setTargetAtTime(0.16, at, 0.07); hum.g.gain.setTargetAtTime(0.05, at + long * BEAT * 0.82, 0.06);
+        at += long * BEAT;
+      }
+      hum.g.gain.setTargetAtTime(0, at - 0.1, 0.05);
+      return at + 2.6;
+    };
     return {
+      // null when awake; otherwise what can be heard from inside the crate: "rain", "days", "scrape", "hum".
+      setDream(name) {
+        dream = name;
+        if (!ctx) return;
+        const t = ctx.currentTime;
+        rain.gain.setTargetAtTime(name === "rain" ? 0.5 : 0, t, name === "rain" ? 0.3 : 1.1);
+        if (name === "scrape") for (let i = 0; i < 5; i++) hit(t + i * 0.13, 240 + i * 45, 0.22, 0.32, 0.9, true);
+        if (name !== "hum") { hum.g.gain.cancelScheduledValues(t); hum.osc.frequency.cancelScheduledValues(t); hum.g.gain.setTargetAtTime(0, t, 0.08); humAt = 0; }
+      },
       open: () => { if (open() && ctx.state === "suspended") ctx.resume(); },
       cue: name => { if (ctx) CUES[name]?.(); },
       // A syllable of speech: a soft reed near the speaker's own pitch.
@@ -116,7 +147,12 @@
         if (!base) { pluck(t, 520 + (letter % 5) * 40, { gain: 0.022, long: 0.06, sound: true }); return; }
         pluck(t, base * (0.92 + (letter % 7) * 0.035), { gain: 0.07, long: 0.095, wave: "triangle", mix: 0.5, ratio: 2 + (letter % 3), bright: 700 + (letter % 5) * 260, sound: true });
       },
-      layer(id, active) { if (LAYERS[id]) active ? on.add(id) : on.delete(id); },
+      // A new player in the band is always heard: the song starts up again for it.
+      layer(id, active) {
+        if (!LAYERS[id]) return;
+        if (active && !on.has(id) && ctx) when = Math.min(when, ctx.currentTime + 2.5);
+        active ? on.add(id) : on.delete(id);
+      },
       setTalking(v) { talking = v ? 1 : 0; },
       setVolume(kind, v) {
         volume[kind] = v;
@@ -130,8 +166,10 @@
         if (!ctx || ctx.state !== "running") return;
         const t = ctx.currentTime;
         motor.g.gain.setTargetAtTime(speed * 0.045, t, 0.08); motor.osc.frequency.setTargetAtTime(46 + speed * 38, t, 0.1);
-        murmur.gain.setTargetAtTime(0.10 * crowd * (talking ? 0.55 : 1), t, 0.4); crickets.gain.setTargetAtTime(night, t, 1);
-        musicBus.gain.setTargetAtTime(volume.music * (talking ? 0.45 : 1), t, 0.5);
+        murmur.gain.setTargetAtTime(dream ? 0 : 0.10 * crowd * (talking ? 0.55 : 1), t, 0.4); crickets.gain.setTargetAtTime(night, t, 1);
+        musicBus.gain.setTargetAtTime(dream ? 0 : volume.music * (talking ? 0.45 : 1), t, dream ? 0.15 : 0.9);
+        if (dream === "rain" && Math.random() < 0.10) hit(t, 700 + Math.random() * 1500, 0.05 + Math.random() * 0.10, 0.05, 5, true);
+        if (dream === "hum" && t > humAt) humAt = sing(t + (humAt ? 0 : 0.9));
         if (when < t - 1) when = t + 0.1; // back from a hidden tab: pick the song up from now
         while (when < t + AHEAD) {
           const pulse = step % STEPS, bar = Math.floor(step / STEPS) % BARS, round = Math.floor(step / (STEPS * BARS));
@@ -142,6 +180,7 @@
             play(layer, v, bar, when + (pulse % 2) * 0.008, pulse % 6 === 0 ? 1 : 0.8);
           }
           step++; when += STEP;
+          if (step === STEPS * BARS * SET) { step = 0; when += REST; }
         }
       },
       pause(hidden) { if (ctx) hidden ? ctx.suspend() : ctx.resume(); },

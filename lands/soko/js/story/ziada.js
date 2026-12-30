@@ -25,21 +25,20 @@ SK.story.add("ziada", {
     dark: {
       cam: "close",
       say: [
-        ["*", "Rain, on the lid of a box. Then no rain, for a long time."],
-        ["*", "You're a robot, and you've been switched off. This is what you dream about."],
-        ["*", "Now the lid comes off. Warm light. Somebody is mending you, with a very steady hand."],
-        ["*", "She's humming."],
-        ["UBUNTU", "It's all right. People don't hum over a thing they mean to break."]
+        ["*", "Rain on wood."],
+        ["*", "The light goes across. It goes across again."],
+        ["*", "A scrape."],
+        ["*", "Somebody is humming."]
       ],
       ask: [
-        { t: "[Listen to the humming.]", go: "hum" },
-        { t: "[Try to move an arm.]", go: "arm" },
-        { t: "[Say hello, as loudly as you can.]", go: "hello", set: ["ziada.hello"] }
+        { t: "[Listen]", go: "hum" },
+        { t: "[Reach]", go: "arm" },
+        { t: "[Say something]", go: "hello", set: ["ziada.hello"] }
       ]
     },
     hum: {
       say: [
-        ["*", "An old tune, taken slowly. It climbs, gets to a difficult part, and stops there."],
+        ["*", "It climbs. It gets to a difficult part, and stops there."],
         ["ziada", "You went warm just now. So you're in there.", "thinking"]
       ],
       go: "eyes"
@@ -53,21 +52,23 @@ SK.story.add("ziada", {
     },
     hello: {
       say: [
-        ["*", "'HELLO, WINNERS!' It comes out like a spoon in a bucket, and you have no idea why you said it. The humming stops."],
-        ["ziada", "Say that again and the battery comes out.", "angry"],
-        ["UBUNTU", "The noise didn't bother her. That word did. She's heard it before, from someone she'd rather not think about."]
+        ["*", "'HELLO, WINNERS!' Like a spoon in a bucket. The humming stops."],
+        ["ziada", "Not those words. Not on my bench.", "wary"]
       ],
       go: "eyes"
     },
     eyes: {
       cam: "two",
       say: [
-        ["*", "Light arrives, in far too many pieces. They settle into a woman with a magnifier strapped to her forehead. Behind her, roofs, poles, folded awnings, and a sky that hasn't picked a colour yet."],
+        ["*", "Light, in far too many pieces. They settle into a face, and a sky that hasn't picked a colour yet."],
         ["ziada", "Ziada. They call me the Mender. You've been on my bench four months and awake for one minute, so don't rush."],
+        ["UBUNTU", "She's been up all night. She's hoping it doesn't show."],
         ["ziada", "This was left over.", "thinking"],
         ["*", "She is holding up a small brass screw."],
         ["you", "Left over from where?"],
-        ["ziada", "There's always one. Now. What do you call yourself?"]
+        ["ziada", "There's always one. Open your hand."],
+        ["+", "screw"],
+        ["ziada", "Now. What do you call yourself?"]
       ],
       ask: [
         { t: "PoWBoT.", go: "name_yes" },
@@ -102,7 +103,7 @@ SK.story.add("ziada", {
       ]
     },
     mem_true: {
-      say: [["ziada", "Good. I can mend a machine that says 'I don't know'. The other kind I end up hitting.", "happy"]],
+      say: [["ziada", "Good. I can mend a machine that says 'I don't know'. The other kind I use for spare parts.", "happy"]],
       go: "bread"
     },
     mem_fine: {
@@ -208,6 +209,7 @@ SK.story.add("ziada", {
         ["ziada", "A bitcoin breaks into a hundred million pieces. One piece is a sat. You pay in sats, and nobody has to own a whole anything."],
         ["*", "She taps your chest plate."],
         ["ziada", "There are twenty-one thousand sats in the wallet in there. They came out of my tin. It's no fortune, and it's no gift either.", "neutral"],
+        ["+", "wallet"],
         ["LEDGER", "A loan, then. I'll write it down."]
       ],
       go: "task"
@@ -232,9 +234,9 @@ SK.story.add("ziada", {
     out: {
       cam: "wide",
       say: [
-        ["*", "She kicks the clamp. Your wheels touch the ground, and find it has opinions. The first sun comes over the roofs and somebody's radio starts mid-song."],
+        ["*", "She undoes the clamp. Your wheels touch the ground, and find it has opinions. The first sun comes over the roofs and somebody's radio starts mid-song."],
         ["ziada", "Mzee Kito is under the baobab, if you want history. Chisomo will find you whether you want it or not. Njeri's to the left, and she's too busy to hate you for long."],
-        ["*", "She puts the brass screw in her top pocket and starts humming again. It stops in the same place."]
+        ["*", "She has started humming again. It stops in the same place."]
       ],
       go: "awake"
     },
@@ -265,7 +267,7 @@ SK.story.add("ziada", {
         { t: "He tried to borrow the co-op's box.", if: "clue.speciose", once: true, go: "c_speciose" },
         { t: "Njeri never went to the stage. It bothers her.", if: "clue.njeri", once: true, go: "c_njeri" },
         { t: "Adjoa told me something. It isn't mine to repeat.", if: "clue.adjoa", once: true, go: "c_adjoa" },
-        { t: "Did you find where that screw goes?", if: "!story.done", once: true, go: "screw" },
+        { t: "Any idea where this screw goes?", if: "!story.done", once: true, go: "screw" },
         { t: "[Leave her to it.]", go: "end" }
       ]
     },

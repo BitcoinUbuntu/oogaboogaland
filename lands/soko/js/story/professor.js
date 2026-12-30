@@ -595,6 +595,8 @@ SK.story.add("professor", {
         ["ziada", "I found where that screw goes.", "happy"],
         ["you", "In me?"],
         ["ziada", "My chair. Four months I had you in pieces, and it was my chair.", "laugh"],
+        ["*", "She holds out her hand."],
+        ["-", "screw"],
         ["LOCK", "I have been worried THE ENTIRE TIME."],
         ["*", "She turns her phone round. She has made you a square."],
         ["ziada", "I never charged you for the repair."]

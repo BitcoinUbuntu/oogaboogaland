@@ -13,10 +13,12 @@
   const TURN = { HAGGLE: "story.awake", FUD: "story.awake && voice.HAGGLE && count.heard >= 1", LOCK: "count.onboard >= 1", STATIC: "count.onboard >= 2" };
   const TRUST_MAX = 5, SATS_START = 21000, SAVE_VERSION = 1;
 
-  const files = Object.create(null), notes = Object.create(null), blocks = Object.create(null);
+  const files = Object.create(null), notes = Object.create(null), blocks = Object.create(null), items = Object.create(null);
   const add = (id, file) => { files[id] = file; };
   const addNotes = rows => { for (const id in rows) notes[id] = { id, ...rows[id] }; };
   const addBlocks = rows => { for (const id in rows) blocks[id] = { id, ...rows[id] }; };
+
+  const addItems = rows => { for (const id in rows) items[id] = { id, ...rows[id] }; };
 
   // Conditions: names, numbers, ! && || ( ) and the six comparisons.
   const parsed = new Map();
@@ -64,6 +66,9 @@
     const flags = new Set(saved?.flags), trust = { ...TRUST_START, ...saved?.trust };
     const listeners = new Set();
     let sats = saved?.sats ?? SATS_START, talk = null;
+
+    // A save from before a thing could be carried: whoever is past that moment has it.
+    if (saved) for (const id in items) { const i = items[id]; if (flags.has(i.since) && !flags.has(i.until) && !flags.has("gave." + id)) flags.add("item." + id); }
 
     const emit = (type, id, amount = 0) => { for (const fn of listeners) fn(type, id, amount); };
     const onboarded = () => { let n = 0; for (const id of TRADERS) if (flags.has("onboard." + id)) n++; return n; };
@@ -122,8 +127,17 @@
       };
       const say = (node.say || []).flatMap(l => known(l[0]) ? [l[2] === "keep" ? [l[0], l[1]] : l] : l[2] === "keep" ? [["LEDGER", l[1]]] : []);
       for (const r of node.ask || []) if (r.as && test(r.if)) known(r.as);
-      return { ...node, say, meet };
+      return { ...node, say: hands(say), meet };
     };
+
+    // ["+", item] and ["-", item]: a thing changes hands once. Lines that no longer apply are left out.
+    const hands = say => say.filter(([sign, id]) => {
+      if (sign !== "+" && sign !== "-") return true;
+      const held = flags.has("item." + id);
+      if (sign === "+" ? held || flags.has("gave." + id) : !held) return false;
+      if (sign === "+") flags.add("item." + id); else { flags.delete("item." + id); flags.add("gave." + id); }
+      return true;
+    });
 
     // One entry into a node: its effects happen once per entry, then its lines are read out by the page.
     const enter = name => {
@@ -191,6 +205,7 @@
       save: () => ({ version: SAVE_VERSION, flags: [...flags], trust: { ...trust }, sats }),
       notes: () => Object.values(notes).filter(n => flags.has("knows." + n.id)),
       voices: () => VOICES.filter(v => flags.has("voice." + v)),
+      items: () => Object.values(items).filter(i => flags.has("item." + i.id)),
       blocks: () => Object.values(blocks).filter(b => flags.has("bad." + b.id) || flags.has("cleared." + b.id))
         .map(b => ({ ...b, state: flags.has("cleared." + b.id) ? "cleared" : flags.has("fixed." + b.id) ? "fixed" : "open" }))
     };
@@ -207,5 +222,5 @@
     } catch { return null; }
   };
 
-  SK.story = { TRADERS, VOICES, TRUST_MAX, files, notes, blocks, add, addNotes, addBlocks, create, parse, readSave };
+  SK.story = { TRADERS, VOICES, TRUST_MAX, files, notes, blocks, items, add, addNotes, addBlocks, addItems, create, parse, readSave };
 })();

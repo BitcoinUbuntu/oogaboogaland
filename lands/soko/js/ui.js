@@ -6,7 +6,7 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const SVG = "http://www.w3.org/2000/svg", HOME = "https://oogabooga.land/", PREFS_KEY = "soko.settings";
-  const TYPE_CPS = 62, TOAST_MS = 5200, PLACE_MS = 2800, TRANSCRIPT_MAX = 140, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
+  const TYPE_CPS = 62, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 450, TRANSCRIPT_MAX = 140, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
 
   // Who can speak: the name, the line under it, and an ink that reads on the paper.
   const WHO = {
@@ -55,7 +55,7 @@
 
   // Icons on a 24 grid: ink line, one flat fill.
   const ICON = {
-    horn: "M3 9h5l9-5v16l-9-5H3zM8 15l1.500 6h3L11 15.800M20 9v6", storm: "M6 14a4.500 4.500 0 0 1 .5-9 6 6 0 0 1 11 1.500A4 4 0 0 1 18 14M12 11l-3 5h5l-3 6", wave: "M2 12h4l2-7 4 14 3-10 2 3h5",
+    song: "M9 18V5l11-2v13M9 9l11-2M6 15a3 3 0 1 0 .01 0zM17 13a3 3 0 1 0 .01 0z", horn: "M3 9h5l9-5v16l-9-5H3zM8 15l1.500 6h3L11 15.800M20 9v6", storm: "M6 14a4.500 4.500 0 0 1 .5-9 6 6 0 0 1 11 1.500A4 4 0 0 1 18 14M12 11l-3 5h5l-3 6", wave: "M2 12h4l2-7 4 14 3-10 2 3h5",
     book: "M4 4h11a3 3 0 0 1 3 3v14H7a3 3 0 0 1-3-3zM18 7h2v14M8 9h6M8 13h6", gear: "M10 2h4l.6 3 2.6 1.4L20 5.200l2 3.500-2.300 2.100v2.500L22 15.300l-2 3.500-2.800-1.200L14.600 19l-.6 3h-4l-.6-3-2.600-1.400L4 18.800l-2-3.500 2.300-2V10.800L2 8.700l2-3.500 2.800 1.200L9.400 5zM12 8.500a3.500 3.500 0 1 0 .01 0z",
     lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.500", unlock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.800-1.200M12 15v2.500", close: "M5 5l14 14M19 5L5 19", tick: "M4 13l5.500 5.500L20 6", play: "M7 4l13 8-13 8z",
     out: "M10 5H4v15h15v-6M14 3h7v7M21 3L11 13", bolt: "M14 2L4 14h7l-2 8L20 9h-7z", key: "M8 7a5 5 0 1 0 .01 0zM13 12h9v5M18 12v4M8 11v2", paper: "M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 15h8", photo: "M3 7h5l2-3h4l2 3h5v13H3zM12 9.500a4 4 0 1 0 .01 0z",
@@ -133,7 +133,7 @@
   const button = (label, onclick, cls = "", ic = null) => h("button.btn" + cls, { onclick }, ic && icon(ic), h("span", null, label));
 
   const readPrefs = () => {
-    const p = { text: 1, calm: null, sound: .8, music: .6 };
+    const p = { text: 1, calm: null, sound: .8, music: .4 };
     try {
       const q = JSON.parse(localStorage.getItem(PREFS_KEY));
       if ([0, 1, 2].includes(q?.text)) p.text = q.text;
@@ -160,7 +160,7 @@
       placeBox, promptBox, pad);
     const talkBox = h("section.talk", { hidden: true }), layer = h("div.layer", { hidden: true }), toasts = h("div.toasts", { role: "status" }), coverBox = h("div.cover", { hidden: true });
     root.classList.add("soko-ui");
-    const mind = SK.mind.create();
+    const mind = SK.mind.create({ onSound: name => call("onDream", name), onTap: () => { if (T?.mode !== "ask") advance(); }, calm });
     root.append(mind.root, hud, talkBox, coverBox, layer, toasts, live);
 
     const applyPrefs = () => {
@@ -178,6 +178,17 @@
       root.classList.toggle("busy", hud.inert);
       if (hud.inert) stick.x = stick.y = 0;
     };
+
+    // The music button sits wherever the notebook's does. Off is remembered, and on goes back to the volume it had.
+    let loud = prefs.music || .4;
+    const music = () => {
+      const on = prefs.music > 0, name = on ? "Stop the music" : "Play the music";
+      for (const b of root.querySelectorAll(".music")) { b.classList.toggle("off", !on); b.setAttribute("aria-label", name); b.title = `${name} (M)`; }
+    };
+    const setMusic = v => { if (v > 0) loud = v; prefs.music = v; call("setVolume", "music", v); savePrefs(); music(); };
+    const musicButton = () => h("button.tool.music" + (prefs.music > 0 ? "" : ".off"), { onclick: () => { setMusic(prefs.music > 0 ? 0 : loud); }, "aria-label": prefs.music > 0 ? "Stop the music" : "Play the music", title: "Music (M)" }, icon("song"));
+
+    hud.querySelector(".hud-buttons").prepend(musicButton());
 
     // ---- HUD ----
     const lanterns = n => {
@@ -292,7 +303,26 @@
       live.textContent = `A new voice in your head: ${v.name}. ${m.job}. ${m.text}`;
       setFoot(null); follow(n);
     };
+    // Something changes hands: the whole screen stops for it. The same moment every time, whatever the thing is.
+    const hand = (sign, id) => {
+      const item = SK.story.items[id], given = sign === "+", art = SK.items.art(id), at = performance.now();
+      const take = button(given ? "Take it" : "Hand it over", () => { if (performance.now() - at > GAIN_MS) closeModal(); }, ".take");
+      const box = openModal("gain", `${given ? "You have been given" : "You hand back"}: ${item.name}`, [h("div.rays"), h("div.dots"),
+        h("div.what", null, h("small", null, given ? `From ${nameOf(item.from)}` : `Back to ${nameOf(item.from)}`), h("div.thing", null, h("div.bang"), art), h("h2", null, letters(item.name)), h("p", null, item.text), take)],
+      { closable: false, onclose() {
+        if (!T) return;
+        const row = entry("news", SK.items.art(id), h("p", null, h("b", null, item.name + "."), given ? " It’s with your things, in the notebook." : " Handed back."));
+        row.dataset.kind = "item";
+        T.last = row;
+        if (T.i < T.lines.length) nextLine(); else spoken();
+      } });
+      box.classList.toggle("back", !given);
+      live.textContent = `${given ? "You have been given" : "You hand back"}: ${item.name}. ${item.text}`;
+      take.focus({ preventScroll: true });
+      call("onItem", id, given);
+    };
     const nextLine = () => {
+      if (T.lines[T.i][0] === "+" || T.lines[T.i][0] === "-") return hand(...T.lines[T.i++]);
       if (T.meet && T.meet === T.lines[T.i][0]) return meet(T.meet);
       const [who, text, mood] = T.lines[T.i++];
       mind.show(T.who === "ziada" ? state.node : null, T.i);
@@ -403,11 +433,12 @@
       t.done();
     };
     // Whose panel this is. Until PoWBoT's eyes are on, nobody else is there: it is dreaming.
-    const DREAM = { name: "PoWBoT", role: "Switched off, and dreaming", ink: "#2c1645" };
+    const DREAM = { name: "PoWBoT", role: "", ink: "#120c10" };
     const heading = () => {
       const p = T.who === "ziada" && SK.mind.dreams(state.node) ? DREAM : WHO[T.who] || { name: T.who, role: "" };
       if (T.head === p) return;
       T.head = p;
+      talkBox.classList.toggle("dreaming", p === DREAM);
       T.header.style.setProperty("--who", p.ink);
       T.id.replaceChildren(h("h2", null, letters(p.name)), h("p", null, p !== DREAM && pennant(T.who), h("span", null, p.role)));
       talkBox.setAttribute("aria-label", p === DREAM ? "PoWBoT is dreaming" : `Talking to ${p.name}`);
@@ -427,7 +458,7 @@
       T.foot = h("div.foot", null, T.next);
       T.id = h("div.id");
       T.header = h("header", null, T.id,
-        h("div.side", null, T.pips, h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book"))));
+        h("div.side", null, T.pips, musicButton(), h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book"))));
       talkBox.replaceChildren(T.header, h("div.body", null, T.scroll, T.more), T.foot);
       talkBox.hidden = false;
       guard();
@@ -585,6 +616,11 @@
     let page = "notes";
     const parts = v => (Array.isArray(v) ? v : [v]).filter(x => typeof x === "string" && x).map(x => h("p", null, x));
     const PAGES = {
+      things: { name: "Things", make() {
+        const rows = state.items();
+        return [h("p.count", null, rows.length ? "What people have handed you." : "Your hands are empty."),
+          h("div.shelf", null, rows.map(i => h("article.item", null, SK.items.art(i.id), h("h4", null, i.name), h("p", null, i.text), h("p.from", null, `From ${nameOf(i.from)}`))))];
+      } },
       notes: { name: "Notes", make() {
         const rows = state.notes(), total = Object.keys(SK.story.notes).length;
         return [h("p.count", null, rows.length ? `${rows.length} of ${total} things you can now say and mean.` : "Nothing yet. Every trader knows something you don’t. Ask, and it is written here."),
@@ -689,11 +725,11 @@
     // ---- Settings ----
     const controls = () => h("dl.controls", null, coarse.matches
       ? [["Left thumb", "Walk"], ["Drag the view", "Look around"], ["Tap a name", "Talk"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v)))
-      : [["W A S D", "Walk"], ["Drag", "Look around"], ["E", "Talk"], ["N", "Notebook"], ["1 to 9", "Choose"], ["Esc", "Back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
+      : [["W A S D", "Walk"], ["Drag", "Look around"], ["E", "Talk"], ["N", "Notebook"], ["M", "Music on or off"], ["1 to 9", "Choose"], ["Esc", "Back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
     const settings = () => {
       const size = h("div.seg", { role: "group", "aria-label": "Text size" }, ["Small", "Medium", "Large"].map((t, i) => h("button", { "aria-pressed": prefs.text === i, onclick: () => { prefs.text = i; applyPrefs(); savePrefs(); [...size.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i)); } }, t)));
       const move = h("button.switch", { role: "switch", "aria-checked": calm(), "aria-label": "Reduced motion", onclick: () => { prefs.calm = !calm(); move.setAttribute("aria-checked", prefs.calm); applyPrefs(); savePrefs(); call("onMotion", prefs.calm); } }, h("i"));
-      const volume = (id, label) => { const v = h("input", { type: "range", min: 0, max: 100, step: 5, value: prefs[id] * 100, "aria-label": label, oninput: () => { prefs[id] = v.value / 100; v.style.setProperty("--at", v.value + "%"); savePrefs(); call("setVolume", id, prefs[id]); } }); v.style.setProperty("--at", prefs[id] * 100 + "%"); return v; };
+      const volume = (id, label) => { const v = h("input", { type: "range", min: 0, max: 100, step: 5, value: prefs[id] * 100, "aria-label": label, oninput: () => { prefs[id] = v.value / 100; v.style.setProperty("--at", v.value + "%"); if (id === "music") return setMusic(prefs.music); savePrefs(); call("setVolume", id, prefs[id]); } }); v.style.setProperty("--at", prefs[id] * 100 + "%"); return v; };
       const reset = h("div.reset"), idle = () => reset.replaceChildren(button("Erase the saved story", sure, ".red"));
       const sure = () => { reset.replaceChildren(h("p", null, "Every note, lantern and bit of trust goes, for good. Erase it?"), h("div.pair", null, button("Keep it", idle), button("Erase", () => { closeModal(); call("onReset"); }, ".red"))); reset.querySelector("button").focus(); };
       idle();
@@ -755,6 +791,7 @@
       const take = verb => { e.preventDefault(); if (!e.repeat || verb === "up" || verb === "down") press(verb); };
       if (k === "Escape") return take("back");
       if (k === "n" || k === "N") return take("notebook");
+      if ((k === "m" || k === "M") && !e.repeat && !modal && !cover) return setMusic(prefs.music > 0 ? 0 : loud);
       if (T && !modal) {
         if (k === "ArrowDown" || k === "ArrowUp") return take(k === "ArrowUp" ? "up" : "down");
         if (/^[1-9]$/.test(k) && T.mode === "ask") { e.preventDefault(); if (!e.repeat) pick(+k - 1); return; }

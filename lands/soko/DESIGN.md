@@ -259,3 +259,11 @@ people.setBusy(k);                  // 0..1 share of the crowd that is out
 
 The bodies are stand-ins and need a quality pass of their own. Known faults: arms cut through the chest when folded or raised (Ziada's thinking pose), aprons and skirts are stiff
 cones that don't follow the hips, and sleeves meet shoulders at a hard edge. Check every trader in every pose, from the conversation camera.
+
+## The dream, and things
+
+- **The dream is the one place that is not inked.** `js/mind.js` draws the inside of the crate as light through a real box (rain, days, the lid, somebody leaning over), with rain and humming in `js/audio.js`. It never explains itself: a few words, and what can be seen and heard. Photographic stills may replace the drawn picture; `art/dream/` is where they would go.
+- **Show, never tell.** A narration line gives what a sensor would pick up, never what it means.
+- **Things change hands on a line**: `["+", "screw"]` gives, `["-", "screw"]` takes back. Each item is a row in `js/story/items.js`, a drawing in `js/items.js`, and is given in exactly one place (the story check enforces it). Every one gets the same full-screen reveal and then a place in the notebook, under Things. The screw is carried all game and handed back in the last scene.
+- **Nobody threatens the robot.** Ziada is tired and funny, never violent.
+- **The song rests**: about 37 seconds of music, then 100 without, and it starts again when a lantern goes up. The music button is on screen beside the notebook (M).

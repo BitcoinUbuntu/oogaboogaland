@@ -356,7 +356,9 @@ SK.story.add("adjoa", {
         ["adjoa", "Seven hundred and sixty. It didn't move while I wasn't looking.", "neutral"],
         ["LEDGER", "The sats won't. What they buy will. She knows. She's just enjoying the first part."],
         ["adjoa", "I don't trust it. I don't trust the cedi, and I've been cooking for it all my life. Hang that lamp up. Higher. They have to see it from the lorry park.", "busy"],
-        ["*", "Sunday comes in, stops, and looks from the lantern to you to the bowl. He picks up the spoon and says that Ghana has gone too far this time."]
+        ["*", "Sunday comes in, stops, and looks from the lantern to you to the bowl. He picks up the spoon and says that Ghana has gone too far this time. He says it again, more slowly, until the bowl is empty."],
+        ["adjoa", "You paid for it, you wash it.", "laugh"],
+        ["+", "bowl"]
       ],
       end: true
     },

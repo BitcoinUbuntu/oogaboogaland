@@ -24,6 +24,7 @@ const readNames = (text, at) => {
   for (const [n] of text.matchAll(/[A-Za-z_][A-Za-z0-9_.]*/g)) if (!flagsRead.has(n)) flagsRead.set(n, at);
 };
 let words = 0;
+const given = {}, returned = {};
 for (const id in story.files) {
   const file = story.files[id], mine = !only.length || only.includes(id), say = m => mine && problems.push(m);
   const nodes = file.nodes, reached = new Set(), stack = [];
@@ -38,6 +39,7 @@ for (const id in story.files) {
     if (n.onboard) flagsSet.add("onboard." + id);
     if (n.fix) { if (!BLOCKS.includes(n.fix)) say(`${at}: unknown block "${n.fix}"`); flagsSet.add("fixed." + n.fix); }
     for (const [i, l] of (n.say || []).entries()) {
+      if (l[0] === "+" || l[0] === "-") { const box = l[0] === "+" ? given : returned; if (!story.items[l[1]]) say(`${at} line ${i}: unknown item "${l[1]}"`); box[l[1]] = (box[l[1]] || 0) + 1; continue; }
       if (!PEOPLE.has(l[0])) say(`${at} line ${i}: unknown speaker "${l[0]}"`);
       if (typeof l[1] !== "string" || !l[1].trim()) say(`${at} line ${i}: no text`);
       else { words += l[1].split(/\s+/).length; if (l[1].length > 330) warn.push(`${at} line ${i}: ${l[1].length} characters`); if (/—/.test(l[1])) warn.push(`${at} line ${i}: em dash`); }
@@ -67,6 +69,7 @@ for (const id in story.files) {
   }
   for (const n in nodes) if (!reached.has(n)) say(`${id}.${n}: nothing leads here`);
 }
+if (!only.length) for (const id in story.items) if (given[id] !== 1) problems.push(`item "${id}" is handed over in ${given[id] || 0} places`);
 const partial = story.TRADERS.some(t => !story.files[t]);
 for (const [n, at] of flagsRead) {
   if (/^(trust\.|count\.onboard$|sats$)/.test(n)) continue;
@@ -101,6 +104,7 @@ if (!partial && !problems.length) for (let run = 0; run < 24; run++) {
     if (n >= 300) { problems.push(`${s.talking}.${s.node}: a conversation of 300 steps without an end`); s.leave(); }
   }
   finish.push(s.count);
+  if (s.has("story.done")) for (const id in story.items) if (s.has("item." + id) !== !returned[id]) problems.push(`run ${run}: ended with item "${id}" ${returned[id] ? "still held" : "missing"}`);
   if (!s.has("story.done")) problems.push(`run ${run}: not finished after ${talks} talks; onboarded ${s.count}/7; missing ${story.TRADERS.filter(t => !s.has("onboard." + t)).map(t => `${t} (trust ${s.trust(t)})`).join(", ") || "the finale"}`);
 }
 console.log(`${Object.keys(story.files).length} characters, ${Object.values(story.files).reduce((n, f) => n + Object.keys(f.nodes).length, 0)} nodes, ${words} words, ${finish.length} playthroughs`);

@@ -384,6 +384,8 @@ SK.story.add("vusi", {
       say: [
         ["*", "Vusi starts to count aloud, as a joke. He gets as far as 'one' and most of 'two'."],
         ["vusi", "That's it? It's in? It isn't pending? I've said 'pending' at funerals, man.", "happy"],
+        ["vusi", "Pie! Mind the gravy.", "busy"],
+        ["+", "pie"],
         ["*", "He reaches for the coffee pot and tips it. It gives him one brown drop."],
         ["vusi", "Eish. I've sold you coffee I haven't got. No, wait. This is good. This is question two. Refund!", "laugh"],
         ["*", "His thumb goes hunting around the screen, top corner, bottom corner, where a button used to live. It comes back."],

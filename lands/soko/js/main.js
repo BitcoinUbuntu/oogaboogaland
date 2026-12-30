@@ -80,6 +80,8 @@
   };
   let speaking = 0, letters = 0;
   const hooks = {
+    onDream: name => audio.setDream(name),
+    onItem: (id, given) => audio.cue(given ? "item" : "handover"),
     onLine(who, text, how) {
       for (const id in cast) cast[id].setTalking(id === who);
       if (cast[who] && how) cast[who].setMood(how);
@@ -347,7 +349,6 @@
       bot.look?.(c.node.position.x, c.node.position.y + c.headY, c.node.position.z);
       if (letters > 0 && elapsed > blipAt) { audio.blip(speaking, Math.floor(Math.random() * 97)); letters--; blipAt = elapsed + 0.062 + Math.random() * 0.03; if (!letters) cast[speaking]?.setTalking(false); }
     }
-    if (talkTo) { const c = ui.inset; ui.mind.frame(c.right, c.bottom); }
     view(dt); hang();
     world.update(dt, env);
     people.update(dt, elapsed, eye);

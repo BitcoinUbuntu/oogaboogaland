@@ -388,6 +388,7 @@ SK.story.add("graca", {
         ["*", "The phone chimes. She looks at it, then over her glasses at the road south."],
         ["graca", "No form.", "thinking"],
         ["*", "She hangs the lantern, steps back, and moves it a finger to the left."],
+        ["+", "satchel"],
         ["graca", "Wear the strap across. Across. Dear God, turn round, I'll do it.", "happy"],
         ["UBUNTU", "There is a sheet of paper on the sewing table, addressed to Johannesburg. So far it says 'Nelito, paper exists.'"]
       ],

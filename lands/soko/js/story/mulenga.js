@@ -57,7 +57,7 @@ SK.story.add("mulenga", {
         ["LEDGER", "There is no switch. Please go back and say so."]
       ], go: "crypto_q" },
     crypto_hype: { say: [
-        ["*", "He looks at you, then at a hammer, then at the clock. He's a patient man and it's early."]
+        ["*", "He looks at you, then at your off switch, then at the clock. He's a patient man and it's early."]
       ], go: "crypto_q" },
     crypto_fud: { say: [
         ["mulenga", "Show me.", "neutral"],
@@ -342,6 +342,8 @@ SK.story.add("mulenga", {
         ["*", "He puts it through the grinder. He puts it through again."],
         ["mulenga", "So you can prove you paid, and nobody has to like you.", "proud"],
         ["*", "The lantern goes up on a hook that was already there. Beside the hook, in small square capitals, is written LANTERN."],
+        ["*", "He holds the washer up to the light, blows on it, and gets down on the floor again."],
+        ["+", "washer"],
         ["STATIC", "Your wheel has gone quiet. You had thought that was your heart."]
       ],
       end: true

@@ -378,7 +378,8 @@ SK.story.add("sunday", {
         ["you", "No friend to bring."],
         ["sunday", "Hear me, then. I'm not telling any of you to do this. I told you something once. I'm only showing you my phone.", "neutral"],
         ["*", "The bench thinks about it. Baba Tunde gets up, unhooks the lantern from the doorway where the coats go, and holds it out to him."],
-        ["sunday", "And for the avoidance of doubt I still don't like that face. I'd keep the head, though. The head is some of my best work.", "happy"],
+        ["sunday", "And for the avoidance of doubt I still don't like that face. I'd keep the head, though. The head is some of my best work. Take the cloth. Small circles.", "happy"],
+        ["+", "cloth"],
         ["*", "He hangs the lantern. Then he sits Baba Tunde down and starts, at last, on the other sideburn."]
       ],
       end: true

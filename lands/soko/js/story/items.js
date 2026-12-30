@@ -1,0 +1,13 @@
+// The things people hand PoWBoT. A line ["+", "screw"] in a conversation is the moment one changes hands, and
+// ["-", "screw"] the moment it goes back. `since` is the flag that says an older save already has it.
+SK.story.addItems({
+  screw: { name: "Brass screw", from: "ziada", text: "One. There’s always one.", since: "story.awake", until: "story.done" },
+  wallet: { name: "A wallet", from: "ziada", text: "21,000 sats, out of Ziada’s tin.", since: "story.awake" },
+  greens: { name: "Tomatoes and onions", from: "njeri", text: "One bag, knotted twice.", since: "onboard.njeri" },
+  pie: { name: "Pie", from: "vusi", text: "Hot. He says mind the gravy.", since: "onboard.vusi" },
+  bowl: { name: "Adjoa’s bowl", from: "adjoa", text: "Empty. Sunday had a spoon.", since: "onboard.adjoa" },
+  cloth: { name: "Polishing cloth", from: "sunday", text: "Small circles, he said.", since: "onboard.sunday" },
+  satchel: { name: "Blue satchel, with birds", from: "graca", text: "Worn across. Across.", since: "onboard.graca" },
+  washer: { name: "Washer", from: "mulenga", text: "Left wheel. Listen.", since: "onboard.mulenga" },
+  coffee: { name: "Sack of coffee", from: "speciose", text: "The size of your hand. The stripe is the same as on the big ones.", since: "onboard.speciose" }
+});

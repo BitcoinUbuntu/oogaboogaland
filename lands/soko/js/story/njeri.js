@@ -370,6 +370,8 @@ SK.story.add("njeri", {
         ["njeri", "Bosco. Your phone. Thirty onions. Now, before I think about it.", "busy"],
         ["*", "Bosco squints at the square, checks her name on his screen, presses. Spoon on glass. He looks at the notes he's still holding, and puts them back in his shirt."],
         ["njeri", "And him by the gate can buy his own lunch.", "proud"],
+        ["*", "She knots a bag, knots it again, and pushes it across the counter at you."],
+        ["+", "greens"],
         ["*", "Then, for the first time today, Njeri doesn't serve anybody."]
       ],
       go: "hush"

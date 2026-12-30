@@ -342,6 +342,7 @@ SK.story.add("speciose", {
       onboard: true,
       say: [
         ["*", "The phone chimes. The goat leaves."],
+        ["+", "coffee"],
         ["speciose", "This telephone is the till, and the till can be small. When there's enough in it to be worth the network's fee, it goes up to the wallet with three keys.", "thinking"],
         ["LEDGER", "I was about to say that. I had a diagram."],
         ["*", "She and Consolate hang the lantern together, each with a hand on the wire."],
