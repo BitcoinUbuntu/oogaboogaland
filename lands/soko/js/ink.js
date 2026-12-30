@@ -113,7 +113,9 @@
       float s = k * 5.0, band = (floor(s) + smoothstep(0.42, 0.58, fract(s))) / 5.0;
       lamps += uLights[i * 2 + 1].rgb * band;
     }
-    col += base * lamps * 1.25 * uLamp * uLamp;
+    // Many lamps on one spot add up to a warm floor, not to white.
+    lamps = lamps / (1.0 + 0.42 * max(lamps.r, max(lamps.g, lamps.b)));
+    col += base * lamps * 1.3 * uLamp * uLamp;
     // The key light: one soft pool on whoever is being spoken to, at any hour.
     vec3 toKey = uKey.xyz - vWorld; float reach = length(toKey), key = max(0.0, 1.0 - reach / max(uKey.w, 0.001)) * (0.35 + 0.65 * max(0.0, dot(n, toKey / max(reach, 0.001)))) * 4.0;
     col += base * vec3(1.0, 0.95, 0.86) * (floor(key) + smoothstep(0.40, 0.60, fract(key))) * 0.30;

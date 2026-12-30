@@ -316,12 +316,14 @@
         p.slow += dt;
         // Near: every part, and a plain figure for the shadow. Further off: the plain figure alone. Past that, nobody.
         const near = d < (p.near ? NEAR + 0.8 : NEAR - 0.8); p.near = near;
-        p.body.visible = near; p.far.show(near ? 2 : d < GONE ? 1 : 0, d < 36);
+        // Somebody right in front of the lens would fill the picture: they are left out of it until they have passed.
+        const inLens = d < 1.7;
+        p.body.visible = near && !inLens; p.far.show(near ? 2 : d < GONE ? 1 : 0, d < 36);
         if ((frame + p.tick) % every) continue;
         if (d > GONE && !p.walk) { p.slow = 0; continue; }
         step(p, Math.min(p.slow, 0.12), t, px, pz); stand(p); p.slow = 0;
       }
-      for (const { thing, owner } of things) { const d = Math.hypot(owner.x - eye.x, owner.z - eye.z); thing.visible = owner.node.visible && d < 45; }
+      for (const { thing, owner } of things) { const d = Math.hypot(owner.x - eye.x, owner.z - eye.z); thing.visible = owner.node.visible && d < 45 && d > 1.7; }
       animals(dt, t, px, pz, eye);
     };
     for (const p of people) { p.slow = 0; for (let i = 0; i < 12; i++) step(p, 0.05, i * 0.05, 1e4, 1e4); stand(p); }

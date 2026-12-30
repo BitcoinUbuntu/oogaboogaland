@@ -220,7 +220,7 @@
     ["leaves", 224, 224, patterns.leaves("#fbe0a6", "#17805a", "#e2572b", "#fff1d6")], ["blocks", 224, 224, patterns.blocks("#5a2f86", "#ff7d4a", "#ffd23f", "#17a69b")],
     ["veg", 190, 210, price(["Tomato", "Sukuma", "Maize", "Dhania"], "#20352f", "TODAY")], ["menu", 230, 210, price(["Fufu & light soup", "Banku & tilapia", "Jollof", "Waakye (ask me)"], "#2b2030", "CHOP")],
     ["cuts", 190, 210, price(["Cut", "Cut & shave", "Cut & advice", "Advice only"], "#3a1f63", "PRICES")], ["repairs", 230, 210, price(["Screens", "Batteries", "Radios", "Honest opinions"], "#143a44", "WE FIX")],
-    ["scrTZ", 224, 144, card("TANZANIA", "#1f9d57", "#15803f", "#ffd23f")], ["scrKE", 224, 144, card("KENYA", "#d8281f", "#a81c1a", "#1f9d57")], ["scrZA", 224, 144, card("SOUTH AFRICA", "#2457c5", "#1a3f96", "#ffd23f")], ["scrGH", 224, 144, card("GHANA", "#f5b52b", "#d8871f", "#d8281f")],
+    ["scrTZ", 224, 144, card("LATEST", "#1f9d57", "#15803f", "#ffd23f")], ["scrKE", 224, 144, card("KENYA", "#d8281f", "#a81c1a", "#1f9d57")], ["scrZA", 224, 144, card("SOUTH AFRICA", "#2457c5", "#1a3f96", "#ffd23f")], ["scrGH", 224, 144, card("GHANA", "#f5b52b", "#d8871f", "#d8281f")],
     ["scrNG", 224, 144, card("NIGERIA", "#1f9d6a", "#13774c", "#1f9d6a")], ["scrMZ", 224, 144, card("MOZAMBIQUE", "#17a69b", "#0c7f78", "#d8281f")], ["scrZM", 224, 144, card("ZAMBIA", "#f28c28", "#cf6a14", "#1f9d57")], ["scrBI", 224, 144, card("BURUNDI", "#c22f3c", "#93202f", "#1f9d57")],
     ["sats", 300, 130, satsSign], ["bao", 256, 110, bao],
     ["s1", 340, 96, plain("CROSSROADS HOTEL", "#0f8f86", "#fff1d6", "#0a4a52", "#ffd23f")], ["s2", 320, 96, plain("SHOE DOCTOR", "#ffd23f", "#d8281f", "#fff1d6", "#2b1a33", { slant: 0.1 })],

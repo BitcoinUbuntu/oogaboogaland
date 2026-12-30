@@ -7,6 +7,8 @@
   const SAVE_KEY = "soko.save.1", HOME = "https://oogabooga.land/";
   const TOP = 5.4, REACH = 3.0, FOV = 0.82, EYE_LOW = 0.35;
   // Where the sun stands with 0 to 7 lanterns lit.
+  // The prologue's first lines are heard in the dark.
+  const DARK = new Set(["dark", "hum", "arm", "hello"]);
   const DAYS = [0.03, 0.16, 0.30, 0.46, 0.62, 0.76, 0.88, 1];
   const NAMES = { ziada: "Ziada", chiso: "Chisomo", kito: "Mzee Kito", njeri: "Njeri", vusi: "Vusi", adjoa: "Adjoa", sunday: "Sunday", graca: "Graça", mulenga: "Mulenga", speciose: "Spéciose", professor: "the man in the white suit" };
   const LANDS = { njeri: "Kenya", vusi: "South Africa", adjoa: "Ghana", sunday: "Nigeria", graca: "Mozambique", mulenga: "Zambia", speciose: "Burundi" };
@@ -106,6 +108,25 @@
   const listen = () => state.on(onStory);
   listen();
 
+  // ---- Who still wants a word: a speech bubble hangs over every trader without a lantern, and over the stage at the end ----
+  const bubble = SK.kit.mesh().ball({ r: 0.30, scale: [1.25, 0.86, 0.34], sides: 18, rings: 10, color: "#fff6e0", glow: 0.9 })
+    .cyl({ r: 0.10, top: 0.001, h: 0.24, sides: 6, at: [-0.10, -0.31, 0], rot: [Math.PI, 0, 0.25], color: "#fff6e0", glow: 0.9, ink: false })
+    .ball({ r: 0.052, at: [-0.16, 0, 0.09], sides: 8, rings: 5, color: "#d9371f", glow: 0.9 }).ball({ r: 0.052, at: [0, 0, 0.105], sides: 8, rings: 5, color: "#ffb52e", glow: 0.9 }).ball({ r: 0.052, at: [0.16, 0, 0.09], sides: 8, rings: 5, color: "#17a69b", glow: 0.9 }).done();
+  const marks = [...SK.story.TRADERS, "professor"].map(id => { const n = node({ geometry: bubble, castShadow: false, visible: false }); add(root, n); return { id, n }; });
+  const hang = () => {
+    for (const { id, n } of marks) {
+      const c = cast[id], p = c.node.position, d = Math.hypot(p.x - eye.x, p.z - eye.z);
+      n.visible = playing && !talkTo && d > 3.5 && state.has("story.awake") && (id === "professor" ? c.node.visible : !state.has("onboard." + id));
+      if (!n.visible) continue;
+      // Drawn larger the further off it is, so it can be found over the awnings.
+      const k = clamp(d / 11, 1, 3.4);
+      n.scale.x = n.scale.y = n.scale.z = k;
+      n.position.x = p.x + (eye.x - p.x) / d * 1.5; n.position.z = p.z + (eye.z - p.z) / d * 1.5; // out from under the awning
+      n.position.y = p.y + c.headY + 0.62 * k + (k - 1) * 0.95 + (ui.calm ? 0 : Math.sin(elapsed * 2.4 + p.x) * 0.06 * k);
+      n.rotation.y = Math.atan2(eye.x - p.x, eye.z - p.z);
+    }
+  };
+
   // ---- Who is near ----
   const frontOf = id => { const s = world.stalls[id]; return s ? s.front : null; };
   const placeOf = id => cast[id].node.position;
@@ -120,29 +141,44 @@
     ui.prompt(null);
     shot = "close"; cut = false;
     approach(id);
+    said.id = id;
+    const woken = state.has("story.awake");
     await ui.talk(id, first);
     near = null;
+    if (!woken && state.has("story.awake")) {
+      // Off the bench and facing the market, with the whole of it ahead.
+      const s = world.stalls.ziada, yaw = s ? s.yaw : 0;
+      world.resolve(me.x + Math.sin(yaw) * 4, me.z + Math.cos(yaw) * 4, 0.42, spot);
+      me.x = spot.x; me.z = spot.z; me.yaw = Math.atan2(4 - me.x, 8 - me.z); orbit.yaw = turn(me.yaw + Math.PI); orbit.pitch = 0.2; cut = true;
+      ui.toast("lantern", "Seven traders, seven lanterns", "Look for the speech bubbles. Start with anyone you like.");
+    }
+    said.x = me.x; said.z = me.z;
   };
     const actions = [];
   for (const id in NAMES) if (cast[id]) actions.push({ kind: "talk", id, text: "Talk to " + NAMES[id] });
   for (const id in LANDS) actions.push({ kind: "video", id, text: `Watch the ${LANDS[id]} screen` });
   actions.push({ kind: "video", id: "all", text: "Watch the night cinema" });
+  if (world.stalls.ziada?.screen) actions.push({ kind: "video", id: "latest", text: "Watch the latest from every country" });
   actions.push({ kind: "gate", id: "gate", text: "Leave for Ooga Booga Land" });
   const act = a => {
     if (a.kind === "talk") talk(a.id);
-    else if (a.kind === "video") { audio.cue("page"); ui.videos(a.id); }
+    else if (a.kind === "video") { audio.cue("page"); ui.videos(a.id === "latest" ? "all" : a.id); }
     else { write(); const link = document.createElement("a"); link.href = HOME; link.click(); }
   };
+  // Whoever has just been spoken to is not offered again until PoWBoT has moved off a little.
+  const said = { id: null, x: 0, z: 0 };
   const find = () => {
+    if (said.id && Math.hypot(me.x - said.x, me.z - said.z) > 1.2) said.id = null;
     let best = null, bestD = 1e9;
     for (const a of actions) {
+      if (a.kind === "talk" && a.id === said.id) continue;
       let x, z, r = REACH, bias = 0;
       if (a.kind === "talk") {
         if (a.id === "professor" && !cast.professor.node.visible) { x = 0; z = -31; a.text = "Look at the poster"; }
         else { const f = frontOf(a.id), p = placeOf(a.id); a.text = "Talk to " + NAMES[a.id]; x = f ? f.x : p.x; z = f ? f.z : p.z; r = f ? 2.4 : 2.6; }
       } else if (a.kind === "gate") { x = 0; z = 43; r = 1.9; }
       else if (a.id === "all") { x = 12; z = -32; r = 3.4; bias = 0.5; }
-      else { const s = world.stalls[a.id].screen; x = s.x; z = s.z; r = 2.6; bias = 0.9; }
+      else { const s = world.stalls[a.id === "latest" ? "ziada" : a.id].screen; x = s.x; z = s.z; r = 2.6; bias = 0.9; }
       const d = Math.hypot(me.x - x, me.z - z);
       if (d < r && d + bias < bestD) { best = a; bestD = d + bias; }
     }
@@ -298,7 +334,10 @@
       bot.look?.(c.node.position.x, c.node.position.y + c.headY, c.node.position.z);
       if (letters > 0 && elapsed > blipAt) { audio.blip(speaking, Math.floor(Math.random() * 97)); letters--; blipAt = elapsed + 0.062 + Math.random() * 0.03; if (!letters) cast[speaking]?.setTalking(false); }
     }
-    view(dt);
+    // Before the lid comes off there is nothing to see.
+    fade = talkTo === "ziada" && DARK.has(state.node) ? 0 : 1;
+    if (!fade) cam.fade = 0;
+    view(dt); hang();
     world.update(dt, env);
     people.update(dt, elapsed, eye);
     audio.update(moving, smooth(0.85, 1, day), video ? 0 : 1);
@@ -311,7 +350,7 @@
       if (here && here !== place) ui.place(here);
       if (here) place = here;
     } else if (near) { near = null; ui.prompt(null); }
-    cam.fade += (fade - cam.fade) * damp(5, dt);
+    cam.fade += (fade - cam.fade) * damp(1.6, dt);
   };
   const frame = now => {
     requestAnimationFrame(frame);
