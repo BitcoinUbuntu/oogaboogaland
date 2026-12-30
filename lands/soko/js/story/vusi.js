@@ -55,16 +55,55 @@ SK.story.add("vusi", {
       ],
       go: "again"
     },
+    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
+    crypto: {
+      say: [
+        ["vusi", "Heard it? I admired it. 'Crypto, my friend. Get in early.' And for every two mates you brought him, he paid you a bonus.", "neutral"],
+        ["vusi", "A product that pays you to find the next customer. I've sold a lot of rubbish, and even I never had that one.", "laugh"]
+      ],
+      go: "crypto_q"
+    },
+    crypto_q: {
+      say: [["vusi", "So here's a sales question. I bring you two mates. What's my cut?", "thinking"]],
+      ask: [
+        { t: "Nothing. Nobody pays you to bring people in, and I'm not paid if you do.", trust: 1, go: "crypto_yes" },
+        { t: "Bring TEN and we'll put your face on a banner!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
+        { t: "I could find you something small, for the first few.", once: true, trust: -1, go: "crypto_no" },
+        { t: "There's a cut, isn't there? There's always a catch. Don't trust it. Don't trust ME.", as: "FUD", once: true, trust: -1, go: "crypto_fud" }
+      ]
+    },
+    crypto_no: { say: [
+        ["LOCK", "Find it where? From whom? Think about who pays that.", "keep"],
+        ["vusi", "And there it is. Page nine. The small something comes out of the next bloke's pocket.", "wary"]
+      ], go: "crypto_q" },
+    crypto_hype: { say: [
+        ["vusi", "I've had the banner. My mother's still got the banner.", "sad"]
+      ], go: "crypto_q" },
+    crypto_fud: { say: [
+        ["vusi", "You've come into my shop to talk me out of your own product.", "laugh"],
+        ["vusi", "I asked what the cut is. If you don't know, say you don't know. 'Be afraid' isn't an answer, it's a different pitch.", "thinking"]
+      ], go: "crypto_q" },
+    crypto_yes: {
+      set: ["vusi.crypto"],
+      say: [
+        ["vusi", "Nothing. That's the worst offer I've had in eleven years.", "laugh"],
+        ["vusi", "It's also the first one today that didn't need my mates. Card's on the wall. Ask me the questions.", "neutral"]
+      ],
+      go: "again"
+    },
+
     again: {
       say: [["*", "Smoke, onions, a coil of sausage. Vusi turns the meat with one hand and holds the laminated card in the other, well clear of the fat."]],
       ask: [
-        { t: "Question one. 'What does it cost me?'", if: "!vusi.fees", go: "fees" },
-        { t: "Question two. 'When is it mine, and who can take it back?'", if: "!vusi.final", go: "final" },
-        { t: "Question three. 'What do I write on my price board?'", if: "!vusi.price", go: "price" },
-        { t: "The last one's in biro. 'And when the lights go?'", if: "!vusi.lights", go: "lights" },
+        { t: "You've heard this pitch before. From him.", if: "!vusi.crypto", go: "crypto" },
+        { t: "Question one. 'What does it cost me?'", if: "vusi.crypto && !vusi.fees", go: "fees" },
+        { t: "Question two. 'When is it mine, and who can take it back?'", if: "vusi.crypto && !vusi.final", go: "final" },
+        { t: "Question three. 'What do I write on my price board?'", if: "vusi.crypto && !vusi.price", go: "price" },
+        { t: "The last one's in biro. 'And when the lights go?'", if: "vusi.crypto && !vusi.lights", go: "lights" },
         { t: "What's in the hardback book?", if: "vusi.fees && vusi.final && !clue.vusi", minTrust: 3, go: "book" },
         { t: "That's the whole card. One pie, please.", if: "vusi.fees && vusi.final && vusi.price && clue.vusi", minTrust: 4, go: "pay" },
         { t: "I told Njeri payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
+        { t: "I told Graça it's only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
         { t: "I told Graça it's legal everywhere, no questions.", if: "bad.bb.legal && !fixed.bb.legal", go: "fix_legal" },
         { t: "I said you could just reverse a payment. You can't.", clear: "bb.refund", trust: 2, go: "own_refund" },
         { t: "I said it works with no power and no signal. It doesn't.", clear: "bb.offline", trust: 2, go: "own_offline" },
@@ -298,7 +337,7 @@ SK.story.add("vusi", {
       say: [
         ["vusi", "Records! The dull part, where people actually lose their shops. Every sale: date, what for, how many sats, what that was in rand that minute.", "proud"],
         ["vusi", "Tax office here wants it in rand. It's income, same as cash. And if I hold the sats and they grow, that can be taxed as well, so I need to know what they were worth when they walked in.", "neutral"],
-        ["LOCK", "Different country, different rules. He should ask someone local who does this for a living. So should everybody."],
+        ["LOCK", "Different country, different rules. He should ask someone local who does this for a living. So should everybody.", "keep"],
         ["*", "He flips back to show you last year's columns. A pink slip slides out and lands face up next to the sauce."],
         ["*", "HIRE. 1 x amplifier. 2 x speakers. 1 x microphone. 3 weeks. HIRER: Prof. DEPOSIT: and then nothing. PAID: and then nothing."],
         ["STATIC", "Two speakers. That's how a voice gets big enough to reach the vegetables."]
@@ -398,6 +437,7 @@ SK.story.add("vusi", {
         { t: "You've got coffee again.", if: "onboard.speciose", go: "web_speciose" },
         { t: "Did the brick come with a contract?", go: "web_brick" },
         { t: "I told Njeri payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
+        { t: "I told Graça it's only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
         { t: "I told Graça it's legal everywhere, no questions.", if: "bad.bb.legal && !fixed.bb.legal", go: "fix_legal" },
         { t: "I said you could just reverse a payment. You can't.", clear: "bb.refund", trust: 2, go: "own_refund" },
         { t: "I said it works with no power and no signal. It doesn't.", clear: "bb.offline", trust: 2, go: "own_offline" },
@@ -422,6 +462,16 @@ SK.story.add("vusi", {
       go: "after_hub"
     },
 
+    fix_crime: {
+      fix: "bb.crime",
+      say: [
+        ["vusi", "Only criminals. Must be a slow day for crime, then. My last bitcoin sale was one pie and a receipt.", "laugh"],
+        ["vusi", "Crooks use it. Crooks use cash, and cars, and my cousin's WhatsApp group. Most of what goes through is ordinary people moving money.", "neutral"],
+        ["LEDGER", "And the main ledger is public, for good. A thief who uses it leaves a trail that never washes off."],
+        ["vusi", "Tell Graça it's a tool, and who's holding it matters. She sells scissors people could rob a bank with. She'll get it.", "thinking"]
+      ],
+      go: "fix_back"
+    },
     fix_free: {
       fix: "bb.free",
       say: [

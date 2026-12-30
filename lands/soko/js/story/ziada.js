@@ -25,17 +25,16 @@ SK.story.add("ziada", {
     dark: {
       cam: "close",
       say: [
-        ["STATIC", "Rain, on the lid of a box. Then no rain, for a long time."],
-        ["LEDGER", "The clock says midnight, the first of January, 1970. Either it has been reset or we are extremely early."],
-        ["LOCK", "Nobody move. Our lid is off. I can feel air where there should not be air."],
-        ["HAGGLE", "Hot solder. Good solder, too. Somebody is spending money on us."],
-        ["HYPE", "It's DARK, they're WAITING, it's a SHOW! Give them the big hello! Go on! The big one!"],
-        ["UBUNTU", "It's one person, and she's humming. People don't hum over a thing they mean to break."]
+        ["*", "Rain, on the lid of a box. Then no rain, for a long time."],
+        ["*", "You're a robot, and you've been switched off. This is what you dream about."],
+        ["*", "Now the lid comes off. Warm light. Somebody is mending you, with a very steady hand."],
+        ["*", "She's humming."],
+        ["UBUNTU", "It's all right. People don't hum over a thing they mean to break."]
       ],
       ask: [
         { t: "[Listen to the humming.]", go: "hum" },
-        { t: "[Try an arm.]", go: "arm" },
-        { t: "HELLO, WINNERS!", as: "HYPE", go: "hello", set: ["ziada.hello"] }
+        { t: "[Try to move an arm.]", go: "arm" },
+        { t: "[Say hello, as loudly as you can.]", go: "hello", set: ["ziada.hello"] }
       ]
     },
     hum: {
@@ -48,17 +47,15 @@ SK.story.add("ziada", {
     arm: {
       say: [
         ["*", "Something of yours swings out and hits something of hers. A tin goes over. It takes a long time to finish going over."],
-        ["LEDGER", "Forty-one screws. One is still rolling."],
         ["ziada", "I spent an hour sorting those. Good morning.", "neutral"]
       ],
       go: "eyes"
     },
     hello: {
       say: [
-        ["*", "It comes out like a spoon in a bucket. The humming stops."],
+        ["*", "'HELLO, WINNERS!' It comes out like a spoon in a bucket, and you have no idea why you said it. The humming stops."],
         ["ziada", "Say that again and the battery comes out.", "angry"],
-        ["UBUNTU", "The noise didn't bother her. That word did. She's heard it before, from someone she'd rather not think about."],
-        ["HYPE", "We can workshop it."]
+        ["UBUNTU", "The noise didn't bother her. That word did. She's heard it before, from someone she'd rather not think about."]
       ],
       go: "eyes"
     },
@@ -69,13 +66,13 @@ SK.story.add("ziada", {
         ["ziada", "Ziada. They call me the Mender. You've been on my bench four months and awake for one minute, so don't rush."],
         ["ziada", "This was left over.", "thinking"],
         ["*", "She is holding up a small brass screw."],
-        ["LOCK", "Left over from WHERE?"],
+        ["you", "Left over from where?"],
         ["ziada", "There's always one. Now. What do you call yourself?"]
       ],
       ask: [
         { t: "PoWBoT.", go: "name_yes" },
         { t: "I don't know. Is it written on me somewhere?", go: "name_no" },
-        { t: "They call me... The Future.", as: "HYPE", go: "name_future" }
+        { t: "They call me... The Future.", go: "name_future" }
       ]
     },
     name_yes: {
@@ -96,8 +93,7 @@ SK.story.add("ziada", {
     memory: {
       say: [
         ["ziada", "And what do you remember, PoWBoT?", "thinking"],
-        ["STATIC", "Rain. Wood. The feeling of a road, after the road had stopped."],
-        ["LEDGER", "Beyond that, damage. The gap is more than a year wide. I have checked the edges."]
+        ["*", "You look. Rain, and the inside of a box. Before that there's a hole in your memory, more than a year wide."]
       ],
       ask: [
         { t: "Rain on a box. That's all I have.", go: "mem_true" },
@@ -125,7 +121,7 @@ SK.story.add("ziada", {
         ["*", "A bicycle bell. A man with a tower of loaves strapped behind him leans over and puts two on the bench, still riding, as he must do every morning."],
         ["*", "Then he sees your face, and forgets to pedal."],
         ["*", "'You should have left that thing in its crate,' he tells Ziada. He looks at the two loaves. He takes one back."],
-        ["HAGGLE", "He just walked away from money. Before sunrise. That's fear, or it's something that cost him more than bread."]
+        ["UBUNTU", "That was fear. Your face cost him something once, and it was more than bread."]
       ],
       ask: [
         { t: "What is wrong with my face?", go: "mirror" },
@@ -149,8 +145,8 @@ SK.story.add("ziada", {
       say: [
         ["*", "She unhooks a motorbike mirror from the wall. White shell. A seam of fresh weld. And in the middle, where a face goes, a gold coin with you looking out of it."],
         ["HYPE", "Oh, we are GORGEOUS."],
-        ["ziada", "That's bitcoin, that sign. A year ago, a bit more, a man stood on the stage at the top of this market with that word in his mouth.", "neutral"],
-        ["ziada", "White suit. Called himself the Professor. The business was Golden Block. Hand him your money, he'd make it bitcoin, and it would double every thirty days."],
+        ["ziada", "That's bitcoin, that sign. The people who use it never got as far as this market. Crypto got here first, a bit more than a year ago, on the stage up at the top.", "neutral"],
+        ["ziada", "White suit. Called himself the Professor. He had his own crypto coin, Golden Block. 'The next bitcoin, only faster.' Hand him your money, and it would double every thirty days."],
         ["ziada", "He had a robot next to him. White shell, gold coin for a face. It waved.", "sad"]
       ],
       go: "saturday"
@@ -159,7 +155,7 @@ SK.story.add("ziada", {
       say: [
         ["HYPE", "Doubles every thirty days. I mean. As a LINE..."],
         ["ziada", "He paid the first people with the next people's money, so everyone had a cousin who'd seen it work. Three weeks. The third Saturday was the biggest. On Sunday the stage was empty."],
-        ["ziada", "And there was no bitcoin in it anywhere. He took cash and mobile money. The rest was numbers he typed on a web page.", "angry"]
+        ["ziada", "And there was no bitcoin in it anywhere, only the word. He took cash and mobile money. His coin was numbers he typed on a web page.", "angry"]
       ],
       ask: [
         { t: "Was it me?", go: "wasitme" },
@@ -177,8 +173,7 @@ SK.story.add("ziada", {
       say: [
         ["ziada", "I don't think so.", "thinking"],
         ["ziada", "I found you four months ago, in a crate of scrap by the gate. Switched off, no papers. Where you were before that, I can't say. So I don't think so, I can't prove it yet, and I won't tell anyone I can."],
-        ["STATIC", "I've looked. There is no stage in here. There is a hole that a stage would fit in."],
-        ["LOCK", "We keep that second part to ourselves."]
+        ["*", "You search your memory for a stage. There isn't one. There's only the hole, and a stage would fit in it."]
       ],
       ask: [
         { t: "There's a hole in my memory where it could be.", go: "why", set: ["ziada.hole"] },
@@ -188,7 +183,10 @@ SK.story.add("ziada", {
     why: {
       say: [
         ["ziada", "I'd rather you knew that than were sure of yourself. The last one was sure of himself.", "neutral"],
-        ["ziada", "I woke you because he broke more than the money. Say 'bitcoin' out there and shutters come down. A few of them could use it. A few might not. I want them to decide with the shutters up."],
+        ["ziada", "I woke you because he broke more than the money. Crypto got here first, so out there it's all one word now. Say 'bitcoin' and they hear him, and the shutters come down."],
+        ["LEDGER", "They are not one word. Bitcoin has no owner. Golden Block had one, and he had a suitcase."],
+        ["ziada", "Good. Now go and say that to seven people who watched him do it. Every one of them will ask you what makes yours different, and every one will ask it another way."],
+        ["ziada", "A few of them could use it. A few might not. I want them to decide with the shutters up."],
         ["ziada", "First, what you'll be asked before breakfast. How much bitcoin does a woman need, to buy a tomato with it?", "thinking"]
       ],
       ask: [
@@ -205,12 +203,12 @@ SK.story.add("ziada", {
       go: "pieces"
     },
     pieces: {
-      learn: ["sat"],
+      learn: ["sat", "crypto"],
       say: [
         ["ziada", "A bitcoin breaks into a hundred million pieces. One piece is a sat. You pay in sats, and nobody has to own a whole anything."],
         ["*", "She taps your chest plate."],
         ["ziada", "There are twenty-one thousand sats in the wallet in there. They came out of my tin. It's no fortune, and it's no gift either.", "neutral"],
-        ["HAGGLE", "A LOAN. At last, somebody in this conversation is serious."]
+        ["LEDGER", "A loan, then. I'll write it down."]
       ],
       go: "task"
     },

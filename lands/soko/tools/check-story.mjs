@@ -12,8 +12,8 @@ for (const f of existsSync(join(dir, "story")) ? readdirSync(join(dir, "story"))
 const { story } = globalThis.SK;
 const only = process.argv.slice(2), problems = [], warn = [];
 const MOODS = new Set(["neutral", "happy", "busy", "wary", "angry", "sad", "thinking", "laugh", "proud"]);
-const NOTES = "sat lightning final fees volatility inflation scarcity money promise invoice border permission mining node keys backup multisig signature".split(" ");
-const BLOCKS = "free anon refund offline up allin trustme double bank legal company waste screenshot lost".split(" ").map(b => "bb." + b);
+const NOTES = "sat crypto lightning final fees volatility inflation scarcity money promise invoice border permission mining node keys backup multisig signature".split(" ");
+const BLOCKS = "free anon refund offline up allin trustme double bank legal company waste screenshot lost late zero crime ban".split(" ").map(b => "bb." + b);
 const PEOPLE = new Set([...story.TRADERS, "ziada", "chiso", "kito", "professor", "you", "*", ...story.VOICES]);
 const NODE = new Set("say ask go end set unset learn trust sats onboard fix phone cam".split(" "));
 const ROW = new Set("t go if need minTrust trust bad clear as once set".split(" "));
@@ -41,7 +41,7 @@ for (const id in story.files) {
       if (!PEOPLE.has(l[0])) say(`${at} line ${i}: unknown speaker "${l[0]}"`);
       if (typeof l[1] !== "string" || !l[1].trim()) say(`${at} line ${i}: no text`);
       else { words += l[1].split(/\s+/).length; if (l[1].length > 330) warn.push(`${at} line ${i}: ${l[1].length} characters`); if (/—/.test(l[1])) warn.push(`${at} line ${i}: em dash`); }
-      if (l[2] && !MOODS.has(l[2])) say(`${at} line ${i}: unknown mood "${l[2]}"`);
+      if (l[2] && !MOODS.has(l[2]) && !(l[2] === "keep" && story.VOICES.includes(l[0]))) say(`${at} line ${i}: unknown mood "${l[2]}"`);
     }
     if (n.phone) {
       const p = n.phone, outs = { invoice: ["paid", "refused"], words: ["good", "poor"], locks: ["done"], sign: ["done"] }[p.kind];

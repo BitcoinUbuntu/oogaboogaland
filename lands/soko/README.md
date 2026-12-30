@@ -2,7 +2,7 @@
 
 *A proof of work story.* An unofficial preview of an independent land for Ooga Booga Land visitors.
 
-You are PoWBoT. Someone with your face robbed this market. Walk the stalls, talk to seven traders from seven countries, learn how bitcoin works by being asked hard questions about it, and find out what happened that Saturday.
+You are PoWBoT. Crypto scammers got to this market before the Bitcoiners did, and one of them had your face. Walk the stalls, talk to seven traders from seven countries, learn how bitcoin works by being asked hard questions about it, and find out what happened that Saturday.
 
 ## Run it
 

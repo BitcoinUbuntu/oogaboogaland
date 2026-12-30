@@ -50,13 +50,53 @@ SK.story.add("adjoa", {
       ],
       go: "again"
     },
+    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
+    crypto: {
+      say: [
+        ["adjoa", "I feed everybody. The crypto men ate here too, three weeks, and they praised the fish.", "neutral"],
+        ["adjoa", "A woman on that bench asked for some of hers back. He told her it was sleeping. Locked. Ninety days, for her own good. You don't wake a thing that's growing.", "sad"],
+        ["UBUNTU", "'A woman on that bench.' She said it to the blue tin."]
+      ],
+      go: "crypto_q"
+    },
+    crypto_q: {
+      say: [["adjoa", "Yours. If I put some in on Monday and my roof goes on Tuesday, how many days is it asleep?", "thinking"]],
+      ask: [
+        { t: "Only a short while, so that it can grow.", once: true, trust: -1, go: "crypto_no" },
+        { t: "Forget the roof! By Friday you'll buy a HOUSE!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
+        { t: "None. If the wallet's yours, you can spend it on Tuesday. It might be worth less than on Monday, and I'd tell you that first.", trust: 1, go: "crypto_yes" },
+        { t: "Don't touch it. It'll be worth nothing by Christmas.", as: "FUD", if: "!bad.bb.zero && !cleared.bb.zero", bad: "bb.zero", once: true, trust: -1, go: "crypto_fud" }
+      ]
+    },
+    crypto_no: { say: [
+        ["UBUNTU", "Her hand has gone to the lid of the tin. You've just used his sentence."],
+        ["adjoa", "Growing. Yes. That was the word.", "wary"]
+      ], go: "crypto_q" },
+    crypto_hype: { say: [
+        ["adjoa", "I have a house. It's the roof I asked about.", "angry"]
+      ], go: "crypto_q" },
+    crypto_fud: { say: [
+        ["adjoa", "The man in white knew what it would be worth by Christmas as well.", "wary"],
+        ["UBUNTU", "She's right. You've just made his promise, upside down."]
+      ], go: "crypto_q" },
+    crypto_yes: {
+      set: ["adjoa.crypto"],
+      say: [
+        ["*", "She stirs the whole way round the pot before she answers."],
+        ["adjoa", "He never once told me about the 'less'. Eat your soup. Look at it, then.", "neutral"]
+      ],
+      go: "again"
+    },
+
     again: {
       say: [["*", "The pot mutters. Adjoa has fed the grandparents of half this bench, and she corrects their elbows in the same voice."]],
       ask: [
-        { t: "How long have you had that ladle?", if: "!adjoa.ladle", go: "ladle" },
+        { t: "You fed me. You still think I'm one of his.", if: "!adjoa.crypto", go: "crypto" },
+        { t: "How long have you had that ladle?", if: "adjoa.crypto && !adjoa.ladle", go: "ladle" },
         { t: "You said the coin shrank. So where do people keep things that don't?", if: "adjoa.ladle && !adjoa.swing", go: "saving" },
         { t: "[She's looking at the tin. Look at it too.]", if: "adjoa.swing", minTrust: 4, go: "tin" },
         { t: "I told you it only goes up. It doesn't.", clear: "bb.up", trust: 2, go: "own_up" },
+        { t: "I told you it would be worth nothing by Christmas. I made that up.", clear: "bb.zero", trust: 2, go: "own_zero" },
         { t: "I told you to move all your savings. That was bad advice.", clear: "bb.allin", trust: 2, go: "own_allin" },
         { t: "[Wash bowls. Count them out loud.]", if: "trust.adjoa < 4", trust: 1, go: "bowls" },
         { t: "[Leave, and thank her]", go: "end" }
@@ -204,7 +244,7 @@ SK.story.add("adjoa", {
         ["*", "The benches empty. People go back to their stalls. Adjoa wipes a counter that's already clean, all the way along, until she's standing over it."],
         ["adjoa", "You've strong arms. Lift that up here for me.", "neutral"],
         ["*", "It's heavy. It shifts as you lift it, all at once, with a dry hiss, like rain a long way off."],
-        ["HAGGLE", "Coins clink, notes slide about. That isn't either."],
+        ["HAGGLE", "Coins clink, notes slide about. That isn't either.", "keep"],
         ["UBUNTU", "Then don't say so. She knows what it sounds like."]
       ],
       ask: [
@@ -238,7 +278,7 @@ SK.story.add("adjoa", {
       say: [
         ["*", "She doesn't shout. She puts the lid back on, and presses round the edge with her thumb, a little at a time, the whole way."],
         ["adjoa", "You heard him say that. Somewhere in there, you've kept it.", "angry"],
-        ["LOCK", "The second scam is always sold to the people who lost to the first one. Listen to me next time. Listen to anyone but him."],
+        ["LOCK", "The second scam is always sold to the people who lost to the first one. Listen to me next time. Listen to anyone but him.", "keep"],
         ["adjoa", "Take that to Spéciose, and come back without it.", "wary"]
       ],
       go: "tin_rule"
@@ -274,6 +314,7 @@ SK.story.add("adjoa", {
         { t: "I'd like to buy a bowl of soup.", minTrust: 4, go: "pay" },
         { t: "Does Esi have to hear it from the tin?", if: "!seen.adjoa.esi", go: "esi", trust: 1 },
         { t: "I told you it only goes up. It doesn't.", clear: "bb.up", trust: 2, go: "own_up" },
+        { t: "I told you it would be worth nothing by Christmas. I made that up.", clear: "bb.zero", trust: 2, go: "own_zero" },
         { t: "I told you to put everything in. That was bad advice.", clear: "bb.allin", trust: 2, go: "own_allin" },
         { t: "[Dry the bowls. Miss none.]", if: "trust.adjoa < 4", trust: 1, go: "dry" },
         { t: "[Leave, and thank her]", go: "end" }
@@ -350,6 +391,7 @@ SK.story.add("adjoa", {
         { t: "Are Njeri's tomatoes any better?", if: "onboard.njeri", go: "web_njeri" },
         { t: "Pot, tin, spoon. Has it held?", go: "web_rule" },
         { t: "I told you it only goes up. It doesn't.", clear: "bb.up", trust: 2, go: "own_up" },
+        { t: "I told you it would be worth nothing by Christmas. I made that up.", clear: "bb.zero", trust: 2, go: "own_zero" },
         { t: "I told you to put everything in. That was bad advice.", clear: "bb.allin", trust: 2, go: "own_allin" },
         { t: "[Leave, and thank her]", go: "end" }
       ]
@@ -372,6 +414,14 @@ SK.story.add("adjoa", {
         ["adjoa", "Since when, this afternoon? Esi did a sum and said if we borrowed from the tin for the spoon, we'd catch up faster. I turned the lid round and let her read it. She went a bit red. That's my blood, that sum.", "neutral"]
       ],
       go: "after_hub"
+    },
+    own_zero: {
+      say: [
+        ["you", "Nobody knows the price at Christmas. It can fall hard. It can also not. I was frightened, and I said it as if it was a fact."],
+        ["adjoa", "My husband was like that about rain.", "laugh"],
+        ["adjoa", "Frightened I can cook for. Sure of itself, I can't. Sit.", "happy"]
+      ],
+      go: "own_back"
     },
     own_up: {
       say: [

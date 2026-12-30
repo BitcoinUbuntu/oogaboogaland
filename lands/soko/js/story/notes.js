@@ -1,7 +1,9 @@
-// The notebook: the eighteen notes a player can learn, and the fourteen wrong claims with who was told and who puts each right.
+// The notebook: the nineteen notes a player can learn, and the eighteen wrong claims with who was told and who puts each right.
 SK.story.addNotes({
   sat: { title: "A sat is a piece of a bitcoin", from: "ziada",
     text: "One bitcoin splits into 100,000,000 pieces called satoshis, or sats. You can own or spend a few hundred sats without ever going near a whole coin. Market prices make more sense in sats than in a row of zeros." },
+  crypto: { title: "Bitcoin is not “a crypto”", from: "ziada",
+    text: "Anyone can make a coin in an afternoon, keep most of it and sell you the rest. Thousands of people have. Bitcoin came first, in 2009. It has no owner, no company and no salesman, and nobody can decide to make extra. When somebody sells you a coin, ask who made it, how many they kept and who can change the rules." },
   lightning: { title: "How a Lightning payment travels", from: "njeri",
     text: "Lightning is a network built on top of bitcoin for small, quick payments. The seller shows an invoice, usually as a QR code; the buyer scans it, checks it and pays, and it normally lands within seconds. Both phones need a connection, and sometimes a payment finds no route and fails. A failed payment comes back to the sender." },
   final: { title: "Paid means paid", from: "vusi",
@@ -38,6 +40,18 @@ SK.story.addNotes({
     text: "A private key can sign a message, and anybody with the matching public key can check that signature. If it checks, whoever signed had the private key, and the message was not altered. You still have to get the public key from somewhere you trust. A signature says which key signed; it cannot say that its owner is honest." }
 });
 SK.story.addBlocks({
+  "bb.late": { claim: "It's too late. You'd need a whole coin.", to: "njeri", by: "kito",
+    why: "Nobody needs a whole bitcoin. It divides into 100,000,000 sats, and being paid a few hundred of them today has no closing date.",
+    lead: "Mzee Kito taught arithmetic for forty years. Ask him how small the pieces get." },
+  "bb.zero": { claim: "It'll be worth nothing by Christmas.", to: "adjoa", by: "sunday",
+    why: "The price can fall hard and has done, but nobody can tell you the day. Certain doom is a prediction, exactly like certain profit.",
+    lead: "Sunday knows what it sounds like when somebody is selling you next month." },
+  "bb.crime": { claim: "It's only for criminals.", to: "graca", by: "vusi",
+    why: "Criminals use bitcoin, as they use cash. Most of its use is ordinary, and payments on the public ledger can be followed for ever.",
+    lead: "Vusi writes down every sale he makes. Ask him who his customers are." },
+  "bb.ban": { claim: "The government will switch it off tomorrow.", to: "speciose", by: "mulenga",
+    why: "Countries can ban shops from taking it or close exchanges, and some have. They cannot switch off a network that runs on thousands of computers around the world.",
+    lead: "Mulenga worked at a power station. He knows what a switch looks like." },
   "bb.free": { claim: "Payments are always free.", to: "njeri", by: "vusi",
     why: "They are often very cheap, never always free. Lightning nodes can charge a little, on-chain payments pay miners, and services that change sats into cash take a slice.",
     lead: "Vusi used to sell card machines. Nobody here knows more about small slices." },

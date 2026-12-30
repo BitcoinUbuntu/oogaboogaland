@@ -309,7 +309,7 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 .chosen { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 14px 14px; border: var(--line) solid var(--ink); background: #ffc4b5; font-weight: 800; line-height: 1.25; text-align: center; box-shadow: 5px 5px 0 var(--ink); }
 .chosen.good { background: #c6efcf; }
 .chosen .icon { width: 76px; height: 76px; stroke-width: 1.8; stroke: var(--ink); fill: var(--white); }
-.face { flex: 0 1 150px; min-height: 84px; width: 100%; }
+.badge-round { flex: 0 1 150px; min-height: 84px; width: 100%; }
 .face.other .gold { fill: #d9a441; }
 .face.other .shell { fill: #e3d6c0; }
 .face.other .steel { fill: #9a8d86; }
@@ -534,3 +534,59 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
   .acts .start { min-height: 46px; font-size: 1.05rem; }
   .links { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 22px 5px; }
 }
+
+/* Before the eyes are switched on: PoWBoT's memory, as a dream in a thought cloud */
+.mind { position: fixed; inset: 0; z-index: 5; overflow: hidden; }
+.mind i { position: absolute; left: -10%; right: -10%; height: 56%; background: radial-gradient(circle, #4a2a6e 24%, transparent 27%) 0 0 / 14px 14px, #2c1645; }
+.mind i:nth-child(1) { top: -5%; border-radius: 0 0 50% 50% / 0 0 14% 14%; }
+.mind i:nth-child(2) { bottom: -5%; height: 66%; }
+.mind svg { position: absolute; left: 0; top: 0; width: calc(100% - var(--right, 0px)); height: calc(100% - var(--bottom, 0px)); padding: 18px; transition: opacity .3s; }
+.mind p { position: absolute; left: calc(var(--l) + 20px); top: calc(var(--t) + 18px); padding: .45em .9em .5em; background: var(--gold); border: var(--line) solid var(--ink); box-shadow: 5px 5px 0 var(--ink); transform: rotate(-1deg); transition: opacity .3s; }
+.mind p b { display: block; font-size: 1.2rem; font-weight: 900; line-height: 1.25; }
+.mind p span { font-size: .92rem; font-weight: 700; }
+.mind.waking { pointer-events: none; }
+.mind.waking svg, .mind.waking p { opacity: 0; }
+.mind.waking i { animation: lid-up 1.9s ease-in-out both; }
+.mind.waking i:nth-child(2) { animation-name: lid-down; }
+.calm .mind.waking { opacity: 0; transition: opacity .4s; }
+.calm .mind.waking i { animation: none; }
+/* Two blinks, then open */
+@keyframes lid-up { 0%, 12% { transform: none; } 34% { transform: translateY(-34%); } 48% { transform: translateY(-6%); } 66% { transform: translateY(-60%); } 74% { transform: translateY(-44%); } 100% { transform: translateY(-115%); } }
+@keyframes lid-down { 0%, 12% { transform: none; } 34% { transform: translateY(34%); } 48% { transform: translateY(6%); } 66% { transform: translateY(60%); } 74% { transform: translateY(44%); } 100% { transform: translateY(115%); } }
+.mind .in { stroke: var(--ink); stroke-width: 7; stroke-linejoin: round; }
+.mind .ln { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.mind .nail { stroke: var(--ink); stroke-width: 11; stroke-linecap: round; }
+.mind .b { stroke-width: 6; }
+.mind .edge { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linejoin: round; }
+.mind .white { fill: var(--white); } .mind .shell { fill: #f1e9f2; } .mind .shade { fill: #b9abc9; } .mind .steel { fill: #7f9dae; } .mind .gold { fill: var(--gold); } .mind .red { fill: var(--red); } .mind .bolt { fill: var(--ink); }
+.mind .wood { fill: #b36a35; } .mind .inside { fill: #5a3140; } .mind .sky { fill: #2f4f9e; transition: fill .8s; } .mind .far { fill: #213a7c; } .mind .ground { fill: #7b4660; } .mind .puddle { fill: #5f86d6; }
+.mind .rain path { fill: none; stroke: #bfe0ff; stroke-width: 5; stroke-linecap: round; animation: rainfall .7s linear infinite; }
+.mind .straw { fill: none; stroke: #e8b64c; stroke-width: 5; stroke-linecap: round; }
+.mind .beam, .mind .glowbox { fill: #ffd978; opacity: 0; transition: opacity .8s; }
+.mind text { font-family: var(--font); font-weight: 900; text-anchor: middle; fill: var(--ink); }
+.mind .zz text { font-size: 62px; fill: var(--white); stroke: var(--ink); stroke-width: 10; paint-order: stroke; }
+.mind .zz .z2 { font-size: 82px; }
+.mind .lid { transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 900px 420px; }
+.mind .cord, .mind .smoke { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: round; } .mind .smoke { stroke: var(--white); }
+.mind .spark { fill: #fff27a; }
+.mind .burst { fill: #ffe14f; } .mind .clang text { font-size: 62px; fill: var(--red); } .mind .shout .burst { fill: #ff7cc0; } .mind .shout text { font-size: 62px; }
+.mind .note { animation: bob 1.6s ease-in-out infinite alternate; } .mind .n2 { animation-delay: -.5s; } .mind .n3 { animation-delay: -.9s; } .mind .n4 { animation-delay: -1.3s; }
+.mind .rain, .mind .iron, .mind .tune, .mind .clang, .mind .shout { display: none; }
+.mind[data-look="rainy"] .rain, .mind[data-look="soldered"] .iron, .mind[data-look="humming"] .tune, .mind[data-look="clanging"] .clang, .mind[data-look="shouting"] .shout { display: block; }
+.mind[data-lid="open"] .lid { transform: rotate(68deg); }
+.mind[data-lid="open"] .beam { opacity: .5; } .mind[data-lid="open"] .glowbox { opacity: .34; } .mind[data-lid="open"] .sky { fill: #6a55b0; }
+.mind[data-look="clanging"] .zz, .mind[data-look="shouting"] .zz { display: none; }
+@keyframes rainfall { to { transform: translate(-30px, 100px); } }
+@keyframes bob { to { transform: translate(6px, -22px); } }
+.calm .mind .rain path, .calm .mind .note { animation: none; }
+.mind:not(.waking):not([hidden]) ~ .hud { visibility: hidden; }
+
+/* Meeting a voice */
+.meet { display: flex; gap: 14px; align-items: flex-start; margin: 6px 8px 8px 4px; padding: 13px 15px 14px; background: var(--ink); color: #fff6e3; border: 4px solid var(--who); box-shadow: 6px 6px 0 rgba(29, 16, 38, .32); animation: pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.v-badge { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--who); color: var(--ink); }
+.v-badge .icon { width: 32px; height: 32px; }
+.meet small { display: block; font-size: .82rem; font-weight: 700; }
+.meet h3 { font-size: 1.35rem; line-height: 1.2; font-weight: 900; color: var(--who); }
+.meet h3 span { margin-left: .5em; font-size: .95rem; color: #fff6e3; }
+.meet p { margin-top: .35em; }
+.cards .voice-card { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: var(--line) solid var(--ink); background: var(--white); }

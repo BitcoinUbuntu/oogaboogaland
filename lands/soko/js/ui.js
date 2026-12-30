@@ -25,7 +25,17 @@
   };
   const VOICE = {
     LEDGER: { name: "Ledger", ink: "#7fd4ff" }, HAGGLE: { name: "Haggle", ink: "#ffb52e" }, UBUNTU: { name: "Ubuntu", ink: "#ff9a8a" },
-    LOCK: { name: "Lock", ink: "#c9abff" }, HYPE: { name: "Hype", ink: "#ff7dbd" }, STATIC: { name: "Static", ink: "#9fe6b8" }
+    LOCK: { name: "Lock", ink: "#c9abff" }, HYPE: { name: "Hype", ink: "#ff7dbd" }, FUD: { name: "FUD", ink: "#c3d04a" }, STATIC: { name: "Static", ink: "#9fe6b8" }
+  };
+  // How each voice is introduced, the first time it speaks up: what it is, and what to do about it.
+  const MEET = {
+    UBUNTU: { icon: "person", job: "Reads people", text: "PoWBoT has voices in its head, the way we all do. This one notices how people feel. Listen to it when you meet somebody." },
+    HYPE: { icon: "horn", job: "Gets carried away", text: "This voice makes everything sound amazing, and it’s nearly always wrong. When an answer is marked Hype, you can still choose it. You may have to go back and say sorry." },
+    LEDGER: { icon: "book", job: "Keeps the facts", text: "Dry, exact, and always right about bitcoin. It also writes down what you learn. Your notebook is Ledger’s work." },
+    HAGGLE: { icon: "coin", job: "Knows prices", text: "This voice knows what things cost and what people really want for them. It helps you see how a stall makes its money." },
+    FUD: { icon: "storm", job: "Fears the worst", text: "FUD means fear, uncertainty and doubt. It’s Hype’s opposite: everything is doomed. It sounds careful, but it’s just as wrong. Watch for answers marked FUD." },
+    LOCK: { icon: "lock", job: "Keeps things safe", text: "This one is careful about money and secrets. FUD only tells you to be afraid. Lock tells you what to check." },
+    STATIC: { icon: "wave", job: "Notices odd things", text: "Scraps of old memory, and small details that don’t fit. It’s quiet and a bit strange. What it notices usually matters later." }
   };
 
   // Drawn letters: centre lines on a 3 by 5 grid, struck with a square pen. [path, width].
@@ -45,6 +55,7 @@
 
   // Icons on a 24 grid: ink line, one flat fill.
   const ICON = {
+    horn: "M3 9h5l9-5v16l-9-5H3zM8 15l1.500 6h3L11 15.800M20 9v6", storm: "M6 14a4.500 4.500 0 0 1 .5-9 6 6 0 0 1 11 1.500A4 4 0 0 1 18 14M12 11l-3 5h5l-3 6", wave: "M2 12h4l2-7 4 14 3-10 2 3h5",
     book: "M4 4h11a3 3 0 0 1 3 3v14H7a3 3 0 0 1-3-3zM18 7h2v14M8 9h6M8 13h6", gear: "M10 2h4l.6 3 2.6 1.4L20 5.200l2 3.500-2.300 2.100v2.500L22 15.300l-2 3.500-2.800-1.200L14.600 19l-.6 3h-4l-.6-3-2.600-1.400L4 18.800l-2-3.500 2.300-2V10.800L2 8.700l2-3.500 2.800 1.200L9.400 5zM12 8.500a3.500 3.500 0 1 0 .01 0z",
     lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.500", unlock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.800-1.200M12 15v2.500", close: "M5 5l14 14M19 5L5 19", tick: "M4 13l5.500 5.500L20 6", play: "M7 4l13 8-13 8z",
     out: "M10 5H4v15h15v-6M14 3h7v7M21 3L11 13", bolt: "M14 2L4 14h7l-2 8L20 9h-7z", key: "M8 7a5 5 0 1 0 .01 0zM13 12h9v5M18 12v4M8 11v2", paper: "M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 15h8", photo: "M3 7h5l2-3h4l2 3h5v13H3zM12 9.500a4 4 0 1 0 .01 0z",
@@ -149,7 +160,8 @@
       placeBox, promptBox, pad);
     const talkBox = h("section.talk", { hidden: true }), layer = h("div.layer", { hidden: true }), toasts = h("div.toasts", { role: "status" }), coverBox = h("div.cover", { hidden: true });
     root.classList.add("soko-ui");
-    root.append(hud, talkBox, coverBox, layer, toasts, live);
+    const mind = SK.mind.create();
+    root.append(mind.root, hud, talkBox, coverBox, layer, toasts, live);
 
     const applyPrefs = () => {
       document.documentElement.dataset.text = prefs.text;
@@ -238,7 +250,10 @@
       while (T.log.childElementCount > TRANSCRIPT_MAX) T.log.firstChild.remove();
       return n;
     };
+    // Keeps the newest line in sight. The Continue bar and the choices come and go under it, so it is done again whenever
+    // the panel or what is in it changes size.
     const follow = node => {
+      T.goal = node || null;
       const box = T.scroll, end = box.scrollHeight - box.clientHeight, top = node ? node.offsetTop - 14 : end;
       box.scrollTo({ top: Math.max(0, Math.min(end, top)), behavior: calm() ? "auto" : "smooth" });
     };
@@ -269,16 +284,26 @@
       if (T.i >= T.lines.length) spoken();
       else setFoot(null);
     };
+    // A voice nobody has heard before gets a card to itself, and then says its line.
+    const meet = who => {
+      const m = MEET[who], v = VOICE[who], n = entry("meet", h("span.v-badge", null, icon(m.icon)), h("div", null, h("small", null, "A new voice in your head"), h("h3", null, v.name, h("span", null, m.job)), h("p", null, m.text)));
+      n.style.setProperty("--who", v.ink);
+      T.meet = null; T.last = n;
+      live.textContent = `A new voice in your head: ${v.name}. ${m.job}. ${m.text}`;
+      setFoot(null); follow(n);
+    };
     const nextLine = () => {
+      if (T.meet && T.meet === T.lines[T.i][0]) return meet(T.meet);
       const [who, text, mood] = T.lines[T.i++];
+      mind.show(T.who === "ziada" ? state.node : null, T.i);
       if (mood) T.moods[who] = mood;
       const L = T.typing = lineNode(who, text);
       L.quick = who === "*"; L.last = performance.now();
       T.last = L.n;
       live.textContent = who === "*" ? text : `${VOICE[who]?.name || nameOf(who)}: ${text}`;
       call("onLine", who, text, T.moods[who] || "neutral");
-      follow(L.n);
       setFoot(null);
+      follow(L.n);
       if (calm()) typed(); else { cancelAnimationFrame(raf); raf = requestAnimationFrame(typeTick); }
     };
     // The bar under the transcript: one button that always does the next thing.
@@ -289,6 +314,7 @@
     const spoken = () => {
       for (const [kind, title, text] of T.news.splice(0)) { entry("news", icon(TOAST_ICON[kind]), h("p", null, h("b", null, title), " ", text)).dataset.kind = kind; live.textContent += ` ${title}.`; }
       const node = T.node;
+      if (node.ask && T.meet) { T.mode = "meet"; meet(T.meet); T.last = null; return; }
       if (node.ask) return ask();
       T.mode = "wait";
       setFoot(node.phone ? "Look at the phone" : node.go && node.go !== "end" ? "Continue" : "Leave the conversation");
@@ -314,7 +340,7 @@
       T.choices = h("div.choices", { role: "group", "aria-label": "What you can say", tabindex: "-1" }, T.rows.map(r => r.b));
       T.log.append(T.choices);
       T.choices.focus({ preventScroll: true });
-      follow(T.last);
+      follow(T.last || T.choices);
       more();
     };
     const choose = k => {
@@ -343,6 +369,8 @@
       T.mode = "line";
       T.i = 0;
       T.lines = node.say || [];
+      T.meet = node.meet;
+      heading();
       // A node that opens by repeating the choice just taken has already been said.
       if (T.said && T.lines[0]?.[0] === "you" && T.lines[0][1] === T.said) T.lines = T.lines.slice(1);
       T.said = null;
@@ -354,6 +382,7 @@
       if (!T || modal) return;
       if (T.typing) return typed();
       if (T.mode === "line" && T.i < T.lines.length) return nextLine();
+      if (T.mode === "meet") return ask();
       if (T.mode !== "wait") return;
       const node = T.node;
       if (node.phone) return phone(node.phone);
@@ -364,6 +393,8 @@
       const t = T;
       cancelAnimationFrame(raf); raf = 0;
       T = null;
+      t.fit.disconnect();
+      mind.show(null);
       talkBox.hidden = true;
       talkBox.replaceChildren();
       guard();
@@ -371,20 +402,33 @@
       call("onTalk", null);
       t.done();
     };
+    // Whose panel this is. Until PoWBoT's eyes are on, nobody else is there: it is dreaming.
+    const DREAM = { name: "PoWBoT", role: "Switched off, and dreaming", ink: "#2c1645" };
+    const heading = () => {
+      const p = T.who === "ziada" && SK.mind.dreams(state.node) ? DREAM : WHO[T.who] || { name: T.who, role: "" };
+      if (T.head === p) return;
+      T.head = p;
+      T.header.style.setProperty("--who", p.ink);
+      T.id.replaceChildren(h("h2", null, letters(p.name)), h("p", null, p !== DREAM && pennant(T.who), h("span", null, p.role)));
+      talkBox.setAttribute("aria-label", p === DREAM ? "PoWBoT is dreaming" : `Talking to ${p.name}`);
+    };
     const talk = (who, node) => new Promise(done => {
       if (!node) return done();
       if (T) finish();
-      const p = WHO[who] || { name: who, role: "" }, trader = SK.story.TRADERS.includes(who);
+      const trader = SK.story.TRADERS.includes(who);
       T = { who, done, news: [], moods: {}, rows: [], typing: null, mode: "line", last: null, said: null };
       T.pips = trader ? pips(state.trust(who)) : h("span");
       T.log = h("div.log");
       T.more = h("button.more", { hidden: true, "aria-label": "More choices below", onclick: () => follow() }, icon("down"));
       T.scroll = h("div.scroll", { onscroll: more, onclick: () => { if (T?.mode !== "ask" && !getSelection().toString()) advance(); } }, T.log);
+      T.fit = new ResizeObserver(() => { if (T?.goal !== undefined && T.scroll.isConnected) follow(T.goal); });
+      T.fit.observe(T.scroll); T.fit.observe(T.log);
       T.next = h("button.next", { onclick: advance });
       T.foot = h("div.foot", null, T.next);
-      talkBox.replaceChildren(h("header", { vars: { "--who": p.ink } }, h("div.id", null, h("h2", null, letters(p.name)), h("p", null, pennant(who), h("span", null, p.role))),
-        h("div.side", null, T.pips, h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book")))), h("div.body", null, T.scroll, T.more), T.foot);
-      talkBox.setAttribute("aria-label", `Talking to ${p.name}`);
+      T.id = h("div.id");
+      T.header = h("header", null, T.id,
+        h("div.side", null, T.pips, h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book"))));
+      talkBox.replaceChildren(T.header, h("div.body", null, T.scroll, T.more), T.foot);
       talkBox.hidden = false;
       guard();
       placeBox.hidden = true; call("onTalk", who);
@@ -548,8 +592,13 @@
       } },
       blocks: { name: "Bad blocks", make() {
         const rows = state.blocks(), order = { fixed: 0, open: 1, cleared: 2 }, tag = { open: "Not verified", fixed: "Corrected. Go and own it", cleared: "Cleared" };
-        return [h("p.count", null, rows.length ? "Things you said that did not verify." : "None. You have not said anything untrue yet. Hype is working on it."),
+        return [h("p.count", null, rows.length ? "Things you said that did not verify." : "None. You have not said anything untrue yet. Hype and FUD are working on it."),
           h("div.cards", null, rows.sort((a, b) => order[a.state] - order[b.state]).map(b => { const lead = b.state === "cleared" ? b.why || b.lead : b.state === "fixed" ? b.fixed || b.why || b.lead : b.lead; return h("article.block." + b.state, null, h("span.tag", null, icon({ open: "close", fixed: "key", cleared: "tick" }[b.state]), tag[b.state]), h("h4", null, `“${blockClaim(b.id)}”`), b.to && h("p.from", null, `You told ${nameOf(b.to)}`), parts(lead)); }))];
+      } },
+      voices: { name: "Voices", make() {
+        const met = state.voices();
+        return [h("p.count", null, met.length ? "The voices in PoWBoT’s head that you’ve met so far." : "It’s quiet in here. So far."),
+          h("div.cards", null, met.map(v => h("article.voice-card", { vars: { "--who": VOICE[v].ink } }, h("span.v-badge", null, icon(MEET[v].icon)), h("div", null, h("h4", null, VOICE[v].name), h("b", null, MEET[v].job), h("p", null, MEET[v].text)))))];
       } },
       traders: { name: "Traders", make() {
         return [h("p.count", null, `${state.count} of 7 stalls take sats.`), h("div.cards", null, SK.story.TRADERS.map(id => {
@@ -670,7 +719,7 @@
       };
       cover = { go: () => acts.querySelector("button").click() };
       coverBox.replaceChildren(h("div.frame", null, h("div.mast", null, h("div.burst"), h("h1", null, logo()), h("p.strap", null, "A proof of work story")), h("p.tagbox", null, "Unofficial preview"),
-        h("div.lower", null, h("p.premise", null, "Someone with your face robbed this market. They remember. You don’t."), acts, controls()),
+        h("div.lower", null, h("p.premise", null, "Crypto scammers got to this market before the Bitcoiners did, and one of them had your face. Everyone here remembers. You don’t."), acts, controls()),
         h("nav.links", null, h("a", { href: HOME }, icon("back"), "Return to Ooga Booga Land"), h("button", { onclick: credits }, "About and credits"), h("button", { onclick: settings }, "Settings"))));
       coverBox.hidden = false;
       guard();
@@ -768,6 +817,7 @@
       setState(next) { if (T) finish(); state = next; listen(); },
       get busy() { return !!(T || modal || cover); },
       get calm() { return calm(); },
+      mind,
       get prefs() { return { ...prefs, calm: calm() }; },
       // How much of the window a conversation covers, in pixels, for the camera to frame around.
       get inset() {

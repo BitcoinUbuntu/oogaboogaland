@@ -125,15 +125,56 @@ SK.story.add("sunday", {
       ],
       go: "again"
     },
+    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
+    crypto: {
+      say: [
+        ["sunday", "I think 'crypto' is a word for taking a man's money while he's looking at a chart.", "angry"],
+        ["sunday", "You know what I found out after? He made his coin on a Tuesday. By Wednesday he'd given nine in every ten to himself. Then he came and sold us the last one.", "angry"]
+      ],
+      go: "crypto_q"
+    },
+    crypto_q: {
+      say: [["sunday", "So don't tell me about the future. Tell me how many of yours the maker kept back before the doors opened.", "wary"]],
+      ask: [
+        { t: "Who cares? Get in NOW and you're the early one!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
+        { t: "Only a fair share, for all their work.", once: true, trust: -1, go: "crypto_no" },
+        { t: "None were set aside first. The early ones came easier, but they were earned in the open, and anyone could join in.", trust: 1, go: "crypto_yes" },
+        { t: "They kept ALL of it, I bet. Everybody's in on it. Everybody.", as: "FUD", once: true, trust: -1, go: "crypto_fud" }
+      ]
+    },
+    crypto_no: { say: [
+        ["sunday", "A fair share! He said fair share! Baba Tunde, what did he say?", "angry"],
+        ["*", "'Fair share,' says Baba Tunde, without moving his head."]
+      ], go: "crypto_q" },
+    crypto_hype: { say: [
+        ["*", "Every man on the bench breathes in at the same moment."],
+        ["sunday", "That's the sentence. That one, there. It went round this market in an afternoon, and I've had a year to look at it.", "angry"]
+      ], go: "crypto_q" },
+    crypto_fud: { say: [
+        ["sunday", "You bet? I asked for a number, and it's brought me weather!", "angry"],
+        ["*", "'Partly cloudy,' says Baba Tunde."]
+      ], go: "crypto_q" },
+    crypto_yes: {
+      set: ["sunday.crypto"],
+      say: [
+        ["LEDGER", "The first block carries a newspaper headline from January 2009. Nobody could have started early."],
+        ["sunday", "'The early ones came easier.' You didn't have to tell me that part.", "thinking"],
+        ["sunday", "He'd never have told me that part. Hold still, you've a smudge.", "neutral"]
+      ],
+      go: "again"
+    },
+
     again: {
       say: [["*", "You're in the chair with a cape on. The bench has a good view of you both and no intention of leaving."]],
       ask: [
-        { t: "How did he get you? You notice everything.", if: "!seen.sunday.pr_done", go: "promise" },
+        { t: "You think I'm him with better polish.", if: "!sunday.crypto", go: "crypto" },
+        { t: "How did he get you? You notice everything.", if: "sunday.crypto && !seen.sunday.pr_done", go: "promise" },
         { t: "You said something about a practical.", if: "seen.sunday.pr_done && !sunday.trap && !seen.sunday.fool", go: "trap" },
         { t: "Test me again. I'll read it this time.", if: "!sunday.trap && seen.sunday.fool", go: "trap2" },
         { t: "What's written on the back of the mirror?", if: "sunday.trap && !clue.sunday", go: "list" },
         { t: "I still owe you for the polish.", if: "clue.sunday", minTrust: 4, go: "pay" },
         { t: "I told Vusi you can just reverse a bad payment.", if: "bad.bb.refund && !fixed.bb.refund", go: "fix_refund" },
+        { t: "I told Adjoa it would be worth nothing by Christmas.", if: "bad.bb.zero && !fixed.bb.zero", go: "fix_zero" },
         { t: "I came here and said 'trust me'. I'd like to try that again.", clear: "bb.trustme", trust: 2, go: "own_trustme" },
         { t: "I said it was as good as guaranteed. It isn't.", clear: "bb.double", trust: 2, go: "own_double" },
         { t: "[Sit still and be polished.]", if: "trust.sunday < 4", trust: 1, go: "polish" },
@@ -231,7 +272,7 @@ SK.story.add("sunday", {
       learn: ["invoice"],
       say: [
         ["sunday", "That's it. That's the whole trick, all the way up to the white suit. You see one thing you expected and the rest goes past on a lorry.", "thinking"],
-        ["LOCK", "Name, amount, what it's for. All of it, before the thumb. There isn't an after."],
+        ["LOCK", "Name, amount, what it's for. All of it, before the thumb. There isn't an after.", "keep"],
         ["sunday", "Come. Again. I won't tell you what I've changed.", "neutral"]
       ],
       go: "again"
@@ -269,7 +310,7 @@ SK.story.add("sunday", {
         ["sunday", "HA! It read it! Tunde, it READ it! She said it wouldn't! She owes me a pair of the big ones!", "laugh"],
         ["*", "He walks once round the chair, for want of a longer shop. When he gets back to the front he's stopped laughing."],
         ["sunday", "I had the whole market looking at me, and he put the paper in my hand, and I said yes, yes, fine. You had that whole bench on your neck, and you read it.", "thinking"],
-        ["LOCK", "And tell him this. Whoever makes the invoice can type any name they like. If the name's wrong, stop. If it's right, still look at who's holding it up."],
+        ["LOCK", "And tell him this. Whoever makes the invoice can type any name they like. If the name's wrong, stop. If it's right, still look at who's holding it up.", "keep"],
         ["sunday", "Your chest is talking. I can hear it buzzing. Is it one of the sensible ones?", "neutral"],
         ["*", "His elbow catches the mirror, which swings out an inch on its hinge. There's writing on the back. He shuts it."]
       ],
@@ -372,6 +413,7 @@ SK.story.add("sunday", {
         { t: "Is that Mulenga's hair on the floor?", if: "onboard.mulenga", go: "web_mulenga" },
         { t: "Has Blessing forgiven me?", go: "web_blessing" },
         { t: "I told Vusi you can just reverse a bad payment.", if: "bad.bb.refund && !fixed.bb.refund", go: "fix_refund" },
+        { t: "I told Adjoa it would be worth nothing by Christmas.", if: "bad.bb.zero && !fixed.bb.zero", go: "fix_zero" },
         { t: "I came here and said 'trust me'. I'd like to try that again.", clear: "bb.trustme", trust: 2, go: "own_trustme" },
         { t: "I said it was as good as guaranteed. It isn't.", clear: "bb.double", trust: 2, go: "own_double" },
         { t: "[Leave]", go: "end" }
@@ -411,6 +453,16 @@ SK.story.add("sunday", {
         ["sunday", "Read the price tag first!", "laugh"]
       ],
       go: "after_hub"
+    },
+    fix_zero: {
+      fix: "bb.zero",
+      say: [
+        ["sunday", "Nothing by Christmas! And who told you? Christmas?", "angry"],
+        ["sunday", "He told me it doubles in thirty days. You told her it's dead by December. It's the same trick! You're both selling next month, and nobody's got any.", "thinking"],
+        ["LEDGER", "The price has fallen by more than half, several times. It could again. Nobody can put a date on it, in either direction."],
+        ["sunday", "So say that. 'It can fall hard, and I don't know when.' It's not a good sentence for a stage. That's how you know it's honest.", "neutral"]
+      ],
+      go: "own_back"
     },
     fix_refund: {
       fix: "bb.refund",

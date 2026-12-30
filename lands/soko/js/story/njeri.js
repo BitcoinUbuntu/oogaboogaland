@@ -42,15 +42,55 @@ SK.story.add("njeri", {
       ],
       go: "again"
     },
+    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
+    crypto: {
+      say: [
+        ["njeri", "Aren't you? First it was his Golden Block. Then a boy came with a coin that had a dog on it. Then his cousin, with a better dog.", "busy"],
+        ["HAGGLE", "Three cryptos before we got here. She's heard our whole speech, and she's heard it with dogs."]
+      ],
+      go: "crypto_q"
+    },
+    crypto_q: {
+      say: [["njeri", "So. Yours. Why isn't it just the next boy's coin?", "thinking"]],
+      ask: [
+        { t: "Ours has much better people running it.", once: true, trust: -1, go: "crypto_no" },
+        { t: "Because nobody can make more of it when they feel like it. He could. So could the boy.", trust: 1, go: "crypto_yes" },
+        { t: "Because ours is going to be BIGGER than the dogs!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
+        { t: "It's too late anyway. You'd need a whole coin now, and people like us missed it.", as: "FUD", if: "!bad.bb.late && !cleared.bb.late", bad: "bb.late", once: true, trust: -1, go: "crypto_fud" }
+      ]
+    },
+    crypto_no: { say: [
+        ["LEDGER", "Nobody runs it. That is rather the point."],
+        ["njeri", "He said that too. 'Good people.' He had a photograph of them.", "wary"]
+      ], go: "crypto_q" },
+    crypto_hype: { say: [
+        ["*", "A customer laughs. Njeri doesn't. She moves the good tomatoes a little further from you."]
+      ], go: "crypto_q" },
+    crypto_fud: { say: [
+        ["njeri", "People like who?", "angry"],
+        ["*", "Nine customers take one step back, as people do from a dog that has gone quiet."]
+      ], go: "crypto_q" },
+    crypto_yes: {
+      set: ["njeri.crypto"],
+      say: [
+        ["njeri", "He could print his own onions.", "wary"],
+        ["you", "As many as he liked, and sell them to you at the full price."],
+        ["njeri", "All right. You're a different vegetable. I'm not saying I'm buying.", "neutral"]
+      ],
+      go: "again"
+    },
+
     again: {
       say: [["*", "Between one customer and the next, Njeri has about forty seconds. She doesn't stop moving for any of them."]],
       ask: [
-        { t: "Your phone already takes money. What's it missing?", if: "!njeri.want", go: "want" },
+        { t: "You think I'm here to sell you his coin.", if: "!njeri.crypto", go: "crypto" },
+        { t: "Your phone already takes money. What's it missing?", if: "njeri.crypto && !njeri.want", go: "want" },
         { t: "About Bosco and his onions. In sats.", if: "njeri.want && !njeri.sat", go: "sat" },
         { t: "You asked how it gets from his phone to yours.", if: "njeri.sat && !seen.njeri.light_end", go: "light" },
         { t: "We should talk about where the sats sit afterwards.", if: "seen.njeri.light_end && !njeri.pocket", go: "pocket" },
         { t: "Shall we do a real one? I'm next in the queue.", if: "njeri.pocket", minTrust: 4, go: "pay" },
         { t: "I told you payments were always free. That was wrong.", clear: "bb.free", trust: 2, go: "own_free" },
+        { t: "I said it was too late for you. It isn't, and I'm sorry about 'people like us'.", clear: "bb.late", trust: 2, go: "own_late" },
         { t: "I told you nobody could trace it. They can.", clear: "bb.anon", trust: 2, go: "own_anon" },
         { t: "[Shell peas until she forgets you're a robot.]", if: "trust.njeri < 4 && !seen.njeri.peas", trust: 1, go: "peas" },
         { t: "[Find something heavy and move it.]", if: "trust.njeri < 4 && seen.njeri.peas", trust: 1, go: "heavy" },
@@ -277,7 +317,7 @@ SK.story.add("njeri", {
     },
     pocket_apron: {
       say: [
-        ["LOCK", "No, no, no. Which wallet? Whose keys? You've just told her a number on a screen is a note in a pocket. That is how last year happened."],
+        ["LOCK", "No, no, no. Which wallet? Whose keys? You've just told her a number on a screen is a note in a pocket. That is how last year happened.", "keep"],
         ["you", "I went too fast. It could be a company holding it for you, with the phone only showing the number."]
       ],
       go: "pocket_choose"
@@ -397,6 +437,7 @@ SK.story.add("njeri", {
         { t: "Is that Spéciose's coffee?", if: "onboard.speciose", go: "web_speciose" },
         { t: "How's Bosco?", go: "web_bosco" },
         { t: "I told you payments were always free. That was wrong.", clear: "bb.free", trust: 2, go: "own_free" },
+        { t: "I said it was too late for you. It isn't, and I'm sorry about 'people like us'.", clear: "bb.late", trust: 2, go: "own_late" },
         { t: "I told you nobody could trace it. They can.", clear: "bb.anon", trust: 2, go: "own_anon" },
         { t: "[Leave her to it]", go: "end" }
       ]
@@ -428,6 +469,14 @@ SK.story.add("njeri", {
         ["njeri", "He came back for ten more. He's selling them on to somebody up the hill, the snake. I'm very pleased with him.", "happy"]
       ],
       go: "after_hub"
+    },
+    own_late: {
+      say: [
+        ["you", "You don't need a whole one. You can be paid forty sats for an onion today, and nobody was ever ahead of you in that queue."],
+        ["njeri", "There's always somebody ahead of you in my queue.", "laugh"],
+        ["njeri", "I've been told I'm too late by better machines than you. The bank had one with a ticket. Go on, you're forgiven, mind the crate.", "happy"]
+      ],
+      go: "own_back"
     },
     own_free: {
       say: [

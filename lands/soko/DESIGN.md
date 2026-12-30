@@ -37,10 +37,15 @@ are talking about, and above all by saying so when you were wrong.
 |---|---|---|---|
 | LEDGER | Ledger | #7fd4ff | Facts and arithmetic. Dry, exact, a little smug, always right about bitcoin. |
 | HAGGLE | Haggle | #ffb52e | Prices, margins, who needs what. Street economics. |
+| FUD | FUD | #c3d04a | Fear, uncertainty and doubt. Hype's opposite and just as wrong: everything is doomed. LOCK is careful and says what to check; FUD is only frightened. |
 | UBUNTU | Ubuntu | #ff7d6b | Reads people. Warm, patient, notices hands and silences. |
 | LOCK | Lock | #b58cff | Keys, scams, backups. Paranoid. Usually has a point. |
 | HYPE | Hype | #ff4fa3 | A salesman trapped in your chest. Loud, funny, seductive, WRONG. Its lines are where the wrong claims come from. |
 | STATIC | Static | #9fe6b8 | Your cracked memory. Odd, quiet, poetic; notices the thing nobody mentioned. |
+
+Voices arrive one at a time, each with a card saying what it is. Ubuntu, Hype and Ledger come in the prologue. After that the engine (`TURN` in `js/story.js`)
+brings in at most one per conversation: Haggle at the first stall, FUD once one trader has heard why bitcoin is different, Lock after one lantern, Static after two.
+Until then their lines are left out; a line the player needs is marked `"keep"`, and Ledger says it instead.
 
 No dice anywhere. "Proof, not luck." An option that needs knowledge shows what it needs.
 
@@ -211,7 +216,8 @@ Check any story file with `node tools/check-story.mjs <id>`.
 
 ## Canon of "that Saturday" (do not contradict)
 
-- It was a market Saturday just over a year ago. The scheme was called **Golden Block**. "Your bitcoin doubles every thirty days."
+- It was a market Saturday just over a year ago. The scheme was **Golden Block**, the Professor's own crypto coin: "the next bitcoin, only faster", doubling every thirty days.
+- **Crypto got here before the Bitcoiners.** To the market it is all one word now, so every trader first asks, in their own way, what makes bitcoin different from his coin (`crypto` nodes, flag `<id>.crypto`). Nothing else moves until that is answered.
 - The Professor stayed three weeks. He paid the first few people out of the later people's money, so it looked real. On the third Saturday he took the stage with the
   robot, took in the most he ever had, and by Sunday morning the stage was empty.
 - No bitcoin was ever involved. He took cash and mobile money. The "balances" were numbers on a web page he typed himself.
@@ -248,3 +254,8 @@ people.cast[id];                    // { node, x, z, headY, setMood(mood), setTa
 people.update(dt, elapsed, eye);    // crowd, animals, idles; fewer updates far away
 people.setBusy(k);                  // 0..1 share of the crowd that is out
 ```
+
+## Still to do: character models
+
+The bodies are stand-ins and need a quality pass of their own. Known faults: arms cut through the chest when folded or raised (Ziada's thinking pose), aprons and skirts are stiff
+cones that don't follow the hips, and sleeves meet shoulders at a hard edge. Check every trader in every pose, from the conversation camera.

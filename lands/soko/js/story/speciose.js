@@ -41,13 +41,51 @@ SK.story.add("speciose", {
       ],
       go: "again"
     },
+    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
+    crypto: {
+      say: [
+        ["speciose", "Four of them. The last had a coin 'backed by coffee'. I asked which coffee. He said it was more of an idea.", "laugh"],
+        ["speciose", "A co-operative down the valley bought the idea. They'd meant to buy a washing station.", "sad"]
+      ],
+      go: "crypto_q"
+    },
+    crypto_q: {
+      say: [["speciose", "He promised them twelve in the hundred, every month. What does yours promise my growers?", "thinking"]],
+      ask: [
+        { t: "Twelve? We can beat TWELVE!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
+        { t: "Nothing. It pays no interest, and the price can fall hard. Anyone who promises you a profit from it is selling something else.", trust: 1, go: "crypto_yes" },
+        { t: "Steady growth, if they're patient.", once: true, trust: -1, go: "crypto_no" },
+        { t: "Nothing! The government will switch it all off tomorrow, and you'll have beans.", as: "FUD", if: "!bad.bb.ban && !cleared.bb.ban", bad: "bb.ban", once: true, trust: -1, go: "crypto_fud" }
+      ]
+    },
+    crypto_no: { say: [
+        ["speciose", "Patient. My growers wait four years for a tree. They know what patience is, and they know when someone's borrowing the word.", "wary"]
+      ], go: "crypto_q" },
+    crypto_hype: { say: [
+        ["UBUNTU", "Forty-one families. She has their names on the page under her hand."],
+        ["speciose", "Then you're worse than he was. Drink your coffee.", "wary"]
+      ], go: "crypto_q" },
+    crypto_fud: { say: [
+        ["speciose", "I already have beans.", "laugh"],
+        ["speciose", "Governments I know something about. Do they own the switch? You don't seem sure. Come back when you are.", "thinking"]
+      ], go: "crypto_q" },
+    crypto_yes: {
+      set: ["speciose.crypto"],
+      say: [
+        ["*", "She writes one word in the margin of her ledger and turns the book so you can see. The word is 'nothing'. She has underlined it."],
+        ["speciose", "You're the first visitor to give me a number I believe.", "happy"]
+      ],
+      go: "again"
+    },
+
     again: {
       say: [
         ["*", "Green beans tick across a tray: good to the left, bad to the right."],
         ["speciose", "I'm listening. I'm also counting.", "busy"]
       ],
       ask: [
-        { t: "Tell me about the box.", if: "!speciose.box", trust: 1, go: "box" },
+        { t: "They've been up here too, haven't they? The crypto people.", if: "!speciose.crypto", go: "crypto" },
+        { t: "Tell me about the box.", if: "speciose.crypto && !speciose.box", trust: 1, go: "box" },
         { t: "Would the co-op keep some sats?", if: "speciose.box && !speciose.keys", go: "river" },
         { t: "You asked me about the treasurer.", if: "speciose.keys && !speciose.locks", go: "treasurer" },
         { t: "Did the Professor ever climb up here?", if: "speciose.box && !clue.speciose", minTrust: 3, go: "wednesday" },
@@ -55,6 +93,7 @@ SK.story.add("speciose", {
         { t: "Shall we begin with one sack?", if: "speciose.locks && clue.speciose && !onboard.speciose", minTrust: 4, go: "sale" },
         { t: "I told you to photograph the twelve words. Please never do that.", if: "fixed.bb.screenshot", go: "own_screenshot", trust: 2, clear: "bb.screenshot" },
         { t: "I said support would help if you lost the words. There is no support.", if: "fixed.bb.lost", go: "own_lost", trust: 2, clear: "bb.lost" },
+        { t: "I said the government could switch it all off tomorrow. It can't. It can make it difficult.", if: "fixed.bb.ban", go: "own_ban", trust: 2, clear: "bb.ban" },
         { t: "I told Adjoa to put all her savings in.", if: "bad.bb.allin && !fixed.bb.allin", go: "allin" },
         { t: "I told Graça we're just a better bank.", if: "bad.bb.bank && !fixed.bb.bank", go: "bank" },
         { t: "I told Mulenga that Bitcoin HQ handles it.", if: "bad.bb.company && !fixed.bb.company", go: "company" },
@@ -128,7 +167,7 @@ SK.story.add("speciose", {
       say: [
         ["speciose", "Who is Support? What's his surname?", "wary"],
         ["HYPE", "Helpdesk! Mister Helpdesk! Lovely man. Three children."],
-        ["LOCK", "There's no such person. Graça has been arguing with counters for thirty years. Ask her which one you'd stand at for this."]
+        ["LOCK", "There's no such person. Graça has been arguing with counters for thirty years. Ask her which one you'd stand at for this.", "keep"]
       ],
       go: "river_q"
     },
@@ -152,7 +191,7 @@ SK.story.add("speciose", {
     photo: {
       say: [
         ["speciose", "Chisomo took a photograph of my foot last week. By evening the whole market had an opinion about my shoe.", "wary"],
-        ["LOCK", "Your idea, that one. Not even HYPE's. Mulenga mends phones for a living. Ask him what's in them."]
+        ["LOCK", "Your idea, that one. Not even HYPE's. Mulenga mends phones for a living. Ask him what's in them.", "keep"]
       ],
       go: "words_q"
     },
@@ -164,7 +203,7 @@ SK.story.add("speciose", {
     words_poor: {
       say: [
         ["speciose", "Would you put forty-one families there?", "wary"],
-        ["LOCK", "On a screen, it gets copied. In a single place, it burns or a goat eats it. There is a goat. I've been watching it."]
+        ["LOCK", "On a screen, it gets copied. In a single place, it burns or a goat eats it. There is a goat. I've been watching it.", "keep"]
       ],
       go: "words_phone"
     },
@@ -386,6 +425,14 @@ SK.story.add("speciose", {
       say: [
         ["speciose", "I never did. The shoe decided it.", "laugh"],
         ["speciose", "But it's a steep hill, and you came back up it to tell me. The other one never climbed it twice."]
+      ],
+      go: "again"
+    },
+    own_ban: {
+      say: [
+        ["speciose", "Difficult. Yes. That I recognise.", "laugh"],
+        ["you", "They can stop shops taking it, or close the places that change it. So we should know the rules here before we start."],
+        ["speciose", "I'll ask at the office on Thursday. It'll take until Friday week. You see, I had planned for difficult. I hadn't planned for tomorrow.", "happy"]
       ],
       go: "again"
     },

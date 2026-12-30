@@ -7,8 +7,6 @@
   const SAVE_KEY = "soko.save.1", HOME = "https://oogabooga.land/";
   const TOP = 5.4, REACH = 3.0, FOV = 0.82, EYE_LOW = 0.35;
   // Where the sun stands with 0 to 7 lanterns lit.
-  // The prologue's first lines are heard in the dark.
-  const DARK = new Set(["dark", "hum", "arm", "hello"]);
   const DAYS = [0.03, 0.16, 0.30, 0.46, 0.62, 0.76, 0.88, 1];
   const NAMES = { ziada: "Ziada", chiso: "Chisomo", kito: "Mzee Kito", njeri: "Njeri", vusi: "Vusi", adjoa: "Adjoa", sunday: "Sunday", graca: "Graça", mulenga: "Mulenga", speciose: "Spéciose", professor: "the man in the white suit" };
   const LANDS = { njeri: "Kenya", vusi: "South Africa", adjoa: "Ghana", sunday: "Nigeria", graca: "Mozambique", mulenga: "Zambia", speciose: "Burundi" };
@@ -297,6 +295,8 @@
     wantEye.x = world.spawn.x + 3.5 + Math.sin(t) * 2.5; wantEye.y = 3.4 + Math.sin(t * 0.7) * 0.4; wantEye.z = world.spawn.z - (tall ? 1 : 5);
     wantLook.x = -1; wantLook.y = tall ? 2 : 4.2; wantLook.z = 0;
   };
+  const WAKE = 2.8; // seconds
+  let woke = -1;
   const view = dt => {
     env.key.reach = 0;
     if (over) { wantEye.x = over[0]; wantEye.y = over[1]; wantEye.z = over[2]; wantLook.x = over[3]; wantLook.y = over[4]; wantLook.z = over[5]; }
@@ -305,6 +305,19 @@
     cut = false;
     eye.x += (wantEye.x - eye.x) * k; eye.y += (wantEye.y - eye.y) * k; eye.z += (wantEye.z - eye.z) * k;
     look.x += (wantLook.x - look.x) * k; look.y += (wantLook.y - look.y) * k; look.z += (wantLook.z - look.z) * k;
+    // Coming out of the dream: PoWBoT shakes its head, and the world goes from a blur to sharp.
+    if (ui.mind.waking && woke < 0) { woke = 0; cut = true; }
+    if (woke >= 0) {
+      woke += dt;
+      const t = woke - 0.45, gone = woke > WAKE || !talkTo;
+      if (!ui.calm && t > 0) {
+        const a = Math.sin(t * 10.5) * 0.2 * smooth(0, 0.25, t) * (1 - smooth(0.9, 2.1, t)), x = wantLook.x - eye.x, z = wantLook.z - eye.z;
+        look.x = eye.x + x * Math.cos(a) + z * Math.sin(a); look.z = eye.z + z * Math.cos(a) - x * Math.sin(a);
+      }
+      const blur = gone ? 0 : 20 * (1 - smooth(0.5, WAKE, woke));
+      canvas.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "";
+      if (gone) woke = ui.mind.waking ? WAKE : -1;
+    }
     cam.position.x = eye.x; cam.position.y = eye.y; cam.position.z = eye.z; cam.target.x = look.x; cam.target.y = look.y; cam.target.z = look.z;
   };
 
@@ -334,9 +347,7 @@
       bot.look?.(c.node.position.x, c.node.position.y + c.headY, c.node.position.z);
       if (letters > 0 && elapsed > blipAt) { audio.blip(speaking, Math.floor(Math.random() * 97)); letters--; blipAt = elapsed + 0.062 + Math.random() * 0.03; if (!letters) cast[speaking]?.setTalking(false); }
     }
-    // Before the lid comes off there is nothing to see.
-    fade = talkTo === "ziada" && DARK.has(state.node) ? 0 : 1;
-    if (!fade) cam.fade = 0;
+    if (talkTo) { const c = ui.inset; ui.mind.frame(c.right, c.bottom); }
     view(dt); hang();
     world.update(dt, env);
     people.update(dt, elapsed, eye);

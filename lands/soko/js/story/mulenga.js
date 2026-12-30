@@ -35,13 +35,52 @@ SK.story.add("mulenga", {
       ],
       go: "again"
     },
+    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
+    crypto: {
+      say: [
+        ["mulenga", "Same drawer. 'Crypto'. I put things together that fail the same way.", "neutral"],
+        ["mulenga", "His stopped on a Sunday morning. Everybody's balance, all at once. So somewhere there was one switch, and he had his hand on it.", "thinking"]
+      ],
+      go: "crypto_q"
+    },
+    crypto_q: {
+      say: [["mulenga", "Where's yours? The switch.", "wary"]],
+      ask: [
+        { t: "Somewhere very safe. The people looking after it are excellent.", once: true, trust: -1, go: "crypto_no" },
+        { t: "There isn't one. Thousands of computers keep the same record, and strangers own them. You'd have to stop them all.", trust: 1, go: "crypto_yes" },
+        { t: "It's UNSTOPPABLE! Hit it! Go on, hit it!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
+        { t: "There's DEFINITELY one. Hidden. They'll press it tonight, while you sleep.", as: "FUD", once: true, trust: -1, go: "crypto_fud" }
+      ]
+    },
+    crypto_no: { say: [
+        ["mulenga", "So there's a switch.", "sad"],
+        ["LEDGER", "There is no switch. Please go back and say so."]
+      ], go: "crypto_q" },
+    crypto_hype: { say: [
+        ["*", "He looks at you, then at a hammer, then at the clock. He's a patient man and it's early."]
+      ], go: "crypto_q" },
+    crypto_fud: { say: [
+        ["mulenga", "Show me.", "neutral"],
+        ["you", "I can't. I'm only frightened of it."],
+        ["mulenga", "That's allowed. It isn't a finding.", "thinking"]
+      ], go: "crypto_q" },
+    crypto_yes: {
+      set: ["mulenga.crypto"],
+      say: [
+        ["*", "He takes a label off one small drawer. He writes a new label. It takes a long time, because he does it properly."],
+        ["mulenga", "New drawer. It's empty. We'll see what goes in it.", "neutral"]
+      ],
+      go: "again"
+    },
+
     again: {
       say: [
         ["*", "Solder smoke goes straight up, then changes its mind."],
         ["mulenga", "Go on. One word at a time.", "neutral"]
       ],
       ask: [
-        { t: "Where did you learn all this?", if: "!mulenga.plant", trust: 1, go: "plant" },
+        { t: "You have me filed next to him.", if: "!mulenga.crypto", go: "crypto" },
+        { t: "Where did you learn all this?", if: "mulenga.crypto && !mulenga.plant", trust: 1, go: "plant" },
         { t: "Let's open up the word 'mining'.", if: "mulenga.plant && !mulenga.mining", go: "mining" },
         { t: "Next word. 'In charge'.", if: "mulenga.mining && !mulenga.answer", go: "charge" },
         { t: "You had a finding about my face.", if: "!clue.mulenga", minTrust: 3, go: "saturday" },
@@ -49,6 +88,7 @@ SK.story.add("mulenga", {
         { t: "There is no Bitcoin HQ. I made one up because you frightened me.", if: "fixed.bb.company", go: "own_company", trust: 2, clear: "bb.company" },
         { t: "I said mining uses hardly any energy. It uses a country's worth.", if: "fixed.bb.waste", go: "own_waste", trust: 2, clear: "bb.waste" },
         { t: "I told Njeri nobody can ever trace it.", if: "bad.bb.anon && !fixed.bb.anon", go: "anon" },
+        { t: "I told Spéciose the government will switch it all off tomorrow.", if: "bad.bb.ban && !fixed.bb.ban", go: "fix_ban" },
         { t: "I told Vusi it works with no power, no signal, nothing.", if: "bad.bb.offline && !fixed.bb.offline", go: "offline" },
         { t: "I told Spéciose to take a photo of her twelve words.", if: "bad.bb.screenshot && !fixed.bb.screenshot", go: "screenshot" },
         { t: "Who cut your hair?", if: "onboard.mulenga && onboard.sunday", go: "hair" },
@@ -345,6 +385,17 @@ SK.story.add("mulenga", {
       go: "again"
     },
 
+    fix_ban: {
+      fix: "bb.ban",
+      say: [
+        ["mulenga", "Which wire do they cut?", "thinking"],
+        ["*", "He draws it. Forty small boxes, lines between them all. He hands you the pencil, and you cross out six. The lines go round."],
+        ["mulenga", "A government can make it hard. It can ban shops from taking it, or shut the places that change it for cash. Some have. That's real, and she should know her own country's rules.", "neutral"],
+        ["LEDGER", "The network itself carried on elsewhere each time. No single country holds the switch, because there isn't one."],
+        ["mulenga", "So 'they could make it difficult' is a finding. 'Switched off tomorrow' is a noise.", "neutral"]
+      ],
+      go: "again"
+    },
     anon: {
       fix: "bb.anon",
       say: [
@@ -374,7 +425,7 @@ SK.story.add("mulenga", {
         ["*", "He points the soldering iron at a tray. Eleven phones, each with a name on masking tape."],
         ["mulenga", "People hand me a cracked screen with their whole life behind it. Passports. Babies. Once, a bank PIN, iced on a cake.", "wary"],
         ["mulenga", "I don't look. Do you want to stake the co-op on every man with a screwdriver being me? And a photograph copies itself to computers she has never heard of."],
-        ["LOCK", "Whoever reads those words can spend the coins, from anywhere. No broken window. I'd like to lie down."],
+        ["LOCK", "Whoever reads those words can spend the coins, from anywhere. No broken window. I'd like to lie down.", "keep"],
         ["mulenga", "Pencil and paper. If she has already taken the photo, new wallet, new words, and move the coins across."]
       ],
       go: "again"

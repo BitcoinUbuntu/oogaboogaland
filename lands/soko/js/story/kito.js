@@ -37,6 +37,7 @@ SK.story.add("kito", {
         { t: "What did people use before there were coins?", if: "!knows.money", go: "shells" },
         { t: "Tell me about the shells again.", if: "knows.money", go: "shells_again" },
         { t: "I told Adjoa that bitcoin only goes up.", if: "bad.bb.up && !fixed.bb.up", go: "fix_up" },
+        { t: "I told Njeri it was too late for her, and that she'd need a whole coin.", if: "bad.bb.late && !fixed.bb.late", go: "fix_late" },
         { t: "I told Sunday it was basically guaranteed.", if: "bad.bb.double && !fixed.bb.double", go: "fix_double" },
         { t: "Were you at the stage that Saturday?", if: "!seen.kito.stage", go: "stage" },
         { t: "What did you do with the sum?", if: "seen.kito.stage && count.onboard >= 4", once: true, go: "sum_later" },
@@ -200,6 +201,16 @@ SK.story.add("kito", {
     },
 
     // ---- Corrections -----------------------------------------------------------------------------------------------
+    fix_late: {
+      fix: "bb.late",
+      say: [
+        ["kito", "Too late. For what, exactly?", "thinking"],
+        ["you", "I don't know. A voice in me was very sure."],
+        ["kito", "It is a common mistake in arithmetic, to be frightened of a number and stop reading it. One bitcoin has a hundred million parts. She may use forty of them for an onion.", "neutral"],
+        ["kito", "She isn't in a race to be rich. She wants to be paid. There is no late for that. Tell her so, and take off the 'people like us'.", "happy"]
+      ],
+      go: "again"
+    },
     fix_up: {
       fix: "bb.up",
       learn: ["scarcity"],

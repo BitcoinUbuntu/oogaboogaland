@@ -38,19 +38,58 @@ SK.story.add("graca", {
       ],
       go: "again"
     },
+    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
+    crypto: {
+      say: [
+        ["graca", "I have eyes. He said 'bitcoin' forty times in one evening, and sold a thing called Golden Block. That is sewing a good label into a bad shirt.", "busy"],
+        ["graca", "People here bought the label. Now they think it is all one shirt. Crypto, bitcoin, blocks. Why would they not?", "sad"]
+      ],
+      go: "crypto_q"
+    },
+    crypto_q: {
+      say: [["graca", "I can test cloth with a match. How do I test yours?", "thinking"]],
+      ask: [
+        { t: "Ask for one sat, sent to a wallet you chose yourself. His coin only ever showed up on his own web page.", trust: 1, go: "crypto_yes" },
+        { t: "You can trust the label this time.", once: true, trust: -1, go: "crypto_no" },
+        { t: "Feel that QUALITY! You can't fake this!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
+        { t: "You can't. It's only for criminals. If they see you with it, they'll come.", as: "FUD", if: "!bad.bb.crime && !cleared.bb.crime", bad: "bb.crime", once: true, trust: -1, go: "crypto_fud" }
+      ]
+    },
+    crypto_no: { say: [
+        ["graca", "I have a drawer of labels. I can make you French by lunchtime.", "wary"]
+      ], go: "crypto_q" },
+    crypto_hype: { say: [
+        ["graca", "I have now met two of you who said so. Arms down.", "wary"]
+      ], go: "crypto_q" },
+    crypto_fud: { say: [
+        ["graca", "I have hemmed trousers for a bishop and for a smuggler. The money was the same money.", "neutral"],
+        ["graca", "Who are 'they'? When a person says 'they', I start counting my scissors.", "wary"]
+      ], go: "crypto_q" },
+    crypto_yes: {
+      set: ["graca.crypto"],
+      say: [
+        ["*", "She takes a pin out of her mouth. It is, you gather, a compliment."],
+        ["graca", "One. So I risk a thread, and never the bolt. That is how one tests cloth.", "neutral"],
+        ["LOCK", "Remember that one. One sat. It works on anybody.", "keep"]
+      ],
+      go: "again"
+    },
+
     again: {
       say: [
         ["*", "The needle runs, and the coloured cloth walks away from it across the table."],
         ["graca", "Speak. It's the mouth that's full of pins. The ears are free.", "busy"]
       ],
       ask: [
-        { t: "Who is that envelope from?", if: "!graca.son", go: "son" },
+        { t: "You think I am cut from his cloth.", if: "!graca.crypto", go: "crypto" },
+        { t: "Who is that envelope from?", if: "graca.crypto && !graca.son", go: "son" },
         { t: "Nelito could send you sats.", if: "graca.son && !graca.road", go: "road" },
         { t: "You had a second question for me.", if: "graca.road && !graca.asked", go: "who" },
         { t: "You keep looking at that drawer.", if: "graca.asked && !graca.answer", go: "drawer" },
         { t: "Who is folded over in your notebook?", if: "!clue.graca", minTrust: 3, go: "suit" },
         { t: "I would like my satchel now, please.", if: "graca.answer && clue.graca && !onboard.graca", minTrust: 4, go: "satchel" },
         { t: "We are not a better bank. Nobody keeps it for you, and nobody owes it to you.", if: "fixed.bb.bank", go: "own_bank", trust: 2, clear: "bb.bank" },
+        { t: "I said it was only for criminals. That was fear talking.", if: "fixed.bb.crime", go: "own_crime", trust: 2, clear: "bb.crime" },
         { t: "I said it was legal everywhere, no questions. It isn't, and there are.", if: "fixed.bb.legal", go: "own_legal", trust: 2, clear: "bb.legal" },
         { t: "I told Spéciose that if she loses her twelve words, support will help.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
         { t: "A face proves nothing. Would a shoulder?", if: "clue.graca", need: "signature", once: true, trust: 1, go: "shoulder" },
@@ -136,7 +175,7 @@ SK.story.add("graca", {
       say: [
         ["graca", "Then show me the counter. I like to know where to stand when I'm cross.", "wary"],
         ["HYPE", "Tell her it's a counter of the MIND."],
-        ["LOCK", "A bank holds your money and owes it to you. You offered her something else and used the bank's name. The coffee treasurer up on the terrace would have your bolts for that."]
+        ["LOCK", "A bank holds your money and owes it to you. You offered her something else and used the bank's name. The coffee treasurer up on the terrace would have your bolts for that.", "keep"]
       ],
       go: "road_q"
     },
@@ -402,6 +441,14 @@ SK.story.add("graca", {
         ["graca", "Then who is going to read them back to her?"],
         ["LEDGER", "If a company holds the coins, it may let her back in. If she holds them herself, the words are the only way in. Lose the phone and the words together, and the coins stay where they are for ever."],
         ["graca", "Whatever I can't stand to lose, I keep in two houses. Tell her that. Begin with 'I was wrong', it saves time."]
+      ],
+      go: "again"
+    },
+    own_crime: {
+      say: [
+        ["you", "Crooks use it, as they use cash. Mostly it's people paying for things. Vusi says to mention your scissors."],
+        ["graca", "Does he. Vusi still owes me for a pair of trousers.", "neutral"],
+        ["graca", "Good. I didn't care to be the criminal in the story. I haven't the shoes for it.", "laugh"]
       ],
       go: "again"
     },

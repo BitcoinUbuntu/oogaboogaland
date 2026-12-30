@@ -34,10 +34,12 @@ SK.story.add("professor", {
       say: [
         ["professor", "Good evening. Good evening! Dr. Goodwill. I have never set foot in this market, and already I'm sorry to leave it.", "happy"],
         ["professor", "I've heard what was done here. A wicked man, and a toy. I heard it, and I wept, and then I sat down and I did some mathematics.", "sad"],
-        ["professor", "Tonight I bring you Harvest Coin. And I've brought a friend, who cannot lie."],
+        ["professor", "Forget Golden Block. That was the old crypto. Tonight I bring you Harvest Coin, the next bitcoin, only kinder. And I've brought a friend, who cannot lie."],
         ["*", "The cloth comes off. White shell, hastily green. Gold coin for a face. It waves. 'Trust the harvest!' it says, in a very jolly voice."],
         ["STATIC", "Oh. There you are."],
         ["HYPE", "He's GOOD. Listen to him! I'd buy it. I'd buy it and I'd tell my friends."],
+        ["FUD", "It's over. He's back, they'll all go to him, they always do. Take the lanterns down. Hide."],
+        ["UBUNTU", "You two have never agreed on anything, and you've never been right. Look at the people."],
         ["*", "There's a table, a bowl for cash and a clipboard. A man in a yellow shirt is already standing at it. Behind him, someone starts a queue. The rest of the market turns round and looks at you."]
       ],
       go: "ziada_says"

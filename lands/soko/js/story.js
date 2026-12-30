@@ -8,7 +8,9 @@
 
   const TRADERS = ["njeri", "vusi", "adjoa", "sunday", "graca", "mulenga", "speciose"];
   const TRUST_START = { njeri: 2, vusi: 2, adjoa: 1, sunday: 0, graca: 2, mulenga: 1, speciose: 1 };
-  const VOICES = ["LEDGER", "HAGGLE", "UBUNTU", "LOCK", "HYPE", "STATIC"];
+  const VOICES = ["LEDGER", "HAGGLE", "UBUNTU", "LOCK", "HYPE", "FUD", "STATIC"];
+  // One new voice at a time. The prologue brings in three; the others wait for their turn, and never two in one conversation.
+  const TURN = { HAGGLE: "story.awake", FUD: "story.awake && voice.HAGGLE && count.heard >= 1", LOCK: "count.onboard >= 1", STATIC: "count.onboard >= 2" };
   const TRUST_MAX = 5, SATS_START = 21000, SAVE_VERSION = 1;
 
   const files = Object.create(null), notes = Object.create(null), blocks = Object.create(null);
@@ -69,6 +71,7 @@
       read(name) {
         if (name === "sats") return sats;
         if (name === "count.onboard") return onboarded();
+        if (name === "count.heard") return TRADERS.filter(id => flags.has(id + ".crypto")).length;
         if (name.startsWith("trust.")) return trust[name.slice(6)] ?? 0;
         return flags.has(name);
       }
@@ -106,6 +109,22 @@
       emit("cleared", id);
     };
 
+    // Who may speak in this node: a voice nobody has met stays silent until its turn. `meet` names the one that is new.
+    // A line marked "keep" says something the player needs, so Ledger says it while its own voice is still unknown.
+    const voiced = node => {
+      const all = onboarded() === TRADERS.length || !flags.has("story.awake");
+      let meet = null;
+      const known = v => {
+        if (!VOICES.includes(v) || flags.has("voice." + v)) return true;
+        if (!all && (talk.met || !test(TURN[v]))) return false;
+        flags.add("voice." + v); talk.met = v; meet ||= v;
+        return true;
+      };
+      const say = (node.say || []).flatMap(l => known(l[0]) ? [l[2] === "keep" ? [l[0], l[1]] : l] : l[2] === "keep" ? [["LEDGER", l[1]]] : []);
+      for (const r of node.ask || []) if (r.as && test(r.if)) known(r.as);
+      return { ...node, say, meet };
+    };
+
     // One entry into a node: its effects happen once per entry, then its lines are read out by the page.
     const enter = name => {
       if (name === "end") { const who = talk.who; talk = null; emit("end", who); return null; }
@@ -120,14 +139,14 @@
       if (node.sats) { sats = Math.max(0, sats + node.sats); emit("sats", "", node.sats); }
       if (node.fix) fixBlock(node.fix);
       if (node.onboard && !flags.has("onboard." + talk.who)) { flags.add("onboard." + talk.who); emit("onboard", talk.who, onboarded()); }
-      return node;
+      return voiced(node);
     };
     const optionKey = (who, node, i) => `took.${who}.${node}.${i}`;
     // What may be chosen now: hidden rows are left out, rows that need something are shown with `locked` saying what.
     const options = () => {
       const node = files[talk.who].nodes[talk.node], out = [];
       (node.ask || []).forEach((row, i) => {
-        if (!test(row.if)) return;
+        if (!test(row.if) || row.as && !flags.has("voice." + row.as)) return;
         if (row.once && flags.has(optionKey(talk.who, talk.node, i))) return;
         if (row.clear && !(flags.has("bad." + row.clear) && flags.has("fixed." + row.clear))) return;
         let locked = null;
@@ -171,6 +190,7 @@
       leave() { if (talk) enter("end"); },
       save: () => ({ version: SAVE_VERSION, flags: [...flags], trust: { ...trust }, sats }),
       notes: () => Object.values(notes).filter(n => flags.has("knows." + n.id)),
+      voices: () => VOICES.filter(v => flags.has("voice." + v)),
       blocks: () => Object.values(blocks).filter(b => flags.has("bad." + b.id) || flags.has("cleared." + b.id))
         .map(b => ({ ...b, state: flags.has("cleared." + b.id) ? "cleared" : flags.has("fixed." + b.id) ? "fixed" : "open" }))
     };

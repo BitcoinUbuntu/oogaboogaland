@@ -108,7 +108,7 @@
     bar(c, 0, h * 0.70, w, h * 0.3, "#8c3f3c");
     brush(c, "DOUBLES", w * 0.06, h * 0.725, w * 0.88, h * 0.085, { color: "#f7ecd4", line: 0.1 });
     brush(c, "EVERY 30 DAYS", w * 0.06, h * 0.83, w * 0.88, h * 0.05, { color: "#f3d27c", line: 0.12 });
-    brush(c, "SATURDAY · THE STAGE", w * 0.06, h * 0.905, w * 0.88, h * 0.035, { color: "#f7ecd4", edge: null });
+    brush(c, "THE NEXT BIG CRYPTO", w * 0.06, h * 0.905, w * 0.88, h * 0.035, { color: "#f7ecd4", edge: null });
     if (seed === 2) { c.save(); c.translate(w * 0.5, h * 0.5); c.rotate(-0.35); brush(c, "WHERE IS HE?", -w * 0.62, -h * 0.05, w * 1.24, h * 0.1, { color: "#d8281f", edge: null }); c.restore(); }
     // Bleached by a year of sun.
     c.globalAlpha = 0.26; bar(c, 0, 0, w, h, "#efd9b8"); c.globalAlpha = 0.5; c.strokeStyle = "#c9a97e"; c.lineWidth = 2;
