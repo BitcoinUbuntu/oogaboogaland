@@ -38,25 +38,30 @@ In the trial, a solver worked out folded arms separately for four bodies, in abo
 
 | | MakeHuman | Quaternius Universal Base Characters | KayKit Adventurers | Microsoft Rocketbox | VRoid sample models |
 |---|---|---|---|---|---|
-| What it is | An adjustable human body | Six cartoon bodies: man and woman, three builds | Small toy-like heroes | 115 realistic people | Anime characters |
+| What it is | An adjustable human body | Two free bodies, a young man and a young woman. Four more are paid | Small toy-like heroes | 115 realistic people | Anime characters |
 | Link | [GitHub](https://github.com/makehumancommunity/makehuman) | [quaternius.com](https://quaternius.com/packs/universalbasecharacters.html) | [itch.io](https://kaylousberg.itch.io/kaykit-adventurers) | [GitHub](https://github.com/microsoft/Microsoft-Rocketbox) | [OpenGameArt](https://opengameart.org/content/vroid-studio-cc0-models) |
-| Licence | CC0. **Read in full** | CC0 by its page's description. **Text not read: site blocked** | CC0. Read as quoted in a repackaged copy | MIT. **Read in full** | Tagged CC0, but a comment there says some files point to another licence. **Not read: site blocked** |
+| Licence | CC0. **Read in full** | CC0 on its own page and picture. **Take care: other packs on that site carry a newer licence that forbids passing the files on** | CC0. Read as quoted in a repackaged copy | MIT. **Read in full** | CC0 on the page for these older samples. The newer samples are under stricter terms. The files did not download whole, so not checked inside |
 | Credit needed | None | None, if CC0 | None | Microsoft's copyright and licence text must travel with it | None, if CC0 |
-| Fingers | Yes, all jointed | Not confirmed | **No**: mitten hands | Not checked | Not checked |
-| Face | Yes. We would use ours | Not confirmed | Painted on, does not move | Yes, blinks and talks | Not checked |
+| Fingers | Yes, all jointed | Yes in the pictures. Joints not checked | **No**: mitten hands | Not checked | Not checked |
+| Face | Yes. We would use ours | Yes. Whether it moves is not stated | Painted on, does not move | Yes, blinks and talks | Not checked |
 | Skeleton | Yes | Yes | Yes | Yes | Yes |
-| Animations | None to speak of | Sold as a separate free library | Yes | 417 | Not checked |
+| Animations | None to speak of | A separate library, not checked | Yes | 417 | Not checked |
 | Size | 128 KB shared, then 61 KB a person | 122 MB to download, before picking | About 0.3 MB each | Large, with photo textures. Not measured | Not measured |
-| Fits our look | Well, once dressed and with our heads | Probably well | No | No | No |
-| What is wrong | No clothes we would want, no animations, too many points in the hands | Six bodies for eleven people, and no old age that I could see | Blocky and cute, no fingers | Realistic photo skin, exactly what we don't want | Anime faces, one body type |
+| Fits our look | Well, once dressed and with our heads | Poorly: gym bodies | No | No | No |
+| What is wrong | No clothes we would want, no animations, too many points in the hands | Both bodies are young and muscular. No old, heavy or teenage body in the free pack | Blocky and cute, no fingers | Realistic photo skin, exactly what we don't want | Anime faces, one body type |
 
 **Animations: not Mixamo.** The animations may be used in a game, but Adobe's forum answers say the raw files may not be handed on, and a public repository hands them on. I could not open Adobe's own page to confirm. Ours are mostly standing, holding and passing, which the solver can do.
 
+### African character sets
+
+One search for these found only paid models, from about $29 to $110 each, sold as "royalty-free". That usually means they can't go in a public repository. OpenGameArt's search for "african" found one unrelated 3D pack.
+
 ### What I could not see
 
-These sites are blocked from this machine: quaternius.com, itch.io, kenney.nl, opengameart.org, poly.pizza, sketchfab.com, mixamo.com, hub.vroid.com and studio.blender.org. So Sketchfab, Poly Pizza, Blender Studio and Kenney's people were **not** searched properly. One web search for an African character set with an open licence found none, which is not proof that none exists.
+- **itch.io, poly.pizza and kenney.nl** turn away automatic visitors, even with the sites allowed here. So the licence file inside Quaternius' download is unread, and Poly Pizza and Kenney's people were not searched.
+- **sketchfab.com, mixamo.com, hub.vroid.com and studio.blender.org** are blocked from this machine and were not searched.
 
-Quaternius is the only one that might change the plan, and then only as a second choice of body. To check it, allow `quaternius.com` and `quaternius.itch.io`, or download the free "Standard" zip.
+None of this is needed for the recommendation. If you want Sketchfab looked at, search it in your own browser with the licence filter on CC0 or CC Attribution, and send me anything you like the look of.
 
 ## What it costs
 
