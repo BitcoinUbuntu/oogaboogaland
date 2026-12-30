@@ -40,7 +40,7 @@ SK.story.add("kito", {
         { t: "Did you see the Professor on the stage?", if: "!seen.kito.stage", go: "stage" },
         { t: "I told Njeri that it is too late for people like us to get any bitcoin.", if: "bad.bb.late && !fixed.bb.late", go: "fix_late" },
         { t: "I told Adjoa that the price of bitcoin only goes up.", if: "bad.bb.up && !fixed.bb.up", go: "fix_up" },
-        { t: "I told Sunday's friend that bitcoin is as good as guaranteed to double.", if: "bad.bb.double && !fixed.bb.double", go: "fix_double" },
+        { t: "I told Baba Tunde, in Sunday's shop, that bitcoin is guaranteed to double.", if: "bad.bb.double && !fixed.bb.double", go: "fix_double" },
         { t: "[Let him finish his game]", go: "end" }
       ]
     },
