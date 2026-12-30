@@ -9,3 +9,5 @@ Not part of the game: nothing in `index.html` loads it. The findings are in `../
 - `check.js` measures flesh going into flesh. `sheet.mjs` runs it on today's cast and prints the contact sheet.
 
 The `.bin` files and the points in `people.json` come from MakeHuman's body, shapes, bones and weights, released under CC0 1.0. No credit is required. No MakeHuman program code (AGPL) is used here.
+
+The page needs the game as it was at commit 3afc196: Ziada has since been given her new body in the game itself, and the old one it compared her with is gone. `check.js` is still in use, by `tools/poses/`.
