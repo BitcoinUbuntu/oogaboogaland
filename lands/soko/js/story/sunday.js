@@ -2,9 +2,9 @@
 // and to PoWBoT only through the mirror, until he turns the chair. His test is a bill with the wrong name on it.
 SK.story.add("sunday", {
   start: [
+    { if: "told.sunday && !seen.sunday.after_told", go: "after_told" },
     { if: "onboard.sunday && count.onboard >= 5 && !sunday.chalk", go: "chalk" },
-    { if: "onboard.sunday && count.onboard >= 6 && seen.sunday.after_mid && !seen.sunday.after_late", go: "after_late" },
-    { if: "onboard.sunday && count.onboard >= 3 && seen.sunday.after && !seen.sunday.after_mid", go: "after_mid" },
+    { if: "onboard.sunday && count.onboard >= 6 && seen.sunday.after && !seen.sunday.after_late", go: "after_late" },
     { if: "onboard.sunday && seen.sunday.after", go: "after_again" },
     { if: "onboard.sunday", go: "after" },
     { if: "sunday.turned", go: "again" },
@@ -22,13 +22,13 @@ SK.story.add("sunday", {
       ],
       ask: [
         { t: "You can trust me. I am not the Professor's robot.", as: "HYPE", if: "!bad.bb.trustme && !cleared.bb.trustme", bad: "bb.trustme", trust: -1, go: "trustme" },
-        { t: "I don't know if I was the Professor's robot. I can't remember.", go: "unknown", trust: 1 },
+        { t: "I can't remember the Professor's three Saturdays. I remember nothing before Ziada's bench.", go: "unknown", trust: 1 },
         { t: "Shall I go?", go: "leave_offer" }
       ]
     },
     trustme: {
       say: [
-        ["sunday", "Tunde, did you hear the robot? It said \"trust\". The robot on the stage said \"trust\" all day long, for three Saturdays, and it never got tired.", "angry"],
+        ["sunday", "Tunde, did you hear the robot? It said \"trust\". The robot on the stage said \"trust\" all day long, Saturday after Saturday, and it never got tired.", "angry"],
         ["sunday", "Somebody take this robot back to Ziada. She mended it. Let her tell it what the word \"trust\" has cost the people in this shop.", "wary"]
       ],
       go: "mirror"
@@ -148,6 +148,7 @@ SK.story.add("sunday", {
         { t: "How did the Professor fool you? You see everything in that mirror.", if: "sunday.crypto && !sunday.trap", go: "promise" },
         { t: "What is written on the back of your mirror?", if: "sunday.trap && !clue.sunday", minTrust: 3, go: "list" },
         { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday", minTrust: 4, go: "pay" },
+        { t: "Sunday, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && clue.sunday && !told.sunday", go: "told" },
         { t: "[Put Adjoa's soup on Sunday's shelf]", if: "onboard.adjoa && !sunday.soup", trust: 1, go: "soup" },
         { t: "[Look at the bowl on Sunday's shelf]", if: "sunday.soup && sunday.later && !sunday.bowl", go: "bowl" },
         { t: "I told Vusi that a bitcoin payment can be reversed.", if: "bad.bb.refund && !fixed.bb.refund", go: "fix_refund" },
@@ -283,8 +284,7 @@ SK.story.add("sunday", {
         ["*", "Sunday pulls the mirror round on its hinge, so that you can see yourself. There is writing on the back of the mirror."],
         ["sunday", "I have watched faces in this mirror for twenty years. The robot on the stage had only one face, a smile. It smiled when the Professor lied, and it smiled when my friends paid. I waved at it once, like a fool, and it smiled.", "thinking"],
         ["sunday", "Your face has changed six times since you sat down. You looked afraid, and sorry, and surprised. I don't like any of your faces. But the Professor's robot had only one."],
-        ["you", "Then I am not the Professor's robot?"],
-        ["sunday", "Don't ask me. I looked at the Professor for three weeks, and I saw a friend. Nobody should believe my eyes.", "sad"]
+        ["sunday", "Don't ask me what that proves. I looked at the Professor for three weeks, and I saw a friend. Nobody should believe my eyes.", "sad"]
       ],
       go: "chair"
     },
@@ -341,6 +341,10 @@ SK.story.add("sunday", {
         ["you", "No. You need not bring anybody."],
         ["sunday", "Then hear me, all of you. I am not telling anybody to take sats. A year ago I told you what to do with your money, and I was wrong. Today I only show you what is on my phone.", "neutral"],
         ["sunday", "Chisomo! Bring a sticker, and put it where every customer in my chair must look at it.", "happy"],
+        ["*", "Chisomo brings the sticker, and a parcel with your name on it. In the parcel are a tin of metal polish and a note: \"For a robot who has slept out in the rain. Rust begins behind the ears. From a friend.\""],
+        ["sunday", "This is expensive polish. Who is this friend, Chisomo?", "wary"],
+        ["chiso", "The parcel came on the morning bus. A banknote was pinned to it for me, folded eight times. I don't know any more.", "sad"],
+        ["FUD", "Who knows that you slept out in the rain?"],
         ["sunday", "I still don't like your face. But your head is some of my best work. Take this cloth, and polish your head in small circles."],
         ["+", "cloth"]
       ],
@@ -359,14 +363,6 @@ SK.story.add("sunday", {
     after_again: {
       set: ["sunday.later"],
       say: [["sunday", "My robot! Stand by the door.", "happy"]],
-      go: "after_hub"
-    },
-    after_mid: {
-      set: ["sunday.later"],
-      say: [
-        ["sunday", "Look at the stickers on the stalls. And nobody was paid for bringing one trader to bitcoin. I went round and asked. I said to Njeri, \"Who brought you to bitcoin?\" She said, \"Nobody. I sell onions.\"", "laugh"],
-        ["sunday", "That is how I will know a thief, the next time. I will ask what I am paid for bringing a friend. If he offers me a payment, I will chase him out with the broom.", "neutral"]
-      ],
       go: "after_hub"
     },
     after_late: {
@@ -393,6 +389,7 @@ SK.story.add("sunday", {
     },
     after_hub: {
       ask: [
+        { t: "Sunday, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && clue.sunday && !told.sunday", go: "told" },
         { t: "Do you eat at Adjoa's now?", if: "sunday.bowl", go: "web_adjoa" },
         { t: "Is that Mulenga's hair on the floor?", if: "onboard.mulenga", go: "web_mulenga" },
         { t: "Did Blessing keep the sats that I paid her by mistake?", if: "seen.sunday.fool", go: "web_blessing" },
@@ -424,6 +421,26 @@ SK.story.add("sunday", {
     web_bet: {
       say: [["sunday", "She has. They are her biggest sunglasses. I wear them when I count my money, so that nobody can see if I am pleased.", "laugh"]],
       go: "after_hub"
+    },
+
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.sunday"], trust: -1, cam: "two",
+      say: [
+        ["sunday", "Tunde. Did you hear the robot? It was the Professor's robot. It says so itself, in my shop, in front of my mirror.", "angry"],
+        ["you", "A tape spoke for me. Somebody had switched off my thinking."],
+        ["sunday", "Eleven names are written on the back of that mirror! Out! Take your shining head out of my shop!", "angry"],
+        ["*", "A towel hits the door behind you."]
+      ],
+      end: true
+    },
+    after_told: {
+      trust: 2, set: ["sunday.later"],
+      say: [
+        ["sunday", "Tunde, the robot has come back. Give me my towel.", "wary"],
+        ["sunday", "I stood on that stage as well, robot. I held the microphone, and nobody had switched off my thinking. Sit in the chair. Your head is dull.", "sad"]
+      ],
+      end: true
     },
 
     // ---- Putting other people's wrong claims right -------------------------------------------------------------------

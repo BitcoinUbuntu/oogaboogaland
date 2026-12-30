@@ -2,6 +2,7 @@
 // so she wants to know what sats are for. Bosco the lorry driver is her answer: his money stops at the border.
 SK.story.add("njeri", {
   start: [
+    { if: "told.njeri && !seen.njeri.back", go: "back" },
     { if: "onboard.njeri && count.onboard >= 6 && seen.njeri.after_mid && !seen.njeri.after_late", go: "after_late" },
     { if: "onboard.njeri && count.onboard >= 3 && seen.njeri.after && !seen.njeri.after_mid", go: "after_mid" },
     { if: "onboard.njeri && seen.njeri.after", go: "after_again" },
@@ -56,7 +57,7 @@ SK.story.add("njeri", {
     wheels: {
       say: [
         ["njeri", "Two men used to carry the Professor's robot past this stall every Saturday, like a wardrobe.", "thinking"],
-        ["you", "Then it was not me. I came here on my own wheels."],
+        ["you", "I came here on my own wheels."],
         ["njeri", "Ziada could have given you those wheels. Last month she put wheels on my cabbage crate. Next customer!", "busy"]
       ],
       go: "crypto"
@@ -281,7 +282,7 @@ SK.story.add("njeri", {
       set: ["clue.njeri"],
       say: [
         ["njeri", "Wait. Nobody is in my queue. That has not happened since six this morning.", "sad"],
-        ["njeri", "In his first week here, the Professor bought four mangoes from me. He argued over the price of one mango. Here was a man who said he could double money every thirty days, and he fought me over one mango."],
+        ["njeri", "In his first week here, the Professor bought four mangoes from me. He called me Mama Njeri, and he asked about my mother's bad knee. Then he argued over the price of one mango. Here was a man who said he could double money every thirty days, and he fought me over one mango."],
         ["njeri", "I laughed about the mango all afternoon, and I told nobody. I had a queue."],
         ["njeri", "On the Professor's last Saturday, people walked past this stall to the stage, carrying their savings. One woman had a tin in both arms. I know that tin. I said good morning to her, and nothing else.", "sad"]
       ],
@@ -305,7 +306,9 @@ SK.story.add("njeri", {
         ["*", "Njeri looks at your face, for the first time."],
         ["njeri", "Good morning, PoWBoT.", "neutral"],
         ["njeri", "I am not going to stand on a stage and tell people about the mangoes. I will tell them over this counter, one customer at a time, with their change.", "thinking"],
-        ["njeri", "Chisomo! Bring a sticker, and put it where the queue can see it. No, Mama Achieng, the sticker does not mean a discount. Next!", "happy"]
+        ["njeri", "Chisomo! Bring a sticker, and put it where the queue can see it. No, Mama Achieng, the sticker does not mean a discount. Next!", "happy"],
+        ["*", "Chisomo brings the sticker, and a parcel with your name on it. In the parcel are a string bag and a note: \"For the robot who holds everybody's bag and has none of his own. From a friend.\""],
+        ["chiso", "The driver of the morning bus gave me the parcel. A banknote was pinned to it, for me. Somebody had folded the banknote eight times.", "thinking"]
       ],
       end: true
     },
@@ -336,8 +339,8 @@ SK.story.add("njeri", {
     },
     after_hub: {
       ask: [
+        { t: "Njeri, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && !told.njeri", go: "told" },
         { t: "Does Adjoa pay you in sats?", if: "onboard.adjoa", go: "web_adjoa" },
-        { t: "What does Vusi buy from you?", if: "onboard.vusi", go: "web_vusi" },
         { t: "Do you buy coffee from Spéciose?", if: "onboard.speciose", go: "web_speciose" },
         { t: "Has Bosco paid you in sats yet?", if: "!seen.njeri.after_mid", go: "web_bosco_wait" },
         { t: "Has Bosco paid you in sats yet?", if: "seen.njeri.after_mid", go: "web_bosco" },
@@ -354,10 +357,6 @@ SK.story.add("njeri", {
       ],
       go: "after_hub"
     },
-    web_vusi: {
-      say: [["njeri", "Vusi buys onions for his grill, by the sack. He fries the onions and sells them at four times my price. I am going to speak to him about that.", "laugh"]],
-      go: "after_hub"
-    },
     web_speciose: {
       say: [["njeri", "I do. Bosco pays me in sats for onions, and I pay Spéciose's cooperative for coffee with the same sats. The man at the gate keeps no part of that money.", "happy"]],
       go: "after_hub"
@@ -372,6 +371,25 @@ SK.story.add("njeri", {
         ["njeri", "The third time, the sats came. Then Bosco came back for ten more onions, to sell up in the hills."]
       ],
       go: "after_hub"
+    },
+
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.njeri"], trust: -1, cam: "two",
+      say: [
+        ["*", "Njeri stops weighing."],
+        ["njeri", "So two men did carry you past this stall. Like a wardrobe.", "thinking"],
+        ["njeri", "Go away, robot. I have a queue, and I can't serve customers and think.", "angry"]
+      ],
+      end: true
+    },
+    back: {
+      trust: 2,
+      say: [
+        ["njeri", "You are still here. Good. Listen, because I will say this once.", "busy"],
+        ["njeri", "I saw that the Professor was a cheat, and I told nobody for a year. You found out what you were, and you came and told me over my own counter. Hold this bag.", "neutral"]
+      ],
+      end: true
     },
 
     // ---- Owning up -----------------------------------------------------------------------------------------------------

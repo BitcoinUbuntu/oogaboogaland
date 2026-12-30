@@ -38,6 +38,7 @@ SK.story.add("kito", {
         { t: "Will you play another game with me?", if: "knows.scarcity", go: "rematch" },
         { t: "What happened to your grandmother's money?", if: "knows.scarcity && !knows.money", go: "shells" },
         { t: "Did you see the Professor on the stage?", if: "!seen.kito.stage", go: "stage" },
+        { t: "Mzee Kito, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && seen.kito.stage && !told.kito", go: "told" },
         { t: "I told Njeri that it is too late for people like us to get any bitcoin.", if: "bad.bb.late && !fixed.bb.late", go: "fix_late" },
         { t: "I told Adjoa that the price of bitcoin only goes up.", if: "bad.bb.up && !fixed.bb.up", go: "fix_up" },
         { t: "I told Baba Tunde, in Sunday's shop, that bitcoin is guaranteed to double.", if: "bad.bb.double && !fixed.bb.double", go: "fix_double" },
@@ -162,9 +163,22 @@ SK.story.add("kito", {
     },
     stage_sum: {
       say: [
-        ["kito", "One shilling becomes four thousand and ninety-six shillings, for every person in the market. There is not so much money in the whole country. Nobody looked down at my sum, and nobody asked the old teacher what he was writing.", "neutral"],
+        ["kito", "One shilling becomes four thousand and ninety-six shillings, for every person in the market. There is not so much money in the whole country. No man or woman in that crowd looked down at my sum.", "neutral"],
         ["kito", "So I kept the sum to myself. Three weeks later I was proved right, and I was very pleased with myself until about noon. Then I began to notice which stalls had not opened.", "sad"],
-        ["kito", "A sum in the dust is gone by the evening. The next sum that I do in this market, I shall do where everybody can check it."]
+        ["kito", "One answer did come to my sum, on that first Saturday. I shall not tell you who gave it. A teacher of twins waits until he is sure which boy he is talking to.", "thinking"]
+      ],
+      go: "hub"
+    },
+    told: {
+      set: ["told.kito", "kito.sentence"], cam: "close",
+      say: [
+        ["*", "Kito puts the seeds in his hand back on the board, one by one."],
+        ["kito", "I have waited a year for somebody to say that to me. Now I can tell you who answered my sum.", "thinking"],
+        ["kito", "No man or woman looked down. The Professor's robot looked down. It read the sum in the dust, and it said to me, quietly, \"The teacher's sum is correct.\""],
+        ["kito", "The Professor heard the robot. He walked across the stage, still smiling, and he put his hand on the robot's back. The robot's head went down.", "sad"],
+        ["kito", "By the next Saturday the robot had a bright new voice, and the new voice said only \"Trust the block.\""],
+        ["you", "I told you that your sum was correct."],
+        ["kito", "You did, and you were switched off for it. But nobody believes one old man, PoWBoT. I have waited a year for a second witness.", "neutral"]
       ],
       go: "hub"
     },

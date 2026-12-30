@@ -93,6 +93,7 @@ SK.story.add("graca", {
         { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !graca.noticed && !onboard.graca", minTrust: 4, go: "satchel" },
         { t: "I would like to pay for the satchel now.", if: "graca.noticed && !onboard.graca", go: "bill_true" },
         { t: "Is that cloth on the top shelf for sale?", once: true, go: "cloth" },
+        { t: "Graça, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && clue.graca && !told.graca", go: "told" },
         { t: "I told Spéciose that if she loses her twelve secret words, Support will give them back.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
         { t: "I told you to think of bitcoin as a better bank. That was wrong.", clear: "bb.bank", trust: 2, go: "own_bank" },
         { t: "I told you bitcoin was only for criminals. That was wrong.", clear: "bb.crime", trust: 2, go: "own_crime" },
@@ -310,9 +311,10 @@ SK.story.add("graca", {
         ["graca", "People here lost their savings. I lost the price of one suit. I could not stand among them and complain about one suit.", "sad"],
         ["graca", "The Professor's left shoulder is lower than his right shoulder, by the width of one finger. I put extra cloth inside the left shoulder of the jacket, so that nobody would see. And he asked for two inside pockets, each pocket the size of a passport.", "thinking"],
         ["LOCK", "Two pockets, for two passports."],
-        ["graca", "The Professor also ordered a gold ribbon for his robot to wear across its chest. I went to measure the robot. The Professor stood in my way, and he read the robot's measurements to me from a card. Chest, one hundred and two centimetres."],
-        ["you", "You measured my chest. It is one hundred and four centimetres."],
-        ["graca", "It is. You are two centimetres wider than the robot on the Professor's card. But the Professor read that card to me, and I never held the tape to his robot myself. So I have proved nothing.", "neutral"]
+        ["graca", "The Professor also ordered a gold ribbon for his robot to wear across its chest. I measured the robot myself. Chest, one hundred and four centimetres."],
+        ["you", "My chest is one hundred and four centimetres."],
+        ["graca", "It is. Two robots from one factory are the same size, as two shirts from one factory are. The number does not tell me which robot I am holding.", "neutral"],
+        ["graca", "But the gold ribbon would not lie flat. The Professor's robot had a metal plate on its chest, as big as my hand, with four screws. You have no plate. So I have proved nothing."]
       ],
       go: "hub"
     },
@@ -400,9 +402,8 @@ SK.story.add("graca", {
     },
     after_hub: {
       ask: [
-        { t: "Is the sewing machine running well?", if: "onboard.mulenga", go: "motor" },
+        { t: "Graça, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && clue.graca && !told.graca", go: "told" },
         { t: "Are those coffee sacks?", if: "onboard.speciose", go: "sacks" },
-        { t: "Is that cloth on the top shelf for sale?", if: "!seen.graca.cloth && !seen.graca.cloth_after", go: "cloth_after" },
         { t: "I told Spéciose that if she loses her twelve secret words, Support will give them back.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
         { t: "I told you to think of bitcoin as a better bank. That was wrong.", clear: "bb.bank", trust: 2, go: "own_bank" },
         { t: "I told you bitcoin was only for criminals. That was wrong.", clear: "bb.crime", trust: 2, go: "own_crime" },
@@ -410,19 +411,22 @@ SK.story.add("graca", {
         { t: "[Leave Graça's stall]", go: "end" }
       ]
     },
-    motor: {
-      say: [["graca", "Mulenga, the man who mends radios, mended my sewing machine. He sent me a bill with five lines. I read all five lines, and I corrected his spelling. Then I paid the bill in sats.", "laugh"]],
-      go: "after_hub"
+
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.graca"], trust: 1, cam: "two",
+      say: [
+        ["graca", "Behind the plate with the four screws.", "thinking"],
+        ["graca", "A tailor does not forget a chest, PoWBoT. I saw that the plate was gone, and I asked myself no more questions. I did not want the answer.", "sad"],
+        ["graca", "The Professor told me only good things about himself. You have told me the worst thing about yourself. Stand still. Your strap is twisted.", "neutral"]
+      ],
+      go: "own_back"
     },
     sacks: {
       say: [
-        ["graca", "Yes. I sewed fifty coffee sacks for Spéciose. Three women hold the keys to the coffee growers' money, and two of the three must say yes before I am paid. Spéciose and Consolate stood side by side and said yes together. I told them that I should have brought rice to throw, as people do at a wedding.", "neutral"],
+        ["graca", "Yes. I sewed fifty coffee sacks for Spéciose. Two of the three women who hold the coffee growers' keys must say yes before I am paid. Spéciose and Consolate stood side by side and said yes together, like a bride and groom.", "neutral"],
         ["graca", "So I am paid with coffee money, and I don't even drink coffee.", "happy"]
       ],
-      go: "after_hub"
-    },
-    cloth_after: {
-      say: [["graca", "No. A woman of this market sold that cloth to me. She told me that she was tired of the colour. Nobody gets tired of a colour like that one. I am keeping the cloth on the shelf until she wants it back.", "neutral"]],
       go: "after_hub"
     },
 

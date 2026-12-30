@@ -302,7 +302,7 @@ SK.story.add("ziada", {
     fix_trustme: {
       fix: "bb.trustme",
       say: [
-        ["ziada", "What did the robot on the stage say, all day, on all three Saturdays?", "sad"],
+        ["ziada", "What did the robot on the stage say, all day long?", "sad"],
         ["you", "Trust the block."],
         ["ziada", "You used the same word, trust. Anybody can say \"trust me\"."],
         ["ziada", "Go back and tell Sunday that you had no right to ask for his trust. Then give him something that he can check when you are not in the room.", "thinking"]
@@ -441,6 +441,7 @@ SK.story.add("ziada", {
         { t: "You told me that you did not know.", once: true, go: "t_lie" },
         { t: "Why did you mend the Professor's robot?", once: true, go: "t_why" },
         { t: "Did I say \"Trust the block\"?", once: true, go: "t_said" },
+        { t: "Why did you give me the fourth screw?", once: true, go: "t_screw" },
         { t: "Who left my box at your gate?", once: true, go: "t_gate" },
         { t: "[Put the tape player back in the tin]", go: "now" }
       ]
@@ -465,6 +466,13 @@ SK.story.add("ziada", {
       say: [
         ["ziada", "The tape said it. You could not say anything. Your cable was in a knot.", "neutral"],
         ["HYPE", "Trust the block. Doubles every thirty days. Oh. I thought that those words were mine."]
+      ],
+      go: "truth_ask"
+    },
+    t_screw: {
+      say: [
+        ["ziada", "Because I could not tell you. So I put one screw of that plate into your hand, where you would see it every day.", "sad"],
+        ["ziada", "I hoped that you would ask me about the screw. I was also afraid that you would ask."]
       ],
       go: "truth_ask"
     },

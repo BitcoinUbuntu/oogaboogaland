@@ -16,7 +16,7 @@ SK.story.add("chiso", {
       ],
       ask: [
         { t: "Take your time.", go: "scream" },
-        { t: "Don't scream! I am not the Professor's robot!", as: "HYPE", go: "scream_real" }
+        { t: "Don't scream! I am not the Professor's robot!", as: "HYPE", if: "!story.knows", go: "scream_real" }
       ]
     },
     scream_real: {
@@ -51,7 +51,11 @@ SK.story.add("chiso", {
         { t: "Were you in the market on the Professor's last Saturday?", if: "count.onboard < 2 && !chiso.bag", go: "saturday" },
         { t: "You went quiet when I asked about the Professor's last Saturday.", if: "count.onboard >= 2 && !chiso.bag && seen.chiso.saturday", go: "bag" },
         { t: "Were you in the market on the Professor's last Saturday?", if: "count.onboard >= 2 && !chiso.bag && !seen.chiso.saturday", go: "bag" },
-        { t: "Do you still have the Professor's banknote?", if: "chiso.bag", go: "note" },
+        { t: "Do you still have the Professor's banknote?", if: "chiso.bag && !told.chiso", go: "note" },
+        { t: "Who sends me parcels on the morning bus?", if: "(seen.njeri.lantern || seen.sunday.paid) && chiso.bag", once: true, go: "parcel" },
+        { t: "Who sends me parcels on the morning bus?", if: "(seen.njeri.lantern || seen.sunday.paid) && !chiso.bag", once: true, go: "parcel_shy" },
+        { t: "Chisomo, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && chiso.bag && !told.chiso", go: "told" },
+        { t: "Did you hear the Professor's robot speak, on his first Saturday?", if: "kito.sentence && !chiso.heard", go: "heard_sum" },
         { t: "[Let Chisomo run]", go: "end" }
       ]
     },
@@ -159,8 +163,8 @@ SK.story.add("chiso", {
       set: ["chiso.bag"],
       say: [
         ["chiso", "It was the night of the Professor's last Saturday, after nine o'clock. I had climbed out of bed. The Professor said that I looked strong, and he asked me to carry a bag to his van.", "sad"],
-        ["chiso", "The bag was very heavy, and I was proud that I could lift it. The Professor gave me a big banknote, and he said, \"This is our secret.\""],
-        ["*", "Chisomo opens the smallest of his phone cases. Inside is a banknote, folded eight times. The banknote has never been spent."],
+        ["chiso", "The bag was very heavy, and I was proud that I could lift it. The Professor put a big banknote in my hand, folded up as small as a stamp. He said, \"This is our secret.\""],
+        ["*", "Chisomo opens the smallest of his phone cases. Inside is a banknote, folded eight times. Chisomo has never unfolded it."],
         ["chiso", "This banknote would buy two hundred mangoes. Nobody pays two hundred mangoes for carrying one bag."]
       ],
       ask: [
@@ -182,6 +186,45 @@ SK.story.add("chiso", {
     },
     note: {
       say: [["chiso", "The banknote is in the same place. It has gone soft, like cloth.", "neutral"]],
+      go: "hub"
+    },
+    parcel_shy: {
+      say: [
+        ["chiso", "The driver of the morning bus gives me the parcel, and a banknote for carrying it. The driver does not know who sent the parcel.", "wary"],
+        ["*", "Chisomo puts his hand over the smallest of his phone cases."]
+      ],
+      go: "hub"
+    },
+    parcel: {
+      say: [
+        ["chiso", "The driver of the morning bus gives me the parcel, and a banknote for carrying it. The driver does not know who sent the parcel.", "wary"],
+        ["*", "Chisomo opens the smallest of his phone cases. Beside the Professor's banknote lies the money from the parcels. All of it is folded eight times."],
+        ["chiso", "I fold a banknote in four. Everybody folds a banknote in four.", "thinking"]
+      ],
+      go: "hub"
+    },
+
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.chiso", "chiso.box"], cam: "close",
+      say: [
+        ["chiso", "I know.", "neutral"],
+        ["you", "You know?"],
+        ["chiso", "On the night of the bag, the Professor's two men lifted his robot into the van, in its box. Then the Professor counted his cash boxes, and there was no room for them. So the two men threw the robot's box into the ditch behind the stage.", "sad"],
+        ["chiso", "This year, in the rains, I went past that ditch at night. A small light was on, between the boards of the box."],
+        ["chiso", "The box was too heavy for me. I pulled it for two nights, a little way each night, and I left it at Ziada's gate, because Ziada mends things. The light was on. I could not leave the box out in the rain."],
+        ["you", "You pulled my box."],
+        ["chiso", "Don't tell Ziada. I was out after nine o'clock, both nights.", "wary"]
+      ],
+      go: "hub"
+    },
+    heard_sum: {
+      set: ["chiso.heard"],
+      say: [
+        ["chiso", "\"The teacher's sum is correct.\" I was sitting on the ground beside Mzee Kito's chair.", "neutral"],
+        ["you", "Mzee Kito has waited a year for a second witness."],
+        ["chiso", "I have been here the whole year. Nobody asks children.", "wary"]
+      ],
       go: "hub"
     },
     after: {

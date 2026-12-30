@@ -2,6 +2,7 @@
 // PoWBoT hold things: the barber's soup first, and at the end her blue tin.
 SK.story.add("adjoa", {
   start: [
+    { if: "told.adjoa && !seen.adjoa.back", go: "back" },
     { if: "onboard.adjoa && count.onboard >= 6 && seen.adjoa.after_mid && !seen.adjoa.after_late", go: "after_late" },
     { if: "onboard.adjoa && count.onboard >= 3 && seen.adjoa.after && !seen.adjoa.after_mid", go: "after_mid" },
     { if: "onboard.adjoa && seen.adjoa.after", go: "after_again" },
@@ -248,11 +249,8 @@ SK.story.add("adjoa", {
       say: [
         ["*", "Adjoa turns her back to the benches and takes the lid off. The tin is full of dry maize."],
         ["adjoa", "A year ago there were school fees in this tin, for my granddaughter Esi. I carried the tin up to the stage in my arms. I count everything twice. That day I counted the money only once.", "sad"],
-        ["adjoa", "The Professor took the tin from me, and the robot beside him waved."],
-        ["you", "Was I the robot beside him?"],
-        ["adjoa", "That robot had your face, and it gave nothing back. You have just put my tin down where I told you.", "thinking"],
-        ["you", "Then I was not that robot."],
-        ["adjoa", "Hold the lid.", "neutral"]
+        ["adjoa", "The Professor had eaten at my bench every day for three weeks, and he had washed his own bowl. He knew Esi's name. He took the tin from me with both hands, and the robot beside him waved."],
+        ["adjoa", "That robot had your face, and it gave nothing back. You have just put my tin down where I told you. Hold the lid.", "thinking"]
       ],
       go: "tin_hub"
     },
@@ -341,6 +339,7 @@ SK.story.add("adjoa", {
     },
     after_hub: {
       ask: [
+        { t: "Adjoa, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && !told.adjoa", go: "told" },
         { t: "Did Njeri take the sats that I paid you?", if: "onboard.njeri", once: true, go: "web_njeri" },
         { t: "Did Njeri take the sats that I paid you?", if: "!onboard.njeri", once: true, go: "web_none" },
         { t: "Who else pays you in sats?", if: "seen.adjoa.after_mid", once: true, go: "web_drivers" },
@@ -387,6 +386,27 @@ SK.story.add("adjoa", {
       go: "after_hub"
     },
 
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.adjoa"], trust: -1, cam: "close",
+      say: [
+        ["*", "Adjoa puts down the ladle."],
+        ["adjoa", "I carried my tin up to that stage, and you waved at me.", "sad"],
+        ["you", "My arm waved. Somebody had stopped me from thinking."],
+        ["adjoa", "Go. I have to cook.", "angry"]
+      ],
+      end: true
+    },
+    back: {
+      trust: 2,
+      say: [
+        ["adjoa", "Sit.", "neutral"],
+        ["*", "Adjoa puts a bowl of hot soup into your hands."],
+        ["adjoa", "The robot on the stage never held anything. You have held my soup, my tin and my secret. Hold the bowl straight.", "thinking"]
+      ],
+      end: true
+    },
+
     // ---- Owning up -----------------------------------------------------------------------------------------------------
     own_up: {
       say: [
@@ -408,7 +428,7 @@ SK.story.add("adjoa", {
       say: [
         ["you", "Spéciose says that a person should put into bitcoin only money that she could lose and still eat. I told you the opposite."],
         ["adjoa", "You went all the way up the steps to the coffee stall, and Spéciose told you that you were wrong. Then you came back to tell me.", "thinking"],
-        ["adjoa", "The Professor's robot said \"Trust the block\" for three Saturdays, and it never once came back to say that it was wrong."]
+        ["adjoa", "The Professor's robot said \"Trust the block\" Saturday after Saturday, and it never once came back to say that it was wrong."]
       ],
       go: "own_back"
     },

@@ -3,8 +3,8 @@
 SK.story.add("professor", {
   start: [
     { if: "story.done", go: "epilogue" },
-    { if: "count.onboard == 7 && fin.quiet", go: "accuse" },
-    { if: "count.onboard == 7", go: "arrive" },
+    { if: "story.awake && count.onboard == 7 && fin.quiet", go: "accuse" },
+    { if: "story.awake && count.onboard == 7", go: "arrive" },
     { go: "poster" }
   ],
   nodes: {

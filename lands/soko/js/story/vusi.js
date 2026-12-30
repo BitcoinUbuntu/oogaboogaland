@@ -2,6 +2,7 @@
 // He still carries the salesman's card: the shopkeeper's questions on the front, the paid answers on the back. PoWBoT reads him both.
 SK.story.add("vusi", {
   start: [
+    { if: "told.vusi && !seen.vusi.back", go: "back" },
     { if: "onboard.vusi && count.onboard >= 6 && seen.vusi.after_mid && !seen.vusi.after_late", go: "after_late" },
     { if: "onboard.vusi && count.onboard >= 3 && seen.vusi.after && !seen.vusi.after_mid", go: "after_mid" },
     { if: "onboard.vusi && seen.vusi.after", go: "after_again" },
@@ -111,6 +112,7 @@ SK.story.add("vusi", {
         { t: "[Read Vusi the last question. It is written in pen]", if: "vusi.final && !vusi.lights", go: "lights" },
         { t: "[Give Vusi back his card]", if: "vusi.lights && !clue.vusi", minTrust: 3, go: "book" },
         { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi", minTrust: 4, go: "pay" },
+        { t: "Vusi, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && clue.vusi && !told.vusi", go: "told" },
         { t: "I told Njeri that bitcoin payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
         { t: "I told Graça that bitcoin is only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
         { t: "I told Graça that bitcoin is legal everywhere, and that no questions are asked.", if: "bad.bb.legal && !fixed.bb.legal", go: "fix_legal" },
@@ -298,11 +300,11 @@ SK.story.add("vusi", {
       say: [
         ["vusi", "I set up the speakers for the Professor myself. I stood at the back of the crowd with my thumb in the air, so that he knew people could hear him as far as the gate.", "sad"],
         ["vusi", "The Professor asked the crowd a question. He waited. He let them nod. That trick is on page four of the salesman's book, and page four was my best page."],
-        ["vusi", "I stood there thinking, this man sells well.", "angry"],
+        ["vusi", "Every day the Professor ate a pie at this counter, and every day he remembered what I had told him the day before. No customer listens like that. Only a salesman does.", "angry"],
         ["vusi", "The Professor's robot never said one word by itself. A cable ran from its back into my amplifier. I plugged that cable in myself, every Saturday. Turn round.", "thinking"],
         ["*", "You turn round. Vusi looks at your back for some time."],
         ["vusi", "There is no socket in your back.", "neutral"],
-        ["you", "Then I was not the Professor's robot."],
+        ["you", "So you can't say that I was the Professor's robot."],
         ["vusi", "My friend, I once sold a mended card machine as a new one. A socket can be taken out, and the hole can be closed."]
       ],
       go: "hub"
@@ -376,8 +378,8 @@ SK.story.add("vusi", {
     },
     after_hub: {
       ask: [
+        { t: "Vusi, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && clue.vusi && !told.vusi", go: "told" },
         { t: "Where do your onions come from?", if: "onboard.njeri", go: "web_njeri" },
-        { t: "You have coffee again.", if: "onboard.speciose", go: "web_speciose" },
         { t: "What holds your paper plates down now?", go: "web_brick" },
         { t: "I told Njeri that bitcoin payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
         { t: "I told Graça that bitcoin is only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
@@ -394,16 +396,31 @@ SK.story.add("vusi", {
       ],
       go: "after_hub"
     },
-    web_speciose: {
-      say: [["vusi", "I sent two sacks of coffee back to Spéciose's cooperative, and the cooperative owed me money for the sacks. Three women hold its keys, and two of the three had to agree before one sat was paid to me. I was not angry. I wish my bank were as careful.", "happy"]],
-      go: "after_hub"
-    },
     web_brick: {
       say: [
         ["vusi", "A brick holds the plates down. I once sold my own aunt a card machine. On Monday I fetched her machine and sent it back to the company, and I sent my own machine back with it.", "neutral"],
         ["vusi", "A brick costs me nothing every month.", "laugh"]
       ],
       go: "after_hub"
+    },
+
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.vusi"], trust: -1, cam: "two",
+      say: [
+        ["*", "Vusi puts down the tongs."],
+        ["vusi", "So the cable that I plugged in every Saturday went into your back.", "thinking"],
+        ["vusi", "Page one of the salesman's book says, \"Never tell a customer who owned the thing before him.\" You are a terrible salesman, my friend. Go away, and let me think.", "wary"]
+      ],
+      end: true
+    },
+    back: {
+      trust: 2,
+      say: [
+        ["vusi", "PoWBoT. I have thought. In eleven years I never told a customer one hard thing about what I was selling.", "thinking"],
+        ["vusi", "You told me a hard thing about yourself, and nobody was making you. Come round to this side of the grill.", "neutral"]
+      ],
+      end: true
     },
 
     // ---- Putting other people's wrong claims right -------------------------------------------------------------------

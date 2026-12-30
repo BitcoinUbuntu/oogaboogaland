@@ -32,9 +32,9 @@ SK.story.add("speciose", {
       set: ["met.speciose"],
       say: [
         ["speciose", "I am Spéciose, the treasurer of the coffee cooperative. Forty-one families grow coffee and sell it together, and I keep their money. Those families sleep at night, and I lie awake for them.", "neutral"],
-        ["speciose", "So I was awake on the night the Professor left. I saw his van go out of the gate with no lights. His robot lay on its back in the van, and its arm was still waving.", "thinking"],
-        ["you", "Was that robot me?"],
-        ["speciose", "Two men had to lift the Professor's robot into the van. You have just climbed my steps by yourself. That is noted. Nothing else is decided. Sit down.", "neutral"],
+        ["speciose", "So I was awake on the night the Professor left. From these steps I saw two men lift his robot into a van behind the stage. The robot lay on its back, and its arm was still waving.", "thinking"],
+        ["you", "Could the Professor's robot not climb into the van?"],
+        ["speciose", "It could not move one step. Two men carried it everywhere. You have just climbed my steps by yourself. That is noted. Nothing else is decided. Sit down.", "neutral"],
         ["HAGGLE", "Spéciose tastes the coffee from every sack. One bad bean makes a cup taste of raw potato, and then the buyer pays less for the whole sack."]
       ],
       go: "crypto"
@@ -90,9 +90,8 @@ SK.story.add("speciose", {
         { t: "Ask me again who stops the treasurer.", if: "speciose.keys && !speciose.locks", go: "locks_q" },
         { t: "Did the Professor ever come up these steps?", if: "speciose.box && !clue.speciose", minTrust: 3, go: "wednesday" },
         { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose", minTrust: 4, go: "sale" },
-        { t: "Does Vusi like your coffee?", if: "onboard.speciose && onboard.vusi", go: "vusi" },
-        { t: "Does Njeri like your coffee?", if: "onboard.speciose && onboard.njeri", go: "njeri" },
-        { t: "Are those new coffee sacks?", if: "onboard.speciose && onboard.graca", go: "sacks" },
+        { t: "Spéciose, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && clue.speciose && !told.speciose", go: "told" },
+        { t: "Does Njeri like your coffee?", if: "onboard.speciose && onboard.njeri", once: true, go: "njeri" },
         { t: "I told Adjoa that a woman should put all her savings into bitcoin.", if: "bad.bb.allin && !fixed.bb.allin", go: "allin" },
         { t: "I told Graça to think of bitcoin as a better bank.", if: "bad.bb.bank && !fixed.bb.bank", go: "bank" },
         { t: "I told Mulenga that a bitcoin company deals with cheats from its head office.", if: "bad.bb.company && !fixed.bb.company", go: "company" },
@@ -319,8 +318,8 @@ SK.story.add("speciose", {
       say: [
         ["speciose", "The sats have come. This telephone is our small cash box. Each week we shall move the sats from this telephone to a wallet with three keys.", "thinking"],
         ["+", "coffee"],
-        ["speciose", "I propose one orange sticker on the front of our counter. Who is in favour?", "happy"],
-        ["*", "Two hands go up. Then Spéciose and Consolate press the sticker down together, each with one hand."],
+        ["speciose", "I propose that this stall takes an orange sticker. Who is in favour?", "happy"],
+        ["*", "Two hands go up."],
         ["speciose", "Tomorrow I shall tell the members the truth about the hinge.", "proud"]
       ],
       end: true
@@ -352,16 +351,20 @@ SK.story.add("speciose", {
       ],
       go: "hub"
     },
-    vusi: {
-      say: [["speciose", "Vusi buys a sack of my coffee every week, and he serves the coffee with the milk already in it. I have asked him to stop. He has asked me to stop asking.", "wary"]],
-      go: "hub"
-    },
     njeri: {
       say: [["speciose", "Njeri drinks my coffee standing up, in two swallows. She says \"lovely\", and she pays me with her other hand.", "laugh"]],
       go: "hub"
     },
-    sacks: {
-      say: [["speciose", "Graça sewed us fifty sacks. Consolate and I pressed our two telephones at the same moment to pay her. Graça said that she should have brought rice to throw.", "laugh"]],
+
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.speciose"], trust: 1, cam: "two",
+      say: [
+        ["*", "Spéciose looks at you for a long time. Then she stands up."],
+        ["speciose", "I will boil some water.", "neutral"],
+        ["*", "Spéciose makes two cups of coffee, and she puts one cup in front of you. She knows that you can't drink coffee."],
+        ["speciose", "It is noted that the Professor's robot climbed these steps, and said so himself. Nothing else is decided. Sit down.", "thinking"]
+      ],
       go: "hub"
     },
 

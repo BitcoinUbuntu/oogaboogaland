@@ -106,7 +106,8 @@ SK.story.add("mulenga", {
         { t: "Ask me again who stops a miner who cheats.", if: "mulenga.asked && !mulenga.answer", go: "charge_q" },
         { t: "What do you keep in the drawer marked CRYPTO?", if: "mulenga.crypto && !clue.mulenga", minTrust: 3, go: "saturday" },
         { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.answer && clue.mulenga && !onboard.mulenga", minTrust: 4, go: "wheel" },
-        { t: "Who cut your hair?", if: "onboard.mulenga && onboard.sunday", go: "hair" },
+        { t: "[Show Mulenga your loose screw]", if: "!story.knows && !story.done", once: true, go: "screw" },
+        { t: "Mulenga, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && clue.mulenga && !told.mulenga", go: "told" },
         { t: "What was wrong with Graça's sewing machine?", if: "onboard.mulenga && onboard.graca", go: "motor" },
         { t: "I told Njeri that nobody can trace a bitcoin payment.", if: "bad.bb.anon && !fixed.bb.anon", go: "anon" },
         { t: "I told Vusi that bitcoin works with no power and no signal.", if: "bad.bb.offline && !fixed.bb.offline", go: "offline" },
@@ -132,6 +133,24 @@ SK.story.add("mulenga", {
         ["mulenga", "Those stripes mean ten thousand ohms. Read me the next part.", "busy"],
         ["you", "Brown stripe. Black stripe. Orange stripe."],
         ["mulenga", "You have read me the same part twice."]
+      ],
+      go: "hub"
+    },
+    screw: {
+      say: [
+        ["mulenga", "This screw is not one of Ziada's. Its head has three sides, and no screwdriver on my bench fits it.", "thinking"],
+        ["mulenga", "A factory puts such a screw in a lid that the owner must not open. Where is the lid?"],
+        ["you", "Ziada says that the screw fits nowhere on me."],
+        ["mulenga", "Then somebody has closed a hole in you. I should like to know what was behind that hole.", "neutral"]
+      ],
+      go: "hub"
+    },
+    told: {
+      set: ["told.mulenga"], trust: 1, cam: "two",
+      say: [
+        ["mulenga", "A tape player, in your chest, behind a plate. So there was a tape, and I was right.", "thinking"],
+        ["mulenga", "And there was a robot round the tape player, with its own thinking switched off. So I was also wrong. I called you a painted lid.", "sad"],
+        ["mulenga", "At my station, one machine that reported its own fault was worth two machines that hid their faults. Come round to my side of the bench. Show me where the plate was.", "neutral"]
       ],
       go: "hub"
     },
@@ -286,7 +305,8 @@ SK.story.add("mulenga", {
         ["mulenga", "On the Professor's last Saturday, I stood as near to the stage as you are to my lamp. The robot said, \"Trust the block.\" Its voice wobbled, as a song wobbles on an old tape.", "thinking"],
         ["mulenga", "A rubber belt was slipping inside a tape player. I have changed a thousand of those belts. So I said, \"That robot is a tape player with a painted lid.\" I said it once.", "neutral"],
         ["you", "Did anybody hear you?"],
-        ["mulenga", "The man beside me heard. He said, \"Engineer, don't be jealous.\" So I came back to this bench, and I mended a clock.", "sad"],
+        ["mulenga", "The man beside me heard. He said, \"Engineer, don't be jealous.\" The Professor was the first person in this market to call me Engineer. After his first Saturday, everybody did.", "sad"],
+        ["mulenga", "So I came back to this bench, and I mended a clock."],
         ["UBUNTU", "Mulenga speaks quietly. With the Professor's music playing, the people around him could not have heard him."]
       ],
       ask: [
@@ -315,12 +335,12 @@ SK.story.add("mulenga", {
       say: [
         ["mulenga", "On the Sunday morning, after the Professor had gone, I found this cassette under the stage, beside the four dead batteries. The tape says \"Trust the block\" eleven times.", "neutral"],
         ["mulenga", "Between the words, you can hear an older recording underneath. The Professor recorded his robot's voice over a choir. The women's voices are good."],
-        ["STATIC", "You look through your memory for a choir. There is no choir in your memory."],
+        ["STATIC", "You look through your memory for a choir. You find only the tune that Ziada hums."],
         ["mulenga", "Now you. Say \"Trust the block\", and say it slowly.", "thinking"],
         ["you", "Trust. The. Block."],
         ["mulenga", "A tape can't slow down because I ask it to."],
-        ["you", "Then I was not the robot on the stage."],
-        ["mulenga", "You are not a tape. I have measured nothing more. Somebody could have taken the tape player out of that robot, and put a better machine in.", "neutral"],
+        ["you", "So I am not a tape."],
+        ["mulenga", "You are not a tape. I have measured nothing more. Somebody could have taken the tape player out of the Professor's robot, and put a better machine in.", "neutral"],
         ["mulenga", "I say nothing for certain about a machine that I have not opened. Ziada has opened you. Ask her what she found inside.", "thinking"],
         ["mulenga", "I have never shown this cassette to Sunday, the barber. He believed the Professor more than anybody did. What would I say to him? \"Good morning. This tape fooled you. It runs on four batteries.\"", "sad"]
       ],
@@ -353,7 +373,6 @@ SK.story.add("mulenga", {
         ["+", "washer"],
         ["you", "My left wheel makes no sound."],
         ["STATIC", "All morning you had thought that the click was your heart."],
-        ["*", "Chisomo holds an orange sticker against the front of the bench. Mulenga lays a spirit level along the top of the sticker, and waits until the bubble is in the middle."],
         ["mulenga", "Your paid bill goes into the drawer marked BITCOIN. It is the first thing in that drawer.", "proud"]
       ],
       end: true
@@ -380,14 +399,8 @@ SK.story.add("mulenga", {
     after_full: {
       say: [
         ["*", "A tape player lies open on Mulenga's bench. The tape player has a new rubber belt in it."],
-        ["mulenga", "I have mended this tape player, and I have found my big loudspeaker. If anybody speaks for the Professor's robot again, this time I shall not be quiet.", "proud"]
-      ],
-      go: "hub"
-    },
-    hair: {
-      say: [
-        ["mulenga", "Sunday cut my hair. When my hair was half cut, he switched off the clippers and said, \"Engineer, what did you see on the Professor's last Saturday?\"", "thinking"],
-        ["mulenga", "I told Sunday everything, and it took an hour. Then he charged me for the whole haircut, in sats. That was fair.", "happy"]
+        ["mulenga", "I have mended this tape player, and I have played the Professor's cassette on it at half speed. At half speed, the voice on the cassette is not a robot's voice.", "thinking"],
+        ["mulenga", "I have also found my big loudspeaker. This time I shall not be quiet.", "proud"]
       ],
       go: "hub"
     },
