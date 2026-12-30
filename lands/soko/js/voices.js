@@ -1,5 +1,5 @@
 // The faces of the voices in PoWBoT's head: PoWBoT's own head every time, in seven tempers. SK.faces.art(who, ink) returns
-// a fresh SVG on a 200 by 200 grid; with no `who`, the outline of somebody not met yet.
+// a fresh SVG on a 200 by 200 grid; with no `who`, somebody asleep: a dark shape with its eyes shut, which can open them.
 (() => {
   "use strict";
   const SK = window.SK, INK = "#1d1026", CREAM = "#fff6e0";
@@ -18,7 +18,8 @@
     FUD: ink => head(ink, P("M56 104L88 92M144 104L112 92") + C(76, 114, 9, "#fff", 'stroke-width="6"') + C(124, 114, 9, "#fff", 'stroke-width="6"') + P("M70 146Q78 136 86 146T102 146T118 146T132 146"), P("M54 58Q26 56 32 34Q40 18 60 24Q74 0 104 8Q128 4 138 22Q170 18 168 42Q164 60 140 58Z", "#8d7d9c") + P("M66 62L60 76M100 64L94 78M134 62L128 76", "none", 'stroke="#7fd4ff"')),
     STATIC: ink => head(ink, P("M58 104H90M112 98H142M66 114H84M116 110H136", "none", 'stroke-width="6"') + P("M66 140L78 130L88 146L100 128L112 148L122 132L134 142") + P("M8 78H64M150 86H198M2 150H52M140 158H190", "none", `stroke="${ink}" stroke-width="6"`), P("M66 48L52 20M134 48L142 38L132 32L148 14") + C(52, 18, 8, "#ffb52e"))
   };
+  const SLEEPER = `<g class="shape">${AERIAL(C(52, 18, 8, "") + C(148, 18, 8, ""))}${P("M18 92Q8 92 8 112T18 134H34V92ZM182 92Q192 92 192 112T182 134H166V92Z", "")}${C(100, 112, 74, "")}</g><g class="shut">${P("M62 112Q75 124 88 112M112 112Q125 124 138 112")}</g><g class="open">${C(75, 112, 11, "", 'stroke="none"')}${C(125, 112, 11, "", 'stroke="none"')}</g>`.replace(/ fill=""/g, "");
   const PAGE = new DOMParser();
-  const art = (who, ink) => document.importNode(PAGE.parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" class="face" viewBox="-6 -8 212 206" aria-hidden="true" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${who ? FACE[who](ink) : `<g fill="#2f1a45" stroke="#2f1a45">${AERIAL(C(52, 18, 8) + C(148, 18, 8))}${C(100, 112, 78)}</g>${P("M80 98Q80 78 100 78T120 98Q120 110 100 118V126", "none", 'stroke="#7d6a8f" stroke-width="11"')}${C(100, 146, 7, "#7d6a8f", 'stroke="none"')}`}</svg>`, "image/svg+xml").documentElement, true);
+  const art = (who, ink) => document.importNode(PAGE.parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" class="face${who ? "" : " asleep"}" viewBox="-6 -8 212 206" aria-hidden="true" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${who ? FACE[who](ink) : SLEEPER}</svg>`, "image/svg+xml").documentElement, true);
   SK.faces = { art };
 })();

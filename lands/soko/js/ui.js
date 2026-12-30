@@ -6,7 +6,7 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const SVG = "http://www.w3.org/2000/svg", HOME = "https://oogabooga.land/", PREFS_KEY = "soko.settings";
-  const TYPE_CPS = 62, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 700, STOW_MS = 520, TRANSCRIPT_MAX = 140, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
+  const TYPE_CPS = 62, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 700, STOW_MS = 520, MEET_MS = 1100, SEAT_MS = 540, TRANSCRIPT_MAX = 140, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
   const BURST = [90, 103, 82, 96, 86, 104, 84, 92, 101, 83, 98, 87, 104, 81, 94, 88, 100]; // how far each point of the burst reaches
 
   // Who can speak: the name, the line under it, and an ink that reads on the paper.
@@ -296,29 +296,50 @@
       if (T.i >= T.lines.length) spoken();
       else setFoot(null);
     };
-    // A voice nobody has heard before stops the screen too: a menu of who is in PoWBoT's head, with the new one lit.
+    // A voice nobody has heard before stops the screen too, but this one was in here all along: the inside of PoWBoT's own
+    // head, where every voice has a seat of its own, always the same one. The new one wakes and comes to the middle; "Listen"
+    // sends it back to its seat. Whoever has been met can be called to the middle again. Sizes are shares of the head's width.
+    const STAGE = 0.44, ROUND = 0.38, FALSE_FRIENDS = ["HYPE", "FUD"];
+    const skull = () => s("svg", { class: "skull", viewBox: "-100 -100 200 200", "aria-hidden": "true" }, s("path", { d: "M-46-86L-62-116M46-86L62-116" }), s("circle", { cx: -63, cy: -118, r: 8 }), s("circle", { cx: 63, cy: -118, r: 8 }),
+      s("path", { d: "M-94-26Q-110-26-110 0T-94 26ZM94-26Q110-26 110 0T94 26Z" }), s("circle", { r: 98 }), s("circle", { class: "round", r: ROUND * 200 }));
     const meet = (who, then) => {
-      const at = performance.now(), known = state.voices(), v = VOICE[who], stage = h("div.nv-stage"), listen = button("Listen", () => { if (performance.now() - at > GAIN_MS) closeModal(); }, ".take");
+      const at = performance.now(), known = state.voices(), v = VOICE[who], middle = h("div.nv-middle"), words = h("div.nv-words"), all = SK.story.VOICES;
+      let timer = 0;
       T.meet = null;
-      const show = id => {
-        const m = MEET[id], isNew = id === who;
-        box.style.setProperty("--who", VOICE[id].ink);
-        slots.forEach(([k, b]) => b.setAttribute("aria-pressed", k === id));
-        stage.replaceChildren(h("div.nv-face", null, h("i"), h("i"), h("i"), SK.faces.art(id, VOICE[id].ink)),
-          h("div.nv-words", null, h("small", null, isNew ? "New voice in your head" : "You’ve met"), h("h2", null, letters(VOICE[id].name)), h("b", null, m.job), h("p", null, m.text)));
+      const spot = id => { const a = all.indexOf(id) / all.length * Math.PI * 2; return [Math.sin(a) * ROUND, -Math.cos(a) * ROUND]; };
+      const show = (id, first) => {
+        const m = MEET[id], [x, y] = spot(id), art = SK.faces.art(id, VOICE[id].ink);
+        box.dataset.voice = id;
+        box.classList.toggle("first", first);
+        box.classList.toggle("off", FALSE_FRIENDS.includes(id));
+        for (const [k, to] of [["--who", VOICE[id].ink], ["--sx", `${(x / STAGE * 100).toFixed(1)}%`], ["--sy", `${(y / STAGE * 100).toFixed(1)}%`]]) box.style.setProperty(k, to);
+        for (const k in seats) seats[k].setAttribute("aria-pressed", k === id);
+        middle.replaceChildren(h("div.nv-lamp", null, h("i"), h("b")), h("div.nv-one", null, first && SK.faces.art(), art));
+        words.replaceChildren(h("small", null, id === who ? "New voice in your head" : "You’ve met"), h("h2", null, letters(VOICE[id].name)), h("b", null, m.job), h("p", null, m.text));
+        live.textContent = `${id === who ? "A new voice in your head" : "You’ve met"}: ${VOICE[id].name}. ${m.job}. ${m.text}`;
       };
-      const slots = SK.story.VOICES.filter(id => known.includes(id)).map(id => [id, h("button.nv-slot" + (id === who ? ".new" : ""), { onclick: () => show(id), "aria-label": VOICE[id].name, vars: { "--ink-of": VOICE[id].ink } }, SK.faces.art(id, VOICE[id].ink), h("span", null, VOICE[id].name))]);
-      const empty = SK.story.VOICES.slice(slots.length).map(() => h("span.nv-slot", { "aria-hidden": "true" }, SK.faces.art(), h("span", null, "?")));
-      const box = openModal("nv", `A new voice in your head: ${v.name}`, [h("div.nv-bg"), stage, listen, h("div.nv-row", { role: "group", "aria-label": "Voices you’ve met" }, slots.map(([, b]) => b), empty)],
+      const seats = Object.create(null), row = all.map(id => {
+        const [x, y] = spot(id), vars = { "--who": VOICE[id].ink, left: `${(50 + x * 100).toFixed(2)}%`, top: `${(50 + y * 100).toFixed(2)}%` };
+        if (!known.includes(id)) return h("span.nv-seat", { "aria-hidden": "true", vars }, SK.faces.art());
+        return seats[id] = h("button.nv-seat", { onclick: () => { if (!timer && box.dataset.voice !== id) show(id, false); }, "aria-label": VOICE[id].name, vars }, SK.faces.art(id, VOICE[id].ink), h("span", null, VOICE[id].name));
+      });
+      const listen = button("Listen", () => {
+        if (timer || performance.now() - at < MEET_MS) return;
+        if (calm()) return closeModal();
+        box.classList.add("leaving");
+        timer = setTimeout(closeModal, SEAT_MS);
+      }, ".take");
+      listen.addEventListener("keydown", e => { if (e.repeat) e.preventDefault(); });
+      const box = openModal("nv", `A new voice in your head: ${v.name}`, [h("div.nv-head", null, skull(), h("div.nv-dots"), h("div.nv-seats", { role: "group", "aria-label": "Voices you’ve met" }, row), middle), h("div.nv-side", null, words, listen)],
       { closable: false, onclose() {
+        clearTimeout(timer);
         if (!T) return;
         const row = entry("news", SK.faces.art(who, v.ink), h("p", null, h("b", null, `${v.name}.`), ` ${MEET[who].job}. It’s with the voices, in the notebook.`));
         row.dataset.kind = "voice"; row.style.setProperty("--who", v.ink);
         T.last = row;
         then();
       } });
-      show(who);
-      live.textContent = `A new voice in your head: ${v.name}. ${MEET[who].job}. ${MEET[who].text}`;
+      show(who, true);
       listen.focus({ preventScroll: true });
       call("onVoice", who);
     };

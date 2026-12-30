@@ -81,7 +81,7 @@
   let speaking = 0, letters = 0;
   const hooks = {
     onDream: name => audio.setDream(name),
-    onVoice: () => audio.cue("voice"),
+    onVoice: who => audio.cue("voice", who),
     onItem: (id, given) => audio.cue(given ? "item" : "handover"),
     onLine(who, text, how) {
       for (const id in cast) cast[id].setTalking(id === who);
