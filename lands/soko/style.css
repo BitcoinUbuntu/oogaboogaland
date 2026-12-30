@@ -34,13 +34,6 @@ a { color: var(--ink); font-weight: 700; text-decoration-thickness: 2px; text-un
 .plain-letters { font-weight: 900; font-size: 1.5rem; }
 .logo { display: block; width: 100%; overflow: visible; }
 .logo .l-face { stroke: var(--gold); }
-.bot .k { stroke: var(--ink); fill: none; stroke-linejoin: round; }
-.bot .shell { fill: var(--white); }
-.bot .shade { fill: #cfc3c9; }
-.bot .steel { fill: #7f9dae; }
-.bot .gold { fill: var(--gold); }
-.bot .mouth { fill: var(--red); }
-.bot .rim { fill: none; stroke: #c97a12; stroke-width: .5; }
 .pennant { width: 1.9em; height: 1.25em; flex: none; vertical-align: -.2em; }
 .pennant .cutout { fill: var(--behind, var(--paper)); }
 .pennant .edge { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
@@ -316,9 +309,7 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 .chosen.good { background: #c6efcf; }
 .chosen .icon { width: 76px; height: 76px; stroke-width: 1.8; stroke: var(--ink); fill: var(--white); }
 .badge-round { flex: 0 1 150px; min-height: 84px; width: 100%; }
-.face.other .gold { fill: #d9a441; }
-.face.other .shell { fill: #e3d6c0; }
-.face.other .steel { fill: #9a8d86; }
+.face.other .bot { filter: sepia(.45) saturate(.75) brightness(.92); }
 .chest { width: 100%; max-height: 230px; min-height: 150px; flex: 1 1 200px; overflow: visible; }
 .chest * { stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 .chest .wood { fill: #b5682f; }
