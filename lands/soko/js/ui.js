@@ -752,9 +752,13 @@
         drop();
         stage.replaceChildren(h("button.poster", { onclick: () => start(clip), "aria-label": `Play ${clip.merchant}` }, h("span.pbtn", null, icon("play")), h("b", null, clip.merchant), h("span", null, `${clip.project}, ${clip.country}`)));
       };
+      // A private preview may refuse every outside video. That is the page's doing, not the server's, and trying again won't help.
+      let walled = false;
+      document.addEventListener("securitypolicyviolation", e => { if (/^media-src/.test(e.effectiveDirective || e.violatedDirective) && /^https?:/.test(e.blockedURI)) { walled = true; if (film) failed(current); } });
       const failed = clip => {
         drop();
-        stage.replaceChildren(h("div.fail", { role: "alert" }, h("b", null, "This clip did not load"), h("p", null, "It lives on a public Nostr media server, and that server did not answer. Try again, or watch it where it was first posted."), h("div.pair", null, button("Try again", () => start(clip)), h("a.btn", { href: clip.post, target: "_blank", rel: "noopener noreferrer" }, icon("out"), h("span", null, "Open the post")))));
+        const [why, how] = walled ? ["Clips can't play in this preview", "This page isn't allowed to show videos from other websites. You can watch it where it was first posted."] : ["This clip did not load", "It lives on a public Nostr media server, and that server did not answer. Try again, or watch it where it was first posted."];
+        stage.replaceChildren(h("div.fail", { role: "alert" }, h("b", null, why), h("p", null, how), h("div.pair", null, !walled && button("Try again", () => start(clip)), h("a.btn", { href: clip.post, target: "_blank", rel: "noopener noreferrer" }, icon("out"), h("span", null, "Open the post")))));
       };
       const start = clip => {
         drop();

@@ -306,7 +306,11 @@
     };
     const record = g => {
       let r = records.get(g);
-      if (r) return r;
+      if (r) {
+        // A shape that bends (PoWBoT's arms, his face) counts its versions.
+        if (r.version !== g.version) { r.version = g.version; gl.bindBuffer(gl.ARRAY_BUFFER, r.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, g.data); }
+        return r;
+      }
       const vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(), B = FLOATS * 4;
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, g.data, gl.STATIC_DRAW);
@@ -314,7 +318,7 @@
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.index, gl.STATIC_DRAW);
       for (let l = 5; l < 11; l++) { gl.enableVertexAttribArray(l); gl.vertexAttribDivisor(l, 1); }
       gl.bindVertexArray(null);
-      r = { vao, vb, ib, count: g.count, nodes: [], n: 0, start: 0, seen: 0, shadowStart: 0, shadowN: 0 };
+      r = { vao, vb, ib, version: g.version, count: g.count, nodes: [], n: 0, start: 0, seen: 0, shadowStart: 0, shadowN: 0 };
       records.set(g, r);
       return r;
     };
