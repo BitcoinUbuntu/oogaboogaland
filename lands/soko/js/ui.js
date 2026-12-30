@@ -153,12 +153,12 @@
 
     const live = h("div.sr", { "aria-live": "polite", "aria-atomic": "true" });
     const lanternRow = h("div.lanterns", { role: "img" });
-    const bagButton = () => h("button.tool", { onclick: () => bag(), "aria-label": "Your things", title: "Your things (B)" }, icon("bag"));
+    const bagButton = () => h("button.tool", { onclick: () => bag(), "aria-label": "Inventory", title: "Inventory (I)" }, icon("bag"));
     const promptBox = h("button.prompt", { hidden: true, onclick: () => promptAct?.() });
     const placeBox = h("div.place", { hidden: true });
     const knob = h("i"), pad = h("div.stick", { "aria-hidden": "true" }, knob);
     const hud = h("div.hud", null, lanternRow,
-      h("div.hud-buttons", null, bagButton(), h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book")), h("button.tool", { onclick: () => settings(), "aria-label": "Settings", title: "Settings (Esc)" }, icon("gear"))),
+      h("div.hud-buttons", null, bagButton(), h("button.tool", { onclick: () => notebook(), "aria-label": "Journal", title: "Journal (J)" }, icon("book")), h("button.tool", { onclick: () => settings(), "aria-label": "Settings", title: "Settings (Esc)" }, icon("gear"))),
       placeBox, promptBox, pad);
     const talkBox = h("section.talk", { hidden: true }), layer = h("div.layer", { hidden: true }), toasts = h("div.toasts", { role: "status" }), coverBox = h("div.cover", { hidden: true });
     root.classList.add("soko-ui");
@@ -525,7 +525,7 @@
       T.next = h("button.next", { onclick: advance });
       T.foot = h("div.foot", null, T.next);
       T.id = h("div.id");
-      T.book = h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book"));
+      T.book = h("button.tool", { onclick: () => notebook(), "aria-label": "Journal", title: "Journal (J)" }, icon("book"));
       T.bag = bagButton();
       T.header = h("header", null, T.id, h("div.side", null, T.pips, musicButton(), T.bag, T.book));
       talkBox.replaceChildren(T.header, h("div.body", null, T.scroll, T.more), T.foot);
@@ -681,7 +681,7 @@
       swap(face, h("h3", null, icon("key"), "Sign with your key"), head(false), h("div.sig", null, h("b", null, "Message"), h("p.msg", null, `“${MESSAGE}”`)), h("p.lead", null, "Your private key was made the first time you were switched on. It has never left you, and it is not leaving now."), h("p.left", null, "Hold the button until the bar is full."), hold);
     };
 
-    // ---- Notebook ----
+    // ---- Journal ----
     let page = "notes";
     const parts = v => (Array.isArray(v) ? v : [v]).filter(x => typeof x === "string" && x).map(x => h("p", null, x));
     const PAGES = {
@@ -713,7 +713,7 @@
       const sheet = h("div.sheet", { tabindex: "0", role: "tabpanel" });
       const tabs = Object.keys(PAGES).map(id => h("button.tab", { role: "tab", onclick: () => show(id) }, PAGES[id].name, id === "blocks" && (() => { const n = state.blocks().filter(b => b.state !== "cleared").length; return n > 0 && h("i", null, String(n)); })()));
       const show = id => { page = id; tabs.forEach((t, i) => t.setAttribute("aria-selected", Object.keys(PAGES)[i] === id)); sheet.replaceChildren(); add(sheet, PAGES[id].make()); sheet.scrollTop = 0; };
-      openModal("notebook", "Notebook", [h("header", null, h("h2", null, letters("Notebook"))), h("div.tabs", { role: "tablist" }, tabs), sheet]);
+      openModal("notebook", "Journal", [h("header", null, h("h2", null, letters("Journal"))), h("div.tabs", { role: "tablist" }, tabs), sheet]);
       show(page);
     };
 
@@ -721,7 +721,7 @@
     const bag = () => {
       if (cover) return;
       const rows = state.items();
-      openModal("bag", "Your things", [h("header", null, h("h2", null, letters("Your things")), h("p.purse", null, icon("coin"), h("b", null, sats(state.sats)), " sats")),
+      openModal("bag", "Inventory", [h("header", null, h("h2", null, letters("Inventory")), h("p.purse", null, icon("coin"), h("b", null, sats(state.sats)), " sats")),
         h("div.sheet", { tabindex: "0" }, rows.length ? h("div.shelf", null, rows.map(i => h("article.item", null, SK.items.art(i.id), h("h4", null, i.name), h("p", null, i.text), h("p.from", null, `From ${nameOf(i.from)}`)))) : h("p.count", null, "Your hands are empty."))]);
     };
 
@@ -797,7 +797,7 @@
     // ---- Settings ----
     const controls = () => h("dl.controls", null, coarse.matches
       ? [["Left thumb", "Walk"], ["Drag the view", "Look around"], ["Tap a name", "Talk"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v)))
-      : [["W A S D", "Walk"], ["Drag", "Look around"], ["E", "Talk"], ["B", "Your things"], ["N", "Notebook"], ["M", "Music on or off"], ["1 to 9", "Choose"], ["Esc", "Back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
+      : [["W A S D", "Walk"], ["Shift", "Hurry"], ["Drag", "Look around"], ["E", "Talk, continue"], ["I", "Inventory"], ["J", "Journal"], ["M", "Music on or off"], ["1 to 9", "Choose"], ["Esc", "Back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
     const settings = () => {
       const size = h("div.seg", { role: "group", "aria-label": "Text size" }, ["Small", "Medium", "Large"].map((t, i) => h("button", { "aria-pressed": prefs.text === i, onclick: () => { prefs.text = i; applyPrefs(); savePrefs(); [...size.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i)); } }, t)));
       const move = h("button.switch", { role: "switch", "aria-checked": calm(), "aria-label": "Reduced motion", onclick: () => { prefs.calm = !calm(); move.setAttribute("aria-checked", prefs.calm); applyPrefs(); savePrefs(); call("onMotion", prefs.calm); } }, h("i"));
@@ -864,13 +864,13 @@
       const k = e.key, a = document.activeElement, field = a && (a.tagName === "INPUT" || a.tagName === "VIDEO");
       const take = verb => { e.preventDefault(); if (!e.repeat || verb === "up" || verb === "down") press(verb); };
       if (k === "Escape") return take("back");
-      if (k === "n" || k === "N") return take("notebook");
-      if (k === "b" || k === "B") return take("bag");
+      if (k === "j" || k === "J") return take("notebook");
+      if (k === "i" || k === "I") return take("bag");
       if ((k === "m" || k === "M") && !e.repeat && !modal && !cover) return setMusic(prefs.music > 0 ? 0 : loud);
       if (T && !modal) {
-        if (k === "ArrowDown" || k === "ArrowUp") return take(k === "ArrowUp" ? "up" : "down");
+        if (/^(Arrow(Up|Down)|[wWsS])$/.test(k)) return take(/^(ArrowUp|w)$/i.test(k) ? "up" : "down");
         if (/^[1-9]$/.test(k) && T.mode === "ask") { e.preventDefault(); if (!e.repeat) pick(+k - 1); return; }
-        if (k === " " || k === "Enter") {
+        if (k === " " || k === "Enter" || k === "e" || k === "E") {
           if (a?.classList.contains("tool")) return;
           const at = T.rows.findIndex(r => r.b === a);
           if (T.mode === "ask" && at >= 0) T.sel = at;
@@ -885,7 +885,9 @@
           if (all.length && (a === edge || (a === modal.box && e.shiftKey))) { e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0]).focus(); }
           return;
         }
-        if (field || a?.classList.contains("sheet")) return;
+        if (field) return;
+        if (k === "e" || k === "E") return take("act");
+        if (a?.classList.contains("sheet")) return;
         if (k === "ArrowDown" || k === "ArrowUp" || k === "ArrowLeft" || k === "ArrowRight") take(k === "ArrowUp" || k === "ArrowLeft" ? "up" : "down");
         return;
       }

@@ -214,7 +214,7 @@
     c += texture(uBloom, vUv).rgb * 0.95;
     vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * 0.18;
     float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, 1.10);
-    c = mix(vec3(0.085, 0.055, 0.115), c, uFade);
+    c = mix(vec3(0.043, 0.027, 0.035), c, uFade);
     o = vec4(c, 1.0);
   }`;
 

@@ -97,7 +97,7 @@ SK.story.add("professor", {
         ["professor", "Very well! I may have passed through. A man can be ashamed of an old name.", "sad"],
         ["professor", "So don't trust me. Try small! Thirty days, and it comes back doubled. Guaranteed. Yellow shirt, sir, you came with me from the last town. Hold up what I paid you."],
         ["*", "The man in the yellow shirt fans out a fistful of real banknotes. He's beaming. He isn't acting."],
-        ["HYPE", "That's MONEY. You can SEE it. What have we got? A notebook!"]
+        ["HYPE", "That's MONEY. You can SEE it. What have we got? A journal!"]
       ],
       go: "r2_ask"
     },

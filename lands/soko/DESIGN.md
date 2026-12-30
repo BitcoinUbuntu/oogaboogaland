@@ -52,7 +52,7 @@ No dice anywhere. "Proof, not luck." An option that needs knowledge shows what i
 ## The loop
 
 1. Explore, talk. Each trader has a **trust** score, 0 to 5, starting at the value in the table.
-2. Conversations offer choices. Wrong or oily claims cost trust **and** open a **bad block** in the notebook: a claim that did not verify, with a lead on who can put it right.
+2. Conversations offer choices. Wrong or oily claims cost trust **and** open a **bad block** in the journal: a claim that did not verify, with a lead on who can put it right.
 3. Go and learn it (from another trader, Mzee Kito, Ziada, the notice board). That gives a **note** (a thing you now know).
 4. Go back and own it: "I told you wrong." That clears the bad block and pays +2 trust, more than the mistake cost.
 5. At trust 4 or more, with the trader's own question answered, they take a **first payment** (a phone moment: read the invoice, then pay or refuse). They hang the lantern: onboarded.
@@ -204,7 +204,7 @@ allocation-free frame loop, pooled effects, nothing truncated, keyboard, touch a
 | js/people.js | PoWBoT, the cast, crowd, animals, expressions, animation | `SK.people` |
 | js/story.js | the story engine, pure (runs in Node) | `SK.story` |
 | js/story/*.js | the words | data |
-| js/ui.js + style.css | dialogue panel, bag, notebook, phone, videos, title, settings | `SK.ui` |
+| js/ui.js + style.css | dialogue panel, inventory, journal, phone, videos, title, settings | `SK.ui` |
 | js/videos.js | PoWBoT's public clips by country | `SK.videos` |
 | js/audio.js | synthesised music and sound | `SK.audio` |
 | js/main.js | loop, input, camera, glue, save | `SK.game` |
@@ -283,10 +283,12 @@ How bodies behave (`people-tailor.js`, `people-cast.js`):
 ## The dream, and things
 
 - **The dream is the one place that is not inked.** Four short films in `art/dream/` (rain, days, the lid opening, somebody leaning over), each in a wide and a tall shape, with a still behind each. `tools/dream.mjs` works them out offline; `js/mind.js` only plays them, with rain and humming in `js/audio.js`. It never explains itself: a few words, and what can be seen and heard. Photographic films may replace them under the same names.
+- **Standard controls, always**: W A S D or arrows, Shift to hurry, E to talk and continue, I inventory, J journal, Esc back and settings. On a pad: A, B, Y inventory, View journal, Menu settings. Never invent a key where players already have one.
+- **Waking**: light and focus share one measure (`seen` in `js/main.js`), so the picture comes up from black as it sharpens.
 - **Go easy on the graphics card**: one 3D picture on the page, never two; nothing drawn where it can't be seen; at most sixty pictures a second; no CSS blur over the whole page.
 - **Show, never tell.** A narration line gives what a sensor would pick up, never what it means.
-- **Things change hands on a line**: `["+", "screw"]` gives, `["-", "screw"]` takes back. Each item is a row in `js/story/items.js`, a drawing in `js/items.js`, and is given in exactly one place (the story check enforces it). Every one gets the same full-screen reveal and then a place in the bag (`bag` in `js/ui.js`, B), with the sats. The notebook holds only what is written or known. The reveal is one comic panel: the giver in the corner, the thing breaking out of its burst, its name and words in one block at the foot. Its beats in `style.css` and the `item` and `handover` cues in `js/audio.js` share the same times, so change them together. Taking a thing closes the panel round it and drops it into the notebook button. Giving one back is quieter: a plain round sun, no blow. The hit whitens the burst and nothing else. The screw is carried all game and handed back in the last scene.
+- **Things change hands on a line**: `["+", "screw"]` gives, `["-", "screw"]` takes back. Each item is a row in `js/story/items.js`, a drawing in `js/items.js`, and is given in exactly one place (the story check enforces it). Every one gets the same full-screen reveal and then a place in the inventory (`bag` in `js/ui.js`, I), with the sats. The journal (`notebook` in the code, J) holds only what is written or known. The reveal is one comic panel: the giver in the corner, the thing breaking out of its burst, its name and words in one block at the foot. Its beats in `style.css` and the `item` and `handover` cues in `js/audio.js` share the same times, so change them together. Taking a thing closes the panel round it and drops it into the notebook button. Giving one back is quieter: a plain round sun, no blow. The hit whitens the burst and nothing else. The screw is carried all game and handed back in the last scene.
 - **Nobody threatens the robot.** Ziada is tired and funny, never violent.
-- **The song rests**: about 37 seconds of music, then 100 without, and it starts again when a lantern goes up. The music button is on screen beside the bag and the notebook (M).
+- **The song rests**: about 37 seconds of music, then 100 without, and it starts again when a lantern goes up. The music button is on screen beside the inventory and the journal (M).
 - **A new voice gets a screen of its own** (`meet` in `js/ui.js`, faces in `js/voices.js`): the inside of PoWBoT's own head. An item arrives from outside, bright and loud; a voice was in here all along, so it wakes. Each voice has one seat round the head for the whole game, asleep until its turn. The new one comes to the middle, opens its eyes, takes its colour and moves in character, once; "Listen" sends it back to its seat. Anybody already met can be called to the middle again. Hype and FUD, the two that mislead, are printed out of line. The beats in `style.css` and the `voice` cue in `js/audio.js` share the same times. Never place this and an item within a few lines of each other.
 - **Nothing full-screen and white, and no layer larger than the screen**: a reveal once left the page blank on a real graphics card.

@@ -12,7 +12,7 @@ A year ago a robot with PoWBoT's face stood on the market stage and helped a man
 
 - **Talk to seven traders**, one from each country that films proof of work videos for PoWBoT: Kenya, South Africa, Ghana, Nigeria, Mozambique, Zambia and Burundi. Each has a different, reasonable objection. What does it cost me? What if it falls by half? Who do I phone when it goes wrong?
 - **Argue with your own head.** Six voices live in PoWBoT. One of them, HYPE, always has a thrilling answer, and it's always wrong.
-- **Get things wrong, then put them right.** A false claim goes into your notebook as a bad block. Another trader can show you why it's false, and going back to own up earns more trust than never having slipped.
+- **Get things wrong, then put them right.** A false claim goes into your journal as a bad block. Another trader can show you why it's false, and going back to own up earns more trust than never having slipped.
 - **Do the real thing.** Read an invoice before paying it, store twelve words, open a two-of-three wallet, check a signature.
 - **Finish it.** The man comes back under a new name with a new coin. Everything he says is answered by the trader who learned better, and a signature settles which robot was which.
 - **Watch the real people.** Every country's stall has a screen with its public PoWBoT videos. The latest three are always open; bringing a trader on board opens the rest.

@@ -189,7 +189,7 @@
   };
 
   // ---- Input ----
-  const KEYS = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", KeyQ: "turnL", ShiftLeft: "fast", ShiftRight: "fast" };
+  const KEYS = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", ShiftLeft: "fast", ShiftRight: "fast" };
   addEventListener("keydown", e => {
     audio.open();
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || ui.busy || !playing) return;
@@ -219,7 +219,7 @@
   const readPad = () => {
     pad.x = pad.y = pad.lx = pad.ly = 0;
     const p = navigator.getGamepads?.()[0];
-    if (!p) return;
+    if (!p) { pad.was = 0; return; }
     pad.x = dead(p.axes[0]); pad.y = dead(p.axes[1]); pad.lx = dead(p.axes[2] || 0); pad.ly = dead(p.axes[3] || 0);
     let now = 0;
     for (let i = 0; i < 16; i++) if (p.buttons[i]?.pressed) now |= 1 << i;
@@ -227,8 +227,10 @@
     pad.was = now;
     if (!down) return;
     audio.open();
-    if (ui.busy) { if (down & 1) ui.press("act"); if (down & 2) ui.press("back"); if (down & 1 << 12) ui.press("up"); if (down & 1 << 13) ui.press("down"); }
-    else if (playing) { if (down & 1 && near) act(near); if (down & 8) ui.notebook(); if (down & 4) ui.bag(); }
+    // The usual places: A does it, B goes back, Y is the inventory, View the journal, Menu the settings, and a click of the left stick hurries.
+    if (ui.busy || playing) { if (down & 8) ui.press("bag"); if (down & 1 << 8) ui.press("notebook"); }
+    if (ui.busy) { if (down & 1 << 9) ui.press("back"); if (down & 1) ui.press("act"); if (down & 2) ui.press("back"); if (down & 1 << 12) ui.press("up"); if (down & 1 << 13) ui.press("down"); }
+    else if (playing) { if (down & 1 && near) act(near); if (down & 1 << 9) ui.settings(); }
   };
 
   // ---- Moving ----
@@ -237,7 +239,7 @@
     if (playing && !ui.busy) {
       x = (held.has("right") ? 1 : 0) - (held.has("left") ? 1 : 0) + ui.stick.x + pad.x;
       y = (held.has("up") ? 1 : 0) - (held.has("down") ? 1 : 0) + ui.stick.y * -1 - pad.y;
-      orbit.yaw = turn(orbit.yaw - (pad.lx * 2.4 - (held.has("turnL") ? 1.8 : 0)) * dt);
+      orbit.yaw = turn(orbit.yaw - pad.lx * 2.4 * dt);
       orbit.pitch = clamp(orbit.pitch + pad.ly * 1.4 * dt, -0.08, 1.15);
     }
     const size = Math.min(1, Math.hypot(x, y));
@@ -246,7 +248,7 @@
       const want = Math.atan2(-Math.sin(orbit.yaw) * y + Math.cos(orbit.yaw) * x, -Math.cos(orbit.yaw) * y - Math.sin(orbit.yaw) * x);
       const off = turn(want - me.yaw);
       me.yaw = turn(me.yaw + off * damp(9, dt));
-      me.speed += (size * TOP * (held.has("fast") ? 1.45 : 1) * Math.max(0.15, Math.cos(off)) - me.speed) * damp(6, dt);
+      me.speed += (size * TOP * (held.has("fast") || pad.was & 1 << 10 ? 1.45 : 1) * Math.max(0.15, Math.cos(off)) - me.speed) * damp(6, dt);
       // The view drifts round behind him only while he is steered sideways, and only gently.
       if (!fingers.size) orbit.yaw = turn(orbit.yaw + turn(me.yaw + Math.PI - orbit.yaw) * damp(0.75 * Math.abs(x), dt));
     } else me.speed += -me.speed * damp(8, dt);
@@ -310,7 +312,7 @@
     cut = false;
     eye.x += (wantEye.x - eye.x) * k; eye.y += (wantEye.y - eye.y) * k; eye.z += (wantEye.z - eye.z) * k;
     look.x += (wantLook.x - look.x) * k; look.y += (wantLook.y - look.y) * k; look.z += (wantLook.z - look.z) * k;
-    // Coming out of the dream: PoWBoT shakes its head, and the world goes from a blur to sharp.
+    // Coming out of the dream: PoWBoT shakes its head, and the world comes up out of the dark as it sharpens.
     if (ui.mind.waking && woke < 0) { woke = 0; cut = true; }
     if (woke >= 0) {
       woke += dt;
@@ -319,7 +321,9 @@
         const a = Math.sin(t * 10.5) * 0.2 * smooth(0, 0.25, t) * (1 - smooth(0.9, 2.1, t)), x = wantLook.x - eye.x, z = wantLook.z - eye.z;
         look.x = eye.x + x * Math.cos(a) + z * Math.sin(a); look.z = eye.z + z * Math.cos(a) - x * Math.sin(a);
       }
-      cam.blur = gone ? 0 : 34 * (1 - smooth(0.5, WAKE, woke));
+      // One measure for both, so the light and the focus arrive together.
+      const seen = gone ? 1 : smooth(-0.6, WAKE, woke);
+      cam.blur = 34 * (1 - seen); cam.fade = seen;
       if (gone) woke = ui.mind.waking ? WAKE : -1;
     }
     cam.position.x = eye.x; cam.position.y = eye.y; cam.position.z = eye.z; cam.target.x = look.x; cam.target.y = look.y; cam.target.z = look.z;
