@@ -21,7 +21,7 @@ SK.story.add("vusi", {
         ["HAGGLE", "He will ask what it costs before he asks what it does."]
       ],
       ask: [
-        { t: "How many lanterns shall I put you down for?", as: "HYPE", go: "p_close", trust: -1 },
+        { t: "How many stickers shall I put you down for?", as: "HYPE", go: "p_close", trust: -1 },
         { t: "I would like to buy a pie. I can only pay in sats.", go: "p_pie", trust: 1 },
         { t: "Why is there a card machine on top of your paper plates?", go: "p_machine", trust: 1 }
       ]
@@ -345,7 +345,7 @@ SK.story.add("vusi", {
       say: [
         ["*", "Four hundred and seventy-six sats come back to your phone."],
         ["*", "His wall says NO CREDIT TODAY, ASK TOMORROW. Under it he chalks a new line. BAD PIE, MONEY BACK, ASK VUSI."],
-        ["vusi", "Chisomo! Hang it high. I want them to see it from the gate.", "happy"],
+        ["vusi", "Chisomo! A sticker, and put it high. If I am selling a thing, I am selling it.", "happy"],
         ["vusi", "PoWBoT. Is that the name? I call everybody \"my friend\". It saves remembering. PoWBoT.", "thinking"]
       ],
       end: true

@@ -36,7 +36,7 @@ SK.story.addNotes({
     text: "Most wallets where you hold the key give you a list of words, often twelve, that can rebuild it on another phone. Write them on paper in order and keep them safe from fire, water and eyes. Never photograph them, and never type them into a website or tell them to someone who asks. No support desk can recover them." },
   multisig: { title: "A box that needs two keys out of three", from: "speciose", hint: "(ask Spéciose, at the coffee co-op)",
     text: "A bitcoin wallet can be set up so that any two of three keys must agree before money moves. One stolen key is then not enough, and one lost key is not a disaster. Keep the keys with different people or in different places, and store the wallet's setup details as well as the words." },
-  signature: { title: "A signature proves which key signed", from: "ziada", hint: "(ask Ziada, once three stalls have lanterns)",
+  signature: { title: "A signature proves which key signed", from: "ziada", hint: "(ask Ziada, once three stalls have stickers)",
     text: "A private key can sign a message, and anybody with the matching public key can check that signature. If it checks, whoever signed had the private key, and the message was not altered. You still have to get the public key from somewhere you trust. A signature says which key signed; it cannot say that its owner is honest." }
 });
 SK.story.addBlocks({

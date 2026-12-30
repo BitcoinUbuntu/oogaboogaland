@@ -159,7 +159,7 @@ SK.story.add("adjoa", {
       say: [
         ["adjoa", "All of it. The Professor told her that, and she did it.", "angry"],
         ["you", "I don't know why I said that."],
-        ["adjoa", "I do. Somebody built you to say it. Go up the steps to the coffee women and say it to Spéciose. She keeps the savings of forty-one families in one box."]
+        ["adjoa", "I do. Somebody built you to say it. Go up the steps to the coffee women and say it to Spéciose. Forty-one families give her their savings to keep."]
       ],
       go: "fees_done"
     },
@@ -296,9 +296,9 @@ SK.story.add("adjoa", {
     lantern: {
       onboard: true, cam: "wide",
       say: [
-        ["*", "Chisomo comes up the path with a lantern and a flag."],
-        ["adjoa", "A flag. I sold one bowl, child. I did not win an election.", "wary"],
-        ["*", "She pours the cold soup back into the pot. She puts fresh fufu in the bowl, and fills it again."],
+        ["*", "Chisomo comes up the path with a roll of orange stickers. Adjoa takes one, and sticks it on the front of her counter herself. She presses it flat twice."],
+        ["adjoa", "Don't stand there, child. Go and tell Ziada.", "busy"],
+        ["*", "She pours the cold soup back into the pot, and fills the bowl again with fresh fufu."],
         ["adjoa", "The barber has not sat on that bench for a year. Every noon I fill his bowl, and every noon I pour it back. Take it across to him.", "sad"],
         ["adjoa", "The bowl is mine. I count them."],
         ["+", "bowl"]
@@ -317,7 +317,7 @@ SK.story.add("adjoa", {
     },
     after_mid: {
       say: [
-        ["adjoa", "Lanterns all over this market, and now everybody is telling everybody what they lost. I have only told a robot.", "thinking"],
+        ["adjoa", "That B is on every second stall, and now everybody is telling everybody what they lost. I have only told a robot.", "thinking"],
         ["adjoa", "Take this ladle and stir. Don't let it burn. I have to telephone my granddaughter, and I need both hands for it."],
         ["*", "She holds the phone to her ear with both hands. You can only hear her side."],
         ["adjoa", "Esi. Are you sitting down? Then sit on the bed.", "neutral"],

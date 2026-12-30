@@ -305,7 +305,7 @@ SK.story.add("njeri", {
         ["*", "She looks at your face, for the first time."],
         ["njeri", "Good morning, PoWBoT.", "neutral"],
         ["njeri", "I am not going to stand on a stage and say it. I will say it over this counter, one customer at a time, with their change.", "thinking"],
-        ["njeri", "Chisomo! Hang it where the queue can see it. No, Mama Achieng, it does not mean a discount. Next!", "happy"]
+        ["njeri", "Chisomo! Bring a sticker, and put it where the queue looks. No, Mama Achieng, it does not mean a discount. Next!", "happy"]
       ],
       end: true
     },
@@ -313,7 +313,7 @@ SK.story.add("njeri", {
     // ---- Afterwards ----------------------------------------------------------------------------------------------------
     after: {
       say: [
-        ["njeri", "One lantern, and now they all ask what it is for. I have said \"sat\" more times today than \"cabbage\".", "busy"],
+        ["njeri", "One sticker, and now they all ask what it is for. I have said \"sat\" more times today than \"cabbage\".", "busy"],
         ["njeri", "Most of them still pay the usual way. They are the same onions.", "neutral"]
       ],
       go: "after_hub"
@@ -323,7 +323,7 @@ SK.story.add("njeri", {
       go: "after_hub"
     },
     after_mid: {
-      say: [["njeri", "The man at the gate who changes notes came to ask how he could get a lantern. I told him the queue was behind him.", "laugh"]],
+      say: [["njeri", "The man at the gate who changes notes came to ask how he could get a sticker. I told him the queue was behind him.", "laugh"]],
       go: "after_hub"
     },
     after_late: {
