@@ -1,299 +1,234 @@
-// Mzee Kito, under the baobab: a board game with a fixed number of seeds, and what happened to the shells.
+// Mzee Kito, eighty-one, a retired teacher who plays bao under the baobab. He cheats once, with seeds from his shirt pocket, to see
+// who counts. On the Professor's first Saturday he did the doubling sum in the dust at his feet, and nobody asked him what it was.
 SK.story.add("kito", {
   start: [
     { if: "story.done", go: "after" },
     { if: "!met.kito", go: "first" },
-    { if: "count.onboard == 7", go: "eve" },
+    { if: "count.onboard == 7 && !seen.kito.eve", go: "eve" },
     { if: "onboard.sunday && !seen.kito.on_sunday", go: "on_sunday" },
     { go: "again" }
   ],
   nodes: {
     first: {
-      set: ["met.kito"],
+      set: ["met.kito"], cam: "wide",
       say: [
-        ["*", "A long board with four rows of hollows, worn smooth as the inside of a cup. An old man in a pressed shirt is playing both sides, and winning."],
-        ["kito", "You are standing in my light. Sit down, or be shorter.", "neutral"],
-        ["*", "You fold. He looks you over, starting and finishing with the coin."],
-        ["kito", "Hm. In forty years of teaching I had three sets of identical twins. One learns not to punish the wrong boy.", "thinking"],
-        ["kito", "Don't rush. The day here waits for people. I've known it to take weeks."]
+        ["you", "Good morning. My name is PoWBoT."],
+        ["kito", "Good morning. You are standing in my light. Sit down, or be shorter.", "neutral"],
+        ["kito", "I taught school for forty years, and I had three pairs of twins. A teacher learns not to punish the wrong boy.", "thinking"]
       ],
       ask: [
-        { t: "Do you think I'm the wrong boy?", go: "wrongboy" },
-        { t: "What are you playing?", go: "game" }
+        { t: "Do you think that I am the wrong boy?", go: "wrongboy" },
+        { t: "What game are you playing?", go: "game" }
       ]
     },
     wrongboy: {
       say: [
-        ["kito", "I think I don't know. It's a good place to start from, and a bad time to buy anything.", "neutral"],
-        ["kito", "You may call me Mzee Kito. Everybody does, including people older than me, of whom there are now two."]
+        ["kito", "I think that I don't know. That is a good place to begin, and a bad time to buy anything.", "neutral"],
+        ["kito", "You may call me Mzee Kito. Everybody does, even the two people here who are older than I am."]
       ],
-      go: "again"
+      go: "hub"
     },
     again: {
-      say: [["*", "Seeds click into hollows. He has already seen the end of this game and is being polite to it."]],
+      say: [["kito", "Good morning, PoWBoT. Sit down. You are in my light again.", "neutral"]],
+      go: "hub"
+    },
+    hub: {
       ask: [
-        { t: "Will you teach me the game?", if: "!knows.scarcity", go: "game" },
-        { t: "Another game?", if: "knows.scarcity", go: "rematch" },
-        { t: "What did people use before there were coins?", if: "!knows.money", go: "shells" },
-        { t: "Tell me about the shells again.", if: "knows.money", go: "shells_again" },
-        { t: "I told Adjoa that bitcoin only goes up.", if: "bad.bb.up && !fixed.bb.up", go: "fix_up" },
-        { t: "I told Njeri it was too late for her, and that she'd need a whole coin.", if: "bad.bb.late && !fixed.bb.late", go: "fix_late" },
-        { t: "I told Sunday it was basically guaranteed.", if: "bad.bb.double && !fixed.bb.double", go: "fix_double" },
-        { t: "Were you at the stage that Saturday?", if: "!seen.kito.stage", go: "stage" },
-        { t: "What did you do with the sum?", if: "seen.kito.stage && count.onboard >= 4", once: true, go: "sum_later" },
-        { t: "[Let him finish his game.]", go: "end" }
+        { t: "Will you teach me this game?", if: "!knows.scarcity", go: "game" },
+        { t: "Will you play another game with me?", if: "knows.scarcity", go: "rematch" },
+        { t: "What happened to your grandmother's money?", if: "knows.scarcity && !knows.money", go: "shells" },
+        { t: "Did you see the Professor on the stage?", if: "!seen.kito.stage", go: "stage" },
+        { t: "I told Njeri that it is too late for people like us to get any bitcoin.", if: "bad.bb.late && !fixed.bb.late", go: "fix_late" },
+        { t: "I told Adjoa that the price of bitcoin only goes up.", if: "bad.bb.up && !fixed.bb.up", go: "fix_up" },
+        { t: "I told Sunday's friend that bitcoin is as good as guaranteed to double.", if: "bad.bb.double && !fixed.bb.double", go: "fix_double" },
+        { t: "[Let him finish his game]", go: "end" }
       ]
     },
 
-    // ---- The board -------------------------------------------------------------------------------------------------
+    // ---- The board: who can make more seeds? ---------------------------------------------------------------------------
     game: {
       say: [
-        ["kito", "Here they say bao. At home in Uganda we have omweso, which is the same board with better manners. Four rows of eight. Sixty-four seeds.", "happy"],
-        ["kito", "You pick up a handful, you sow them one by one, and with luck and arithmetic they end on my side. There is no luck."],
-        ["*", "You lose in four turns. You lose again in three. He sets up a new game, pats his shirt pocket, and begins to chat about rainfall."]
+        ["kito", "Here people call this game bao. At home in Uganda we call it omweso. The board has four rows of holes, and sixty-four seeds. You pick up seeds, and you sow them one by one.", "happy"],
+        ["*", "You lose in four turns. Then you lose in three. He sets out a new game, pats his shirt pocket, and begins to talk about the rain."]
       ],
       ask: [
-        { t: "[Count the seeds.]", go: "caught" },
-        { t: "I am losing faster than before. Is that normal?", go: "caught_slow" },
-        { t: "Look at all these seeds! We're RICH!", as: "HYPE", go: "caught_hype" }
+        { t: "[Count the seeds on the board]", go: "caught" },
+        { t: "I am losing faster than before. Is that usual?", go: "caught_slow" },
+        { t: "Look at all these seeds! We are rich!", as: "HYPE", go: "caught_hype" }
       ]
     },
     caught: {
       say: [
-        ["LEDGER", "Seventy-nine. There were sixty-four. I'd like to speak to whoever is responsible."],
-        ["*", "Kito opens his hand. A small heap of seeds, warm from his pocket."],
+        ["you", "There are seventy-nine seeds on the board. We began with sixty-four."],
+        ["*", "Kito opens his hand. In it is a small heap of seeds, warm from his shirt pocket."],
         ["kito", "Fourteen boys out of fifteen never look down. Well done.", "proud"]
       ],
       go: "limit"
     },
     caught_slow: {
       say: [
-        ["kito", "It is normal for you. But look at the board. Count.", "laugh"],
-        ["LEDGER", "Seventy-nine seeds. There were sixty-four. He has been SOWING FROM HIS SHIRT."]
+        ["kito", "It is usual for you. But look at the board, and count the seeds.", "laugh"],
+        ["you", "Seventy-nine seeds. We began with sixty-four. You have been sowing seeds from your shirt pocket."]
       ],
       go: "limit"
     },
     caught_hype: {
       say: [
-        ["kito", "Aren't we! Every hollow is full. Tell me, are you winning?", "laugh"],
-        ["LEDGER", "Seventy-nine seeds, and he owns every new one. We've never had so many, or been so poor."],
-        ["HYPE", "But there were MORE of them. I don't understand. More is my whole thing."]
+        ["kito", "We are! Every hole is full of seeds. Now tell me, are you winning?", "laugh"],
+        ["you", "No. There are seventy-nine seeds, and we began with sixty-four. Every new seed is yours."]
       ],
       go: "limit"
     },
     limit: {
       learn: ["scarcity"],
       say: [
-        ["kito", "I took nothing out of your hollows. I only made more, and I put them where I liked. By the time you noticed, yours were worth less and mine had already been played."],
-        ["kito", "Now, that coin on your face. How many can there be?", "thinking"],
-        ["LEDGER", "Twenty-one million, and no more. New ones come out on a timetable, fewer every four years or so, until about 2140. Most are out already."],
+        ["kito", "I took no seed from your side of the board. I only made more seeds, and I put them where I liked. Your seeds were worth less before you had noticed.", "neutral"],
+        ["kito", "Now, the coin on your face. How many bitcoin can there ever be?", "thinking"],
+        ["you", "Twenty-one million, and never one more. Fewer new bitcoin are made every four years."],
         ["kito", "And who stops a man with a shirt pocket?"],
-        ["you", "Everyone who runs the software counts the seeds. If a block makes too many, they throw it away."],
-        ["kito", "So everybody counts. Good. Any man can promise not to add seeds. I'd only play where everyone checks.", "proud"]
+        ["you", "Everybody who keeps a copy of bitcoin's record counts the coins. If a new page makes too many coins, they throw the page away."],
+        ["kito", "So everybody counts. Good. Any man can promise not to add seeds. I only play where everybody checks. My grandmother's family was not so lucky with its money.", "proud"]
       ],
-      ask: [
-        { t: "So it must get more valuable!", as: "HYPE", go: "rare" },
-        { t: "Could the rule be changed?", go: "change" },
-        { t: "Thank you for beating me.", go: "again" }
-      ]
-    },
-    rare: {
-      say: [
-        ["kito", "I have written a book of poems. There is one copy. Would you like to guess what I've been offered for it?", "laugh"],
-        ["kito", "Being rare is only half of it. Somebody also has to want it."]
-      ],
-      go: "again"
-    },
-    change: {
-      say: [
-        ["LEDGER", "It's software. Somebody could write a version with more coins. Everybody else would have to choose to run it, and they'd be choosing to water down their own."],
-        ["kito", "So it depends on people being stubborn about their own money. I've known weaker foundations.", "thinking"]
-      ],
-      go: "again"
+      go: "hub"
     },
     rematch: {
       say: [
-        ["*", "You lose, but it takes him nine turns, and once he stops talking about the weather."],
-        ["kito", "Improving. I had to use the good half of my head.", "happy"],
-        ["LEDGER", "Sixty-four seeds. I counted throughout. He is simply better than us."]
+        ["*", "You lose again. But this time he needs nine turns to beat you, and he stops talking about the rain."],
+        ["kito", "You are improving. I had to use the good half of my head.", "happy"],
+        ["LEDGER", "Sixty-four seeds. I counted them all the way through. He is simply better at bao than we are."]
       ],
-      go: "again"
+      go: "hub"
     },
 
-    // ---- The shells ------------------------------------------------------------------------------------------------
+    // ---- The shells: what should money be? ---------------------------------------------------------------------------
     shells: {
-      say: [
-        ["*", "He takes something from his trouser pocket and sets it in an empty hollow. A cowrie. The back has been ground off so it can be strung."],
-        ["kito", "In Luganda, the word for money is ensimbi. It also means these. My grandmother grew up in a house with a pot of them. Her family had sold cattle to fill it.", "neutral"],
-        ["kito", "They were good money. They last. They don't rot like grain, or need cutting up like salt. You cannot fake one, and none of us could make one. They come from the sea, and we were a very long way from the sea."],
-        ["HAGGLE", "Small, countable, hard to get. I'd have taken them. I'd have taken them all day."]
-      ],
-      ask: [
-        { t: "What happened to them?", go: "ships" },
-        { t: "Who did live near the sea?", go: "ships" }
-      ]
-    },
-    ships: {
       cam: "close",
       say: [
-        ["kito", "Somebody had ships.", "sad"],
-        ["kito", "In the west of this continent it went on for centuries. European traders bought shells by the ton on islands where they were cheap, and landed them where they were money. Thousands of millions of them. And with that money they bought people."],
-        ["*", "He says it in the voice he must have used in class, level, so that nobody at the back could pretend not to have heard."],
-        ["kito", "A person who had a name, counted out in shells the buyer had used to steady his ship. I taught that lesson every year. I never found a good way to end it.", "sad"],
-        ["UBUNTU", "Don't fill this one."]
+        ["*", "He takes a small white shell from his pocket, and sets it in an empty hole on the board."],
+        ["kito", "This is a cowrie shell. In my language the word for money, ensimbi, is also the word for these shells. My grandmother's family sold cattle to fill a pot with them.", "neutral"],
+        ["kito", "Shells were good money. Nobody in our country could make a shell. Shells came from the sea, and we lived a very long way from the sea."]
       ],
-      ask: [{ t: "[Stay quiet.]", go: "flood" }]
+      ask: [{ t: "What happened to the shells?", go: "ships" }]
+    },
+    ships: {
+      say: [
+        ["kito", "Somebody had ships.", "sad"],
+        ["kito", "On islands far away, a shell cost almost nothing. Traders filled their ships with shells, and carried them to Africa, where a shell was money. On the west coast, for three hundred years, they bought people with those shells."],
+        ["UBUNTU", "Don't say anything yet."]
+      ],
+      ask: [{ t: "[Stay quiet]", go: "flood" }]
     },
     flood: {
       say: [
-        ["*", "A seed drops from the baobab. He watches where it lands."],
-        ["kito", "Later came bigger shells, from the east coast, by the shipload, and the price of everything went up and up. A basket of shells, then a sack. In the end you'd pay a porter more than his load was worth.", "neutral"],
-        ["kito", "Here, new shells poured in as well, and then the government wanted its tax in rupees. So. One season my grandmother's family had a pot of savings. A few seasons later they had a pot of shells."],
-        ["you", "Nobody stole them."],
-        ["kito", "No. They were all still there. She counted them.", "sad"]
-      ],
-      ask: [
-        { t: "And after that came paper.", go: "paper" },
-        { t: "Was it the same with salt, and beads?", go: "beads" }
-      ]
-    },
-    beads: {
-      say: [
-        ["kito", "Beads, yes. Glass ones, from people with furnaces. If you have the furnace, a bead is an afternoon's work. If you don't, you pay a goat for it."],
-        ["kito", "Salt was more honest. If the worst happened, you still had salt.", "laugh"]
-      ],
-      go: "paper"
-    },
-    paper: {
-      say: [
-        ["kito", "I like paper. It's light, and you can write on the back. But in 1987 they called in our old notes. A hundred old shillings became one new one, and they kept thirty in every hundred of what you brought.", "neutral"],
-        ["kito", "I stood in that queue holding the money for a classroom roof. I came away with money for about two thirds of a classroom roof. You'd be surprised how much weather gets in.", "sad"]
-      ],
-      ask: [
-        { t: "Then what should money be?", go: "money" },
-        { t: "So paper is bad and bitcoin fixes everything!", as: "HYPE", go: "money_hype" }
-      ]
-    },
-    money_hype: {
-      say: [
-        ["kito", "I was paid in paper for forty years. It bought chalk. Sit down, the loud one.", "wary"],
-        ["HYPE", "He can HEAR me?"]
+        ["kito", "More ships came, and more shells. One year my grandmother's family had a pot of savings. A few years later they had a pot of shells.", "neutral"],
+        ["you", "Nobody stole the shells."],
+        ["kito", "No. Every shell was still in the pot. She counted them.", "sad"],
+        ["kito", "I have seen the same thing done with paper. In 1987 I stood in a queue to change old notes for new notes. I went in with the money for a classroom roof. I came out with the money for two thirds of a roof."]
       ],
       go: "money"
     },
     money: {
       learn: ["money"],
       say: [
-        ["kito", "It has three jobs. It must pass from hand to hand. It must keep until you need it. And people must be able to think in it, so that when I say a price you know whether to laugh."],
-        ["kito", "Mark your coin for me. Honestly. I can tell.", "thinking"],
-        ["LEDGER", "First job, good, with a phone and a signal. Second, poor over a month. Over many years it has done well so far, with some terrible falls and no guarantee. Third, hardly begun."],
-        ["kito", "I have passed boys with worse. I would write, 'Shows promise. Must not boast.'", "laugh"],
-        ["kito", "Keep that shell. Whenever someone offers you money, ask who can make more of it, and what it costs them."]
+        ["kito", "Money has three jobs. It must pass easily from hand to hand. It must keep its worth until you need it. And people must be able to think in it, so that when I say a price, you know whether to laugh.", "thinking"],
+        ["kito", "Now mark your bitcoin for me, as I would mark a boy's school report. Be honest. I shall know."],
+        ["you", "The first job, good, for anybody with a phone and a signal. The second job, poor from one month to the next, and good so far over many years. The third job, hardly begun."],
+        ["kito", "I have passed boys with worse marks. On the report I would write, \"Shows promise. Must not boast.\"", "laugh"],
+        ["kito", "Remember the shell. When anybody offers you money, ask who can make more of that money, and what making it costs them."]
       ],
-      go: "again"
-    },
-    shells_again: {
-      say: [
-        ["kito", "You have it by heart. You've been turning that shell over in your hand since you sat down.", "neutral"],
-        ["STATIC", "It has a very small sea in it. Or that's us."]
-      ],
-      go: "again"
+      go: "hub"
     },
 
-    // ---- Corrections -----------------------------------------------------------------------------------------------
-    fix_late: {
-      fix: "bb.late",
-      say: [
-        ["kito", "Too late. For what, exactly?", "thinking"],
-        ["you", "I don't know. A voice in me was very sure."],
-        ["kito", "It is a common mistake in arithmetic, to be frightened of a number and stop reading it. One bitcoin has a hundred million parts. She may use forty of them for an onion.", "neutral"],
-        ["kito", "She isn't in a race to be rich. She wants to be paid. There is no late for that. Tell her so, and take off the 'people like us'.", "happy"]
-      ],
-      go: "again"
-    },
-    fix_up: {
-      fix: "bb.up",
-      learn: ["scarcity"],
-      say: [
-        ["kito", "To Adjoa? Oh dear. She has seen onions fall by half in a morning.", "laugh"],
-        ["LEDGER", "Bitcoin has lost more than half its price several times. Once it took years to climb back."],
-        ["kito", "It's true they can't make more than twenty-one million. So nobody can add seeds and make yours worth less. But that doesn't make anyone want to buy them."],
-        ["kito", "A price needs a buyer, and buyers get frightened, or hungry, or bored. Tell her the supply is fixed and the price is not. Then tell her who told you, so she knows you had to ask.", "thinking"]
-      ],
-      go: "again"
-    },
-    fix_double: {
-      fix: "bb.double",
-      say: [
-        ["*", "He puts a seed in your palm and folds your fingers over it."],
-        ["kito", "Now guarantee me the tree.", "neutral"],
-        ["you", "I can't. There could be goats."],
-        ["kito", "There are always goats. And who stands behind bitcoin's price, to guarantee that? Give me a name."],
-        ["LEDGER", "Nobody does. It has fallen hard before, and one bitcoin left alone stays one bitcoin. It doesn't have young."],
-        ["kito", "So if a man guarantees you two seeds for one, he already knows who he's taking the second one from. Go and tell Sunday you used that word. He knows what it cost.", "thinking"]
-      ],
-      go: "again"
-    },
-
-    // ---- The stage -------------------------------------------------------------------------------------------------
+    // ---- The sum in the dust -------------------------------------------------------------------------------------------
     stage: {
       say: [
-        ["kito", "Front row. They always give an old man a chair.", "neutral"],
-        ["*", "He smooths a patch of dust with his palm and writes a 1. Then a 2 beside it. Then a 4."],
-        ["kito", "Doubling every thirty days. While that man talked I did the sum with my stick. Twelve doublings, one year. What do you get?"]
+        ["kito", "I sat in the front row on his first Saturday. People always give an old man a chair.", "neutral"],
+        ["*", "He smooths the dust with his hand, and writes in it with his stick: 1, 2, 4."],
+        ["kito", "The Professor promised to double our money every thirty days. While he talked, I did the sum in the dust at my feet. Twelve doublings make one year. What does one shilling become in a year?", "thinking"]
       ],
       ask: [
-        { t: "Four thousand and ninety-six, for every one.", go: "stage_sum" },
-        { t: "Twenty-four?", go: "stage_24" },
-        { t: "A yacht!", as: "HYPE", go: "stage_24" }
+        { t: "Four thousand and ninety-six shillings.", go: "stage_sum" },
+        { t: "Twenty-four shillings.", go: "stage_24" },
+        { t: "A fortune! Everybody will be rich!", as: "HYPE", go: "stage_24" }
       ]
     },
     stage_24: {
       say: [
-        ["LEDGER", "Eight, sixteen, thirty-two, sixty-four, one hundred and twenty-eight... I'll just wait at the end. It's four thousand and ninety-six."],
-        ["kito", "Most people guess small. He was counting on that.", "neutral"]
+        ["kito", "Count with me. Two, four, eight, sixteen. Go on until you have doubled twelve times.", "neutral"],
+        ["you", "Four thousand and ninety-six shillings."],
+        ["kito", "Most people guess a small number. The Professor was counting on that."]
       ],
       go: "stage_sum"
     },
     stage_sum: {
       say: [
-        ["kito", "One shilling becomes four thousand and ninety-six. For everyone. There isn't that much money. I showed the man beside me. He said, 'Mzee, enjoy the music.'", "neutral"],
-        ["kito", "So I enjoyed the music. On the Sunday I turned out to be right, and I must tell you, I was delighted. I was delighted until about noon.", "sad"],
-        ["kito", "Then I started to notice which stalls hadn't opened."],
-        ["UBUNTU", "He's never rubbed that sum out. The dust there is a different colour. He writes it again when the wind takes it."]
+        ["kito", "One shilling becomes four thousand and ninety-six shillings, for every person in the market. There is not so much money in the whole country. Nobody looked down at my sum, and nobody asked the old teacher what he was writing.", "neutral"],
+        ["kito", "So I kept the sum to myself. Three weeks later I was proved right, and I was very pleased with myself until about noon. Then I began to notice which stalls had not opened.", "sad"],
+        ["kito", "A sum in the dust is gone by the evening. The next sum that I do in this market, I shall do where everybody can check it."]
       ],
-      go: "again"
+      go: "hub"
     },
-    sum_later: {
+
+    // ---- Putting other wrong claims right ------------------------------------------------------------------------------
+    fix_late: {
+      fix: "bb.late",
       say: [
-        ["kito", "I kept it to myself. I thought, they'll feel foolish enough. Now I think I was protecting my own good mood.", "thinking"],
-        ["kito", "There's a blackboard behind the stage from the school days. I have asked Chisomo to find me some chalk. A sum should be done where people can check it."]
+        ["kito", "Too late for what?", "thinking"],
+        ["you", "I don't know. A voice inside me was very sure."],
+        ["kito", "People are frightened by a big number, and they stop reading. One bitcoin has a hundred million parts, called sats. Njeri can take forty sats for an onion.", "neutral"],
+        ["kito", "Njeri is not in a race to be rich. She wants to be paid, and nobody is ever too late to be paid. Tell her so. And take out the words \"people like us\".", "happy"]
       ],
-      go: "again"
+      go: "hub"
     },
+    fix_up: {
+      fix: "bb.up",
+      say: [
+        ["kito", "You said that to Adjoa? She has seen the price of onions fall by half in one morning.", "laugh"],
+        ["kito", "I have written a book of poems. There is only one copy, so my book is very rare. Nobody has ever offered me one shilling for it.", "neutral"],
+        ["kito", "Nobody can make more than twenty-one million bitcoin. That is true. But a price also needs buyers, and buyers become frightened, or hungry, or bored. Tell Adjoa that the price of bitcoin goes down as well as up.", "thinking"]
+      ],
+      go: "hub"
+    },
+    fix_double: {
+      fix: "bb.double",
+      say: [
+        ["kito", "Guaranteed! Sunday will have heard me laugh from his chair.", "laugh"],
+        ["*", "He puts one seed into an empty hole on the board."],
+        ["kito", "Call me when that seed has become two seeds.", "neutral"],
+        ["you", "A seed in a hole stays one seed."],
+        ["kito", "And one bitcoin in a wallet stays one bitcoin. Its price may rise, and its price may fall, and nobody guarantees either. A man who guarantees you two seeds for one seed already knows whose seed he will take.", "thinking"],
+        ["kito", "Last week I planted a mango stone by the pump. I can't even guarantee you that tree, because of the goat. Go and tell Sunday which word you used."]
+      ],
+      go: "hub"
+    },
+
+    // ---- Around the market ---------------------------------------------------------------------------------------------
     on_sunday: {
       say: [
-        ["kito", "Sunday walked past this morning and insulted my shirt. He hasn't insulted anything of mine for a year.", "happy"],
-        ["kito", "I don't know what you said to him. I expect you mostly listened."]
+        ["kito", "Sunday walked past me this morning, and he insulted my shirt. For a whole year he had not insulted anything of mine.", "happy"],
+        ["kito", "I don't know what you said to Sunday. I expect that you mostly listened."]
       ],
-      go: "again"
+      go: "hub"
     },
     eve: {
       say: [
-        ["*", "The board is packed away. You have never seen him without it. In his lap is a full box of chalk."],
-        ["kito", "They're testing the speakers up at the stage. I've moved my chair. Second row this time, on the aisle.", "neutral"]
+        ["*", "His board is packed away. A full box of chalk lies in his lap."],
+        ["kito", "They are testing the loudspeakers at the stage. I have moved my chair to the front row again. This time I have brought chalk.", "neutral"]
       ],
       ask: [
         { t: "Are you worried?", go: "eve_worry" },
-        { t: "I had something to ask you first.", go: "again" },
-        { t: "[Go.]", go: "end" }
+        { t: "I have something to ask you first.", go: "hub" },
+        { t: "[Go to the stage]", go: "end" }
       ]
     },
-    eve_worry: { say: [["kito", "I taught the eleven-to-twelves on Friday afternoons. In the heat. I'm not worried about one man with a microphone.", "laugh"]], end: true },
+    eve_worry: {
+      say: [["kito", "I taught children of eleven and twelve on Friday afternoons, in the heat. I am not worried about one man with a microphone.", "laugh"]],
+      end: true
+    },
     after: {
       say: [
-        ["*", "Kito has an opponent. Adjoa, sleeves rolled, is counting the seeds before every turn. Twice."],
-        ["kito", "She is impossible to cheat. I'm having a wonderful time.", "laugh"]
+        ["*", "Kito has somebody to play against. Adjoa sits across the board with her sleeves rolled up. She counts the seeds before every turn, twice."],
+        ["kito", "Adjoa is impossible to cheat. I am having a wonderful time.", "laugh"]
       ],
       end: true
     }

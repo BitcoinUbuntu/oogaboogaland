@@ -1,182 +1,193 @@
-// Chisomo, twelve, messages and airtime: gossip about the player, a bet over a mango, and something carried for a year.
+// Chisomo, a boy of twelve. He sells airtime, carries messages, and looks after Ziada's roll of stickers. A year ago, at eleven,
+// he carried a heavy bag to the Professor's van, and was paid with a banknote that he has never spent.
 SK.story.add("chiso", {
   start: [
     { if: "story.done", go: "after" },
     { if: "!met.chiso", go: "first" },
-    { if: "onboard.njeri && !seen.chiso.on_njeri", go: "on_njeri" },
-    { if: "onboard.vusi && !seen.chiso.on_vusi", go: "on_vusi" },
-    { if: "onboard.adjoa && !seen.chiso.on_adjoa", go: "on_adjoa" },
-    { if: "onboard.sunday && !seen.chiso.on_sunday", go: "on_sunday" },
-    { if: "onboard.graca && !seen.chiso.on_graca", go: "on_graca" },
-    { if: "onboard.mulenga && !seen.chiso.on_mulenga", go: "on_mulenga" },
-    { if: "onboard.speciose && !seen.chiso.on_speciose", go: "on_speciose" },
+    { if: "count.onboard >= 1 && !seen.chiso.on_first", go: "on_first" },
     { go: "again" }
   ],
   nodes: {
     first: {
-      set: ["met.chiso"],
+      cam: "wide",
       say: [
-        ["*", "Someone about as high as your shoulder steps out from behind a wheelbarrow. Four phones on a strap. Two of them light up."],
-        ["chiso", "Don't move. I'm deciding whether to scream.", "thinking"]
+        ["you", "Good morning. My name is PoWBoT."],
+        ["chiso", "Don't move. I am deciding whether to scream.", "thinking"]
       ],
       ask: [
         { t: "Take your time.", go: "scream" },
-        { t: "What would help you decide?", go: "scream" },
-        { t: "Scream my NAME!", as: "HYPE", go: "scream_name" }
+        { t: "Don't scream! I am the real robot!", as: "HYPE", go: "scream_real" }
       ]
     },
-    scream_name: {
-      say: [
-        ["chiso", "I don't know your name.", "wary"],
-        ["HYPE", "Brutal. I love this child."]
-      ],
+    scream_real: {
+      say: [["chiso", "A fake robot would say that as well.", "wary"]],
       go: "scream"
     },
     scream: {
+      set: ["met.chiso"],
       say: [
-        ["chiso", "I've decided no. The Other One never stopped to talk to anybody. It just waved, like it was cleaning a window.", "neutral"],
-        ["chiso", "Chisomo. Messages and airtime. I know everything that happens in this market until nine o'clock. After nine I have to be in bed, and I get it second-hand.", "proud"],
-        ["chiso", "I've bet Mzee Kito a mango you don't get all seven stalls. No offence. It's a big mango."]
+        ["chiso", "I have decided not to scream. The Professor's robot never stopped to talk to anybody. It only waved, as if it were cleaning a window.", "neutral"],
+        ["chiso", "I am Chisomo. I sell airtime, and I carry messages. I know everything that happens in this market until nine o'clock. After nine I have to be in bed.", "proud"],
+        ["chiso", "Ziada gave me her roll of stickers to look after. I have bet Mzee Kito one mango that you never get seven stickers up. Don't be offended. It is a very big mango."]
       ],
-      go: "again"
+      go: "hub"
     },
     again: {
-      say: [["chiso", "Quick, I've got a message for a man who doesn't want it.", "busy"]],
+      say: [["chiso", "Be quick. I have a message for a man who does not want it.", "busy"]],
+      go: "hub"
+    },
+    on_first: {
+      say: [["chiso", "I have put up the first sticker! I pressed it down myself. Mzee Kito says that one sticker is not seven stickers.", "happy"]],
+      go: "hub"
+    },
+    hub: {
       ask: [
-        { t: "What are people saying about me?", if: "bad.bb.free || bad.bb.anon || bad.bb.refund || bad.bb.offline || bad.bb.up || bad.bb.allin || bad.bb.trustme || bad.bb.double || bad.bb.bank || bad.bb.legal || bad.bb.company || bad.bb.waste || bad.bb.screenshot || bad.bb.lost", go: "heard" },
-        { t: "What are people saying about me?", if: "!bad.bb.free && !bad.bb.anon && !bad.bb.refund && !bad.bb.offline && !bad.bb.up && !bad.bb.allin && !bad.bb.trustme && !bad.bb.double && !bad.bb.bank && !bad.bb.legal && !bad.bb.company && !bad.bb.waste && !bad.bb.screenshot && !bad.bb.lost", go: "heard_none" },
-        { t: "How is the mango?", if: "count.onboard < 4", go: "mango" },
-        { t: "How is the mango?", if: "count.onboard >= 4 && count.onboard < 7", go: "mango_worry" },
-        { t: "About that mango.", if: "count.onboard == 7", once: true, go: "mango_lost" },
-        { t: "Who is the message for?", once: true, go: "message" },
-        { t: "Were you here that Saturday?", if: "count.onboard < 2 && !chiso.bag", go: "saturday" },
-        { t: "You went quiet when I asked about that Saturday.", if: "count.onboard >= 2 && !chiso.bag && seen.chiso.saturday", go: "bag" },
-        { t: "Were you here that Saturday?", if: "count.onboard >= 2 && !chiso.bag && !seen.chiso.saturday", go: "bag" },
-        { t: "Do you still have the note?", if: "chiso.bag", go: "note" },
-        { t: "[Let them run.]", go: "end" }
+        { t: "What are people saying about me?", if: "bad.bb.free || bad.bb.anon || bad.bb.late || bad.bb.refund || bad.bb.offline || bad.bb.up || bad.bb.allin || bad.bb.zero || bad.bb.trustme || bad.bb.double || bad.bb.bank || bad.bb.legal || bad.bb.crime || bad.bb.company || bad.bb.waste || bad.bb.screenshot || bad.bb.lost || bad.bb.ban", go: "heard" },
+        { t: "What are people saying about me?", if: "!bad.bb.free && !bad.bb.anon && !bad.bb.late && !bad.bb.refund && !bad.bb.offline && !bad.bb.up && !bad.bb.allin && !bad.bb.zero && !bad.bb.trustme && !bad.bb.double && !bad.bb.bank && !bad.bb.legal && !bad.bb.crime && !bad.bb.company && !bad.bb.waste && !bad.bb.screenshot && !bad.bb.lost && !bad.bb.ban", go: "heard_none" },
+        { t: "How is your mango?", if: "count.onboard < 4", go: "mango" },
+        { t: "How is your mango?", if: "count.onboard >= 4 && count.onboard < 7", go: "mango_worry" },
+        { t: "There are seven stickers up. What about your mango?", if: "count.onboard == 7", once: true, go: "mango_lost" },
+        { t: "Who is your message for?", once: true, go: "message" },
+        { t: "Were you in the market on the Professor's last Saturday?", if: "count.onboard < 2 && !chiso.bag", go: "saturday" },
+        { t: "You went quiet when I asked about the Professor's last Saturday.", if: "count.onboard >= 2 && !chiso.bag && seen.chiso.saturday", go: "bag" },
+        { t: "Were you in the market on the Professor's last Saturday?", if: "count.onboard >= 2 && !chiso.bag && !seen.chiso.saturday", go: "bag" },
+        { t: "Do you still have the Professor's banknote?", if: "chiso.bag", go: "note" },
+        { t: "[Let him run]", go: "end" }
       ]
     },
     message: {
-      say: [
-        ["chiso", "The bread man. From the goat's owner. It says, 'The goat is unwell and we know what it ate.'", "laugh"],
-        ["HAGGLE", "He's been paid on delivery. There's a whole economy in that strap."]
-      ],
-      go: "again"
+      say: [["chiso", "My message is for the owner of the lost goat, from the bread man. It says, \"Your goat owes me for one loaf.\"", "laugh"]],
+      go: "hub"
     },
-    mango: { say: [["chiso", "Safe. I visit it. I'm not worried at all.", "proud"]], go: "again" },
+    mango: {
+      say: [["chiso", "My mango is safe. I go and look at it every day. I am not worried at all.", "proud"]],
+      go: "hub"
+    },
     mango_worry: {
       say: [
-        ["chiso", "I'm a bit worried.", "wary"],
-        ["chiso", "I tried to change my bet and Mzee Kito said, 'A thing is final when it is paid.' Did YOU teach him that?"]
+        ["chiso", "I am a little worried about my mango.", "wary"],
+        ["chiso", "I asked Mzee Kito if I could change my bet. He said, \"A payment is final, and so is a bet.\" Did you teach him that?"]
       ],
-      go: "again"
+      go: "hub"
     },
     mango_lost: {
-      say: [
-        ["*", "Chisomo reaches into their shirt and brings out a mango the size of a boot. It is warm. It has been carried all day."],
-        ["chiso", "I took it to him. He cut it in half and gave me the bigger one and said I'd make a terrible banker. So then I had to go and get another mango, because I'd eaten your half.", "laugh"],
-        ["LEDGER", "That is a loss of two mangoes on a bet of one. I'm trying to be sorry."]
-      ],
-      go: "again"
+      say: [["chiso", "I took the mango to Mzee Kito. He cut it in two, and he gave me the bigger piece. He says that I would make a terrible banker.", "laugh"]],
+      go: "hub"
     },
+
+    // ---- What the market says about a wrong claim ------------------------------------------------------------------------
     heard: {
-      say: [["chiso", "Do you want it soft or do you want it how they said it?", "thinking"]],
+      say: [["chiso", "Do you want it kindly, or do you want it the way they said it?", "thinking"]],
       ask: [
-        { t: "What did Njeri say?", if: "bad.bb.free || bad.bb.anon", go: "b_njeri" },
-        { t: "What did Vusi say?", if: "bad.bb.refund || bad.bb.offline", go: "b_vusi" },
-        { t: "What did Adjoa say?", if: "bad.bb.up || bad.bb.allin", go: "b_adjoa" },
-        { t: "What did Sunday say?", if: "bad.bb.trustme || bad.bb.double", go: "b_sunday" },
-        { t: "What did Graça say?", if: "bad.bb.bank || bad.bb.legal", go: "b_graca" },
-        { t: "What did Mulenga say?", if: "bad.bb.company || bad.bb.waste", go: "b_mulenga" },
-        { t: "What did Spéciose say?", if: "bad.bb.screenshot || bad.bb.lost", go: "b_speciose" },
-        { t: "I've heard enough.", go: "heard_enough" }
+        { t: "What did Njeri say about me?", if: "bad.bb.free || bad.bb.anon || bad.bb.late", go: "b_njeri" },
+        { t: "What did Vusi say about me?", if: "bad.bb.refund || bad.bb.offline", go: "b_vusi" },
+        { t: "What did Adjoa say about me?", if: "bad.bb.up || bad.bb.allin || bad.bb.zero", go: "b_adjoa" },
+        { t: "What did Sunday say about me?", if: "bad.bb.trustme || bad.bb.double", go: "b_sunday" },
+        { t: "What did Graça say about me?", if: "bad.bb.bank || bad.bb.legal || bad.bb.crime", go: "b_graca" },
+        { t: "What did Mulenga say about me?", if: "bad.bb.company || bad.bb.waste", go: "b_mulenga" },
+        { t: "What did Spéciose say about me?", if: "bad.bb.screenshot || bad.bb.lost || bad.bb.ban", go: "b_speciose" },
+        { t: "I have heard enough.", go: "heard_enough" }
       ]
     },
-    b_njeri: { say: [["chiso", "She told a customer, 'The robot says so,' and they both laughed until she dropped a cabbage. If I were you I'd go and see Vusi or Mulenga, and then go back.", "laugh"]], go: "heard" },
-    b_vusi: { say: [["chiso", "He says you talk like the brochure. He used to write the brochure, so it's a bit of a compliment. It's mostly not.", "neutral"]], go: "heard" },
-    b_adjoa: { say: [["chiso", "Nothing. She just looked at the pot. When Adjoa says nothing you've got till about supper.", "wary"]], go: "heard" },
-    b_sunday: { say: [["chiso", "I'm not allowed to say most of it. There was a word I had to look up, and it wasn't in there.", "thinking"]], go: "heard" },
-    b_graca: { say: [["chiso", "She did your voice. It was really good. She did the wheels.", "laugh"]], go: "heard" },
-    b_mulenga: { say: [["chiso", "He wrote it down. He's got a list called 'Things people have told me about electricity'. You're number nine.", "neutral"]], go: "heard" },
-    b_speciose: { say: [["chiso", "She went and checked the padlocks. All three. Then she did it again, louder.", "wary"]], go: "heard" },
+    b_njeri: {
+      say: [["chiso", "Njeri told a customer, \"The robot says so.\" They both laughed until Njeri dropped a cabbage. I would go and ask Vusi, or Mulenga, or Mzee Kito, and then go back to her.", "laugh"]],
+      go: "heard"
+    },
+    b_vusi: {
+      say: [["chiso", "Vusi says that you talk like the back of his card. He wrote the back of that card himself, so he half means it kindly.", "neutral"]],
+      go: "heard"
+    },
+    b_adjoa: {
+      say: [["chiso", "Adjoa said nothing. She only looked into her pot. When Adjoa says nothing, you have until supper.", "wary"]],
+      go: "heard"
+    },
+    b_sunday: {
+      say: [["chiso", "I am not allowed to repeat most of it. Sunday used one word that I had to look up, and the word was not in the dictionary.", "thinking"]],
+      go: "heard"
+    },
+    b_graca: {
+      say: [["chiso", "Graça did your voice. It was very good. She did your wheels as well.", "laugh"]],
+      go: "heard"
+    },
+    b_mulenga: {
+      say: [["chiso", "Mulenga wrote it down. He keeps a list called \"Things that customers have told me\". You are number nine on the list.", "neutral"]],
+      go: "heard"
+    },
+    b_speciose: {
+      say: [["chiso", "Spéciose went and checked her three padlocks. Then she checked them again, louder.", "wary"]],
+      go: "heard"
+    },
     heard_enough: {
-      say: [
-        ["chiso", "You could just go back and say it was wrong. Grown-ups never do. They'd be so surprised you'd probably get a discount.", "neutral"],
-        ["UBUNTU", "Twelve years old. Put them in charge of the market."]
-      ],
-      go: "again"
+      say: [["chiso", "You could go back and say that you were wrong. Grown-ups never do that. They would be so surprised that you might get a discount.", "neutral"]],
+      go: "hub"
     },
     heard_none: {
-      say: [
-        ["chiso", "That you're polite, and you squeak. Nobody's caught you in a lie. Two people are trying.", "neutral"]
-      ],
-      go: "again"
+      say: [["chiso", "People say that you greet first, and that you listen. Nobody has caught you saying a wrong thing yet. Two people are trying.", "neutral"]],
+      go: "hub"
     },
+
+    // ---- The bag ---------------------------------------------------------------------------------------------------------
     saturday: {
       say: [
-        ["chiso", "Everyone was here.", "neutral"],
-        ["*", "One of the working phones suddenly needs a lot of attention."],
-        ["UBUNTU", "Leave it. Not today."]
+        ["chiso", "Everybody was in the market that Saturday.", "neutral"],
+        ["*", "He looks down at one of his phones, and he does not look up again."],
+        ["UBUNTU", "Leave that question alone today."]
       ],
-      go: "again"
+      go: "hub"
     },
     bag: {
       cam: "close",
-      say: [
-        ["chiso", "If you did something bad but you didn't know it was bad. Does it count?", "thinking"]
-      ],
+      say: [["chiso", "If you did a bad thing, and you did not know that it was bad, does it count?", "thinking"]],
       ask: [
-        { t: "It counts differently. What happened?", go: "bag_tell" },
-        { t: "I might have done something like that myself. I can't remember.", go: "bag_tell" },
-        { t: "Nothing counts if you don't tell anyone!", as: "HYPE", go: "bag_hype" }
+        { t: "It counts in a different way. What happened?", go: "bag_tell" },
+        { t: "I may have done a bad thing myself. I can't remember.", go: "bag_same" },
+        { t: "Nothing counts if you tell nobody!", as: "HYPE", go: "bag_hype" }
       ]
+    },
+    bag_same: {
+      say: [["chiso", "Then you and I are a little bit the same.", "neutral"]],
+      go: "bag_tell"
     },
     bag_hype: {
       say: [
-        ["chiso", "That's what he said.", "sad"],
-        ["HYPE", "...Oh. Take that one back. I'd like that one back."],
-        ["you", "I'm sorry. That was wrong. I would like to hear it."]
+        ["chiso", "The Professor said the same thing to me.", "sad"],
+        ["you", "I am sorry. That was wrong. Please tell me what happened."]
       ],
       go: "bag_tell"
     },
     bag_tell: {
       set: ["chiso.bag"],
       say: [
-        ["chiso", "That Saturday night, after nine. I'd got out of bed. The Professor said I looked strong, and could I carry a bag to his van.", "sad"],
-        ["chiso", "It was really heavy. I was proud I could lift it. He gave me a big note and he said, 'Our secret.'", "sad"],
-        ["*", "From inside the smallest phone case, folded eight times, they take out a banknote. It has never been spent."],
-        ["LEDGER", "I can add up what was in that bag. I'm not going to."]
+        ["chiso", "It was that Saturday night, after nine. I had climbed out of bed. The Professor said that I looked strong, and he asked me to carry a bag to his van.", "sad"],
+        ["chiso", "The bag was very heavy, and I was proud that I could lift it. He gave me a big banknote, and he said, \"This is our secret.\""],
+        ["*", "He opens the smallest of his phone cases. Inside is a banknote, folded eight times. It has never been spent."],
+        ["chiso", "This banknote would buy two hundred mangoes. Nobody pays two hundred mangoes for carrying one bag."]
       ],
       ask: [
-        { t: "You were eleven. He was a grown man who picked you because you were eleven.", go: "bag_end" },
-        { t: "You kept it a whole year. Why?", go: "bag_kept" }
+        { t: "You were eleven years old. The Professor chose you because you were eleven.", go: "bag_end" },
+        { t: "You have kept the banknote for a whole year. Why?", go: "bag_kept" }
       ]
     },
     bag_kept: {
-      say: [["chiso", "I couldn't spend it, and if I threw it away then I'd be hiding it. So I just had to keep it.", "thinking"]],
+      say: [["chiso", "I could not spend the banknote. And if I threw it away, I would be hiding it. So I had to keep it.", "thinking"]],
       go: "bag_end"
     },
     bag_end: {
       say: [
-        ["chiso", "I think I want to give it back. In front of people. But he'd have to be here.", "thinking"],
-        ["you", "If he comes, I will stand next to you. I am quite wide."],
-        ["chiso", "You ARE quite wide.", "laugh"]
+        ["chiso", "I want to give the banknote back to the Professor, in front of everybody. But he would have to be here.", "thinking"],
+        ["you", "If the Professor comes back, I will stand beside you. I am quite wide."],
+        ["chiso", "You are quite wide.", "laugh"]
       ],
-      go: "again"
+      go: "hub"
     },
-    note: { say: [["chiso", "Same place. It's gone soft, like cloth.", "neutral"]], go: "again" },
-
-    on_njeri: { say: [["chiso", "You got NJERI? She once served a queue through a hailstorm. She put a bucket on her head and carried on.", "happy"]], go: "again" },
-    on_vusi: { say: [["chiso", "Vusi's hung his lantern dead level. He used a spirit level. He made me hold it.", "laugh"]], go: "again" },
-    on_adjoa: { say: [["chiso", "Adjoa gave me extra and said it was a mistake. She doesn't make mistakes with rice. What did you say to her?", "happy"], ["UBUNTU", "Tell them you mostly listened."]], go: "again" },
-    on_sunday: { say: [["chiso", "Sunday was singing. Nobody's heard that since before. A man in the chair asked him to stop and he sang at him.", "happy"]], go: "again" },
-    on_graca: { say: [["chiso", "Graça's lantern has a little cloth skirt on. She says a bare lantern looks unfinished.", "laugh"]], go: "again" },
-    on_mulenga: { say: [["chiso", "Mulenga already had a hook for his lantern. It says LANTERN on it. The label had dust on, so he must've put it up ages ago and not told anyone.", "neutral"], ["STATIC", "He labelled the place, and then he waited."]], go: "again" },
-    on_speciose: { say: [["chiso", "Spéciose had a meeting about the lantern. Everyone voted. One person voted against so that it would look proper.", "laugh"]], go: "again" },
+    note: {
+      say: [["chiso", "The banknote is in the same place. It has gone soft, like cloth.", "neutral"]],
+      go: "hub"
+    },
     after: {
       say: [
-        ["chiso", "I'm carrying one from the bread man to the goat now. It says sorry.", "busy"],
-        ["chiso", "It's prepaid.", "proud"]
+        ["chiso", "The bread man has a sticker on his bicycle now. I put it there myself. He asked me if the sticker makes the bicycle go faster.", "busy"],
+        ["chiso", "I told him yes.", "proud"]
       ],
       end: true
     }
