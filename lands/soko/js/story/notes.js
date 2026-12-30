@@ -45,7 +45,7 @@ SK.story.addBlocks({
     lead: "Mzee Kito taught arithmetic for forty years. Ask him how small the pieces get." },
   "bb.zero": { claim: "It'll be worth nothing by Christmas.", to: "adjoa", by: "sunday",
     why: "The price can fall hard and has done, but nobody can tell you the day. Certain doom is a prediction, exactly like certain profit.",
-    lead: "Sunday knows what it sounds like when somebody is selling you next month." },
+    lead: "Sunday knows what it sounds like when somebody claims to know next month." },
   "bb.crime": { claim: "It's only for criminals.", to: "graca", by: "vusi",
     why: "Criminals use bitcoin, as they use cash. Most of its use is ordinary, and payments on the public ledger can be followed for ever.",
     lead: "Vusi writes down every sale he makes. Ask him who his customers are." },

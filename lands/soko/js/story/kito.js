@@ -11,11 +11,11 @@ SK.story.add("kito", {
     first: {
       set: ["met.kito"],
       say: [
-        ["*", "A long board with four rows of hollows, worn smooth as the inside of a cup. An old man in a pressed shirt is playing both sides and losing neither."],
+        ["*", "A long board with four rows of hollows, worn smooth as the inside of a cup. An old man in a pressed shirt is playing both sides, and winning."],
         ["kito", "You are standing in my light. Sit down, or be shorter.", "neutral"],
         ["*", "You fold. He looks you over, starting and finishing with the coin."],
         ["kito", "Hm. In forty years of teaching I had three sets of identical twins. One learns not to punish the wrong boy.", "thinking"],
-        ["kito", "Don't rush. The day here only moves on when somebody lights a lantern. I've known it to take weeks."]
+        ["kito", "Don't rush. The day here waits for people. I've known it to take weeks."]
       ],
       ask: [
         { t: "Do you think I'm the wrong boy?", go: "wrongboy" },
@@ -24,7 +24,7 @@ SK.story.add("kito", {
     },
     wrongboy: {
       say: [
-        ["kito", "I think I don't know. I have found it an excellent place to start. Terrible place to buy from.", "neutral"],
+        ["kito", "I think I don't know. It's a good place to start from, and a bad time to buy anything.", "neutral"],
         ["kito", "You may call me Mzee Kito. Everybody does, including people older than me, of whom there are now two."]
       ],
       go: "again"
@@ -89,7 +89,7 @@ SK.story.add("kito", {
         ["LEDGER", "Twenty-one million, and no more. New ones come out on a timetable, fewer every four years or so, until about 2140. Most are out already."],
         ["kito", "And who stops a man with a shirt pocket?"],
         ["you", "Everyone who runs the software counts the seeds. If a block makes too many, they throw it away."],
-        ["kito", "So everybody looks down. Good. That's the only version of the rule I'd play under. A promise not to add seeds is a thing men say.", "proud"]
+        ["kito", "So everybody counts. Good. Any man can promise not to add seeds. I'd only play where everyone checks.", "proud"]
       ],
       ask: [
         { t: "So it must get more valuable!", as: "HYPE", go: "rare" },
@@ -100,14 +100,14 @@ SK.story.add("kito", {
     rare: {
       say: [
         ["kito", "I have written a book of poems. There is one copy. Would you like to guess what I've been offered for it?", "laugh"],
-        ["kito", "Few of a thing is half the matter. The other half is whether anyone wants it on Thursday."]
+        ["kito", "Being rare is only half of it. Somebody also has to want it."]
       ],
       go: "again"
     },
     change: {
       say: [
         ["LEDGER", "It's software. Somebody could write a version with more coins. Everybody else would have to choose to run it, and they'd be choosing to water down their own."],
-        ["kito", "Then it rests on people being stubborn about what is theirs. I've known weaker foundations.", "thinking"]
+        ["kito", "So it depends on people being stubborn about their own money. I've known weaker foundations.", "thinking"]
       ],
       go: "again"
     },
@@ -124,7 +124,7 @@ SK.story.add("kito", {
     shells: {
       say: [
         ["*", "He takes something from his trouser pocket and sets it in an empty hollow. A cowrie. The back has been ground off so it can be strung."],
-        ["kito", "In Luganda, the word for money is ensimbi. It also means these. My grandmother grew up in a house with a pot of them. The pot had been cattle once.", "neutral"],
+        ["kito", "In Luganda, the word for money is ensimbi. It also means these. My grandmother grew up in a house with a pot of them. Her family had sold cattle to fill it.", "neutral"],
         ["kito", "They were good money. They last. They don't rot like grain, or need cutting up like salt. You cannot fake one, and none of us could make one. They come from the sea, and we were a very long way from the sea."],
         ["HAGGLE", "Small, countable, hard to get. I'd have taken them. I'd have taken them all day."]
       ],
@@ -159,7 +159,7 @@ SK.story.add("kito", {
     },
     beads: {
       say: [
-        ["kito", "Beads, yes. Glass ones, from people with furnaces. If you have the furnace, a bead is an afternoon's work. If you don't, it's a goat."],
+        ["kito", "Beads, yes. Glass ones, from people with furnaces. If you have the furnace, a bead is an afternoon's work. If you don't, you pay a goat for it."],
         ["kito", "Salt was more honest. If the worst happened, you still had salt.", "laugh"]
       ],
       go: "paper"
@@ -217,7 +217,7 @@ SK.story.add("kito", {
       say: [
         ["kito", "To Adjoa? Oh dear. She has seen onions fall by half in a morning.", "laugh"],
         ["LEDGER", "Bitcoin has lost more than half its price several times. Once it took years to climb back."],
-        ["kito", "It's true they can't make more than twenty-one million. That keeps other people's hands out of your hollows. It doesn't make anyone want to sit down and play."],
+        ["kito", "It's true they can't make more than twenty-one million. So nobody can add seeds and make yours worth less. But that doesn't make anyone want to buy them."],
         ["kito", "A price needs a buyer, and buyers get frightened, or hungry, or bored. Tell her the supply is fixed and the price is not. Then tell her who told you, so she knows you had to ask.", "thinking"]
       ],
       go: "again"
@@ -230,7 +230,7 @@ SK.story.add("kito", {
         ["you", "I can't. There could be goats."],
         ["kito", "There are always goats. And who stands behind bitcoin's price, to guarantee that? Give me a name."],
         ["LEDGER", "Nobody does. It has fallen hard before, and one bitcoin left alone stays one bitcoin. It doesn't have young."],
-        ["kito", "So if a man guarantees you two seeds for one, he already knows whose hollow the second is coming out of. Go and tell Sunday you used that word. He'll know the exact weight of it.", "thinking"]
+        ["kito", "So if a man guarantees you two seeds for one, he already knows who he's taking the second one from. Go and tell Sunday you used that word. He knows what it cost.", "thinking"]
       ],
       go: "again"
     },
@@ -259,7 +259,7 @@ SK.story.add("kito", {
       say: [
         ["kito", "One shilling becomes four thousand and ninety-six. For everyone. There isn't that much money. I showed the man beside me. He said, 'Mzee, enjoy the music.'", "neutral"],
         ["kito", "So I enjoyed the music. On the Sunday I turned out to be right, and I must tell you, I was delighted. I was delighted until about noon.", "sad"],
-        ["kito", "Then I started to notice who hadn't opened their shutters."],
+        ["kito", "Then I started to notice which stalls hadn't opened."],
         ["UBUNTU", "He's never rubbed that sum out. The dust there is a different colour. He writes it again when the wind takes it."]
       ],
       go: "again"
@@ -274,7 +274,7 @@ SK.story.add("kito", {
     on_sunday: {
       say: [
         ["kito", "Sunday walked past this morning and insulted my shirt. He hasn't insulted anything of mine for a year.", "happy"],
-        ["kito", "I don't know what you said to him. I expect it was mostly what you let him say."]
+        ["kito", "I don't know what you said to him. I expect you mostly listened."]
       ],
       go: "again"
     },

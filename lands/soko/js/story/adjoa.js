@@ -18,7 +18,7 @@ SK.story.add("adjoa", {
         ["adjoa", "Did I ask you what you do? Sit. You're blocking the light, and I'm counting.", "busy"],
         ["*", "Adjoa counts the bowls going out. When they come back, she counts them again. Between two numbers she sets one in front of you: light soup, one piece of fish, steam."],
         ["UBUNTU", "The benches are full, and she has given a chair to a machine with that face. Be very careful with this."],
-        ["STATIC", "Under the counter there's a blue tin with a lid. Three people have reached past it. All three reached round."]
+        ["STATIC", "Under the counter there's a blue tin with a lid. Three people have needed something from behind it. Not one of them touched it."]
       ],
       ask: [
         { t: "Thank you. I'll keep it warm for somebody.", go: "sit_warm", trust: 1 },
@@ -55,7 +55,7 @@ SK.story.add("adjoa", {
       say: [
         ["adjoa", "I feed everybody. The crypto men ate here too, three weeks, and they praised the fish.", "neutral"],
         ["adjoa", "A woman on that bench asked for some of hers back. He told her it was sleeping. Locked. Ninety days, for her own good. You don't wake a thing that's growing.", "sad"],
-        ["UBUNTU", "'A woman on that bench.' She said it to the blue tin."]
+        ["*", "She says it to the blue tin."]
       ],
       go: "crypto_q"
     },
@@ -76,14 +76,13 @@ SK.story.add("adjoa", {
         ["adjoa", "I have a house. It's the roof I asked about.", "angry"]
       ], go: "crypto_q" },
     crypto_fud: { say: [
-        ["adjoa", "The man in white knew what it would be worth by Christmas as well.", "wary"],
-        ["UBUNTU", "She's right. You've just made his promise, upside down."]
+        ["adjoa", "The man in white knew what it would be worth by Christmas as well.", "wary"]
       ], go: "crypto_q" },
     crypto_yes: {
       set: ["adjoa.crypto"],
       say: [
         ["*", "She stirs the whole way round the pot before she answers."],
-        ["adjoa", "He never once told me about the 'less'. Eat your soup. Look at it, then.", "neutral"]
+        ["adjoa", "He never once told me it could be worth less. Eat your soup. All right, look at your soup.", "neutral"]
       ],
       go: "again"
     },
@@ -93,7 +92,7 @@ SK.story.add("adjoa", {
       ask: [
         { t: "You fed me. You still think I'm one of his.", if: "!adjoa.crypto", go: "crypto" },
         { t: "How long have you had that ladle?", if: "adjoa.crypto && !adjoa.ladle", go: "ladle" },
-        { t: "You said the coin shrank. So where do people keep things that don't?", if: "adjoa.ladle && !adjoa.swing", go: "saving" },
+        { t: "If notes keep losing value, where do people keep their savings?", if: "adjoa.ladle && !adjoa.swing", go: "saving" },
         { t: "[She's looking at the tin. Look at it too.]", if: "adjoa.swing", minTrust: 4, go: "tin" },
         { t: "I told you it only goes up. It doesn't.", clear: "bb.up", trust: 2, go: "own_up" },
         { t: "I told you it would be worth nothing by Christmas. I made that up.", clear: "bb.zero", trust: 2, go: "own_zero" },
@@ -134,7 +133,7 @@ SK.story.add("adjoa", {
       say: [
         ["adjoa", "Some years, yes. When the rains fail, tomatoes go up. Then the rains come and tomatoes come down.", "thinking"],
         ["adjoa", "I've had fifty years of rain, good and bad. The soup never once went back to a coin."],
-        ["LEDGER", "She has separated a price shock from a long inflation, using a tomato. Both are real. One of them goes home again."]
+        ["LEDGER", "She has separated a price shock from a long inflation, using a tomato. Both are real. Only one of them goes back down."]
       ],
       go: "ladle_done"
     },
@@ -148,10 +147,10 @@ SK.story.add("adjoa", {
       set: ["adjoa.ladle"], learn: ["inflation"],
       say: [
         ["LEDGER", "Inflation: prices rising across the board, year on year. More money chasing the same fish does it. So does a currency people are running away from."],
-        ["adjoa", "I'll tell you what I did, since you're washing my bowls in your mind. I never made the ladle smaller. I'd have died.", "neutral"],
+        ["adjoa", "I'll tell you what I did about it. I never made the ladle smaller. I'd have died of shame.", "neutral"],
         ["*", "She turns her back to you to say the rest, and does something unnecessary to the salt."],
         ["adjoa", "I cut the fish smaller. One bad year I cut it so small that a child asked me what it was.", "sad"],
-        ["UBUNTU", "She's never told the bench that. She checked who was sitting nearest first."]
+        ["UBUNTU", "She checked who was sitting nearest first."]
       ],
       go: "again"
     },
@@ -173,7 +172,7 @@ SK.story.add("adjoa", {
       say: [
         ["HYPE", "It's just maths, sweetheart! Fewer of them, more of us!"],
         ["adjoa", "There's only one of my brother's house. Nobody has ever wanted it.", "wary"],
-        ["adjoa", "Go and sit with Mzee Kito. Ask him about a thing being rare and a thing being dear. And don't say 'only up' in a room with a floor.", "neutral"]
+        ["adjoa", "Go and sit with Mzee Kito. Ask him the difference between rare and expensive. And don't say 'only up' at my counter again.", "neutral"]
       ],
       go: "swing"
     },
@@ -222,7 +221,7 @@ SK.story.add("adjoa", {
       say: [
         ["*", "Adjoa puts the lid on the pot. Without the steam you can see her face properly."],
         ["adjoa", "Melting, yes. Slowly. I can watch it, I can plan round it, I can cut the fish. And you'd have me run out of a leaking house into the sea.", "angry"],
-        ["UBUNTU", "That landed somewhere. Her hand went down, under the counter, and came back with nothing."],
+        ["*", "Her hand goes down, under the counter, and comes back with nothing."],
         ["adjoa", "Spéciose looks after other people's savings. Say that sentence to her. Stand near the door when you do.", "wary"]
       ],
       go: "swing_done"
@@ -301,9 +300,9 @@ SK.story.add("adjoa", {
       say: [
         ["adjoa", "So here's what I've been turning over while you warmed that soup. I sell the soup, somebody pays me in this. I haven't put anything in. I've been paid.", "thinking"],
         ["LEDGER", "Correct, and it's the safest way to begin. What she earns that way she can spend or change to cedis the same day."],
-        ["adjoa", "First the pot: tomatoes, fish, gas. Then the tin, in cedis, real ones, on top of this rubbish till it's all pushed out. After that, if it's Friday and there's a spoonful left, the spoonful can stay on the goat."],
+        ["adjoa", "First the pot: tomatoes, fish, gas. Then the tin, in cedis, real ones, on top of this rubbish till it's all pushed out. After that, if it's Friday and there's a spoonful left, the spoonful can stay on your jumping goat."],
         ["you", "And if the goat runs off?"],
-        ["adjoa", "Then I've lost a spoon.", "neutral"],
+        ["adjoa", "Then I've lost a spoonful.", "neutral"],
         ["*", "She takes a pencil from her headscarf and writes it on the inside of the tin's lid: POT. TIN. SPOON. She reads it twice."]
       ],
       go: "again_tin"
@@ -312,7 +311,7 @@ SK.story.add("adjoa", {
       say: [["*", "The tin is back under the counter. Its lid is on the wrong way up, so that she can read it."]],
       ask: [
         { t: "I'd like to buy a bowl of soup.", minTrust: 4, go: "pay" },
-        { t: "Does Esi have to hear it from the tin?", if: "!seen.adjoa.esi", go: "esi", trust: 1 },
+        { t: "Esi should hear this from you, before she opens the tin.", if: "!seen.adjoa.esi", go: "esi", trust: 1 },
         { t: "I told you it only goes up. It doesn't.", clear: "bb.up", trust: 2, go: "own_up" },
         { t: "I told you it would be worth nothing by Christmas. I made that up.", clear: "bb.zero", trust: 2, go: "own_zero" },
         { t: "I told you to put everything in. That was bad advice.", clear: "bb.allin", trust: 2, go: "own_allin" },
@@ -327,7 +326,7 @@ SK.story.add("adjoa", {
     esi: {
       say: [
         ["adjoa", "She'd stop her studies. She'd come here, tie on a cloth, and say, Nana, I prefer it. And I would have to watch her prefer it.", "sad"],
-        ["adjoa", "Don't you go repairing me. Ziada repairs things. You're holding a bowl.", "neutral"]
+        ["adjoa", "And don't you try to fix me. Ziada fixes things. You hold the bowl.", "neutral"]
       ],
       go: "again_tin"
     },
@@ -354,7 +353,7 @@ SK.story.add("adjoa", {
         ["adjoa", "Seven hundred and sixty.", "thinking"],
         ["*", "She puts the phone face down. She waits. She turns it over."],
         ["adjoa", "Seven hundred and sixty. It didn't move while I wasn't looking.", "neutral"],
-        ["LEDGER", "The sats won't. What they buy will. She knows. She's just enjoying the first part."],
+        ["LEDGER", "The number of sats won't change. What they buy will. She knows. She's just enjoying the first part."],
         ["adjoa", "I don't trust it. I don't trust the cedi, and I've been cooking for it all my life. Hang that lamp up. Higher. They have to see it from the lorry park.", "busy"],
         ["*", "Sunday comes in, stops, and looks from the lantern to you to the bowl. He picks up the spoon and says that Ghana has gone too far this time. He says it again, more slowly, until the bowl is empty."],
         ["adjoa", "You paid for it, you wash it.", "laugh"],
@@ -382,7 +381,7 @@ SK.story.add("adjoa", {
       say: [
         ["*", "Adjoa bangs the blue tin on the counter. It hisses, and in the hiss there's something flat and solid, knocking."],
         ["adjoa", "The first of it. Cedis. The goats got the maize that came out. And I put on my good cloth and rang the school to ask for time. They couldn't see the cloth. I'd never asked anybody for time.", "proud"],
-        ["adjoa", "The rate by the gate has moved twice since you paid me. My bowl of soup got a bit bigger, then a bit smaller. I looked, I laughed, I went to buy fish.", "laugh"]
+        ["adjoa", "The rate by the gate has moved twice since you paid me. What you paid me was worth a bit more, then a bit less. I looked, I laughed, I went to buy fish.", "laugh"]
       ],
       go: "after_hub"
     },
@@ -413,7 +412,7 @@ SK.story.add("adjoa", {
     },
     web_rule: {
       say: [
-        ["adjoa", "Since when, this afternoon? Esi did a sum and said if we borrowed from the tin for the spoon, we'd catch up faster. I turned the lid round and let her read it. She went a bit red. That's my blood, that sum.", "neutral"]
+        ["adjoa", "Since when, this afternoon? Esi did a sum and said if we borrowed from the tin for the spoon, we'd catch up faster. I turned the lid round and let her read it. She went a bit red. I'd done the same sum myself, once.", "neutral"]
       ],
       go: "after_hub"
     },
@@ -421,13 +420,13 @@ SK.story.add("adjoa", {
       say: [
         ["you", "Nobody knows the price at Christmas. It can fall hard. It can also not. I was frightened, and I said it as if it was a fact."],
         ["adjoa", "My husband was like that about rain.", "laugh"],
-        ["adjoa", "Frightened I can cook for. Sure of itself, I can't. Sit.", "happy"]
+        ["adjoa", "Next time you're frightened, say you're frightened. Sit.", "happy"]
       ],
       go: "own_back"
     },
     own_up: {
       say: [
-        ["you", "I said it only goes up. Mzee Kito showed me the difference. Rare is how many there are. Dear is how many people want one today, and today they can change their minds."],
+        ["you", "I said it only goes up. Mzee Kito showed me the difference. Rare means there aren't many. Expensive means people want one today, and tomorrow they can change their minds."],
         ["adjoa", "I hope he enjoyed himself.", "laugh"],
         ["you", "Very much."],
         ["adjoa", "I've had nephews apologise to me and end up owed money. That was a clean one. Here, hold this bowl.", "happy"]

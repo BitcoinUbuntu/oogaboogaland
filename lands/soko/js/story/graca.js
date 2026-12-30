@@ -34,7 +34,7 @@ SK.story.add("graca", {
         ["*", "It all goes into a fat notebook held shut with elastic. One of the earlier pages has been folded over and pinned."],
         ["STATIC", "There is somebody pinned in that book. She has not taken him out for a year."],
         ["graca", "You talk about money and you have no pockets. It makes people nervous. I'll cut you a satchel, and when I like you, I'll sell it to you."],
-        ["you", "Thank you. I have been carrying everything in my face."]
+        ["you", "Thank you. I've been carrying everything in my arms."]
       ],
       go: "again"
     },
@@ -69,8 +69,8 @@ SK.story.add("graca", {
       set: ["graca.crypto"],
       say: [
         ["*", "She takes a pin out of her mouth. It is, you gather, a compliment."],
-        ["graca", "One. So I risk a thread, and never the bolt. That is how one tests cloth.", "neutral"],
-        ["LOCK", "Remember that one. One sat. It works on anybody.", "keep"]
+        ["graca", "One sat. So I risk one thread, and not the whole cloth. That is how one tests cloth.", "neutral"],
+        ["LOCK", "One sat. I like her.", "keep"]
       ],
       go: "again"
     },
@@ -92,7 +92,7 @@ SK.story.add("graca", {
         { t: "I said it was only for criminals. That was fear talking.", if: "fixed.bb.crime", go: "own_crime", trust: 2, clear: "bb.crime" },
         { t: "I said it was legal everywhere, no questions. It isn't, and there are.", if: "fixed.bb.legal", go: "own_legal", trust: 2, clear: "bb.legal" },
         { t: "I told Spéciose that if she loses her twelve words, support will help.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
-        { t: "A face proves nothing. Would a shoulder?", if: "clue.graca", need: "signature", once: true, trust: 1, go: "shoulder" },
+        { t: "Anyone can copy a face. Would you know him by his shoulder?", if: "clue.graca", need: "signature", once: true, trust: 1, go: "shoulder" },
         { t: "How is the sewing machine?", if: "onboard.graca", go: "motor" },
         { t: "Are those coffee sacks?", if: "onboard.graca && onboard.speciose", go: "sacks" },
         { t: "[Pick up the pins she has dropped]", if: "trust.graca < 4 && !onboard.graca", once: true, trust: 1, go: "pins" },
@@ -183,11 +183,11 @@ SK.story.add("graca", {
       learn: ["border"], set: ["graca.road"],
       say: [
         ["*", "She chalks two crosses on an offcut and joins them with a line. Then she licks her thumb and rubs out the line."],
-        ["graca", "So the road goes, and the two ends stay where they were with their hands out.", "thinking"],
+        ["graca", "So the road between us costs almost nothing. But there is still somebody at each end who wants paying.", "thinking"],
         ["LEDGER", "Yes. Sats cross a border as cheaply as they cross this table. Rand into sats, and sats into meticais, cost whatever the changers charge that day."],
         ["graca", "And if I never change them? If the woman with the tomatoes takes them as they are?"],
-        ["you", "Then you have saved yourself an end."],
-        ["graca", "How many people here would take them? Today. I'm not buying cloth for a wedding nobody has announced."]
+        ["you", "Then there's nobody to pay at your end."],
+        ["graca", "And how many people here would take them? I mean today. Not one day."]
       ],
       ask: [
         { t: "None. You would be the first, and it would be inconvenient.", if: "count.onboard == 0", trust: 1, go: "who" },
@@ -202,13 +202,13 @@ SK.story.add("graca", {
 
     who: {
       say: [
-        ["graca", "Second question. I went to open an account once, and the girl wanted proof of address. I gave her this stall. She told me a stall is a location."],
+        ["graca", "Second question. I went to open an account once, and the girl wanted proof of address. I gave her this stall. She told me a stall isn't an address."],
         ["*", "She has clearly been waiting some years to repeat this to somebody."]
       ],
       go: "who_q"
     },
     who_q: {
-      say: [["graca", "Who decides whether I may have one of yours?", "wary"]],
+      say: [["graca", "Who decides whether I may have one of your wallets?", "wary"]],
       ask: [
         { t: "Nobody. You make a wallet and it can receive. There isn't a form.", trust: 1, go: "nobody" },
         { t: "The app checks your papers, and then you're approved.", go: "papers" },
@@ -241,19 +241,19 @@ SK.story.add("graca", {
         ["graca", "And there's a law on his side and another on mine, whatever your coin thinks of them."],
         ["you", "Yes. He should ask there and you should ask here, about changing it and about tax."],
         ["graca", "That's the first thing anybody has told me about this that sounded like a nuisance. I'm inclined to believe it.", "happy"],
-        ["graca", "Your sum is better than the bus. My answer is no.", "neutral"],
-        ["UBUNTU", "She looked at the drawer under the machine. She has looked at it every time one of you said bus."]
+        ["graca", "Your way is cheaper than the bus. My answer is still no.", "neutral"],
+        ["*", "She looks at the drawer under the machine."]
       ],
       ask: [
         { t: "What is in the drawer?", go: "drawer" },
-        { t: "But the sum is better than the bus.", go: "sum" },
+        { t: "But it's cheaper than the bus.", go: "sum" },
         { t: "All right. It's your money.", go: "respect" }
       ]
     },
     sum: {
       say: [["graca", "I know. I did it while you were talking. I can sew and subtract.", "sad"]],
       ask: [
-        { t: "Then it isn't about the sum. What is in the drawer?", go: "drawer" },
+        { t: "Then it isn't about the money. What is in the drawer?", go: "drawer" },
         { t: "[Let it be]", go: "again" }
       ]
     },
@@ -294,8 +294,8 @@ SK.story.add("graca", {
     },
     letter: {
       say: [
-        ["graca", "An empty envelope.", "thinking"],
-        ["you", "It would have Nelito in it."],
+        ["graca", "An envelope with no money in it.", "thinking"],
+        ["you", "And a letter from Nelito."],
         ["*", "She takes the remaining pins out of her mouth, all of them, and puts them in a dish."]
       ],
       go: "small"
@@ -304,7 +304,7 @@ SK.story.add("graca", {
       set: ["graca.answer"],
       say: [
         ["graca", "He would have to fill a whole page. He couldn't hide behind two hundred rand and a dog.", "laugh"],
-        ["graca", "The price of a loaf, the first time. If it shrinks between his Thursday and my Friday, I'll have learnt what shrinking costs, and it cost a loaf."]
+        ["graca", "We'll start with the price of a loaf. If it's worth less by the time I spend it, I've only lost a little bread money finding out."]
       ],
       go: "again"
     },
@@ -386,7 +386,7 @@ SK.story.add("graca", {
       onboard: true,
       say: [
         ["*", "The phone chimes. She looks at it, then over her glasses at the road south."],
-        ["graca", "No form.", "thinking"],
+        ["graca", "And nobody asked me for a form.", "thinking"],
         ["*", "She hangs the lantern, steps back, and moves it a finger to the left."],
         ["+", "satchel"],
         ["graca", "Wear the strap across. Across. Dear God, turn round, I'll do it.", "happy"],
@@ -398,7 +398,7 @@ SK.story.add("graca", {
     after: {
       say: [
         ["graca", "Nelito sent the price of a loaf. It arrived before I'd found my glasses. By Friday it had lost a crumb.", "happy"],
-        ["graca", "I wrote the crumb down. I'll have a page of crumbs, and then I'll have a view."]
+        ["graca", "I write down what it's worth every day. When I have a full page, I'll tell you what I think of it."]
       ],
       go: "again"
     },
@@ -412,7 +412,7 @@ SK.story.add("graca", {
     },
     after_full: {
       say: [
-        ["graca", "I have been paid, been fed and bought thread today, and I didn't change one sat into anything. That's an end gone. I've rubbed it out.", "proud"],
+        ["graca", "I have been paid, been fed and bought thread today, and I didn't change one sat into anything. That's one fee gone. I've rubbed it off my drawing.", "proud"],
         ["*", "The notebook is open on the table. The folded page has been unfolded and pressed."],
         ["graca", "I find I would like to see that shoulder again."]
       ],

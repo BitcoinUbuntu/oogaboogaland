@@ -134,7 +134,7 @@ SK.story.add("sunday", {
       go: "crypto_q"
     },
     crypto_q: {
-      say: [["sunday", "So don't tell me about the future. Tell me how many of yours the maker kept back before the doors opened.", "wary"]],
+      say: [["sunday", "So don't tell me about the future. Tell me how many of yours the maker kept for himself, before anybody else could buy.", "wary"]],
       ask: [
         { t: "Who cares? Get in NOW and you're the early one!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
         { t: "Only a fair share, for all their work.", once: true, trust: -1, go: "crypto_no" },
@@ -157,7 +157,7 @@ SK.story.add("sunday", {
     crypto_yes: {
       set: ["sunday.crypto"],
       say: [
-        ["LEDGER", "The first block carries a newspaper headline from January 2009. Nobody could have started early."],
+        ["LEDGER", "The first block carries a newspaper headline from January 2009. So nobody could have started in secret before that."],
         ["sunday", "'The early ones came easier.' You didn't have to tell me that part.", "thinking"],
         ["sunday", "He'd never have told me that part. Hold still, you've a smudge.", "neutral"]
       ],
@@ -219,7 +219,7 @@ SK.story.add("sunday", {
     pr_check: {
       say: [
         ["sunday", "Yes. His paper, his web page, his cash, his good shoes. Everything I looked at, he was the one holding it up.", "thinking"],
-        ["sunday", "Ziada's been at you. That woman won't believe it's raining till she's signed for the bucket.", "laugh"]
+        ["sunday", "Ziada's been at you. That woman won't believe it's raining till she's measured the bucket.", "laugh"]
       ],
       go: "pr_done"
     },
@@ -227,14 +227,14 @@ SK.story.add("sunday", {
       say: [
         ["*", "The cloth stops on your forehead."],
         ["sunday", "Yes. Thank you. My mother-in-law found that one too.", "angry"],
-        ["UBUNTU", "He's asked himself the forty-first every night since. Put that down and look at what he's showing you: the payout itself was the bait."]
+        ["UBUNTU", "He's asked himself the forty-first every night since. Leave that alone, and look at what he's showing you. The first payout was the bait."]
       ],
       go: "pr_done"
     },
     pr_done: {
       learn: ["promise"],
       say: [
-        ["sunday", "Here's what it cost me to learn, and I'm giving it to you with the polish. If a man fixes the profit and the date, the profit is somebody else's deposit. If you must bring a friend, the friend is the profit.", "neutral"],
+        ["sunday", "Here's what it cost me to learn, and I'm giving it to you with the polish. If a man promises you how much and by when, he's going to pay you with somebody else's money. If he wants you to bring a friend, it's your friend's money.", "neutral"],
         ["you", "Bitcoin doesn't promise you a profit. It can lose you money with no thief in it at all."],
         ["sunday", "Then why's nobody ever said that part to me with a microphone?", "wary"],
         ["*", "He folds the cloth in four, and over your head he and Blessing, who sells sunglasses through the gap in the partition, exchange a look."],
@@ -271,8 +271,8 @@ SK.story.add("sunday", {
     fool_own: {
       learn: ["invoice"],
       say: [
-        ["sunday", "That's it. That's the whole trick, all the way up to the white suit. You see one thing you expected and the rest goes past on a lorry.", "thinking"],
-        ["LOCK", "Name, amount, what it's for. All of it, before the thumb. There isn't an after.", "keep"],
+        ["sunday", "That's it. That's the whole trick, all the way up to the white suit. You see one thing you expected, and you stop looking at the rest.", "thinking"],
+        ["LOCK", "Name, amount, what it's for. All of it, before you press. You can't fix it afterwards.", "keep"],
         ["sunday", "Come. Again. I won't tell you what I've changed.", "neutral"]
       ],
       go: "again"
@@ -427,7 +427,7 @@ SK.story.add("sunday", {
         ["LEDGER", "He hasn't written it in anything else. No money beside it, no 'about'. Did you ask him to do that?"],
         ["you", "I didn't ask him to do that."],
         ["sunday", "What are you all staring at? That's what it costs. I said nine hundred, it paid nine hundred. What else would I write?", "neutral"],
-        ["LEDGER", "People have spent it here all day. That's the first time anybody has thought in it."],
+        ["LEDGER", "People have spent it here all day. That's the first time anybody has set a price in it."],
         ["you", "If the rate moves, nine hundred will buy you more, or less."],
         ["sunday", "Then I'll fetch the chalk. A cut stays in the money my landlord takes, I'm not mad. But how many robots does my landlord polish?", "laugh"]
       ],
@@ -459,7 +459,7 @@ SK.story.add("sunday", {
       fix: "bb.zero",
       say: [
         ["sunday", "Nothing by Christmas! And who told you? Christmas?", "angry"],
-        ["sunday", "He told me it doubles in thirty days. You told her it's dead by December. It's the same trick! You're both selling next month, and nobody's got any.", "thinking"],
+        ["sunday", "He told me it doubles in thirty days. You told her it's dead by December. It's the same trick! You both say you know what happens next month, and nobody does.", "thinking"],
         ["LEDGER", "The price has fallen by more than half, several times. It could again. Nobody can put a date on it, in either direction."],
         ["sunday", "So say that. 'It can fall hard, and I don't know when.' It's not a good sentence for a stage. That's how you know it's honest.", "neutral"]
       ],
@@ -471,7 +471,7 @@ SK.story.add("sunday", {
         ["sunday", "Reverse it. Reverse it! You know who I rang, that Sunday morning? Everybody. I had a bucket of coins for the calls.", "angry"],
         ["sunday", "He took cash, and cash doesn't come home when you whistle. If your thing's the same, then say so. 'Once you press, it's gone, unless the other person decides to send it back.'", "neutral"],
         ["LEDGER", "That's accurate. A refund's a new payment, and the only person who can make it is the one who was paid."],
-        ["sunday", "So all your cleverness has to be in front. Read the name, read the price, look at the person. Go and tell Vusi. Tell him the barber says there's no reverse, only brakes.", "thinking"]
+        ["sunday", "So do all your checking first. Read the name, read the price, look at the person. Go and tell Vusi. Tell him the barber says there's no reverse, only brakes.", "thinking"]
       ],
       go: "own_back"
     },
@@ -488,7 +488,7 @@ SK.story.add("sunday", {
     },
     own_double: {
       say: [
-        ["you", "I said guaranteed. There's nobody behind that word. Nobody stands under the price and holds it up. It can fall, and it has, hard."],
+        ["you", "I said guaranteed. Nobody can guarantee it. There's nobody holding the price up. It can fall, and it has, hard."],
         ["sunday", "Did the old man laugh?", "neutral"],
         ["you", "He put one seed on the board and we both waited for it to become two."],
         ["sunday", "How long did he leave you there? He did my son the whole of break, over long division.", "laugh"]

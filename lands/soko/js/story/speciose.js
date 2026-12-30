@@ -13,8 +13,8 @@ SK.story.add("speciose", {
     first: {
       say: [
         ["*", "She takes a spoonful of coffee with the noise of a bicycle going through a puddle, considers it, and spits into a tin."],
-        ["speciose", "It's meant to sound like that. Sit. From down there you were only a rumour.", "neutral"],
-        ["speciose", "Spéciose, treasurer. It means that when forty-one families are asleep, I'm doing the other thing."],
+        ["speciose", "It's meant to sound like that. Sit. I've heard all about you, and I'd rather see for myself.", "neutral"],
+        ["speciose", "Spéciose, treasurer. It means forty-one families sleep at night, and I lie awake for them."],
         ["UBUNTU", "There is a green iron box under the table. She has her heel against it."]
       ],
       ask: [
@@ -174,7 +174,7 @@ SK.story.add("speciose", {
     keys: {
       learn: ["keys"],
       say: [
-        ["speciose", "So the telephone is the nail where the key was hanging.", "thinking"],
+        ["speciose", "So the telephone is only the hook the key hangs on.", "thinking"],
         ["you", "Yes. The coins are in the record, on thousands of computers. Whoever holds the key can move them."],
         ["speciose", "Whoever. You said that as if it was the good news."]
       ],
@@ -289,7 +289,7 @@ SK.story.add("speciose", {
       say: [
         ["speciose", "On the Wednesday. He drank two cups and held the saucer correctly. He wanted to borrow the box. For one night, he said."],
         ["speciose", "Two of the three keyholders said no, and that's why there is still a co-op. Everybody here knows that story. I tell it at weddings.", "proud"],
-        ["UBUNTU", "She told it to the tray."]
+        ["UBUNTU", "She didn't look at you once while she told it."]
       ],
       ask: [
         { t: "Two said no. There are three keys.", go: "third" },
@@ -314,7 +314,7 @@ SK.story.add("speciose", {
     forgive: {
       say: [
         ["speciose", "Oh, at once. In church, at the front, with singing. And on Monday there would be no school fees.", "angry"],
-        ["speciose", "There's nobody in the world who could forgive that and have it be any use."]
+        ["speciose", "Being forgiven wouldn't have paid one of those fees."]
       ],
       go: "worked"
     },
@@ -424,7 +424,7 @@ SK.story.add("speciose", {
     },
     own_screenshot: {
       say: [
-        ["speciose", "I never did. The shoe decided it.", "laugh"],
+        ["speciose", "I never did. I remembered my shoe.", "laugh"],
         ["speciose", "But it's a steep hill, and you came back up it to tell me. The other one never climbed it twice."]
       ],
       go: "again"
@@ -433,7 +433,7 @@ SK.story.add("speciose", {
       say: [
         ["speciose", "Difficult. Yes. That I recognise.", "laugh"],
         ["you", "They can stop shops taking it, or close the places that change it. So we should know the rules here before we start."],
-        ["speciose", "I'll ask at the office on Thursday. It'll take until Friday week. You see, I had planned for difficult. I hadn't planned for tomorrow.", "happy"]
+        ["speciose", "I'll ask at the office on Thursday. It'll take until Friday week. Difficult, I can plan for. It was 'tomorrow' that worried me.", "happy"]
       ],
       go: "again"
     },

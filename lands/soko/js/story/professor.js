@@ -47,7 +47,7 @@ SK.story.add("professor", {
     ziada_says: {
       say: [
         ["ziada", "Don't get up there and make a speech. He's better at it, and he's got the microphone.", "wary"],
-        ["ziada", "But he only knows how to talk to a crowd. You know these people one at a time. When he says a thing, look for whoever knows better.", "thinking"]
+        ["ziada", "You've sat down with every one of these people. He never bothered.", "thinking"]
       ],
       go: "r1"
     },
@@ -152,10 +152,10 @@ SK.story.add("professor", {
       go: "r3_ask"
     },
     r3_ask: {
-      say: [["UBUNTU", "They want it to be clever. If you've been beaten, you'd like it to have been by something clever."]],
+      say: [["UBUNTU", "They want it to be clever. Nobody likes to think they were fooled by something stupid."]],
       ask: [
         { t: "[Go up and talk to it yourself.]", once: true, go: "r3_self" },
-        { t: "Mulenga. You had a finding.", go: "r3_mulenga" },
+        { t: "Mulenga. You know what this is.", go: "r3_mulenga" },
         { t: "Adjoa. What do you make of it?", once: true, go: "r3_adjoa" }
       ]
     },
@@ -179,7 +179,7 @@ SK.story.add("professor", {
     r3_mulenga: {
       say: [
         ["*", "Mulenga says something from beside the big speaker. He says it to his own shoes."],
-        ["UBUNTU", "He tried this once before, at that volume. Give him what he was waiting for."]
+        ["UBUNTU", "He tried this once before, at that volume."]
       ],
       ask: [
         { t: "Pardon?", go: "r3_yes" },
@@ -241,7 +241,7 @@ SK.story.add("professor", {
         ["*", "She folds her arms. No one here has ever seen Njeri wait. It is terrible to watch. The Professor picks up the mango. He gives it a squeeze."],
         ["professor", "It's a little soft. Would you take half?", "thinking"],
         ["LEDGER", "Half of ONE SAT?"],
-        ["njeri", "THERE! You see his thumb? That's what he did last year! A man who doubles money, squeezing my mangoes to get a coin off! I knew there was nothing in the box. I knew, and I laughed, and I let you all walk past me.", "angry"],
+        ["njeri", "THERE! You see his thumb? That's what he did last year! A man who doubles money, squeezing my mangoes to get a coin off! I knew he had nothing. I knew, and I laughed, and I let you all walk past me.", "angry"],
         ["njeri", "I've been telling you one by one, with your change. Now I'm shouting it.", "sad"]
       ],
       go: "r5"
@@ -266,7 +266,7 @@ SK.story.add("professor", {
     },
     r5_graca: {
       say: [
-        ["graca", "Two, yes. My son has the other. But I'm only a drawer, dear. Ask the lady with the furniture.", "neutral"],
+        ["graca", "Two, yes. My son has the other. But that's letters, dear. For money, ask the lady with the iron box.", "neutral"],
         ["*", "She points with her umbrella. Three people are coming down from the terrace, very slowly, carrying something green."]
       ],
       go: "r5_ask"
@@ -274,7 +274,7 @@ SK.story.add("professor", {
     r5_hype: {
       say: [
         ["*", "There are now two shiny salesmen asking for the savings. The Professor bows to you, as one would to a colleague."],
-        ["UBUNTU", "Look at their faces. For a second there, we were him."],
+        ["UBUNTU", "Look at their faces."],
         ["HYPE", "I heard it as it came out."]
       ],
       go: "r5_ask"
@@ -307,13 +307,13 @@ SK.story.add("professor", {
       ask: [
         { t: "Adjoa. Tell them what he took.", if: "clue.adjoa", go: "r6_told" },
         { t: "EVERYBODY did! They're all too ashamed to say so!", as: "HYPE", once: true, go: "r6_hype" },
-        { t: "[Say nothing. Leave the quiet open.]", go: "r6_wait" }
+        { t: "[Say nothing. Wait.]", go: "r6_wait" }
       ]
     },
     r6_hype: {
       say: [
         ["*", "Nineteen people look harder at the ground."],
-        ["UBUNTU", "It's true, and it was theirs to say. You've made it heavier to pick up."]
+        ["UBUNTU", "It's true. But it was theirs to say."]
       ],
       go: "r6_wait"
     },
@@ -356,7 +356,7 @@ SK.story.add("professor", {
       go: "r7_ask"
     },
     r7_ask: {
-      say: [["STATIC", "Two speakers. They reach as far as the vegetables."]],
+      say: [["STATIC", "Two speakers. Somebody had to hire them to him."]],
       ask: [
         { t: "Sunday! Shout him down!", once: true, go: "r7_sunday" },
         { t: "Mulenga! Can you find the fuse?", once: true, go: "r7_mulenga" },
@@ -402,7 +402,7 @@ SK.story.add("professor", {
       ask: [
         { t: "Some. I went back and said so.", if: "cleared.bb.free || cleared.bb.anon || cleared.bb.refund || cleared.bb.offline || cleared.bb.up || cleared.bb.allin || cleared.bb.trustme || cleared.bb.double || cleared.bb.bank || cleared.bb.legal || cleared.bb.company || cleared.bb.waste || cleared.bb.screenshot || cleared.bb.lost", go: "acc_cleared" },
         { t: "Some. And I haven't put all of it right yet.", if: "bad.bb.free || bad.bb.anon || bad.bb.refund || bad.bb.offline || bad.bb.up || bad.bb.allin || bad.bb.trustme || bad.bb.double || bad.bb.bank || bad.bb.legal || bad.bb.company || bad.bb.waste || bad.bb.screenshot || bad.bb.lost", go: "acc_open" },
-        { t: "Ask them. They were listening harder than I was.", go: "acc_ask" }
+        { t: "Ask them. They'll tell you.", go: "acc_ask" }
       ]
     },
     acc_cleared: {
@@ -482,7 +482,7 @@ SK.story.add("professor", {
       say: [
         ["ziada", "Now be careful what you've learnt. That tells you which one this is. It doesn't tell you where it was on a Saturday.", "thinking"],
         ["mulenga", "No. My cassette does that. The voice on this stage last year came out of a chest like that one, on that tape. This one hasn't got the bracket."],
-        ["LEDGER", "Two proofs. One says who we are, the other says what stood there. They don't meet anywhere."],
+        ["LEDGER", "Two proofs. One says who we are. The other says what stood on that stage, and it was a different machine."],
         ["STATIC", "I've been round the hole again. It's a hole. It isn't hiding anything."],
         ["HYPE", "It wasn't us. It really wasn't. I'd got quite a good speech ready in case it was."]
       ],
@@ -525,7 +525,6 @@ SK.story.add("professor", {
       say: [
         ["professor", "Because you'd paid once.", "neutral"],
         ["professor", "People who've been robbed don't talk about it. Each one thinks he's the only one, and he'd give anything to win it back. You could look all your life for a better market.", "thinking"],
-        ["LOCK", "Everyone write that down. The second one comes for the people who fell for the first."],
         ["adjoa", "Well. We've started talking now.", "neutral"]
       ],
       go: "chalk"
@@ -571,7 +570,7 @@ SK.story.add("professor", {
         ["*", "Somebody turns the music on. By the time it's dark the stage is only where the good light is. Graça is dancing with Vusi, and correcting him."],
         ["HAGGLE", "Watch this. Adjoa pays Njeri for tomatoes. Njeri pays Spéciose for coffee. Spéciose pays Graça for sacks."],
         ["HAGGLE", "Graça pays Mulenga for that motor. Mulenga pays Sunday for the other half of his haircut. And Sunday goes and pays Adjoa for rice he says he can't stand."],
-        ["HAGGLE", "The same sats! Home in time for supper. Everybody got something for them and nobody had to bring a friend."],
+        ["HAGGLE", "The same sats! Home in time for supper."],
         ["HYPE", "Can I say something? I'll be quiet."],
         ["HYPE", "Nice night."]
       ],
@@ -583,7 +582,6 @@ SK.story.add("professor", {
     board: {
       say: [
         ["*", "ROBOT, POLISH: 900 SATS. It's still there. Somebody has drawn a small round face beside it, with a shine on."],
-        ["LEDGER", "People spend a money first. Some of them keep a little. Last of all, somebody thinks in it, and you find out because they've written a price."],
         ["LEDGER", "It's one line on one board, and he may rub it out when the rate moves. I'm going to remember it regardless."]
       ],
       go: "bench"
@@ -609,7 +607,7 @@ SK.story.add("professor", {
     },
     bench_paid: {
       say: [
-        ["ziada", "There. That's the repair settled, and you're nobody's machine. The twenty-one thousand we can talk about.", "neutral"],
+        ["ziada", "There. That's the repair settled. You belong to yourself now. The twenty-one thousand we can talk about.", "neutral"],
         ["HAGGLE", "I love her."]
       ],
       go: "lantern"

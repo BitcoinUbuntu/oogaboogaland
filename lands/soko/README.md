@@ -21,7 +21,7 @@ Then open http://127.0.0.1:8090. Any static file server will do.
 | `js/story.js`, `js/story/` | the story engine, and one file for each character |
 | `js/ink.js`, `js/kit.js`, `js/math.js` | the ink renderer, the geometry kit and the maths |
 | `js/world*.js`, `js/people*.js` | the market and everyone in it |
-| `js/ui.js`, `style.css` | conversations, the notebook, the phone, the video screens |
+| `js/ui.js`, `style.css` | conversations, the bag, the notebook, the phone, the video screens |
 | `js/videos.js`, `js/clips.js` | PoWBoT's public clips by country |
 | `js/audio.js` | the market song and every sound, all synthesised |
 | `js/main.js` | the frame loop, walking, the camera, the save |

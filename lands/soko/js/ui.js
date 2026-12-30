@@ -28,15 +28,15 @@
     LEDGER: { name: "Ledger", ink: "#7fd4ff" }, HAGGLE: { name: "Haggle", ink: "#ffb52e" }, UBUNTU: { name: "Ubuntu", ink: "#ff9a8a" },
     LOCK: { name: "Lock", ink: "#c9abff" }, HYPE: { name: "Hype", ink: "#ff7dbd" }, FUD: { name: "FUD", ink: "#c3d04a" }, STATIC: { name: "Static", ink: "#9fe6b8" }
   };
-  // How each voice is introduced, the first time it speaks up: what it is, and what to do about it.
+  // How each voice is introduced, the first time it speaks up: a taste of it, never instructions.
   const MEET = {
-    UBUNTU: { job: "Reads people", text: "PoWBoT has voices in its head, the way we all do. This one notices how people feel. Listen to it when you meet somebody." },
-    HYPE: { job: "Gets carried away", text: "This voice makes everything sound amazing, and it’s nearly always wrong. When an answer is marked Hype, you can still choose it. You may have to go back and say sorry." },
-    LEDGER: { job: "Keeps the facts", text: "Dry, exact, and always right about bitcoin. It also writes down what you learn. Your notebook is Ledger’s work." },
-    HAGGLE: { job: "Knows prices", text: "This voice knows what things cost and what people really want for them. It helps you see how a stall makes its money." },
-    FUD: { job: "Fears the worst", text: "FUD means fear, uncertainty and doubt. It’s Hype’s opposite: everything is doomed. It sounds careful, but it’s just as wrong. Watch for answers marked FUD." },
-    LOCK: { job: "Keeps things safe", text: "This one is careful about money and secrets. FUD only tells you to be afraid. Lock tells you what to check." },
-    STATIC: { job: "Notices odd things", text: "Scraps of old memory, and small details that don’t fit. It’s quiet and a bit strange. What it notices usually matters later." }
+    UBUNTU: { job: "Reads people", text: "You have voices in your head. Everyone does. This one is kind." },
+    HYPE: { job: "Gets carried away", text: "Everything is amazing! Say yes! Say it louder!" },
+    LEDGER: { job: "Keeps the facts", text: "Dry, exact, and a little smug about it." },
+    HAGGLE: { job: "Knows prices", text: "What it costs, and what they’d really take for it." },
+    FUD: { job: "Fears the worst", text: "Fear, uncertainty and doubt. Hype’s gloomy twin." },
+    LOCK: { job: "Keeps things safe", text: "Trusts nobody. Usually has a point." },
+    STATIC: { job: "Notices odd things", text: "What’s left of your memory. It picks up small sounds." }
   };
 
   // Drawn letters: centre lines on a 3 by 5 grid, struck with a square pen. [path, width].
@@ -57,7 +57,7 @@
   // Icons on a 24 grid: ink line, one flat fill.
   const ICON = {
     song: "M9 18V5l11-2v13M9 9l11-2M6 15a3 3 0 1 0 .01 0zM17 13a3 3 0 1 0 .01 0z", horn: "M3 9h5l9-5v16l-9-5H3zM8 15l1.500 6h3L11 15.800M20 9v6", storm: "M6 14a4.500 4.500 0 0 1 .5-9 6 6 0 0 1 11 1.500A4 4 0 0 1 18 14M12 11l-3 5h5l-3 6", wave: "M2 12h4l2-7 4 14 3-10 2 3h5",
-    book: "M4 4h11a3 3 0 0 1 3 3v14H7a3 3 0 0 1-3-3zM18 7h2v14M8 9h6M8 13h6", gear: "M10 2h4l.6 3 2.6 1.4L20 5.200l2 3.500-2.300 2.100v2.500L22 15.300l-2 3.500-2.800-1.200L14.600 19l-.6 3h-4l-.6-3-2.600-1.400L4 18.800l-2-3.500 2.300-2V10.800L2 8.700l2-3.500 2.800 1.200L9.400 5zM12 8.500a3.500 3.500 0 1 0 .01 0z",
+    bag: "M5 9h14l1 12H4zM8 12V7a4 4 0 0 1 8 0v5", book: "M4 4h11a3 3 0 0 1 3 3v14H7a3 3 0 0 1-3-3zM18 7h2v14M8 9h6M8 13h6", gear: "M10 2h4l.6 3 2.6 1.4L20 5.200l2 3.500-2.300 2.100v2.500L22 15.300l-2 3.500-2.800-1.200L14.600 19l-.6 3h-4l-.6-3-2.600-1.400L4 18.800l-2-3.500 2.300-2V10.800L2 8.700l2-3.500 2.800 1.200L9.400 5zM12 8.500a3.500 3.500 0 1 0 .01 0z",
     lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.500", unlock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.800-1.200M12 15v2.500", close: "M5 5l14 14M19 5L5 19", tick: "M4 13l5.500 5.500L20 6", play: "M7 4l13 8-13 8z",
     out: "M10 5H4v15h15v-6M14 3h7v7M21 3L11 13", bolt: "M14 2L4 14h7l-2 8L20 9h-7z", key: "M8 7a5 5 0 1 0 .01 0zM13 12h9v5M18 12v4M8 11v2", paper: "M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 15h8", photo: "M3 7h5l2-3h4l2 3h5v13H3zM12 9.500a4 4 0 1 0 .01 0z",
     mail: "M3 5h18v14H3zM3 6l9 7 9-7", person: "M12 3a4.500 4.500 0 1 0 .01 0zM3.500 21c.5-6 4-8 8.500-8s8 2 8.500 8z", back: "M11 4l-8 8 8 8v-5h10V9H11z", film: "M3 4h18v16H3zM8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5", down: "M5 9l7 7 7-7", next: "M7 4l10 8-10 8z", sound: "M3 9h4l6-5v16l-6-5H3zM17 8q3 4 0 8", eye: "M2 12q10-13 20 0q-10 13-20 0zM12 9a3 3 0 1 0 .01 0z", coin: "M12 2.500a9.500 9.500 0 1 0 .01 0zM9.500 7.500h4q2.500 0 2.500 2.200t-2.500 2.300h-4h4.500q2.600 0 2.600 2.300t-2.600 2.300h-4.500zM11 5.500v2M11 16.500v2"
@@ -153,11 +153,12 @@
 
     const live = h("div.sr", { "aria-live": "polite", "aria-atomic": "true" });
     const lanternRow = h("div.lanterns", { role: "img" });
+    const bagButton = () => h("button.tool", { onclick: () => bag(), "aria-label": "Your things", title: "Your things (B)" }, icon("bag"));
     const promptBox = h("button.prompt", { hidden: true, onclick: () => promptAct?.() });
     const placeBox = h("div.place", { hidden: true });
     const knob = h("i"), pad = h("div.stick", { "aria-hidden": "true" }, knob);
     const hud = h("div.hud", null, lanternRow,
-      h("div.hud-buttons", null, h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book")), h("button.tool", { onclick: () => settings(), "aria-label": "Settings", title: "Settings (Esc)" }, icon("gear"))),
+      h("div.hud-buttons", null, bagButton(), h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book")), h("button.tool", { onclick: () => settings(), "aria-label": "Settings", title: "Settings (Esc)" }, icon("gear"))),
       placeBox, promptBox, pad);
     const talkBox = h("section.talk", { hidden: true }), layer = h("div.layer", { hidden: true }), toasts = h("div.toasts", { role: "status" }), coverBox = h("div.cover", { hidden: true });
     root.classList.add("soko-ui");
@@ -227,11 +228,11 @@
 
     // What the story just did, as [kind, title, text]; shown in the transcript during a talk, as a toast outside one.
     const news = (type, id, n) => {
-      if (type === "note") return ["note", `Note: ${noteTitle(id)}`, "It is in your notebook."];
-      if (type === "bad") return ["bad", "Bad block", `“${blockClaim(id)}” That did not verify. The notebook has a lead.`];
-      if (type === "fixed") return ["fixed", "Bad block corrected", "You know the truth of it now. Go back and own it."];
+      if (type === "note") return ["note", `Note: ${noteTitle(id)}`, ""];
+      if (type === "bad") return ["bad", "Bad block", `“${blockClaim(id)}” That did not verify.`];
+      if (type === "fixed") return ["fixed", "Bad block corrected", "Somebody ought to hear it."];
       if (type === "cleared") return ["cleared", "Bad block cleared", "You said you were wrong, and put it right."];
-      if (type === "onboard") return ["onboard", `${nameOf(id)} hangs a lantern`, n === 7 ? "All seven are lit." : `${n} of 7 lit. The stall screen has every clip now.`];
+      if (type === "onboard") return ["onboard", `${nameOf(id)} hangs a lantern`, n === 7 ? "All seven are lit." : `${n} of 7 lit.`];
       return null;
     };
     const blockClaim = id => String(SK.story.blocks[id]?.claim || id).replace(/^[“"]|[”"]$/g, "");
@@ -334,7 +335,7 @@
       { closable: false, onclose() {
         clearTimeout(timer);
         if (!T) return;
-        const row = entry("news", SK.faces.art(who, v.ink), h("p", null, h("b", null, `${v.name}.`), ` ${MEET[who].job}. It’s with the voices, in the notebook.`));
+        const row = entry("news", SK.faces.art(who, v.ink), h("p", null, h("b", null, `${v.name}.`), ` ${MEET[who].job}.`));
         row.dataset.kind = "voice"; row.style.setProperty("--who", v.ink);
         T.last = row;
         then();
@@ -356,20 +357,20 @@
       const item = SK.story.items[id], given = sign === "+", at = performance.now(), [name, rest] = item.name.split(", ");
       let timer = 0;
       const thing = h("div.thing", null, burst(given), SK.items.art(id));
-      // The panel closes to a disc round the thing, and the disc goes where the thing goes: into the notebook, or down to
+      // The panel closes to a disc round the thing, and the disc goes where the thing goes: into the bag, or down to
       // the hands of whoever is having it back, in the part of the window the conversation leaves clear.
       const stow = () => {
         if (timer || performance.now() - at < GAIN_MS) return;
         if (calm()) return closeModal();
         const from = thing.getBoundingClientRect(), look = getComputedStyle(thing.querySelector(".bang")), x = from.left + from.width / 2, y = from.top + from.height / 2;
-        const book = T.book.getBoundingClientRect(), page = talkBox.getBoundingClientRect(), side = page.top < innerHeight * .2;
-        const [tx, ty] = given ? [book.left + book.width / 2, book.top + book.height / 2] : side ? [page.left / 2, innerHeight * .72] : [innerWidth / 2, page.top];
+        const bag = T.bag.getBoundingClientRect(), page = talkBox.getBoundingClientRect(), side = page.top < innerHeight * .2;
+        const [tx, ty] = given ? [bag.left + bag.width / 2, bag.top + bag.height / 2] : side ? [page.left / 2, innerHeight * .72] : [innerWidth / 2, page.top];
         const vars = { "--x": x, "--y": y, "--tx": tx, "--ty": ty, "--dx": tx - x, "--dy": ty - y, "--disc": Math.min(parseFloat(look.width), parseFloat(look.height)) * 108 / 220 };
         for (const v in vars) box.style.setProperty(v, `${vars[v].toFixed(1)}px`);
         box.classList.add("leaving");
         timer = setTimeout(closeModal, STOW_MS);
       };
-      const take = button(given ? "Take it" : "Hand it over", stow, ".take", given && "book");
+      const take = button(given ? "Take it" : "Hand it over", stow, ".take", given && "bag");
       // Holding Enter to hurry the talk along does not also answer this.
       take.addEventListener("keydown", e => { if (e.repeat) e.preventDefault(); });
       const box = openModal("gain", `${given ? "You have been given" : "You hand back"}: ${item.name}`, [h("div.sky", null, h("div.rays"), h("div.dots")), thing,
@@ -378,10 +379,10 @@
       { closable: false, onclose() {
         clearTimeout(timer);
         if (!T) return;
-        const row = entry("news", SK.items.art(id), h("p", null, h("b", null, item.name + "."), given ? " It’s with your things, in the notebook." : " Handed back."));
+        const row = entry("news", SK.items.art(id), h("p", null, h("b", null, item.name + "."), given ? "" : " Handed back."));
         row.dataset.kind = "item";
         T.last = row;
-        if (given && !calm()) { T.book.addEventListener("animationend", () => T?.book.classList.remove("got"), { once: true }); T.book.classList.add("got"); }
+        if (given && !calm()) { T.bag.addEventListener("animationend", () => T?.bag.classList.remove("got"), { once: true }); T.bag.classList.add("got"); }
         if (T.i < T.lines.length) nextLine(); else spoken();
       } });
       box.classList.toggle("back", !given);
@@ -525,7 +526,8 @@
       T.foot = h("div.foot", null, T.next);
       T.id = h("div.id");
       T.book = h("button.tool", { onclick: () => notebook(), "aria-label": "Notebook", title: "Notebook (N)" }, icon("book"));
-      T.header = h("header", null, T.id, h("div.side", null, T.pips, musicButton(), T.book));
+      T.bag = bagButton();
+      T.header = h("header", null, T.id, h("div.side", null, T.pips, musicButton(), T.bag, T.book));
       talkBox.replaceChildren(T.header, h("div.body", null, T.scroll, T.more), T.foot);
       talkBox.hidden = false;
       guard();
@@ -683,11 +685,6 @@
     let page = "notes";
     const parts = v => (Array.isArray(v) ? v : [v]).filter(x => typeof x === "string" && x).map(x => h("p", null, x));
     const PAGES = {
-      things: { name: "Things", make() {
-        const rows = state.items();
-        return [h("p.count", null, rows.length ? "What people have handed you." : "Your hands are empty."),
-          h("div.shelf", null, rows.map(i => h("article.item", null, SK.items.art(i.id), h("h4", null, i.name), h("p", null, i.text), h("p.from", null, `From ${nameOf(i.from)}`))))];
-      } },
       notes: { name: "Notes", make() {
         const rows = state.notes(), total = Object.keys(SK.story.notes).length;
         return [h("p.count", null, rows.length ? `${rows.length} of ${total} things you can now say and mean.` : "Nothing yet. Every trader knows something you don’t. Ask, and it is written here."),
@@ -695,7 +692,7 @@
       } },
       blocks: { name: "Bad blocks", make() {
         const rows = state.blocks(), order = { fixed: 0, open: 1, cleared: 2 }, tag = { open: "Not verified", fixed: "Corrected. Go and own it", cleared: "Cleared" };
-        return [h("p.count", null, rows.length ? "Things you said that did not verify." : "None. You have not said anything untrue yet. Hype and FUD are working on it."),
+        return [h("p.count", null, rows.length ? "Things you said that did not verify." : "None. You haven’t said anything untrue yet. The day is young."),
           h("div.cards", null, rows.sort((a, b) => order[a.state] - order[b.state]).map(b => { const lead = b.state === "cleared" ? b.why || b.lead : b.state === "fixed" ? b.fixed || b.why || b.lead : b.lead; return h("article.block." + b.state, null, h("span.tag", null, icon({ open: "close", fixed: "key", cleared: "tick" }[b.state]), tag[b.state]), h("h4", null, `“${blockClaim(b.id)}”`), b.to && h("p.from", null, `You told ${nameOf(b.to)}`), parts(lead)); }))];
       } },
       voices: { name: "Voices", make() {
@@ -716,8 +713,16 @@
       const sheet = h("div.sheet", { tabindex: "0", role: "tabpanel" });
       const tabs = Object.keys(PAGES).map(id => h("button.tab", { role: "tab", onclick: () => show(id) }, PAGES[id].name, id === "blocks" && (() => { const n = state.blocks().filter(b => b.state !== "cleared").length; return n > 0 && h("i", null, String(n)); })()));
       const show = id => { page = id; tabs.forEach((t, i) => t.setAttribute("aria-selected", Object.keys(PAGES)[i] === id)); sheet.replaceChildren(); add(sheet, PAGES[id].make()); sheet.scrollTop = 0; };
-      openModal("notebook", "Notebook", [h("header", null, h("h2", null, letters("Notebook")), h("p.purse", null, icon("coin"), h("b", null, sats(state.sats)), " sats")), h("div.tabs", { role: "tablist" }, tabs), sheet]);
+      openModal("notebook", "Notebook", [h("header", null, h("h2", null, letters("Notebook"))), h("div.tabs", { role: "tablist" }, tabs), sheet]);
       show(page);
+    };
+
+    // ---- What PoWBoT carries: kept apart from the notebook, because a pie does not go in a book ----
+    const bag = () => {
+      if (cover) return;
+      const rows = state.items();
+      openModal("bag", "Your things", [h("header", null, h("h2", null, letters("Your things")), h("p.purse", null, icon("coin"), h("b", null, sats(state.sats)), " sats")),
+        h("div.sheet", { tabindex: "0" }, rows.length ? h("div.shelf", null, rows.map(i => h("article.item", null, SK.items.art(i.id), h("h4", null, i.name), h("p", null, i.text), h("p.from", null, `From ${nameOf(i.from)}`)))) : h("p.count", null, "Your hands are empty."))]);
     };
 
     // ---- Stall screens ----
@@ -792,7 +797,7 @@
     // ---- Settings ----
     const controls = () => h("dl.controls", null, coarse.matches
       ? [["Left thumb", "Walk"], ["Drag the view", "Look around"], ["Tap a name", "Talk"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v)))
-      : [["W A S D", "Walk"], ["Drag", "Look around"], ["E", "Talk"], ["N", "Notebook"], ["M", "Music on or off"], ["1 to 9", "Choose"], ["Esc", "Back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
+      : [["W A S D", "Walk"], ["Drag", "Look around"], ["E", "Talk"], ["B", "Your things"], ["N", "Notebook"], ["M", "Music on or off"], ["1 to 9", "Choose"], ["Esc", "Back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
     const settings = () => {
       const size = h("div.seg", { role: "group", "aria-label": "Text size" }, ["Small", "Medium", "Large"].map((t, i) => h("button", { "aria-pressed": prefs.text === i, onclick: () => { prefs.text = i; applyPrefs(); savePrefs(); [...size.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i)); } }, t)));
       const move = h("button.switch", { role: "switch", "aria-checked": calm(), "aria-label": "Reduced motion", onclick: () => { prefs.calm = !calm(); move.setAttribute("aria-checked", prefs.calm); applyPrefs(); savePrefs(); call("onMotion", prefs.calm); } }, h("i"));
@@ -843,10 +848,11 @@
       const k = T.rows.findIndex(r => !r.locked && (r.i < 0 || r.text.startsWith("[") && goesTo(r.i) === "end"));
       if (k >= 0) pick(k);
     };
-    // The same few verbs for the keyboard and a game pad: "act", "back", "up", "down", "notebook".
+    // The same few verbs for the keyboard and a game pad: "act", "back", "up", "down", "notebook", "bag".
     const press = verb => {
       if (verb === "up" || verb === "down") return step(verb === "up" ? -1 : 1);
       if (verb === "notebook") return modal?.kind === "notebook" ? closeModal() : (!modal || modal.closable) && notebook();
+      if (verb === "bag") return modal?.kind === "bag" ? closeModal() : (!modal || modal.closable) && bag();
       if (verb === "back") return modal ? modal.closable && closeModal() : T ? leaveTalk() : cover ? undefined : settings();
       if (verb !== "act") return;
       if (modal || cover) { const a = document.activeElement; if (a && a !== modal?.box && root.contains(a)) a.click(); else step(1); }
@@ -859,6 +865,7 @@
       const take = verb => { e.preventDefault(); if (!e.repeat || verb === "up" || verb === "down") press(verb); };
       if (k === "Escape") return take("back");
       if (k === "n" || k === "N") return take("notebook");
+      if (k === "b" || k === "B") return take("bag");
       if ((k === "m" || k === "M") && !e.repeat && !modal && !cover) return setMusic(prefs.music > 0 ? 0 : loud);
       if (T && !modal) {
         if (k === "ArrowDown" || k === "ArrowUp") return take(k === "ArrowUp" ? "up" : "down");
@@ -916,7 +923,7 @@
     guard();
 
     return {
-      talk, notebook: which => modal?.kind === "notebook" && !which ? closeModal() : notebook(which), videos, title, prompt, toast, lanterns, place, settings, stick, press,
+      talk, notebook: which => modal?.kind === "notebook" && !which ? closeModal() : notebook(which), bag, videos, title, prompt, toast, lanterns, place, settings, stick, press,
       close: closeModal,
       // A new game or a loaded one: the same page over another story state.
       setState(next) { if (T) finish(); state = next; listen(); },

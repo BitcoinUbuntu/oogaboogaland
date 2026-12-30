@@ -28,7 +28,7 @@ SK.story.add("vusi", {
       say: [
         ["vusi", "Page nine. 'Disarm the prospect.'", "laugh"],
         ["you", "I really don't have one."],
-        ["vusi", "Even better delivery. I'd have given you my region.", "thinking"]
+        ["vusi", "And you say it so well! I'd have hired you.", "thinking"]
       ],
       go: "card"
     },
@@ -87,7 +87,7 @@ SK.story.add("vusi", {
       set: ["vusi.crypto"],
       say: [
         ["vusi", "Nothing. That's the worst offer I've had in eleven years.", "laugh"],
-        ["vusi", "It's also the first one today that didn't need my mates. Card's on the wall. Ask me the questions.", "neutral"]
+        ["vusi", "It's also the first one that didn't need my mates' money. Right. The card. Let's hear your answers.", "neutral"]
       ],
       go: "again"
     },
@@ -126,7 +126,7 @@ SK.story.add("vusi", {
         ["vusi", "Now yours. What does it cost me?", "neutral"]
       ],
       ask: [
-        { t: "Payer covers the hops. You may pay your wallet for room to receive. Turning it into rand costs again.", need: "lightning", go: "fees_full", trust: 2 },
+        { t: "The payer covers the trip. Your wallet may charge you to receive it. Turning it into rand costs again.", need: "lightning", go: "fees_full", trust: 2 },
         { t: "Usually under one percent.", go: "fees_usually" },
         { t: "Nothing at all.", go: "fees_nothing" },
         { t: "I don't know all of it. Where would you look?", go: "fees_ask", trust: 1 }
@@ -162,7 +162,7 @@ SK.story.add("vusi", {
     fees_done: {
       set: ["vusi.fees"], learn: ["fees"],
       say: [
-        ["LEDGER", "Door one, the hops. The payer pays those, often a fraction of a percent. Door two, your wallet. Some charge to open a channel, which is the room that money arrives in. Some take a cut of what comes in."],
+        ["LEDGER", "Door one, the computers that pass the payment along. The payer covers those, often a fraction of a percent. Door two, your wallet. Some charge to open a channel, which is the room that money arrives in. Some take a cut of what comes in."],
         ["LEDGER", "Door three, whoever swaps sats for rand. And if you use bitcoin's main ledger instead of Lightning, that fee goes by how busy it is. A pie can cost the same to move as a house."],
         ["vusi", "So for pies, never the main ledger. And I must read what my wallet charges before I love it.", "thinking"],
         ["*", "He writes three words on the card, in the white margin: PAYER. WALLET. SWAP. He blows on the ink."],
@@ -211,7 +211,7 @@ SK.story.add("vusi", {
         ["vusi", "Mrs Dlamini down my road bought a fridge. The box had bricks in it. The chargeback I hate is the only reason she's got a fridge. What do you say to Mrs Dlamini?", "wary"]
       ],
       ask: [
-        { t: "That she's less protected. She should pay strangers like this only what she'd hand them in cash.", go: "dlamini_right", trust: 1 },
+        { t: "That she's less protected. Paying a stranger this way is like handing them cash, so she should only do it when she'd hand over cash.", go: "dlamini_right", trust: 1 },
         { t: "That sellers will be honest, because the technology is.", go: "dlamini_tech" },
         { t: "That it's for pies, face to face. Fridges, let her use the card.", go: "dlamini_right", trust: 1 }
       ]
@@ -228,7 +228,6 @@ SK.story.add("vusi", {
       set: ["vusi.final"], learn: ["final"],
       say: [
         ["vusi", "The bricks were very honest. They weighed exactly what a fridge weighs.", "neutral"],
-        ["UBUNTU", "He's testing whether you can see the person who isn't in the room. Look at her a second longer."],
         ["you", "She's less protected this way. For a fridge from a stranger she should use the card."],
         ["vusi", "Better. For pies, she knows where I live. I'll put it on the wall: BAD PIE, MONEY BACK, ASK VUSI.", "happy"]
       ],
@@ -267,7 +266,7 @@ SK.story.add("vusi", {
     price_done: {
       say: [["vusi", "Fine at the counter. But I shut at nine with sats in the phone, and at six the butcher wants rand. What happened overnight?", "thinking"]],
       ask: [
-        { t: "Could be up, could be well down. Change what you owe the butcher the same day. Let only the spare ride.", need: "volatility", go: "night_know", trust: 2 },
+        { t: "Could be up, could be well down. Change what you owe the butcher the same day. Only keep what you can spare.", need: "volatility", go: "night_know", trust: 2 },
         { t: "Probably nothing. It's one night.", go: "night_nothing" },
         { t: "I don't know. That's the trouble with it.", go: "night_dunno", trust: 1 }
       ]
@@ -275,7 +274,7 @@ SK.story.add("vusi", {
     night_know: {
       set: ["vusi.price"],
       say: [
-        ["vusi", "Adjoa told you that. That's a woman's voice who has fed people on a Thursday with Tuesday's money.", "happy"],
+        ["vusi", "You got that from Adjoa. That's somebody who's had to feed people on Thursday with what was left of Tuesday's money.", "happy"],
         ["*", "PIE 22. He goes over the 22 in fresh chalk, and leaves the rest of the board alone."]
       ],
       go: "again"
@@ -291,7 +290,7 @@ SK.story.add("vusi", {
     },
     night_dunno: {
       set: ["vusi.price"],
-      say: [["vusi", "Right. So the butcher's share goes to rand before I lock up, and I only sleep on what I can afford to be wrong about.", "thinking"]],
+      say: [["vusi", "Right. So the butcher's share goes to rand before I lock up, and I only keep overnight what I can afford to lose a bit of.", "thinking"]],
       go: "again"
     },
 
@@ -311,7 +310,7 @@ SK.story.add("vusi", {
         ["*", "Vusi switches off his phone and lays it on the counter between you. The two of you look at it."],
         ["vusi", "Go on, then. Just work.", "wary"],
         ["*", "It takes about a minute for this to become unbearable."],
-        ["vusi", "Mulenga ran a power station before he ran a soldering iron. Ask him what your network eats and what it travels on. Then come back and pitch me darkness.", "neutral"]
+        ["vusi", "Mulenga ran a power station before he ran a soldering iron. Ask him what your network needs to run. Then come back and tell me about the dark.", "neutral"]
       ],
       go: "again"
     },
@@ -340,7 +339,7 @@ SK.story.add("vusi", {
         ["LOCK", "Different country, different rules. He should ask someone local who does this for a living. So should everybody.", "keep"],
         ["*", "He flips back to show you last year's columns. A pink slip slides out and lands face up next to the sauce."],
         ["*", "HIRE. 1 x amplifier. 2 x speakers. 1 x microphone. 3 weeks. HIRER: Prof. DEPOSIT: and then nothing. PAID: and then nothing."],
-        ["STATIC", "Two speakers. That's how a voice gets big enough to reach the vegetables."]
+        ["STATIC", "Two speakers. That's how they could hear him all the way down at Njeri's."]
       ],
       ask: [
         { t: "You hired him the sound.", go: "docket" },
@@ -349,14 +348,14 @@ SK.story.add("vusi", {
       ]
     },
     docket_paid: {
-      say: [["vusi", "That's what I say when people see it. 'He did me too, you know.' It gets a nod. It's a good line. Page eleven.", "sad"]],
+      say: [["vusi", "That's what I say when people see it. 'He did me too, you know.' They nod, and they don't ask what it was he hired. It's a good line. Page eleven.", "sad"]],
       go: "docket"
     },
     docket: {
       set: ["clue.vusi"],
       say: [
         ["vusi", "I set the levels. I stood at the back and gave him a thumbs-up so he'd know they could hear him by the gate.", "sad"],
-        ["vusi", "And I knew. I don't mean the block, whatever that was. I knew the pauses. He'd ask a question, wait, and let them nod. That's page four. That's my page four."],
+        ["vusi", "And I knew. I don't mean I knew what his coin was. I knew the pauses. He'd ask a question, wait, and let them nod. That's page four. That's my page four."],
         ["vusi", "I thought, this guy's good. That's what I thought, my friend. I was enjoying the technique.", "angry"],
         ["UBUNTU", "Don't forgive him. He hasn't asked, and it isn't yours to give."],
         ["you", "Why do you keep the slip?"],
@@ -404,7 +403,7 @@ SK.story.add("vusi", {
       sats: 476, onboard: true, cam: "wide",
       say: [
         ["*", "Four hundred and seventy-six sats come back to you. He writes both lines in the hardback book: one in, one out, with the rand beside each."],
-        ["vusi", "Nobody made me do that. Do you know, in eleven years I never saw a refund that somebody just did?", "proud"],
+        ["vusi", "Nobody made me do that. Do you know, in eleven years I never saw anybody give a refund just because it was right?", "proud"],
         ["*", "He drags the card machine out from the doorway, ties the lantern pole to it with wire, and stands it up. It makes an excellent base. The gecko leaves, with dignity. The door swings shut."],
         ["vusi", "Now I need something for the door.", "laugh"]
       ],
@@ -448,7 +447,7 @@ SK.story.add("vusi", {
     },
     web_njeri: {
       say: [
-        ["vusi", "Njeri. I pay her in the sats I took for the pies. No butcher's share, no swap, no door three. Straight across.", "happy"],
+        ["vusi", "Njeri. I pay her in the sats I took for the pies. I don't change it into rand first, so nobody takes a cut for changing it.", "happy"],
         ["vusi", "She asked what I charge for a fried onion. I said, Njeri, that's page one. Never discuss margin with a supplier.", "laugh"]
       ],
       go: "after_hub"
@@ -479,7 +478,7 @@ SK.story.add("vusi", {
       say: [
         ["*", "Vusi closes his eyes, the way another man might at the first bars of a song."],
         ["vusi", "Always free. Two words, and I'd have been sacked for either one without the small print.", "laugh"],
-        ["vusi", "Tell her: the one who pays covers the hops, and it's small. Her wallet may take something when money comes in. If she goes on the main ledger, the fee goes with the crowd, and some days it eats the onion.", "neutral"],
+        ["vusi", "Tell her: the one who pays covers the hops, and it's small. Her wallet may take something when money comes in. If she goes on the main ledger, the fee goes up when it's busy, and some days it's more than the onion.", "neutral"],
         ["vusi", "And tell her 'always' was the lie. If you'd said 'cheap, let's check', she'd have let you carry the good cabbages.", "thinking"]
       ],
       go: "fix_back"
@@ -496,10 +495,10 @@ SK.story.add("vusi", {
     },
     own_refund: {
       say: [
-        ["you", "I said you could reverse it. There's no button and nobody to press one. Reading it before you pay is the only 'before' you get."],
+        ["you", "I said you could reverse it. There's no button and nobody to press one. The only time to check is before you pay."],
         ["vusi", "Sunday's words. With the swearing taken out.", "laugh"],
-        ["vusi", "In eleven years I went back to a customer to say I'd told them wrong exactly never. How's it feel?", "thinking"],
-        ["you", "Like walking uphill with a cabbage."],
+        ["vusi", "Eleven years, and I never once went back to a customer to say I'd told them wrong. How's it feel?", "thinking"],
+        ["you", "Terrible on the way here. Better now."],
         ["vusi", "I'll put that in. Page one.", "happy"]
       ],
       go: "fix_back"
@@ -507,7 +506,7 @@ SK.story.add("vusi", {
     own_offline: {
       say: [
         ["you", "The network keeps running when your street is dark, because it's spread over so many other streets. You can't reach it from here without power in the phone and a signal."],
-        ["vusi", "So the shop across the world's open. I'm just locked outside it.", "thinking"],
+        ["vusi", "So it's all still running. I just can't get to it.", "thinking"],
         ["*", "From under the counter he brings out a power bank, a torch and a biscuit tin of small change, and lines them up beside the phone."],
         ["vusi", "The Tuesday kit. See, I can sell it now. I know what's wrong with it.", "proud"]
       ],

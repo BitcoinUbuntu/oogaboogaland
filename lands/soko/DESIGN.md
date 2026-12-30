@@ -204,7 +204,7 @@ allocation-free frame loop, pooled effects, nothing truncated, keyboard, touch a
 | js/people.js | PoWBoT, the cast, crowd, animals, expressions, animation | `SK.people` |
 | js/story.js | the story engine, pure (runs in Node) | `SK.story` |
 | js/story/*.js | the words | data |
-| js/ui.js + style.css | dialogue panel, notebook, phone, videos, title, settings | `SK.ui` |
+| js/ui.js + style.css | dialogue panel, bag, notebook, phone, videos, title, settings | `SK.ui` |
 | js/videos.js | PoWBoT's public clips by country | `SK.videos` |
 | js/audio.js | synthesised music and sound | `SK.audio` |
 | js/main.js | loop, input, camera, glue, save | `SK.game` |
@@ -255,16 +255,14 @@ people.update(dt, elapsed, eye);    // crowd, animals, idles; fewer updates far 
 people.setBusy(k);                  // 0..1 share of the crowd that is out
 ```
 
-## Still to do: the writing
+## The writing: clear, never explained
 
-Most of it works; some lines are obtuse or sound constructed. Read every line aloud, in the order a player meets it, and fix these:
+Two faults to hunt for, and curing one must not cause the other.
 
-- A line that only makes sense if you remember an image from several lines back ("decide with the shutters up").
-- "It", "that" or "one" with nothing nearby to point at.
-- Neat balanced pairs and sayings where a person would just say the thing ("A few could use it. A few might not.").
-- A question or sentence turned round to sound wise. Plain order first; keep the odd turn of phrase for jokes and for people who talk that way.
+- **Obtuse.** A line that needs an image from several lines back, an "it" with nothing to point at, a neat saying where a person would just say the thing. Write it plainly.
+- **Over-explained.** A voice saying what the player has just seen; a character reciting the rules of the game (lanterns, corrections, who to ask); a moral at the end of a scene. Cut it. The player finds out by doing.
 
-Keep the jokes, each trader's own way of talking, and every bitcoin fact exactly right.
+An inner voice adds something the player missed, or it stays quiet. Keep the jokes, each trader's own way of talking, and every bitcoin fact exactly right.
 
 ## The look: a cel-shaded playable cartoon
 
@@ -287,8 +285,8 @@ How bodies behave (`people-tailor.js`, `people-cast.js`):
 - **The dream is the one place that is not inked.** Four short films in `art/dream/` (rain, days, the lid opening, somebody leaning over), each in a wide and a tall shape, with a still behind each. `tools/dream.mjs` works them out offline; `js/mind.js` only plays them, with rain and humming in `js/audio.js`. It never explains itself: a few words, and what can be seen and heard. Photographic films may replace them under the same names.
 - **Go easy on the graphics card**: one 3D picture on the page, never two; nothing drawn where it can't be seen; at most sixty pictures a second; no CSS blur over the whole page.
 - **Show, never tell.** A narration line gives what a sensor would pick up, never what it means.
-- **Things change hands on a line**: `["+", "screw"]` gives, `["-", "screw"]` takes back. Each item is a row in `js/story/items.js`, a drawing in `js/items.js`, and is given in exactly one place (the story check enforces it). Every one gets the same full-screen reveal and then a place in the notebook, under Things. The reveal is one comic panel: the giver in the corner, the thing breaking out of its burst, its name and words in one block at the foot. Its beats in `style.css` and the `item` and `handover` cues in `js/audio.js` share the same times, so change them together. Taking a thing closes the panel round it and drops it into the notebook button. Giving one back is quieter: a plain round sun, no blow. The hit whitens the burst and nothing else. The screw is carried all game and handed back in the last scene.
+- **Things change hands on a line**: `["+", "screw"]` gives, `["-", "screw"]` takes back. Each item is a row in `js/story/items.js`, a drawing in `js/items.js`, and is given in exactly one place (the story check enforces it). Every one gets the same full-screen reveal and then a place in the bag (`bag` in `js/ui.js`, B), with the sats. The notebook holds only what is written or known. The reveal is one comic panel: the giver in the corner, the thing breaking out of its burst, its name and words in one block at the foot. Its beats in `style.css` and the `item` and `handover` cues in `js/audio.js` share the same times, so change them together. Taking a thing closes the panel round it and drops it into the notebook button. Giving one back is quieter: a plain round sun, no blow. The hit whitens the burst and nothing else. The screw is carried all game and handed back in the last scene.
 - **Nobody threatens the robot.** Ziada is tired and funny, never violent.
-- **The song rests**: about 37 seconds of music, then 100 without, and it starts again when a lantern goes up. The music button is on screen beside the notebook (M).
+- **The song rests**: about 37 seconds of music, then 100 without, and it starts again when a lantern goes up. The music button is on screen beside the bag and the notebook (M).
 - **A new voice gets a screen of its own** (`meet` in `js/ui.js`, faces in `js/voices.js`): the inside of PoWBoT's own head. An item arrives from outside, bright and loud; a voice was in here all along, so it wakes. Each voice has one seat round the head for the whole game, asleep until its turn. The new one comes to the middle, opens its eyes, takes its colour and moves in character, once; "Listen" sends it back to its seat. Anybody already met can be called to the middle again. Hype and FUD, the two that mislead, are printed out of line. The beats in `style.css` and the `voice` cue in `js/audio.js` share the same times. Never place this and an item within a few lines of each other.
 - **Nothing full-screen and white, and no layer larger than the screen**: a reveal once left the page blank on a real graphics card.

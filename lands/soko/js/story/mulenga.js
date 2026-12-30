@@ -14,7 +14,7 @@ SK.story.add("mulenga", {
       say: [
         ["*", "A radio lies open on a white cloth with its insides set out in rows. The man above it is breathing through his nose, so as not to disturb them."],
         ["mulenga", "Don't lean. That's the order it came out in, and it's the only map I've got.", "busy"],
-        ["mulenga", "Mulenga. Phones and radios. What do you do? Use words I could draw."]
+        ["mulenga", "Mulenga. Phones and radios. What do you do? Say it so that I could draw it."]
       ],
       ask: [
         { t: "I help people use bitcoin.", go: "draw" },
@@ -22,7 +22,7 @@ SK.story.add("mulenga", {
         { t: "I'm the FUTURE of MONEY!", as: "HYPE", trust: -1, go: "future" }
       ]
     },
-    draw: { say: [["mulenga", "You, I can draw. People, I can draw. Your last word was on a stage here once, and nobody would let me open it up.", "wary"]], go: "seam" },
+    draw: { say: [["mulenga", "I can draw you. I can draw people. Bitcoin, I can't. There was a man shouting that word on a stage here once, and nobody would let me look inside his robot.", "wary"]], go: "seam" },
     honest: { say: [["mulenga", "Good. Most things arrive here claiming to work.", "thinking"]], go: "seam" },
     future: { say: [["*", "He offers you a pencil. He goes on offering it."], ["you", "I can't draw that."], ["mulenga", "No."]], go: "seam" },
     seam: {
@@ -30,7 +30,7 @@ SK.story.add("mulenga", {
       say: [
         ["*", "He looks along the join in your side."],
         ["mulenga", "Ziada's hands. She leaves every screw with its slot pointing the same way. Nobody will ever see it, and she can't help herself."],
-        ["mulenga", "About your face, I have a finding. I don't give out findings to people I've just met."],
+        ["mulenga", "I know something about that face of yours. I don't tell it to people I've just met."],
         ["STATIC", "Your left wheel clicks when it turns. He heard it from the road. He is trying to be polite about it."]
       ],
       go: "again"
@@ -62,7 +62,7 @@ SK.story.add("mulenga", {
     crypto_fud: { say: [
         ["mulenga", "Show me.", "neutral"],
         ["you", "I can't. I'm only frightened of it."],
-        ["mulenga", "That's allowed. It isn't a finding.", "thinking"]
+        ["mulenga", "That's allowed. It isn't evidence.", "thinking"]
       ], go: "crypto_q" },
     crypto_yes: {
       set: ["mulenga.crypto"],
@@ -83,7 +83,7 @@ SK.story.add("mulenga", {
         { t: "Where did you learn all this?", if: "mulenga.crypto && !mulenga.plant", trust: 1, go: "plant" },
         { t: "Let's open up the word 'mining'.", if: "mulenga.plant && !mulenga.mining", go: "mining" },
         { t: "Next word. 'In charge'.", if: "mulenga.mining && !mulenga.answer", go: "charge" },
-        { t: "You had a finding about my face.", if: "!clue.mulenga", minTrust: 3, go: "saturday" },
+        { t: "You know something about my face.", if: "!clue.mulenga", minTrust: 3, go: "saturday" },
         { t: "About my left wheel.", if: "mulenga.answer && clue.mulenga && !onboard.mulenga", minTrust: 4, go: "wheel" },
         { t: "There is no Bitcoin HQ. I made one up because you frightened me.", if: "fixed.bb.company", go: "own_company", trust: 2, clear: "bb.company" },
         { t: "I said mining uses hardly any energy. It uses a country's worth.", if: "fixed.bb.waste", go: "own_waste", trust: 2, clear: "bb.waste" },
@@ -124,7 +124,7 @@ SK.story.add("mulenga", {
         ["mulenga", "Then a man arrived with a container full of machines and bought what the river was throwing away. We could afford grease. The villages' tariff came down, a little.", "happy"],
         ["you", "Mining."],
         ["mulenga", "So he told me. I know what went in, I read the meter. I know what came out: hot air, and a noise like bees. I asked what happened in the middle, and he said 'puzzles' and looked at his shoes."],
-        ["mulenga", "Then our gearbox failed. Eleven weeks for one part. When it came I had a bench, and customers. I never did get the middle.", "thinking"]
+        ["mulenga", "Then our gearbox failed. Eleven weeks for one part. When it came I had a bench, and customers. I never did find out what happened in the middle.", "thinking"]
       ],
       go: "again"
     },
@@ -214,7 +214,7 @@ SK.story.add("mulenga", {
         ["mulenga", "Now the bill. The whole world's. No poetry."],
         ["you", "In a year, about what a medium-sized country uses. Some of it is spare water like yours. Some of it is coal."],
         ["*", "He waits for the rest of the sentence, the part with the excuse in it. You haven't got one."],
-        ["mulenga", "About my river, I've made up my mind. About everybody else's, I'm still reading the meter.", "thinking"]
+        ["mulenga", "My river was going to waste, so that was a good use of it. For everybody else's power, I haven't decided.", "thinking"]
       ],
       go: "again"
     },
@@ -294,7 +294,7 @@ SK.story.add("mulenga", {
         ["mulenga", "A loudspeaker and a cassette deck under a painted lid. I said so."],
         ["you", "Who to?"],
         ["mulenga", "I said it aloud. The man next to me said, 'Engineer, don't be jealous.' So I came back here and mended a clock.", "sad"],
-        ["UBUNTU", "Once. At the volume of a man hoping someone will say 'pardon?'"]
+        ["UBUNTU", "Once. Quietly."]
       ],
       ask: [
         { t: "Pardon?", trust: 1, go: "pardon" },
@@ -309,8 +309,8 @@ SK.story.add("mulenga", {
       ],
       go: "tin"
     },
-    right: { say: [["mulenga", "I was right in a very low voice. It's a small thing to own.", "sad"]], go: "tin" },
-    shouted: { say: [["mulenga", "Yes. I've taken that one apart as well. It goes back together the same way every night.", "angry"]], go: "tin" },
+    right: { say: [["mulenga", "I was right, and I said it too quietly for anyone to hear. That's not much to be proud of.", "sad"]], go: "tin" },
+    shouted: { say: [["mulenga", "Yes. I tell myself that most nights.", "angry"]], go: "tin" },
     tin: {
       set: ["clue.mulenga"],
       say: [
@@ -338,9 +338,9 @@ SK.story.add("mulenga", {
       onboard: true,
       say: [
         ["*", "A chime. He ignores it and asks for your phone instead."],
-        ["mulenga", "There. When it paid, it brought back a secret number that only my side had. Put that number through the grinder and out comes the one on my invoice.", "thinking"],
-        ["*", "He puts it through the grinder. He puts it through again."],
-        ["mulenga", "So you can prove you paid, and nobody has to like you.", "proud"],
+        ["mulenga", "There. When it paid, it brought back a secret number that only my side had. There's a sum that turns that number into the one on my invoice. No other number will do it.", "thinking"],
+        ["*", "He does the sum. He does it again."],
+        ["mulenga", "So you can prove you paid, and nobody has to take your word for it.", "proud"],
         ["*", "The lantern goes up on a hook that was already there. Beside the hook, in small square capitals, is written LANTERN."],
         ["*", "He holds the washer up to the light, blows on it, and gets down on the floor again."],
         ["+", "washer"],
@@ -394,7 +394,7 @@ SK.story.add("mulenga", {
         ["*", "He draws it. Forty small boxes, lines between them all. He hands you the pencil, and you cross out six. The lines go round."],
         ["mulenga", "A government can make it hard. It can ban shops from taking it, or shut the places that change it for cash. Some have. That's real, and she should know her own country's rules.", "neutral"],
         ["LEDGER", "The network itself carried on elsewhere each time. No single country holds the switch, because there isn't one."],
-        ["mulenga", "So 'they could make it difficult' is a finding. 'Switched off tomorrow' is a noise.", "neutral"]
+        ["mulenga", "So 'they could make it difficult' is true. 'Switched off tomorrow' is only noise.", "neutral"]
       ],
       go: "again"
     },

@@ -16,7 +16,7 @@ SK.story.add("ziada", {
       say: [
         ["*", "Ziada holds out her hand for your phone, looks at what's left on it, and breathes out through her nose."],
         ["ziada", "I lent you that to trade with, not to shower on people. Here. Six thousand. It goes in the book.", "wary"],
-        ["HAGGLE", "There is a book. The book has a page with our name on. I'd stop turning pages."]
+        ["HAGGLE", "There really is a book. We have a whole page of it to ourselves."]
       ],
       go: "again"
     },
@@ -122,7 +122,7 @@ SK.story.add("ziada", {
         ["*", "A bicycle bell. A man with a tower of loaves strapped behind him leans over and puts two on the bench, still riding, as he must do every morning."],
         ["*", "Then he sees your face, and forgets to pedal."],
         ["*", "'You should have left that thing in its crate,' he tells Ziada. He looks at the two loaves. He takes one back."],
-        ["UBUNTU", "That was fear. Your face cost him something once, and it was more than bread."]
+        ["UBUNTU", "That was fear."]
       ],
       ask: [
         { t: "What is wrong with my face?", go: "mirror" },
@@ -173,7 +173,7 @@ SK.story.add("ziada", {
     wasitme: {
       say: [
         ["ziada", "I don't think so.", "thinking"],
-        ["ziada", "I found you four months ago, in a crate of scrap by the gate. Switched off, no papers. Where you were before that, I can't say. So I don't think so, I can't prove it yet, and I won't tell anyone I can."],
+        ["ziada", "I found you four months ago, in a crate of scrap by the gate. Switched off, no papers. Where you were before that, I can't say. I don't believe it was you. But I can't prove it yet, and I won't pretend I can."],
         ["*", "You search your memory for a stage. There isn't one. There's only the hole, and a stage would fit in it."]
       ],
       ask: [
@@ -184,11 +184,10 @@ SK.story.add("ziada", {
     why: {
       say: [
         ["ziada", "I'd rather have a robot that admits it doesn't know. The last one was sure of everything.", "neutral"],
-        ["ziada", "I woke you because he broke more than the money. Crypto got here first, so out there it's all one word now. Say 'bitcoin' and they hear him, and the shutters come down."],
-        ["LEDGER", "They are not one word. Bitcoin has no owner. Golden Block had one, and he had a suitcase."],
-        ["ziada", "Good. Now go and tell the traders. Seven of them watched him do it, and they'll all want to know how you're any different."],
-        ["ziada", "Bitcoin could help some of them. Others may not need it. That's for them to decide, but they have to hear you out first."],
-        ["ziada", "Here's the first thing they'll ask. How much bitcoin do you need to buy a tomato?", "thinking"]
+        ["ziada", "I woke you because he took more than the money. He used the word 'bitcoin' to sell his coin, so now they think it's all the same thing. Say 'bitcoin' out there and they stop listening."],
+        ["LEDGER", "They are not the same thing. Bitcoin has no owner. Golden Block had one, and he had a suitcase."],
+        ["ziada", "Good. Now try saying that to people who watched him do it."],
+        ["ziada", "They'll start with an easy one. How much bitcoin do you need to buy a tomato?", "thinking"]
       ],
       ask: [
         { t: "One! A whole shining one!", as: "HYPE", go: "whole" },
@@ -216,25 +215,22 @@ SK.story.add("ziada", {
     },
     task: {
       say: [
-        ["ziada", "Seven stalls hold this place up. Njeri, Vusi, Adjoa, Sunday, Graça, Mulenga, Spéciose. When those seven do a thing, everyone else is doing it by Friday."],
-        ["ziada", "If one of them decides to take sats, they'll hang a lantern by the stall. I'd like to see seven. I'd rather see four honest ones."],
-        ["ziada", "So answer what they ask. And when you tell somebody wrong, and you will, find out what's right, walk back and say so. He never did that. Nobody could mistake you for him while you're doing it.", "thinking"],
-        ["LEDGER", "I'll keep a page in the notebook for things we got wrong."],
-        ["HYPE", "One page! He says ONE PAGE!"]
+        ["ziada", "Seven stalls hold this place up. When those seven do a thing, everyone else is doing it by Friday."],
+        ["ziada", "Go and meet them. He did all the talking, so try listening.", "thinking"]
       ],
       ask: [
         { t: "And when they ask if it was me?", go: "ask_me" },
         { t: "What if they have no use for me?", go: "ask_use" },
-        { t: "Seven lanterns by lunch. Easy.", as: "HYPE", go: "ask_lunch" }
+        { t: "Seven stalls by lunch. Easy.", as: "HYPE", go: "ask_lunch" }
       ]
     },
-    ask_me: { say: [["ziada", "Tell them what you know, which is rain and a box. It's thin, but it's yours."]], go: "out" },
-    ask_use: { say: [["ziada", "Then you'll have found out, and you'll carry something heavy for them, and they'll have had one visitor with that face who took no for an answer.", "happy"]], go: "out" },
+    ask_me: { say: [["ziada", "Tell them the truth. You remember rain and a box, and nothing before that. It isn't much, but it's honest."]], go: "out" },
+    ask_use: { say: [["ziada", "Then thank them, and carry something heavy for them. At least they'll have met one robot with that face who took no for an answer.", "happy"]], go: "out" },
     ask_lunch: { say: [["ziada", "He was quick too.", "wary"], ["HYPE", "...Seven by a reasonable hour."]], go: "out" },
     out: {
       cam: "wide",
       say: [
-        ["*", "She undoes the clamp. Your wheels touch the ground, and find it has opinions. The first sun comes over the roofs and somebody's radio starts mid-song."],
+        ["*", "She undoes the clamp. Your wheels touch the ground, and each one tries to go its own way. The first sun comes over the roofs and somebody's radio starts mid-song."],
         ["ziada", "Mzee Kito is under the baobab, if you want history. Chisomo will find you whether you want it or not. Njeri's to the left, and she's too busy to hate you for long."],
         ["*", "She has started humming again. It stops in the same place."]
       ],
@@ -249,13 +245,13 @@ SK.story.add("ziada", {
     // ---- The bench, afterwards -------------------------------------------------------------------------------------
     one: {
       say: [
-        ["ziada", "I can see a lantern from here. I had to put my long glasses on, in case it was a fire.", "happy"],
+        ["ziada", "I can see a lantern from here. I had to put my distance glasses on, in case it was a fire.", "happy"],
         ["ziada", "Don't grin. You can't, but I can tell when you're trying."]
       ],
       go: "again"
     },
     again: {
-      say: [["ziada", "Talk. My hands don't need my ears.", "busy"]],
+      say: [["ziada", "Talk while I work. I only need my hands for this.", "busy"]],
       ask: [
         { t: "Who should I go and see?", if: "count.onboard < 7", go: "who" },
         { t: "I told Sunday I'm the real one, and to trust me.", if: "bad.bb.trustme && !fixed.bb.trustme", go: "fix_trustme" },
@@ -305,7 +301,7 @@ SK.story.add("ziada", {
         ["ziada", "Oh, PoWBoT. What do you suppose the other one would have told him?", "sad"],
         ["you", "I'm the real one. Trust me."],
         ["ziada", "Word for word. A face can be copied with a tin of paint. If you want him to believe you, give him something he can test when you're out of the room."],
-        ["ziada", "Go and tell him you had no right to ask for that. I may have the other half of the answer for you, but I want three lanterns up first. I don't hand it to anyone in a hurry.", "thinking"]
+        ["ziada", "Go and tell him you had no right to ask for that. There is a way to prove who you are, and I'll show you. But I want three lanterns up first. I don't teach it to anyone in a hurry.", "thinking"]
       ],
       go: "again"
     },
@@ -383,7 +379,7 @@ SK.story.add("ziada", {
         { t: "Before that, I wanted to talk.", go: "again" }
       ]
     },
-    eve_go: { say: [["ziada", "I'll shut the bench. Don't make a speech, he's better at those. You know people. He only knows customers.", "thinking"]], end: true },
+    eve_go: { say: [["ziada", "I'll shut the bench. Don't make a speech, he's better at those. You've got to know these people. To him they were only customers.", "thinking"]], end: true },
     after: {
       say: [
         ["*", "The bench has a lantern of its own now. Under it, a queue: a fan, two radios, and a boy holding a shoe."],

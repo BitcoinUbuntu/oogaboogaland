@@ -153,7 +153,7 @@
       const s = world.stalls.ziada, yaw = s ? s.yaw : 0;
       world.resolve(me.x + Math.sin(yaw) * 4, me.z + Math.cos(yaw) * 4, 0.42, spot);
       me.x = spot.x; me.z = spot.z; me.yaw = Math.atan2(4 - me.x, 8 - me.z); orbit.yaw = turn(me.yaw + Math.PI); orbit.pitch = 0.2; cut = true;
-      ui.toast("lantern", "Seven traders, seven lanterns", "Look for the speech bubbles. Start with anyone you like.");
+      ui.toast("lantern", "The market is open", "");
     }
     said.x = me.x; said.z = me.z;
   };
@@ -228,7 +228,7 @@
     if (!down) return;
     audio.open();
     if (ui.busy) { if (down & 1) ui.press("act"); if (down & 2) ui.press("back"); if (down & 1 << 12) ui.press("up"); if (down & 1 << 13) ui.press("down"); }
-    else if (playing) { if (down & 1 && near) act(near); if (down & 8) ui.notebook(); }
+    else if (playing) { if (down & 1 && near) act(near); if (down & 8) ui.notebook(); if (down & 4) ui.bag(); }
   };
 
   // ---- Moving ----

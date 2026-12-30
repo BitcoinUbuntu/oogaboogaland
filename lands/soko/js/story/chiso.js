@@ -102,7 +102,7 @@ SK.story.add("chiso", {
     heard_enough: {
       say: [
         ["chiso", "You could just go back and say it was wrong. Grown-ups never do. They'd be so surprised you'd probably get a discount.", "neutral"],
-        ["UBUNTU", "Twelve years old. Give them the whole market."]
+        ["UBUNTU", "Twelve years old. Put them in charge of the market."]
       ],
       go: "again"
     },
@@ -116,7 +116,7 @@ SK.story.add("chiso", {
       say: [
         ["chiso", "Everyone was here.", "neutral"],
         ["*", "One of the working phones suddenly needs a lot of attention."],
-        ["UBUNTU", "Leave it. That door opens from the inside. Come back when you've shown them you can be trusted with something."]
+        ["UBUNTU", "Leave it. Not today."]
       ],
       go: "again"
     },
@@ -153,7 +153,7 @@ SK.story.add("chiso", {
       ]
     },
     bag_kept: {
-      say: [["chiso", "I couldn't spend it, and if I threw it away then I'd be hiding it. So I just had to have it.", "thinking"]],
+      say: [["chiso", "I couldn't spend it, and if I threw it away then I'd be hiding it. So I just had to keep it.", "thinking"]],
       go: "bag_end"
     },
     bag_end: {
