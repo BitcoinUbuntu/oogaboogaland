@@ -56,6 +56,17 @@ In the trial, a solver worked out folded arms separately for four bodies, in abo
 
 One search for these found only paid models, from about $29 to $110 each, sold as "royalty-free". That usually means they can't go in a public repository. OpenGameArt's search for "african" found one unrelated 3D pack.
 
+### A free library checked later
+
+[free-low-poly-models](https://github.com/mintdotgg/free-low-poly-models) is CC0, so it needs no credit. It has no people for us:
+
+- Most are toy figures with a cube for a head and blocks for hands.
+- The taller men and women are faceted, have blank faces and are frozen in one pose.
+- The few people with natural proportions and a face have no skeleton in their files, so they can't move.
+- No figure in it has finger bones or a face that can change.
+
+If only models that need no credit at all will do, Rocketbox drops out (its licence notice must travel with it). MakeHuman stays.
+
 ### What I could not see
 
 - **itch.io, poly.pizza and kenney.nl** turn away automatic visitors, even with the sites allowed here. So the licence file inside Quaternius' download is unread, and Poly Pizza and Kenney's people were not searched.
