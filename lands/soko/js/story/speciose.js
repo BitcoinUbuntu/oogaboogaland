@@ -347,7 +347,7 @@ SK.story.add("speciose", {
     },
     after_full: {
       say: [
-        ["speciose", "This morning Vusi paid me in sats for a sack of coffee. By noon I had paid Graça in sats for new sacks, and Graça had bought her lunch from Adjoa. The sats go round the market now, and nobody takes a fee to change them into notes.", "happy"],
+        ["speciose", "This morning Vusi paid me in sats for a sack of coffee. By noon I had paid Graça in sats for new sacks. Nobody took a fee to change the sats into notes.", "happy"],
         ["speciose", "After a whole year, I have spoken to Consolate about my padlock on that Wednesday. She said, \"What padlock?\" Then she gave me the best cup.", "laugh"]
       ],
       go: "hub"
