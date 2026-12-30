@@ -9,5 +9,5 @@ SK.story.addItems({
   cloth: { name: "Polishing Cloth", from: "sunday", text: "Small circles, he said.", since: "onboard.sunday" },
   satchel: { name: "Blue Satchel, with Birds", from: "graca", text: "Worn across. Across.", since: "onboard.graca" },
   washer: { name: "Washer", from: "mulenga", text: "A small steel ring from Mulenga. It sits in your left wheel, and the wheel no longer clicks.", since: "onboard.mulenga" },
-  coffee: { name: "Sack of Coffee", from: "speciose", text: "The size of your hand. The stripe is the same as on the big ones.", since: "onboard.speciose" }
+  coffee: { name: "Sack of Coffee", from: "speciose", text: "A sample sack of coffee from the cooperative, the size of your hand. Graça sewed the sack.", since: "onboard.speciose" }
 });

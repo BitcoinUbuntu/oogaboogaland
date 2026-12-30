@@ -248,7 +248,7 @@ SK.story.add("ziada", {
         { t: "Mulenga says the robot on the stage was a tape player.", if: "clue.mulenga", once: true, go: "c_mulenga" },
         { t: "The speakers on the stage were Vusi's.", if: "clue.vusi", once: true, go: "c_vusi" },
         { t: "Sunday brought eleven friends to the Professor.", if: "clue.sunday", once: true, go: "c_sunday" },
-        { t: "The Professor tried to borrow the coffee women's box.", if: "clue.speciose", once: true, go: "c_speciose" },
+        { t: "The Professor wanted the coffee women to put their whole box into Golden Block.", if: "clue.speciose", once: true, go: "c_speciose" },
         { t: "Njeri knew that the Professor was a cheat before anybody else did. She told nobody.", if: "clue.njeri", once: true, go: "c_njeri" },
         { t: "Adjoa told me something. It isn't mine to repeat.", if: "clue.adjoa", once: true, go: "c_adjoa" },
         { t: "Do you know where this screw goes yet?", if: "!story.done", once: true, go: "screw" },
@@ -322,7 +322,7 @@ SK.story.add("ziada", {
     },
     c_vusi: { say: [["ziada", "I mended one of those speakers for Vusi the week before. So I helped to make the Professor loud as well.", "sad"]], go: "hub" },
     c_sunday: { say: [["ziada", "Nine of those friends have not walked past his door for a year. The other two come for haircuts that they don't need.", "sad"]], go: "hub" },
-    c_speciose: { say: [["ziada", "I made the hinges for that box, and everybody praised the hinges. But the money in it was saved because three women each held a key.", "proud"]], go: "hub" },
+    c_speciose: { say: [["ziada", "I made the hinges for that box, and everybody praised the hinges. But the money stayed in the box because three women each hold a key.", "proud"]], go: "hub" },
     c_njeri: { say: [["ziada", "So that is why she has been so short with everybody. All year I thought she was cross with me.", "thinking"]], go: "hub" },
     c_adjoa: {
       say: [

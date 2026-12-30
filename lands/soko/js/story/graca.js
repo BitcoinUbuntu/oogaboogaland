@@ -93,7 +93,7 @@ SK.story.add("graca", {
         { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !graca.noticed && !onboard.graca", minTrust: 4, go: "satchel" },
         { t: "I would like to pay for the satchel now.", if: "graca.noticed && !onboard.graca", go: "bill_true" },
         { t: "Is that cloth on the top shelf for sale?", once: true, go: "cloth" },
-        { t: "I told Spéciose that if she loses her twelve backup words, the wallet company will give them back.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
+        { t: "I told Spéciose that if she loses her twelve secret words, Support will give them back.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
         { t: "I told you to think of bitcoin as a better bank. That was wrong.", clear: "bb.bank", trust: 2, go: "own_bank" },
         { t: "I told you bitcoin was only for criminals. That was wrong.", clear: "bb.crime", trust: 2, go: "own_crime" },
         { t: "I told you bitcoin was legal everywhere. That was wrong.", clear: "bb.legal", trust: 2, go: "own_legal" },
@@ -403,7 +403,7 @@ SK.story.add("graca", {
         { t: "Is the sewing machine running well?", if: "onboard.mulenga", go: "motor" },
         { t: "Are those coffee sacks?", if: "onboard.speciose", go: "sacks" },
         { t: "Is that cloth on the top shelf for sale?", if: "!seen.graca.cloth && !seen.graca.cloth_after", go: "cloth_after" },
-        { t: "I told Spéciose that if she loses her twelve backup words, the wallet company will give them back.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
+        { t: "I told Spéciose that if she loses her twelve secret words, Support will give them back.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
         { t: "I told you to think of bitcoin as a better bank. That was wrong.", clear: "bb.bank", trust: 2, go: "own_bank" },
         { t: "I told you bitcoin was only for criminals. That was wrong.", clear: "bb.crime", trust: 2, go: "own_crime" },
         { t: "I told you bitcoin was legal everywhere. That was wrong.", clear: "bb.legal", trust: 2, go: "own_legal" },
@@ -430,7 +430,7 @@ SK.story.add("graca", {
     lost: {
       fix: "bb.lost",
       say: [
-        ["graca", "The wallet company. Where is its office?", "wary"],
+        ["graca", "Support. Where is the office of this Support?", "wary"],
         ["graca", "When Nelito lost his telephone, the phone company gave him his number back, because the number belonged to the company. Who do the twelve words belong to?"],
         ["you", "They belong to Spéciose. Nobody else has ever seen them."],
         ["graca", "Then nobody can give them back to her. If she loses the twelve words and the phone together, her bitcoin stays where it is for ever.", "thinking"],
