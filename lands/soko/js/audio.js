@@ -25,7 +25,7 @@
   const VOICE = { ziada: 176, chiso: 330, kito: 118, njeri: 232, vusi: 142, adjoa: 196, sunday: 128, graca: 208, mulenga: 134, speciose: 172, professor: 112, you: 290 };
 
   const create = () => {
-    let ctx = null, master, musicBus, soundBus, ambientBus, noise, plucks = [], hits = [], next = 0, nextHit = 0, motor, murmur, crickets, rain, hum, dream = null, humAt = 0;
+    let ctx = null, master, musicBus, soundBus, ambientBus, noise, plucks = [], hits = [], next = 0, nextHit = 0, motor, murmur, crickets, rain, hum, dream = null, humAt = 0, hushed = 0;
     let step = 0, when = 0, talking = 0, volume = { music: 0.7, sound: 0.8, on: true }, dead = false;
     const on = new Set(["base"]);
     const open = () => {
@@ -102,6 +102,10 @@
       else { pluck(t, value ? 66 : 98, { gain: g * (value ? 1 : 0.6), long: value ? 0.42 : 0.2, mix: 0.05, ratio: 1.5, bright: 420, pan, bend: 0.6 }); hit(t, value ? 190 : 420, g * 0.35, 0.05); }
     };
     const chord = (notes, gap, { at = 0, ...o } = {}) => { if (!open()) return; const t = ctx.currentTime + 0.02 + at; notes.forEach((n, i) => pluck(t + i * gap, hz(n), { gain: 0.16, long: 1.1, mix: 0.25, ratio: 3, sound: true, ...o })); };
+    const SAYS = {
+      UBUNTU: [[65, 69, 72], 0.15, { long: 1.6 }], HYPE: [[72, 77, 81, 84, 89], 0.06, { long: 0.5, wave: "square", bright: 3600, gain: 0.07 }], LEDGER: [[84, 84, 77], 0.12, { long: 0.3, mix: 0.4 }], HAGGLE: [[72, 67, 74, 69], 0.12, { long: 0.6 }],
+      FUD: [[66, 65, 60, 59], 0.1, { long: 0.9, wave: "triangle", bright: 900 }], LOCK: [[53, 53, 60], 0.13, { long: 0.35, wave: "triangle", bright: 1500 }], STATIC: [[89, 78, 83], 0.21, { long: 1.8, ratio: 2.01, gain: 0.08 }]
+    };
     const CUES = {
       note: () => chord([77, 81, 84], 0.09),
       trustUp: () => chord([72, 77], 0.08, { long: 0.5 }),
@@ -112,7 +116,8 @@
       // On the beats of the screen in style.css ("Something changes hands"): who, the thing lands, its name, the words, the button.
       item: () => { if (!open()) return; const t = ctx.currentTime; hit(t, 1700, 0.06, 0.05, 0.6, true); hit(t + 0.22, 150, 0.55, 0.26, 0.8, true); chord([53, 60, 65], 0, { at: 0.2, long: 0.6, wave: "triangle" }); chord([72, 77, 84], 0.14, { at: 0.38, long: 1.5 }); },
       handover: () => chord([77, 72, 69, 65], 0.2, { at: 0.04, long: 1.7, gain: 0.12, mix: 0.16 }),
-      voice: () => { chord([48, 55], 0.02, { long: 1.6, wave: "triangle", bright: 700 }); chord([79, 74, 82], 0.16, { long: 1.5, gain: 0.10, ratio: 2.01 }); },
+// On the beats of ".nv" in style.css: the song dips and there is a hush, the eyes open, then the voice in its own few notes.
+      voice: who => { if (!open()) return; const [notes, gap, how] = SAYS[who]; hushed = ctx.currentTime + 1.8; chord([41, 48], 0.02, { long: 1.9, wave: "triangle", bright: 500, gain: 0.14 }); chord([79, 84], 0.09, { at: 0.5, long: 0.7, gain: 0.05 }); chord(notes, gap, { at: 0.74, gain: 0.12, ...how }); },
       zap: () => { if (!open()) return; const t = ctx.currentTime; pluck(t, 1500, { gain: 0.12, long: 0.3, wave: "square", bright: 5000, sound: true, bend: 1.2 }); hit(t, 5200, 0.12, 0.14, 0.7, true); chord([84, 89], 0.1); },
       tap: () => { if (!open()) return; hit(ctx.currentTime, 2300, 0.05, 0.03, 2, true); },
       page: () => { if (!open()) return; hit(ctx.currentTime, 1700, 0.09, 0.12, 0.5, true); },
@@ -141,7 +146,7 @@
         if (name !== "hum") { hum.g.gain.cancelScheduledValues(t); hum.osc.frequency.cancelScheduledValues(t); hum.g.gain.setTargetAtTime(0, t, 0.08); humAt = 0; }
       },
       open: () => { if (open() && ctx.state === "suspended") ctx.resume(); },
-      cue: name => { if (ctx) CUES[name]?.(); },
+      cue: (name, who) => { if (ctx) CUES[name]?.(who); },
       // A syllable of speech: a soft reed near the speaker's own pitch.
       blip(who, letter) {
         if (!ctx) return;
@@ -169,7 +174,7 @@
         const t = ctx.currentTime;
         motor.g.gain.setTargetAtTime(speed * 0.045, t, 0.08); motor.osc.frequency.setTargetAtTime(46 + speed * 38, t, 0.1);
         murmur.gain.setTargetAtTime(dream ? 0 : 0.10 * crowd * (talking ? 0.55 : 1), t, 0.4); crickets.gain.setTargetAtTime(night, t, 1);
-        musicBus.gain.setTargetAtTime(dream ? 0 : volume.music * (talking ? 0.45 : 1), t, dream ? 0.15 : 0.9);
+        musicBus.gain.setTargetAtTime(dream ? 0 : volume.music * (t < hushed ? 0.05 : talking ? 0.45 : 1), t, dream || t < hushed ? 0.15 : 0.9);
         if (dream === "rain" && Math.random() < 0.10) hit(t, 700 + Math.random() * 1500, 0.05 + Math.random() * 0.10, 0.05, 5, true);
         if (dream === "hum" && t > humAt) humAt = sing(t + (humAt ? 0 : 0.9));
         if (when < t - 1) when = t + 0.1; // back from a hidden tab: pick the song up from now
