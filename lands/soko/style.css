@@ -134,8 +134,8 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 .news[data-kind="onboard"] { background: #ffd883; border-style: solid; }
 .news[data-kind="cleared"], .news[data-kind="fixed"] { background: #c6efcf; }
 .choices { display: flex; flex-direction: column; gap: 9px; margin-top: 5px; padding: 0 4px 4px 0; }
-.choice { display: flex; align-items: stretch; min-height: 46px; padding: 0; border: 2.5px solid var(--ink); border-radius: 3px 8px 4px 7px; background: var(--white); text-align: left; font-weight: 700; line-height: 1.32; box-shadow: 3px 3px 0 var(--ink); }
-.choice .num { display: grid; place-items: center; width: 38px; flex: none; border-right: 2.5px solid var(--ink); background: var(--gold); font-weight: 900; }
+.choice { display: flex; align-items: stretch; min-height: 46px; padding: 0; border: 2.5px solid var(--ink); border-radius: 3px 8px 4px 3px; background: var(--white); text-align: left; font-weight: 700; line-height: 1.32; box-shadow: 3px 3px 0 var(--ink); }
+.choice .num { display: grid; place-items: center; width: 38px; flex: none; border-right: 2.5px solid var(--ink); background: var(--gold); font-weight: 900; border-radius: 1px 0 0 1px; }
 .choice .txt { flex: 1; align-self: center; padding: 8px 12px 9px; }
 .choice .who { display: block; text-transform: uppercase; letter-spacing: .09em; font-size: .78rem; font-weight: 900; line-height: 1.4; color: var(--who); }
 .choice small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .35em; margin-top: 3px; font-size: .86rem; font-weight: 700; line-height: 1.3; }
