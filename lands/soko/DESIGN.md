@@ -255,6 +255,17 @@ people.update(dt, elapsed, eye);    // crowd, animals, idles; fewer updates far 
 people.setBusy(k);                  // 0..1 share of the crowd that is out
 ```
 
+## Still to do: the writing
+
+Most of it works; some lines are obtuse or sound constructed. Read every line aloud, in the order a player meets it, and fix these:
+
+- A line that only makes sense if you remember an image from several lines back ("decide with the shutters up").
+- "It", "that" or "one" with nothing nearby to point at.
+- Neat balanced pairs and sayings where a person would just say the thing ("A few could use it. A few might not.").
+- A question or sentence turned round to sound wise. Plain order first; keep the odd turn of phrase for jokes and for people who talk that way.
+
+Keep the jokes, each trader's own way of talking, and every bitcoin fact exactly right.
+
 ## The look: a cel-shaded playable cartoon
 
 Not a Borderlands lookalike. That look is hatched shadows, black scratchy outlines, airbrushed wrinkled skin and goggles on foreheads, so none of those are used here.

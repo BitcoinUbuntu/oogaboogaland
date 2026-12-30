@@ -183,12 +183,12 @@ SK.story.add("ziada", {
     },
     why: {
       say: [
-        ["ziada", "I'd rather you knew that than were sure of yourself. The last one was sure of himself.", "neutral"],
+        ["ziada", "I'd rather have a robot that admits it doesn't know. The last one was sure of everything.", "neutral"],
         ["ziada", "I woke you because he broke more than the money. Crypto got here first, so out there it's all one word now. Say 'bitcoin' and they hear him, and the shutters come down."],
         ["LEDGER", "They are not one word. Bitcoin has no owner. Golden Block had one, and he had a suitcase."],
-        ["ziada", "Good. Now go and say that to seven people who watched him do it. Every one of them will ask you what makes yours different, and every one will ask it another way."],
-        ["ziada", "A few of them could use it. A few might not. I want them to decide with the shutters up."],
-        ["ziada", "First, what you'll be asked before breakfast. How much bitcoin does a woman need, to buy a tomato with it?", "thinking"]
+        ["ziada", "Good. Now go and tell the traders. Seven of them watched him do it, and they'll all want to know how you're any different."],
+        ["ziada", "Bitcoin could help some of them. Others may not need it. That's for them to decide, but they have to hear you out first."],
+        ["ziada", "Here's the first thing they'll ask. How much bitcoin do you need to buy a tomato?", "thinking"]
       ],
       ask: [
         { t: "One! A whole shining one!", as: "HYPE", go: "whole" },
