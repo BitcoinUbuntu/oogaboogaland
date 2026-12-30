@@ -115,8 +115,9 @@
 
     // ---- the hero stalls ---------------------------------------------------------------------------------------------
     const stalls = {}, takers = {};
-    // A bitcoin sticker, 1 across: a white rim, an orange face, and the mark. The mark's square sits inside the circle.
-    const stickerShape = kit.mesh().cyl({ r: 0.5, h: 0.03, sides: 28, rot: [PI / 2, 0, 0], color: C.white, glow: 0.2 }).cyl({ r: 0.445, h: 0.02, at: [0, 0, 0.015], sides: 28, rot: [PI / 2, 0, 0], color: "#f7931a", glow: 0.25, ink: false }).picture({ patch: P.btc, w: 0.6, at: [0, 0, 0.027], glow: 0.25, ink: false }).done();
+    // The bitcoin mark, 1 across: a flat printed sticker, and a round light box whose face comes on with the lamps (glow 3).
+    const stickerShape = kit.mesh().picture({ patch: P.btc, w: 1, glow: 0.2 }).done();
+    const boxShape = kit.mesh().cyl({ r: 0.55, h: 0.12, at: [0, 0, 0.06], sides: 32, rot: [PI / 2, 0, 0], color: "#3b2a4d" }).ring({ r: 0.52, tube: 0.05, at: [0, 0, 0.15], sides: 32, around: 6, color: "#4a3560" }).picture({ patch: P.btc, w: 1.02, at: [0, 0, 0.18], glow: 3 }).done();
     const satsShape = kit.mesh().box({ size: [1.56, 0.6, 0.05], at: [0, -0.32, 0], color: C.ink }).picture({ patch: P.sats, w: 1.5, at: [0, -0.32, 0.03], both: false, glow: 0.25 }).tube({ path: [[-0.6, 0.06, 0], [-0.6, -0.05, 0]], r: 0.012, sides: 3, color: C.ink }).tube({ path: [[0.6, 0.06, 0], [0.6, -0.05, 0]], r: 0.012, sides: 3, color: C.ink }).done();
     for (const id of Object.keys(SPOTS)) {
       const s = SPOTS[id], y0 = groundAt(s.x, s.z), cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), X = (x, z) => s.x + x * cy + z * sy, Z = (x, z) => s.z - x * sy + z * cy, items = [], hold = node({ position: vec(s.x, y0, s.z), rotation: vec(0, s.yaw, 0) });
@@ -127,7 +128,8 @@
         light: (x, y, z, reach, r, g, b, fire) => lamp(X(x, z), y0 + y, Z(x, z), reach, r, g, b, fire), smoke: (x, y, z, size) => smokes.push({ x: X(x, z), y: y0 + y, z: Z(x, z), size }),
         seat: (x, z, yaw, h) => seats.push({ x: X(x, z), z: Z(x, z), yaw: s.yaw + yaw, h }), screen: (x, z, yaw, y, w) => { stall.screen = { x: X(x, z), z: Z(x, z), y: y0 + y, yaw: s.yaw + yaw, w }; },
         // Stuck on in turn when the trader starts taking bitcoin; `turn` is how crooked it went on.
-        stick: (x, y, z, size, turn = 0, rx = 0) => { const n = node({ geometry: stickerShape, position: vec(x, y, z), rotation: vec(rx, 0, turn), visible: false }); add(hold, n); take.stickers.push({ n, z, size, turn }); },
+        stick: (x, y, z, size, turn = 0, rx = 0, box = false) => { const n = node({ geometry: box ? boxShape : stickerShape, position: vec(x, y, z), rotation: vec(rx, 0, turn), visible: false }); add(hold, n); take.stickers.push({ n, z, size, turn }); },
+        box: (x, y, z, size, turn, rx) => S.stick(x, y, z, size, turn, rx, true),
         sats: (x, y, z, yaw) => { add(hold, take.sats = node({ geometry: satsShape, position: vec(x, y, z), rotation: vec(0, yaw, 0), visible: false, glow: 0.4 })); lamp(X(x, z + 0.9), y0 + y - 0.3, Z(x, z + 0.9), 5, 0, 0, 0, false, null, take); }
       };
       SK.marketStalls.build[id](S);

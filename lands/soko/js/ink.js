@@ -108,8 +108,10 @@
     // Two flat steps, and little of it where the sun already is, so colours keep their colour.
     col += base * vec3(1.0, 0.95, 0.86) * (smoothstep(0.14, 0.17, key) + smoothstep(0.46, 0.49, key)) * mix(0.26, 0.05, lit);
     float g = vGlow > 1.5 ? uLamp : vGlow;
-    col = mix(col, base * 1.12, g);
-    oColor = vec4(col, g * (vGlow > 1.5 ? 1.0 : 0.7));
+    // A light box sits a little deeper than its paint, because the glow round it adds light back.
+    col = mix(col, vGlow > 2.5 ? base * vec3(1.06, 0.84, 0.72) : base * 1.12, g);
+    // Glow 2 burns like a bulb; glow 3 is a light box, lit from behind and soft enough to keep its colours.
+    oColor = vec4(col, g * (vGlow > 2.5 ? 0.2 : vGlow > 1.5 ? 1.0 : 0.7));
     oMark = vec4(n * 0.5 + 0.5, vInk / 255.0);
   }`;
   const SHADOW_VS = `#version 300 es
