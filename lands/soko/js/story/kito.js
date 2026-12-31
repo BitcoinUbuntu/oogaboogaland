@@ -55,7 +55,7 @@ SK.story.add("kito", {
       ask: [
         { t: "[Count the seeds on the board]", go: "caught" },
         { t: "I am losing faster than before. Is that usual?", go: "caught_slow" },
-        { t: "Look at all these seeds! We are rich!", as: "HYPE", go: "caught_hype" }
+        { t: "Look at all these seeds! We are rich!", go: "caught_hype" }
       ]
     },
     caught: {

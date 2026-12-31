@@ -313,7 +313,7 @@ SK.story.add("adjoa", {
     },
     after_mid: {
       say: [
-        ["adjoa", "The orange sticker is on half the stalls, and now people are telling each other what they lost to the Professor. I have told only a robot.", "thinking"],
+        ["adjoa", "More stalls have the orange sticker now, and people are telling each other what they lost to the Professor. I have told only a robot.", "thinking"],
         ["adjoa", "Take this ladle and stir the soup. Don't let it burn. I have to telephone my granddaughter, and I need both hands for the telephone."],
         ["*", "Adjoa holds the phone to her ear with both hands. You can hear only her side of the talk."],
         ["adjoa", "Esi. Are you sitting down? Then sit on the bed.", "neutral"],

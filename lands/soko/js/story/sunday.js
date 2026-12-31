@@ -182,8 +182,8 @@ SK.story.add("sunday", {
         ["sunday", "\"The first bitcoins were easier to earn.\" The Professor would never have told me that part. And the maker of bitcoin? Where is he now?", "thinking"],
         ["you", "Nobody knows who he was. He went away years ago, and bitcoin has worked without him ever since."],
         ["sunday", "He went away! Baba Tunde, do you hear? The Professor also went away.", "angry"],
-        ["you", "The Professor took your money with him. The maker of bitcoin earned a great many of the first bitcoins, and as far as anybody can see, he has never spent one of them."],
-        ["sunday", "A man who made money, and never spent it. I don't understand that man, Baba Tunde. But I can't find the lie.", "thinking"]
+        ["you", "The Professor took your money with him. The maker of bitcoin earned a great many of the first bitcoins. As far as anybody can see, nearly all of those bitcoins have never moved."],
+        ["sunday", "A man who made money, and did not spend it. I don't understand that man, Baba Tunde. But I can't find the lie.", "thinking"]
       ],
       go: "crypto_done"
     },

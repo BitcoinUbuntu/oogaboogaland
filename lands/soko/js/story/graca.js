@@ -130,8 +130,7 @@ SK.story.add("graca", {
       say: [
         ["graca", "That envelope is from Nelito, my son. He builds kitchens in a city across the border. He has built two hundred kitchens for other people. He has no kitchen himself, and he eats his supper standing up.", "proud"],
         ["graca", "Every two weeks the bus stops at the market gate, and Armando the driver climbs down with an envelope of Nelito's wages. He carries the envelope inside his shirt, so the money is warm when it arrives."],
-        ["graca", "The money transfer counter takes nine notes out of every hundred, and I lose a morning in the queue. Armando takes ten notes out of every hundred, and he asks me how my knees are.", "neutral"],
-        ["HAGGLE", "Armando costs Graça one note more in every hundred. But the queue at the counter costs her a morning of sewing."]
+        ["graca", "The money transfer counter takes nine notes out of every hundred, and I lose a morning in the queue. Armando takes ten notes out of every hundred, and he asks me how my knees are.", "neutral"]
       ],
       go: "hub"
     },
@@ -176,7 +175,7 @@ SK.story.add("graca", {
     ends: {
       learn: ["border"],
       say: [
-        ["graca", "So sending the sats across the border costs almost nothing. But one person sells the sats to Nelito, and another person changes the sats into notes for me, and both want to be paid.", "thinking"],
+        ["graca", "So the sats cross the border for almost nothing. The cost is at the two ends, where Nelito buys the sats, and where I change the sats into notes.", "thinking"],
         ["graca", "And if I never change the sats into notes? If Njeri takes sats for her tomatoes?"],
         ["you", "Then you pay nobody on this side of the border."],
         ["graca", "How many traders here would take sats? I mean today. I don't mean some day in the future."]

@@ -412,7 +412,7 @@ SK.story.add("mulenga", {
     anon: {
       fix: "bb.anon",
       say: [
-        ["mulenga", "Every node checks every page of bitcoin's record. A node can't check a page that it can't read. So the record is open, and anybody may read it.", "wary"],
+        ["mulenga", "Thousands of computers check every page of bitcoin's record. A computer can't check a page that it can't read. So the record is open, and anybody may read it.", "wary"],
         ["you", "The record shows numbers called addresses, and no names."],
         ["mulenga", "And if I learn that one of those addresses is Njeri's?"],
         ["you", "Then you can follow her money from that address. Her small, fast payments are harder to follow. But the company that made her wallet may see every one of those payments."],

@@ -284,7 +284,7 @@ SK.story.add("vusi", {
       ],
       ask: [
         { t: "The Professor never paid you.", go: "docket_paid" },
-        { t: "[Put the slip back in the book and say nothing]", as: "UBUNTU", go: "docket_quiet", trust: 1 },
+        { t: "[Put the slip back in the book and say nothing]", go: "docket_quiet", trust: 1 },
         { t: "The Professor hired his loudspeakers from you.", go: "docket" }
       ]
     },
@@ -315,7 +315,7 @@ SK.story.add("vusi", {
     docket_cant: {
       say: [
         ["vusi", "My friend, I once sold a mended card machine as a new one. A socket can be taken out, and the hole can be closed.", "neutral"],
-        ["vusi", "And I know page nine of the salesman's book. \"Admit one small fault, and the customer will believe everything else.\" You have admitted three faults in your sats. So you are an honest robot, or you are the best salesman I ever met.", "thinking"],
+        ["vusi", "And I know page nine of the salesman's book. \"Admit one small fault, and the customer will believe everything else.\" An honest robot would tell me the faults of his sats. So would the best salesman I ever met.", "thinking"],
         ["vusi", "I shall sell you a pie either way. And I shall watch you."]
       ],
       go: "hub"
@@ -435,8 +435,8 @@ SK.story.add("vusi", {
     back: {
       trust: 2,
       say: [
-        ["vusi", "PoWBoT. I have thought. In eleven years I never told a customer one hard thing about what I was selling.", "thinking"],
-        ["vusi", "You told me a hard thing about yourself, and nobody was making you. Come round to this side of the grill.", "neutral"]
+        ["vusi", "PoWBoT. I have read the salesman's book again. Page nine says, \"Admit one small fault.\" No page says, \"Admit your worst fault.\"", "thinking"],
+        ["vusi", "Whatever you are, my friend, you are not a salesman. Come round to this side of the grill.", "neutral"]
       ],
       end: true
     },

@@ -37,7 +37,7 @@ SK.story.add("njeri", {
       ask: [
         { t: "[Get off the onions and hold the next bag open]", go: "bag", trust: 1 },
         { t: "I would like to talk to you about bitcoin.", go: "cold" },
-        { t: "Everybody! Who wants a faster way to pay?", as: "HYPE", go: "loud", trust: -1 }
+        { t: "Everybody! Who wants a faster way to pay?", go: "loud", trust: -1 }
       ]
     },
     bag: {
