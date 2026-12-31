@@ -83,7 +83,10 @@ SK.story.add("njeri", {
         { t: "[Hold the next bag open]", if: "njeri.crypto && !njeri.want", go: "want" },
         { t: "[Hold the next bag open]", if: "njeri.want && !seen.njeri.light_end", go: "light" },
         { t: "I would like to buy a bag of tomatoes and onions, and pay in sats.", if: "seen.njeri.light_end && !bad.bb.free && !bad.bb.late && !bad.bb.anon", minTrust: 4, go: "pay" },
-        { t: "I would like to buy a bag of tomatoes and onions, and pay in sats.", if: "seen.njeri.light_end && (bad.bb.free || bad.bb.late || bad.bb.anon)", go: "pay_wait" },
+        { t: "I would like to buy a bag of tomatoes and onions, and pay in sats.", if: "seen.njeri.light_end && (fixed.bb.free || fixed.bb.late || fixed.bb.anon)", go: "wait_own" },
+        { t: "I would like to buy a bag of tomatoes and onions, and pay in sats.", if: "seen.njeri.light_end && !(fixed.bb.free || fixed.bb.late || fixed.bb.anon) && bad.bb.free", go: "wait_free" },
+        { t: "I would like to buy a bag of tomatoes and onions, and pay in sats.", if: "seen.njeri.light_end && !(fixed.bb.free || fixed.bb.late || fixed.bb.anon) && !bad.bb.free && bad.bb.late", go: "wait_late" },
+        { t: "I would like to buy a bag of tomatoes and onions, and pay in sats.", if: "seen.njeri.light_end && !(fixed.bb.free || fixed.bb.late || fixed.bb.anon) && !bad.bb.free && !bad.bb.late && bad.bb.anon", go: "wait_anon" },
         { t: "I told you bitcoin payments are always free. That was wrong.", clear: "bb.free", trust: 2, go: "own_free" },
         { t: "I told you it was too late for people like us to get any bitcoin. That was wrong.", clear: "bb.late", trust: 2, go: "own_late" },
         { t: "I told you nobody can trace a bitcoin payment. That was wrong.", clear: "bb.anon", trust: 2, go: "own_anon" },
@@ -92,8 +95,20 @@ SK.story.add("njeri", {
         { t: "[Leave Njeri's stall]", go: "end" }
       ]
     },
-    pay_wait: {
-      say: [["njeri", "I don't sell to a customer who owes me an answer. You know whom to ask. Next!", "busy"]],
+    wait_own: {
+      say: [["njeri", "You went to ask, and you have not told me the answer. Tell me the answer first. Then you can buy.", "busy"]],
+      go: "hub"
+    },
+    wait_free: {
+      say: [["njeri", "I don't sell to a customer who owes me an answer. You told me that bitcoin payments are always free. Go and say \"free\" to Vusi, at the grill. Next!", "busy"]],
+      go: "hub"
+    },
+    wait_late: {
+      say: [["njeri", "I don't sell to a customer who owes me an answer. You told me that people like us are too late for bitcoin. Go and tell Mzee Kito, under the baobab. Next!", "busy"]],
+      go: "hub"
+    },
+    wait_anon: {
+      say: [["njeri", "I don't sell to a customer who owes me an answer. You told me that nobody can trace a bitcoin payment. Go and ask Mulenga, at the radio stall. Next!", "busy"]],
       go: "hub"
     },
     peas: {

@@ -1,7 +1,7 @@
 // Graça, cloth and tailoring, Mozambique. She measures everybody, and she believes a number only when she has taken it herself.
 // Her son's wages come across the border in a bus driver's shirt. She made the Professor's white suit, and was never paid for it.
 // Her first visit ends on "no". Her son changes her mind before the next visit, not PoWBoT.
-// While a wrong claim told to Graça stands, she will not sell: the buy answer goes to pay_wait.
+// While a wrong claim told to Graça stands, she will not sell: the buy answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("graca", {
   start: [
     { if: "story.done && end.secret", go: "after_secret" },
@@ -101,7 +101,10 @@ SK.story.add("graca", {
         { t: "What is on the page that you keep pinned shut?", if: "graca.answer && !clue.graca", minTrust: 3, go: "suit" },
         { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !graca.noticed && !onboard.graca && !(bad.bb.bank || bad.bb.legal || bad.bb.crime)", minTrust: 4, go: "satchel" },
         { t: "I would like to pay for the satchel now.", if: "graca.noticed && !onboard.graca && !(bad.bb.bank || bad.bb.legal || bad.bb.crime)", go: "bill_true" },
-        { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !onboard.graca && (bad.bb.bank || bad.bb.legal || bad.bb.crime)", go: "pay_wait" },
+        { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !onboard.graca && (fixed.bb.bank || fixed.bb.legal || fixed.bb.crime)", go: "wait_own" },
+        { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !onboard.graca && !(fixed.bb.bank || fixed.bb.legal || fixed.bb.crime) && bad.bb.bank", go: "wait_bank" },
+        { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !onboard.graca && !(fixed.bb.bank || fixed.bb.legal || fixed.bb.crime) && !bad.bb.bank && bad.bb.legal", go: "wait_legal" },
+        { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !onboard.graca && !(fixed.bb.bank || fixed.bb.legal || fixed.bb.crime) && !bad.bb.bank && !bad.bb.legal && bad.bb.crime", go: "wait_crime" },
         { t: "Is that cloth on the top shelf for sale?", once: true, go: "cloth" },
         { t: "Graça, Ziada took the plate with four screws off my chest. I was the Professor's robot.", if: "story.knows && clue.graca && !told.graca && !story.done", go: "told" },
         { t: "I told Spéciose that if she loses her twelve secret words, Support will give them back.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
@@ -127,8 +130,20 @@ SK.story.add("graca", {
       ],
       go: "hub"
     },
-    pay_wait: {
-      say: [["graca", "Not yet, please. I measure twice before I cut. You told me one thing about bitcoin that nobody else has measured. Go and ask, as I told you, and bring me the answer.", "wary"]],
+    wait_own: {
+      say: [["graca", "Not yet, please. You went to ask, and you have not brought me the answer. Give me the answer first.", "wary"]],
+      go: "hub"
+    },
+    wait_bank: {
+      say: [["graca", "Not yet, please. I measure twice before I cut. You told me that bitcoin is a better bank. Go and say \"bank\" to Spéciose, at the coffee stall, and bring me her answer.", "wary"]],
+      go: "hub"
+    },
+    wait_legal: {
+      say: [["graca", "Not yet, please. I measure twice before I cut. You told me that bitcoin is legal everywhere. Go and ask Vusi, at the shop with the grill, and bring me his answer.", "wary"]],
+      go: "hub"
+    },
+    wait_crime: {
+      say: [["graca", "Not yet, please. I measure twice before I cut. You told me that bitcoin is only for criminals. Go and ask Vusi, at the shop with the grill, and bring me his answer.", "wary"]],
       go: "hub"
     },
     cloth: {

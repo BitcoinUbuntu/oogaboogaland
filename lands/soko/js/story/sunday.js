@@ -1,6 +1,6 @@
 // Sunday, barber, Nigeria. He lost the most, and he brought eleven friends in with him. He talks to his whole shop at once,
 // and to PoWBoT only through the mirror, until he turns the chair. His test is a bill with the wrong name on it.
-// While a wrong claim told in his shop stands, he will not sell: the pay answer goes to pay_wait.
+// While a wrong claim told in his shop stands, he will not sell: the pay answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("sunday", {
   start: [
     { if: "story.done && end.secret", go: "after_secret" },
@@ -152,7 +152,9 @@ SK.story.add("sunday", {
         { t: "How did the Professor fool you? You see everything in that mirror.", if: "sunday.crypto && !sunday.trap", go: "promise" },
         { t: "What is written on the back of your mirror?", if: "sunday.trap && !clue.sunday", minTrust: 3, go: "list" },
         { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday && !bad.bb.trustme && !bad.bb.double", minTrust: 4, go: "pay" },
-        { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday && (bad.bb.trustme || bad.bb.double)", go: "pay_wait" },
+        { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday && (fixed.bb.trustme || fixed.bb.double)", go: "wait_own" },
+        { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday && !(fixed.bb.trustme || fixed.bb.double) && bad.bb.trustme", go: "wait_trustme" },
+        { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday && !(fixed.bb.trustme || fixed.bb.double) && !bad.bb.trustme && bad.bb.double", go: "wait_double" },
         { t: "[Think about telling Sunday what you were]", if: "story.knows && clue.sunday && !told.sunday && !story.done", go: "tell" },
         { t: "[Put Adjoa's soup on Sunday's shelf]", if: "onboard.adjoa && !sunday.soup", trust: 1, go: "soup" },
         { t: "[Look at the bowl on Sunday's shelf]", if: "sunday.soup && sunday.later && !sunday.bowl", go: "bowl" },
@@ -168,8 +170,16 @@ SK.story.add("sunday", {
       say: [["sunday", "Do you know what I like about you? You can't tell me about your marriage. Everybody else who sits in this chair talks about his marriage for half an hour.", "neutral"]],
       go: "chair"
     },
-    pay_wait: {
-      say: [["sunday", "Pay? Baba Tunde, the robot wants to pay! First go and ask what I told you to ask. Your head will still be dirty when you come back.", "wary"]],
+    wait_own: {
+      say: [["sunday", "Pay? Baba Tunde, the robot wants to pay! First let the robot tell this shop what he heard when he went to ask. We are listening, robot.", "wary"]],
+      go: "chair"
+    },
+    wait_trustme: {
+      say: [["sunday", "Pay? Baba Tunde, the robot wants to pay! First go back to Ziada, robot. Ask her what the word \"trust\" has cost the people in this shop. Your head will still be dirty when you come back.", "wary"]],
+      go: "chair"
+    },
+    wait_double: {
+      say: [["sunday", "Pay? Baba Tunde, the robot wants to pay! First go and say \"guaranteed to double\" to Mzee Kito, under the baobab. Your head will still be dirty when you come back.", "wary"]],
       go: "chair"
     },
 

@@ -169,7 +169,7 @@ A twentieth note is written and waiting, as a comment in `js/story/notes.js`: `r
 
 Eighteen claims: some are HYPE's (too good), some are FUD's (too bad), and each is something that real people say. The corrector's story file gives the option when `bad.<id>` is open: choosing it sets `fixed.<id>`. The trader's file then offers the owning-up line.
 `bb.trustme` is offered only while PoWBoT does not know what he was. Once he knows, the same sentence would be a lie, and the story keeps that lie for the last evening.
-A trader does not sell to PoWBoT while a wrong claim that he told that trader still stands (`pay_wait` at each stall). So a wrong answer costs a walk across the market and an apology, never the game, and no wrong claim is left standing on the last evening.
+A trader does not sell to PoWBoT while a wrong claim that he told that trader still stands (the `wait_` scenes at each stall; each names the claim and the person who can put it right). So a wrong answer costs a walk across the market and an apology, never the game, and no wrong claim is left standing on the last evening.
 
 ## Story file format
 
@@ -429,7 +429,7 @@ In the old text one visit finished a stall. In this one a stall takes two or thr
 
 The last evening is about 350 words longer than it was before its last test reading. That reader found some thirty places where a line was read twice or did not match what the player had seen, and most of the fixes say where a person is standing or name a thing that had been "it".
 
-All the words on every branch: 30,300 before, 36,200 now. The old text was close to one road. This one has three endings, eighteen wrong claims that each lead somewhere, and a scene at each stall for a robot who tells the truth about himself.
+All the words on every branch: 30,300 before, 37,100 now. The old text was close to one road. This one has three endings, eighteen wrong claims that each lead somewhere, and a scene at each stall for a robot who tells the truth about himself.
 
 A test reader who was asked only to cut called the script "too long by about a fifth, not by half": a quarter costs jokes, a third costs lessons that the game exists to teach, and half costs two or three stalls. About an eighth has gone since that reading. What is left, by what it costs:
 

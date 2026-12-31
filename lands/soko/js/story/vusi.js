@@ -1,6 +1,6 @@
 // Vusi, spaza shop and grill, South Africa. He sold card machines for eleven years and never answered a shopkeeper straight.
 // He still carries the salesman's list: the shopkeeper's questions on the front, the paid answers on the back. PoWBoT reads him both.
-// While a wrong claim told to Vusi stands, he will not sell: the pay answer goes to pay_wait.
+// While a wrong claim told to Vusi stands, he will not sell: the pay answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("vusi", {
   start: [
     { if: "story.done && end.secret", go: "after_secret" },
@@ -113,7 +113,9 @@ SK.story.add("vusi", {
         { t: "[Read Vusi the last question. It is written in pen]", if: "vusi.final && !vusi.lights", go: "lights" },
         { t: "[Give Vusi back his list]", if: "vusi.lights && !clue.vusi", minTrust: 3, go: "book" },
         { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && !bad.bb.refund && !bad.bb.offline", minTrust: 4, go: "pay" },
-        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && (bad.bb.refund || bad.bb.offline)", go: "pay_wait" },
+        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && (fixed.bb.refund || fixed.bb.offline)", go: "wait_own" },
+        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && !(fixed.bb.refund || fixed.bb.offline) && bad.bb.refund", go: "wait_refund" },
+        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && !(fixed.bb.refund || fixed.bb.offline) && !bad.bb.refund && bad.bb.offline", go: "wait_offline" },
         { t: "Vusi, the cable from your loudspeakers went into my back. I was the Professor's robot.", if: "story.knows && clue.vusi && !told.vusi && !story.done", go: "told" },
         { t: "I told Njeri that bitcoin payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
         { t: "I told Graça that bitcoin is only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
@@ -124,8 +126,16 @@ SK.story.add("vusi", {
         { t: "[Leave Vusi's stall]", go: "end" }
       ]
     },
-    pay_wait: {
-      say: [["vusi", "Not yet, my friend. For eleven years I told shopkeepers things that were not true, and I know the sound. Ask the person I named. Then come back and tell me who was right.", "wary"]],
+    wait_own: {
+      say: [["vusi", "Not yet, my friend. You have been to ask, and you have not told me who was right. Tell me first. Then I will sell you a pie.", "wary"]],
+      go: "hub"
+    },
+    wait_refund: {
+      say: [["vusi", "Not yet, my friend. For eleven years I told shopkeepers things that were not true, and I know the sound. You told me that a payment can be reversed. Go and ask Sunday, the barber. Then come back and tell me who was right.", "wary"]],
+      go: "hub"
+    },
+    wait_offline: {
+      say: [["vusi", "Not yet, my friend. For eleven years I told shopkeepers things that were not true, and I know the sound. You told me that bitcoin works with no power. Go and ask Mulenga, at the radio stall. Then come back and tell me who was right.", "wary"]],
       go: "hub"
     },
     tongs: {

@@ -1,6 +1,6 @@
 // Adjoa, chop bar, Ghana. She gives orders and explains nothing. The robot on the stage never held anything, so she makes
 // PoWBoT hold things: the barber's soup first, and at the end her blue tin.
-// While a wrong claim told to Adjoa stands, she will not sell: the buy answer goes to pay_wait.
+// While a wrong claim told to Adjoa stands, she will not sell: the buy answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("adjoa", {
   start: [
     { if: "story.done && end.secret", go: "after_secret" },
@@ -111,7 +111,10 @@ SK.story.add("adjoa", {
       ask: [
         { t: "[Go on holding the soup]", if: "!adjoa.swing", go: "fish" },
         { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && !bad.bb.up && !bad.bb.zero && !bad.bb.allin", minTrust: 4, go: "offer" },
-        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && (bad.bb.up || bad.bb.zero || bad.bb.allin)", go: "pay_wait" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && (fixed.bb.up || fixed.bb.zero || fixed.bb.allin)", go: "wait_own" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && !(fixed.bb.up || fixed.bb.zero || fixed.bb.allin) && bad.bb.up", go: "wait_up" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && !(fixed.bb.up || fixed.bb.zero || fixed.bb.allin) && !bad.bb.up && bad.bb.zero", go: "wait_zero" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && !(fixed.bb.up || fixed.bb.zero || fixed.bb.allin) && !bad.bb.up && !bad.bb.zero && bad.bb.allin", go: "wait_allin" },
         { t: "[Lift the blue tin for Adjoa]", if: "adjoa.paid", go: "tin" },
         { t: "I told you the price of bitcoin only goes up. That was wrong.", clear: "bb.up", trust: 2, go: "own_up" },
         { t: "I told you bitcoin would be worth nothing by Christmas. That was wrong.", clear: "bb.zero", trust: 2, go: "own_zero" },
@@ -132,8 +135,20 @@ SK.story.add("adjoa", {
       say: [["*", "You fan the charcoal. Adjoa serves four people, and she looks at you twice."]],
       go: "hub"
     },
-    pay_wait: {
-      say: [["adjoa", "No. You said a thing on my bench that I don't believe, and I told you where to take it. Take it there. The soup will keep.", "wary"]],
+    wait_own: {
+      say: [["adjoa", "No. You went to ask, and you have not told me what you heard. Tell me first. The soup will keep.", "wary"]],
+      go: "hub"
+    },
+    wait_up: {
+      say: [["adjoa", "No. You said on my bench that the price of bitcoin only goes up. Go and say it to Mzee Kito, under the baobab. The soup will keep.", "wary"]],
+      go: "hub"
+    },
+    wait_zero: {
+      say: [["adjoa", "No. You said on my bench that bitcoin will be worth nothing by Christmas. Go and say it to Sunday, the barber. The soup will keep.", "wary"]],
+      go: "hub"
+    },
+    wait_allin: {
+      say: [["adjoa", "No. You said on my bench that a woman should put all her savings into bitcoin. Go and say it to Spéciose, at the coffee stall. The soup will keep.", "wary"]],
       go: "hub"
     },
 

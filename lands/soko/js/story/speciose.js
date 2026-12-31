@@ -1,7 +1,7 @@
 // Spéciose, treasurer of the coffee cooperative, Burundi. She speaks like the minutes of a meeting: it is proposed, it is noted, the
 // members vote. Her box needs all three keys. On a Wednesday the Professor asked for the whole box, and her padlock was the one that came off.
 // The sticker goes up in "stuck", after she has proposed it and two hands have gone up.
-// While a wrong claim told at her table stands, the cooperative will not sell: the buy answer goes to pay_wait.
+// While a wrong claim told at her table stands, the cooperative will not sell: the buy answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("speciose", {
   start: [
     { if: "story.done && end.secret", go: "after_secret" },
@@ -92,7 +92,10 @@ SK.story.add("speciose", {
         { t: "Ask me again who stops the treasurer.", if: "speciose.keys && !speciose.locks", go: "locks_q" },
         { t: "Did the Professor ever come up these steps?", if: "speciose.box && !clue.speciose", minTrust: 3, go: "wednesday" },
         { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && !bad.bb.screenshot && !bad.bb.lost && !bad.bb.ban", minTrust: 4, go: "sale" },
-        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && (bad.bb.screenshot || bad.bb.lost || bad.bb.ban)", go: "pay_wait" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && (fixed.bb.screenshot || fixed.bb.lost || fixed.bb.ban)", go: "wait_own" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && !(fixed.bb.screenshot || fixed.bb.lost || fixed.bb.ban) && bad.bb.screenshot", go: "wait_screenshot" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && !(fixed.bb.screenshot || fixed.bb.lost || fixed.bb.ban) && !bad.bb.screenshot && bad.bb.lost", go: "wait_lost" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && !(fixed.bb.screenshot || fixed.bb.lost || fixed.bb.ban) && !bad.bb.screenshot && !bad.bb.lost && bad.bb.ban", go: "wait_ban" },
         { t: "Spéciose, I was the robot that two men shut in the box. Please note it in your book.", if: "story.knows && clue.speciose && !told.speciose && !story.done", go: "told" },
         { t: "Who buys your coffee with sats?", if: "onboard.speciose && onboard.njeri", once: true, go: "njeri" },
         { t: "I told Adjoa that a woman should put all her savings into bitcoin.", if: "bad.bb.allin && !fixed.bb.allin", go: "allin" },
@@ -121,8 +124,20 @@ SK.story.add("speciose", {
       ],
       go: "hub"
     },
-    pay_wait: {
-      say: [["speciose", "Not today. The cooperative has one question open, and I told you whom to ask. Until that question is closed, we sell nothing to you. That is our rule, and I wrote it myself.", "wary"]],
+    wait_own: {
+      say: [["speciose", "Not today. You have asked, and the question is still open in my book. Tell me the answer, and I shall close it. Then the cooperative can sell to you.", "wary"]],
+      go: "hub"
+    },
+    wait_screenshot: {
+      say: [["speciose", "Not today. The cooperative has one question open. Is a photograph of the twelve words safe? Ask Mulenga, at the radio stall. Until that question is closed, we sell nothing to you. That is our rule, and I wrote it myself.", "wary"]],
+      go: "hub"
+    },
+    wait_lost: {
+      say: [["speciose", "Not today. The cooperative has one question open. Who gives back twelve words that are lost? Ask Graça, the tailor. Until that question is closed, we sell nothing to you. That is our rule, and I wrote it myself.", "wary"]],
+      go: "hub"
+    },
+    wait_ban: {
+      say: [["speciose", "Not today. The cooperative has one question open. Can a government switch bitcoin off? Ask Mulenga, at the radio stall. Until that question is closed, we sell nothing to you. That is our rule, and I wrote it myself.", "wary"]],
       go: "hub"
     },
 

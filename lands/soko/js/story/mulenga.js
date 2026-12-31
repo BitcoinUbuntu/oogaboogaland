@@ -1,6 +1,6 @@
 // Mulenga, phone and radio repair, Zambia. He worked at a power station where a steel box of computers mined bitcoin, and nobody
 // would tell him what the computers did. He heard that the Professor's robot was a tape player, said so once, quietly, and stopped.
-// While a wrong claim told at his bench stands, he will not sell: the pay answer goes to pay_wait.
+// While a wrong claim told at his bench stands, he will not sell: the pay answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("mulenga", {
   start: [
     { if: "story.done && end.secret", go: "after_secret" },
@@ -120,7 +120,9 @@ SK.story.add("mulenga", {
         { t: "Ask me again why bitcoin is built to use so much power.", if: "mulenga.guessed && !mulenga.mining", go: "why_q" },
         { t: "What do you keep in the drawer marked CRYPTO?", if: "mulenga.crypto && !clue.mulenga", minTrust: 3, go: "saturday" },
         { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && !bad.bb.company && !bad.bb.waste", minTrust: 4, go: "wheel" },
-        { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && (bad.bb.company || bad.bb.waste)", go: "pay_wait" },
+        { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && (fixed.bb.company || fixed.bb.waste)", go: "wait_own" },
+        { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && !(fixed.bb.company || fixed.bb.waste) && bad.bb.company", go: "wait_company" },
+        { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && !(fixed.bb.company || fixed.bb.waste) && !bad.bb.company && bad.bb.waste", go: "wait_waste" },
         { t: "[Show Mulenga your loose screw]", if: "!story.knows && !story.done", once: true, go: "screw" },
         { t: "Mulenga, you were right about the tape. Ziada took a tape player out of my chest.", if: "story.knows && clue.mulenga && !told.mulenga && !story.done", go: "told" },
         { t: "[Read the bill that is pinned to Mulenga's wall]", if: "onboard.mulenga && onboard.graca", once: true, go: "motor" },
@@ -135,8 +137,16 @@ SK.story.add("mulenga", {
         { t: "[Leave Mulenga's bench]", go: "end" }
       ]
     },
-    pay_wait: {
-      say: [["mulenga", "Not yet. I test a part before I solder it in. You gave me one answer that failed the test, and I told you whom to ask. Come back when you have asked.", "wary"]],
+    wait_own: {
+      say: [["mulenga", "Not yet. You have asked, and you have not reported what you heard. Report first. Then I will mend your wheel.", "wary"]],
+      go: "hub"
+    },
+    wait_company: {
+      say: [["mulenga", "Not yet. I test a part before I solder it in. Your answer about bitcoin's head office failed my test. Go and ask Spéciose, at the coffee stall. Come back when you have asked.", "wary"]],
+      go: "hub"
+    },
+    wait_waste: {
+      say: [["mulenga", "Not yet. I test a part before I solder it in. Your answer about the electricity failed my test. Go and ask Ziada. Come back when you have asked.", "wary"]],
       go: "hub"
     },
     lamp: {
