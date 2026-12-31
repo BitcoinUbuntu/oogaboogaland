@@ -161,6 +161,8 @@
     const noseWide = curve([[0.285, 0.021], [0.33, 0.0195], [0.36, 0.0165], [0.42, 0.0105], [0.52, 0.0085], [0.64, 0.012]]);
     const bell = (d, r) => Math.exp(-d * d / (r * r));
     const at = (a, t, out, off = 0, k = 1) => {
+      const rise = off;
+      if (t > 0.9) off *= Math.sqrt(Math.max(0, 1 - ((t - 0.9) / 0.1) ** 2)); // whatever lies on the head closes over the crown, as the skull does
       const s = Math.sin(a), c = Math.cos(a), f = zf(t), b = zb(t), m = (f + b) * 0.5, x = (w(t) + off) * pow(s, 0.93), q = smooth(0.05, 0.4, c);
       let z = m + ((f - b) * 0.5 + off) * pow(c, 0.93);
       if (q > 0 && k > 0) {
@@ -173,7 +175,7 @@
         d -= 0.0012 * bell(ax, 0.03) * bell(t - 0.125, 0.022);
         z += d * k * q;
       }
-      out[0] = x; out[1] = t * HEAD * long + (t > 0.95 ? off * smooth(0.70, 1, t) : 0) - (t < 0.03 ? off * 0.6 : 0); out[2] = z;
+      out[0] = x; out[1] = t * HEAD * long + (t > 0.95 ? rise * smooth(0.70, 1, t) : 0) - (t < 0.03 ? off * 0.6 : 0); out[2] = z;
       return out;
     };
     at.calm = (a, t, out) => at(a, t, out, 0, 0.12);

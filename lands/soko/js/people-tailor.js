@@ -158,7 +158,7 @@
   const wob = (a, b, s = 1) => Math.sin(a * 23.1 * s + b * 7) * 0.5 + Math.sin(a * 11.7 * s - b * 29 * s) * 0.5;
   // Hair as a shell over the skull, from a hairline t(a) to the crown.
   const hair = (c, H, o) => {
-    const line = o.line, off = (a, t, v) => o.off * smooth(-0.02, o.edge || 0.10, v) * (o.shape ? o.shape(a, t) : 1) + (o.rough || 0) * wob(a, t, o.curl || 1) * smooth(0.02, 0.22, v);
+    const line = o.line, off = (a, t, v) => o.off * smooth(-0.02, o.edge || 0.10, v) * (o.shape ? o.shape(a, t) : 1) + (o.rough || 0) * wob(a > 3.1415 ? -Math.PI : a, t, o.curl || 1) * smooth(0.02, 0.22, v); // the two edges at the back meet
     const at = (a, v, out) => { const lo = line(a), t = lerp(lo, 1, v); return H(a, t, out, Math.max(0.0012, off(a, t, v)), 0); };
     c.surf({ at, smoothAt: (a, v, out) => { const lo = line(a), t = lerp(lo, 1, v); return H(a, t, out, o.off * smooth(-0.02, 0.1, v), 0); }, us: o.us || steps(-Math.PI, Math.PI, o.nu || 40), vs: o.vs || [0, 0.04, 0.10, 0.2, 0.32, 0.46, 0.6, 0.74, 0.86, 0.94, 0.98, 1], vMax: 1, vMin: 0, color: o.color, id: o.id || HAIR });
     return at;
