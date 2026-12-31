@@ -85,6 +85,26 @@
     blocks: (a, b, d, e) => (c, w, h) => { const n = 4, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = i * s, y = j * s, k = (i * 3 + j * 5) % 4; bar(c, x, y, s, s, [a, b, d, e][k]); const o = [d, e, a, b][k]; if (k % 2) { poly(c, [[x, y], [x + s, y], [x, y + s]], o); } else { for (let q = 0; q < 3; q++) bar(c, x + s * 0.12, y + s * (0.15 + q * 0.27), s * 0.76, s * 0.12, o); } c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(x, y, s, s); } }
   };
 
+  // The robot he brought along, as the printer saw it: white shell, gold coin face, no wheels, waving. It could be PoWBoT's
+  // twin, but for the sign on the coin: a block, for his own coin. Never bitcoin's sign. (x, y) is the middle of the head.
+  const sidekick = (c, x, y, r) => {
+    const E = "#3a2232", SHELL = "#f7ecd4", TIN = "#8fa3ad", at = (u, v) => [x + u * r, y + v * r], L = r * 0.12;
+    const rod = (a, b, wide, fill) => { c.lineCap = "round"; for (const [q, f] of [[wide + L * 1.5, E], [wide, fill]]) { c.strokeStyle = f; c.lineWidth = q; c.beginPath(); c.moveTo(...at(...a)); c.lineTo(...at(...b)); c.stroke(); } };
+    // The waving arm behind, then body, then head.
+    rod([-0.75, 1.55], [-1.25, 1.05], r * 0.16, TIN); rod([-1.25, 1.05], [-1.22, 0.45], r * 0.16, TIN); disc(c, ...at(-1.22, 0.22), r * 0.24, SHELL, E, L);
+    rod([0.7, 1.55], [1.02, 2.1], r * 0.16, TIN); disc(c, ...at(1.05, 2.2), r * 0.2, SHELL, E, L);
+    poly(c, [[-0.62, 1.1], [0.62, 1.1], [0.78, 1.5], [0.6, 2.25], [-0.6, 2.25], [-0.78, 1.5]].map(p => at(...p)), SHELL, E, L);
+    rod([-0.72, -0.8], [-0.98, -1.72], r * 0.05, TIN); rod([0.72, -0.8], [1.10, -1.62], r * 0.05, TIN); disc(c, ...at(-0.98, -1.76), r * 0.1, TIN, E, L * 0.8); disc(c, ...at(1.10, -1.66), r * 0.1, TIN, E, L * 0.8);
+    for (const m of [-1, 1]) { c.beginPath(); c.ellipse(...at(m * 1.02, 0.1), r * 0.22, r * 0.4, 0, 0, TAU); c.fillStyle = TIN; c.fill(); c.strokeStyle = E; c.lineWidth = L; c.stroke(); }
+    disc(c, x, y, r, SHELL, E, L * 1.2); disc(c, ...at(-0.04, 0.1), r * 0.76, "#e09a2c", E, L); disc(c, ...at(-0.04, 0.1), r * 0.65, "#f0bb3c");
+    // A block, seen from above one corner.
+    const B = (u, v) => at(-0.04 + u * 0.30, -0.08 + v * 0.30);
+    poly(c, [B(0, -1), B(0.9, -0.5), B(0, 0), B(-0.9, -0.5)], "#fffaf0", E, L * 0.7); poly(c, [B(-0.9, -0.5), B(0, 0), B(0, 1), B(-0.9, 0.5)], "#e6d3ae", E, L * 0.7); poly(c, [B(0.9, -0.5), B(0, 0), B(0, 1), B(0.9, 0.5)], "#c9a56a", E, L * 0.7);
+    // Shut, smiling eyes, and the grin.
+    c.strokeStyle = E; c.lineWidth = L * 0.9; c.lineCap = "round"; for (const u of [-0.46, 0.38]) { c.beginPath(); c.arc(...at(u, 0.32), r * 0.12, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
+    c.beginPath(); c.arc(...at(-0.04, 0.34), r * 0.26, 0, Math.PI); c.closePath(); c.fillStyle = E; c.fill();
+  };
+
   const professor = seed => (c, w, h) => {
     const r = random(seed);
     // The sheet itself, torn at the edges: what is missing is cut right out.
@@ -98,18 +118,23 @@
     bar(c, 0, 0, w, h * 0.21, "#5b3a63");
     brush(c, "GOLDEN", w * 0.06, h * 0.025, w * 0.88, h * 0.075, { color: "#f3d27c", line: 0.1 });
     brush(c, "BLOCK", w * 0.06, h * 0.115, w * 0.88, h * 0.075, { color: "#f3d27c", line: 0.1 });
-    // White suit, hat, open arms, a gold cube in one hand. The face is only a shape: nobody agrees on it now.
-    const X = w * 0.5, Y = h * 0.30, s = w * 0.5;
-    poly(c, [[-0.55, 0.95], [-0.45, 0.42], [-0.92, 0.10], [-0.84, -0.04], [-0.3, 0.20], [0.3, 0.20], [0.84, -0.10], [0.92, 0.04], [0.45, 0.42], [0.55, 0.95]].map(p => [X + p[0] * s, Y + p[1] * s]), "#f7ecd4", "#3a2232", 4);
-    poly(c, [[-0.16, 0.2], [0, 0.6], [0.16, 0.2]].map(p => [X + p[0] * s, Y + p[1] * s]), "#7b4a66", "#3a2232", 3);
-    disc(c, X, Y + s * 0.04, s * 0.17, "#7a4b3a", "#3a2232", 4);
-    c.beginPath(); c.ellipse(X, Y - s * 0.09, s * 0.3, s * 0.06, 0, 0, TAU); c.fillStyle = "#f7ecd4"; c.fill(); c.stroke(); bar(c, X - s * 0.16, Y - s * 0.27, s * 0.32, s * 0.18, "#f7ecd4"); bar(c, X - s * 0.16, Y - s * 0.14, s * 0.32, s * 0.05, "#7b4a66");
-    poly(c, [[0.78, -0.42], [1.0, -0.36], [1.0, -0.12], [0.78, -0.08], [0.62, -0.16], [0.62, -0.36]].map(p => [X + p[0] * s * 0.93, Y + p[1] * s]), "#f0bb3c", "#3a2232", 4);
+    // White suit, hat, open arms, a gold cube in one hand, standing behind the band of words. The face is only a shape:
+    // nobody agrees on it now.
+    const X = w * 0.56, Y = h * 0.365, s = w * 0.60, at = p => [X + p[0] * s, Y + p[1] * s], E = "#3a2232";
+    poly(c, [[-0.40, 1.3], [-0.36, 0.52], [-0.74, 0.20], [-0.68, 0.06], [-0.26, 0.235], [-0.10, 0.19], [0.10, 0.19], [0.26, 0.235], [0.56, -0.02], [0.66, 0.10], [0.36, 0.52], [0.40, 1.3]].map(at), "#f7ecd4", E, 4);
+    poly(c, [[-0.13, 0.19], [0, 0.62], [0.13, 0.19]].map(at), "#7b4a66", E, 3);
+    c.strokeStyle = E; c.lineWidth = 3; c.beginPath(); c.moveTo(...at([0, 0.62])); c.lineTo(...at([0, 1.3])); c.stroke();
+    disc(c, ...at([0, 0.02]), s * 0.215, "#7a4b3a", E, 4);
+    c.strokeStyle = E; c.lineWidth = 4; c.beginPath(); c.ellipse(...at([0, -0.10]), s * 0.36, s * 0.07, 0, 0, TAU); c.fillStyle = "#f7ecd4"; c.fill(); c.stroke();
+    poly(c, [[-0.20, -0.11], [-0.175, -0.33], [0.175, -0.33], [0.20, -0.11]].map(at), "#f7ecd4", E, 4); poly(c, [[-0.195, -0.125], [-0.188, -0.185], [0.188, -0.185], [0.195, -0.125]].map(at), "#7b4a66");
+    poly(c, [[0.60, -0.26], [0.735, -0.19], [0.735, -0.03], [0.60, 0.04], [0.465, -0.03], [0.465, -0.19]].map(at), "#f0bb3c", E, 4);
+    c.lineWidth = 3; c.beginPath(); c.moveTo(...at([0.465, -0.19])); c.lineTo(...at([0.60, -0.12])); c.lineTo(...at([0.735, -0.19])); c.moveTo(...at([0.60, -0.12])); c.lineTo(...at([0.60, 0.04])); c.stroke();
+    sidekick(c, w * 0.22, h * 0.56, w * 0.125);
     bar(c, 0, h * 0.70, w, h * 0.3, "#8c3f3c");
     brush(c, "DOUBLES", w * 0.06, h * 0.725, w * 0.88, h * 0.085, { color: "#f7ecd4", line: 0.1 });
     brush(c, "EVERY 30 DAYS", w * 0.06, h * 0.83, w * 0.88, h * 0.05, { color: "#f3d27c", line: 0.12 });
     brush(c, "THE NEXT BIG CRYPTO", w * 0.06, h * 0.905, w * 0.88, h * 0.035, { color: "#f7ecd4", edge: null });
-    if (seed === 2) { c.save(); c.translate(w * 0.5, h * 0.5); c.rotate(-0.35); brush(c, "WHERE IS HE?", -w * 0.62, -h * 0.05, w * 1.24, h * 0.1, { color: "#d8281f", edge: null }); c.restore(); }
+    if (seed === 2) { c.save(); c.translate(w * 0.51, h * 0.40); c.rotate(-0.16); brush(c, "WHERE IS HE?", -w * 0.46, -h * 0.04, w * 0.92, h * 0.08, { color: "#d8281f", edge: null }); c.restore(); }
     // Bleached by a year of sun.
     c.globalAlpha = 0.26; bar(c, 0, 0, w, h, "#efd9b8"); c.globalAlpha = 0.5; c.strokeStyle = "#c9a97e"; c.lineWidth = 2;
     for (const y of [0.33, 0.66]) { c.beginPath(); c.moveTo(0, h * y); c.lineTo(w, h * y); c.stroke(); }
@@ -285,9 +310,8 @@
     ["s7", 340, 96, plain("GOOD NAME SCHOOL", "#2457c5", "#fff1d6", "#12296b", "#fff1d6")], ["s8", 320, 96, plain("POSHO MILL", "#c5521f", "#ffe9b8", "#5e1f0e", "#ffe9b8", { face: SLAB })],
     ["s9", 320, 96, plain("SEW & SO TAILORS", "#17a69b", "#fff1d6", "#5a2f86", "#ff5d8f")], ["s10", 300, 96, plain("PAINT & NAILS", "#e8432e", "#fff1d6", "#6e1410", "#17a69b")],
     ["k1", 200, 84, plain("AIRTIME", "#ffd23f", "#d8281f", "#fff1d6", "#d8281f", { pad: 24 })], ["k2", 220, 84, plain("CHARGE HERE", "#17a69b", "#fff1d6", "#0a4a52", "#2b1a33", { pad: 24 })],
-    ["k3", 220, 84, plain("COLD SODA", "#2457c5", "#fff1d6", "#12296b", "#ffd23f", { pad: 24, slant: 0.12 })], ["bus1", 420, 74, plain("SLOW BUT SURE", "#d8281f", "#ffd23f", "#5e0f1a", "#fff1d6", { pad: 26, slant: 0.12 })],
-    ["bus2", 420, 74, plain("ASK MY MOTHER", "#3a1f63", "#7fe0d6", "#120a2c", "#ff5d8f", { pad: 26 })], ["bus3", 420, 74, plain("PATIENCE EXPRESS", "#14703f", "#fff1d6", "#0a3a22", "#ffd23f", { pad: 26 })],
-    ["water", 300, 84, plain("BOREHOLE", "#3aa7d8", "#fff1d6", "#12507b", "#fff1d6")]
+    ["k3", 220, 84, plain("COLD SODA", "#2457c5", "#fff1d6", "#12296b", "#ffd23f", { pad: 24, slant: 0.12 })],
+    ["town", 300, 130, board("MJINI", "THE TOWN, 2 KM", { bg: "#0f7f78", trim: "#ffd23f", fg: "#fff1d6", drop: "#0a4a52", pad: 30 })], ["water", 300, 84, plain("BOREHOLE", "#3aa7d8", "#fff1d6", "#12507b", "#fff1d6")]
   ];
   let done = null;
   SK.marketPaint = () => {

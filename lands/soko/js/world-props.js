@@ -255,7 +255,7 @@
     k.box({ size: [0.5, 0.03, 0.2], at: [-0.58, 0.78, 0], color: C.steel }).ring({ r: 0.09, tube: 0.012, at: [0, 0.33, 0.03], sides: 8, around: 3, color: C.steel });
     if (load === 1) for (let i = 0; i < 3; i++) k.add(crate([C.plank, C.yellow, C.teal][i]), { at: [-0.6, 0.8 + i * 0.33, 0], scale: 1 });
     if (load === 2) { for (const s of [-1, 1]) k.add(sack("#4a3f52", null, C.red), { at: [-0.62, 0.15, s * 0.3], scale: 1.05 }); k.add(sack("#4a3f52", null, C.yellow), { at: [-0.6, 0.8, 0], scale: 1.1 }); }
-    if (load === 3) for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) k.add(jerry(i % 2 ? C.yellow : "#ffd95a"), { at: [-0.62 + (i % 2) * 0.02, 0.62 + (i % 3) * 0.4, (j - 0.5) * 0.44], scale: 0.95 });
+    if (load === 3) for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) k.add(jerry(i % 2 ? C.yellow : "#ffd95a"), { at: [-0.62 + (i % 2) * 0.02, 0.62 + (i % 3) * 0.4, (j - 0.5) * 0.44], scale: 0.95 });
     if (load === 4) for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 0.2 + (i % 3) * 0.09; k.tube({ path: [[-0.6, 0.95 + (i % 3) * 0.2, 0], [-0.6 + Math.cos(a) * q, 1.0 + (i % 3) * 0.24, Math.sin(a) * q], [-0.6 + Math.cos(a) * q * 1.3, 0.86 + (i % 3) * 0.24, Math.sin(a) * q * 1.3]], r: [0.05, 0.055, 0.02], sides: 5, color: i % 2 ? C.leaf : C.lime }); }
     return k.done();
   });
@@ -266,23 +266,6 @@
     if (load === 1) { for (const [x, z] of [[-0.55, -0.22], [-0.55, 0.25], [0.05, -0.2], [0.05, 0.26], [0.62, 0]]) k.add(sack("#e2c08a", null, x > 0.3 ? C.cobalt : C.red), { at: [x, 0.72, z], scale: 0.95 }); k.add(lying("#e2c08a"), { at: [-0.2, 1.35, 0], scale: 1 }); }
     if (load === 2) { for (let i = 0; i < 5; i++) k.box({ size: [2.7, 0.05, 0.2], at: [0.1, 0.76 + (i % 3) * 0.06, -0.38 + i * 0.19], color: i % 2 ? "#e0a566" : C.plank }); }
     if (load === 3) for (let i = 0; i < 6; i++) k.add(jerry(i % 3 ? C.yellow : C.sky), { at: [-0.7 + (i % 3) * 0.5, 0.72, i < 3 ? -0.2 : 0.24], scale: 1.15 });
-    return k.done();
-  });
-  const minibus = once(function minibus(body = C.white, stripe = C.red, slogan = "bus1") {
-    const k = M(), L = 4.7, side = [[-L / 2, 0.42], [L / 2 - 0.06, 0.42], [L / 2, 0.95], [L / 2 - 0.42, 1.2], [L / 2 - 1.05, 2.05], [L / 2 - 1.2, 2.14], [-L / 2 + 0.12, 2.14], [-L / 2, 1.95]];
-    k.plate({ outline: side, depth: 1.8, color: body }).box({ size: [L + 0.02, 0.2, 1.83], at: [0, 1.02, 0], color: stripe }).box({ size: [L + 0.1, 0.16, 1.86], at: [0, 0.46, 0], color: C.ink });
-    for (const z of [-0.905, 0.905]) {
-      for (let i = 0; i < 3; i++) k.box({ size: [0.88, 0.56, 0.03], at: [-1.75 + i * 1.02, 1.58, z], color: i % 2 ? "#5b8fa6" : "#476f8c" });
-      k.plate({ outline: [[0.78, 1.3], [1.7, 1.3], [1.22, 1.88], [0.78, 1.88]], depth: 0.03, at: [0.1, 0, z], color: "#5b8fa6" }).box({ size: [0.03, 1.5, 0.02], at: [0.73, 1.2, z], color: C.ink }).box({ size: [0.16, 0.04, 0.04], at: [0.9, 1.18, z], color: C.steel });
-      k.picture({ patch: SK.marketPaint()[slogan], w: 2.7, at: [-0.95, 0.75, z + Math.sign(z) * 0.03], rot: [0, z < 0 ? PI : 0, 0] });
-      for (const x of [-1.45, 1.4]) k.cyl({ r: 0.37, h: 0.24, at: [x, 0.37, z * 0.9], rot: [PI / 2, 0, 0], sides: 14, color: C.tyre }).cyl({ r: 0.2, h: 0.26, at: [x, 0.37, z * 0.9], rot: [PI / 2, 0, 0], sides: 10, color: C.steel });
-      k.cyl({ r: 0.13, h: 0.06, at: [L / 2 - 0.02, 0.8, z * 0.74], rot: [0, 0, PI / 2], sides: 10, color: "#ffe9a8", glow: 2 }).box({ size: [0.04, 0.24, 0.16], at: [-L / 2, 0.85, z * 0.86], color: C.red }).box({ size: [0.1, 0.2, 0.05], at: [1.55, 1.45, z * 1.14], color: C.ink });
-    }
-    k.face({ points: [[L / 2 - 0.41, 1.23, 0.78], [L / 2 - 0.41, 1.23, -0.78], [L / 2 - 1.0, 2.0, -0.72], [L / 2 - 1.0, 2.0, 0.72]].map(p => [p[0] + 0.02, p[1] + 0.01, p[2]]), color: "#6aa3b8" }).box({ size: [0.05, 0.2, 0.9], at: [L / 2 - 0.02, 0.8, 0], color: C.ink });
-    k.box({ size: [0.02, 0.6, 1.3], at: [-L / 2 - 0.01, 1.62, 0], color: "#476f8c" });
-    k.box({ size: [2.9, 0.05, 1.5], at: [-0.7, 2.24, 0], color: C.steel });
-    for (const [g, x, z, s] of [[crate(), -1.7, -0.3, 1.1], [crate(C.teal), -1.1, 0.3, 1], [lying(), -0.3, -0.25, 1.1], [stackBuckets([C.pink, C.sky, C.yellow, C.lime]), 0.3, 0.35, 1], [basket(), 0.35, -0.35, 1.1], [stackTyres(2), -1.75, 0.4, 0.9]]) k.add(g, { at: [x, 2.26, z], scale: s });
-    k.add(bicycle(C.cobalt), { at: [-0.5, 2.28, 0.1], rot: [-1.35, 0.2, 0], scale: 0.9 });
     return k.done();
   });
 
@@ -437,6 +420,6 @@
   SK.marketProps = {
     C, raw, sheet, merge, place, circle, bounds, bit, GOODS, wheel, frond,
     iron, awning, drape, flagLine, umbrella, crate, soda, sack, lying, heap, basin, cone, bucket, stackBuckets, jerry, drum, tyre, stackTyres, pot, jar, basket, stool, chair, bench, table, radio, bolt, folded, broom, can,
-    speaker, dish, solar, tank, lantern, bicycle, handcart, minibus, clump, acacia, mango, palm, banana, tuft, rock, pole, utility, kiosk, barrow, pump, barberPole, stringOfClothes, stand, mat, house, baobab
+    speaker, dish, solar, tank, lantern, bicycle, handcart, clump, acacia, mango, palm, banana, tuft, rock, pole, utility, kiosk, barrow, pump, barberPole, stringOfClothes, stand, mat, house, baobab
   };
 })();
