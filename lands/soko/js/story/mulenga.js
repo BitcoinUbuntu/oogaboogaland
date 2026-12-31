@@ -445,8 +445,8 @@ SK.story.add("mulenga", {
     // ---- After the last evening -----------------------------------------------------------------------------------------
     after_end: {
       say: [
-        ["*", "The green robot stands on Mulenga's bench, with its chest open."],
-        ["mulenga", "There was a tape player inside it, and nothing else. I am making a radio out of it. A radio also repeats what it is told, but you can change the station.", "happy"]
+        ["*", "The Professor's orange robot stands on Mulenga's bench, with its chest open."],
+        ["mulenga", "There was a tape player inside the orange robot, and nothing else. I am making a radio out of it. A radio also repeats what it is told, but you can change the station.", "happy"]
       ],
       go: "hub"
     },

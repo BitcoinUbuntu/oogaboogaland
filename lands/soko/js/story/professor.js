@@ -68,7 +68,7 @@ SK.story.add("professor", {
     },
     poster_new: {
       say: [
-        ["*", "A new poster is pasted over the old poster of the Professor. It says: \"DR GOODWILL IS COMING. GOOD NEWS FOR EVERY FAMILY THAT LOST MONEY TO PROFCOIN.\" Under the words, a green robot waves."],
+        ["*", "A new poster is pasted over the old poster of the Professor. It says: \"DR GOODWILL IS COMING. GOOD NEWS FOR EVERY FAMILY THAT LOST MONEY TO PROFCOIN.\" Under the words, an orange robot waves."],
         ["HAGGLE", "A poster costs money, and so does a stage. Dr Goodwill expects to earn that money back."]
       ],
       end: true
@@ -78,7 +78,7 @@ SK.story.add("professor", {
     arrive: {
       cam: "wide",
       say: [
-        ["*", "It is evening, and half the market has come to the stage. On the stage stands a bald man in a yellow suit. Beside him, on a box, stands a green robot. It has your face, with the same B. The green robot has no wheels."],
+        ["*", "It is evening, and half the market has come to the stage. On the stage stands a bald man in a yellow suit. Beside him, on a box, stands a second robot. It has your face, with the same B. But your shell is white, and this robot is painted orange. It has no wheels."],
         ["*", "In front of the stage, a man in a red shirt sits at a table with a cash box. Mzee Kito sits in the front row beside his blackboard, and Chisomo sits on the ground beside Mzee Kito's chair."],
         ["UBUNTU", "Many people in this crowd have seen a man stand like this before. Nobody has said his name."],
         ["sunday", "Look at that man's chin, Baba Tunde. It is paler than his cheeks. That chin had a beard on it for years.", "wary"],
@@ -109,10 +109,10 @@ SK.story.add("professor", {
         ["professor", "A year ago Profcoin failed, and I ran away in the night like a coward. But I did not spend your money, my friends. For a whole year I have worked to get your money back, every note.", "sad"],
         ["*", "The Professor holds up a thick book."],
         ["professor", "Every name is in this book, with the money that I owe. Madam Adjoa, I have not forgotten your blue tin.", "happy"],
-        ["professor", "Your money is safe, and I guard it myself, day and night. I have put it into a new coin, called Good Rain. Good Rain is built on bitcoin, the same bitcoin as the orange stickers on your stalls. My new robot wears the same B, as you can see."],
+        ["professor", "Your money is safe, and I guard it myself, day and night. I have put it into a new coin, called Good Rain. Good Rain is built on bitcoin, the same bitcoin as the orange stickers on your stalls. My new robot wears the same B and the same orange, as you can see."],
         ["professor", "To open your account, you pay a small fee at the table: one note for every ten notes that I owe you. Then all your money is yours again."],
-        ["*", "\"Trust the rain!\" says the green robot, and it waves."],
-        ["FUD", "The green robot has your face, and everybody in this crowd can see it."],
+        ["*", "\"Trust the rain!\" says the orange robot, and it waves."],
+        ["FUD", "The orange robot has your face. Everybody in this crowd is looking from the orange robot to you."],
         ["HYPE", "All your money back, for one small fee! I like that. Why do I like that?"],
         ["*", "A queue forms at the table. The third person in the queue is Adjoa, with her blue tin under one arm and a roll of banknotes in her hand."],
         ["*", "Ziada comes through the crowd, and she stands beside you. She carries a tin that is tied shut with wire."],
@@ -241,7 +241,7 @@ SK.story.add("professor", {
       set: ["fin.lied"],
       say: [
         ["*", "You speak into the microphone, and Vusi's loudspeakers carry your words to the back of the crowd."],
-        ["professor", "You heard him, my friends! I never saw this robot before tonight. And you know PoWBoT. Has he ever told you one false thing?", "happy"],
+        ["professor", "You heard him, my friends! I never saw PoWBoT before tonight. And you know him. Has he ever told you one false thing?", "happy"],
         ["*", "In the front row, Mzee Kito puts down his chalk. Chisomo looks at you, and then he looks at the ground."],
         ["professor", "Now, PoWBoT, tell them one more thing. Is Good Rain built on bitcoin?", "happy"],
         ["LOCK", "Now you see what you must pay to keep your secret. If you say no, he can tell this market what you were."]
@@ -316,7 +316,7 @@ SK.story.add("professor", {
       say: [
         ["*", "You speak into the microphone. The Professor stops smiling, for the first time tonight."],
         ["sunday", "One robot, and two stories in one evening!", "angry"],
-        ["kito", "The robot has corrected his own sentence, Sunday. Professor, a minute ago you told us that you had never seen this robot. Will you correct yours?", "neutral"],
+        ["kito", "The robot has corrected his own sentence, Sunday. Professor, a minute ago you told us that you had never seen him before tonight. Will you correct yours?", "neutral"],
         ["*", "The Professor does not answer. Mzee Kito picks up his chalk again."]
       ],
       go: "tin"
@@ -355,8 +355,8 @@ SK.story.add("professor", {
         ["you", "Say it louder, Mulenga."],
         ["mulenga", "I SAID, LISTEN TO THE TAPE AT HALF SPEED.", "proud"],
         ["*", "Mulenga plays the tape that he found under this stage a year ago. \"Trust... the... Prof,\" says the big loudspeaker, slowly. It is a man's voice now, deep and friendly. Everybody in the market knows that voice."],
-        ["mulenga", "For a year I believed that the robot's voice was on this tape. I was wrong. The Professor said those words himself, and he played his own voice fast, so that it would sound like a machine.", "neutral"],
-        ["*", "\"Trust the rain!\" says the green robot, in the same bright voice. Nobody looks at the green robot. Everybody looks at the Professor."],
+        ["mulenga", "PoWBoT. For a year I believed that your voice was on this tape. I was wrong. The Professor said those words himself, and he played his own voice fast, so that it would sound like a machine.", "neutral"],
+        ["*", "\"Trust the rain!\" says the Professor's orange robot, in the same bright voice. Nobody looks at it. Everybody looks at the Professor."],
         ["*", "\"And that is our choir, singing under his voice,\" says a woman in the second row. \"He bought six tapes from us. Our song played while he took the money. We have not sung since.\""]
       ],
       go: "quiet"
@@ -364,7 +364,7 @@ SK.story.add("professor", {
     quiet: {
       cam: "wide",
       say: [
-        ["*", "\"A robot that was the Professor's once can be the Professor's again,\" says a man at the back, and he picks up his basket to go home."],
+        ["*", "\"The robot on wheels was the Professor's once. It can be the Professor's again,\" says a man at the back, and he picks up his basket to go home."],
         ["UBUNTU", "Don't speak for yourself now. Is there a trader in this crowd who can speak for you?"]
       ],
       ask: [
@@ -582,7 +582,7 @@ SK.story.add("professor", {
       say: [
         ["professor", "The market's money is in Good Rain, old friend, and Good Rain keeps its own record.", "happy"],
         ["mulenga", "Profcoin kept its own record too, on your web page, and one Sunday morning the page was empty. Good Rain is your coin, Professor, and you keep its record. If Good Rain is built on bitcoin, show us the bitcoin.", "thinking"],
-        ["*", "The Professor smiles. He opens his thick book at the last page, and he reads out a long row of letters and numbers. Then he lays the open book on the green robot's box."],
+        ["*", "The Professor smiles. He opens his thick book at the last page, and he reads out a long row of letters and numbers. Then he lays the open book on the orange robot's box."],
         ["professor", "That is an address, Engineer. Bitcoin sits at an address as money sits in an account. Bitcoin's record is open to everybody, so look for yourself.", "happy"],
         ["*", "Mulenga opens his old laptop. He has mended it, and for many days it has checked its own copy of bitcoin's whole record. He types in the address, and the laptop thinks for a minute."],
         ["mulenga", "There is bitcoin at this address. A great deal of bitcoin.", "sad"],
@@ -633,7 +633,7 @@ SK.story.add("professor", {
         ["*", "The Professor takes out his telephone. He looks at it, and he puts it back in his pocket."],
         ["mulenga", "I have read the dates in the record. Nothing has gone into that address for two years. You took our money one year ago, Professor. So our money was never there.", "thinking"],
         ["mulenga", "An address has no name on it, Professor. You have read us a stranger's address."],
-        ["*", "Spéciose puts her telephone back into her bag, and she climbs onto the stage. She picks up the Professor's thick book from the green robot's box."],
+        ["*", "Spéciose puts her telephone back into her bag, and she climbs onto the stage. She picks up the Professor's thick book from the orange robot's box."],
         ["speciose", "I shall read this book to the market, as I read the cooperative's accounts. Two pages of names, with no sum beside any name. Then empty pages. On the last page, one address.", "neutral"],
         ["*", "Adjoa puts her roll of banknotes back into her dress."]
       ],
@@ -684,7 +684,7 @@ SK.story.add("professor", {
       go: "caught_ask"
     },
     found_lied: {
-      say: [["professor", "Ah. Where I found you is the last thing that I own, old friend. My price was one small sentence. You paid my price, and then you took your payment back. So I shall keep what I know.", "happy"]],
+      say: [["professor", "Ah. Where I found you is the last thing that I own, old friend. My price was one small sentence. You said the sentence, and then you took the sentence back. So I shall keep what I know.", "happy"]],
       go: "caught_ask"
     },
     // Only in the true ending: the Professor tells one true thing, and Bosco proves it.
@@ -754,7 +754,7 @@ SK.story.add("professor", {
     board_lie: {
       say: [
         ["*", "At the bottom of the blackboard, Mzee Kito has written your sentence: \"I was never the Professor's robot.\" He has drawn a line through your sentence, and beside it he has written: \"Corrected by the robot himself.\""],
-        ["*", "Under your sentence are two sentences of the Professor's: \"I never saw this robot before tonight.\" and \"Yes, he was my robot.\" Mzee Kito has drawn no line through either sentence. Beside the two sentences he has written a large question mark."]
+        ["*", "Under your sentence are two sentences of the Professor's: \"I never saw PoWBoT before tonight.\" and \"Yes, he was my robot.\" Mzee Kito has drawn no line through either sentence. Beside the two sentences he has written a large question mark."]
       ],
       go: "night_ask"
     },
@@ -837,7 +837,7 @@ SK.story.add("professor", {
         ["*", "You go on waving. The queue grows until it reaches Njeri's stall."],
         ["*", "Adjoa pays the fee out of Esi's school money. Baba Tunde pays. The bread man pays, with one hand on his bicycle."],
         ["*", "The Professor writes every payment in his thick book. \"On Saturday,\" he tells each person, \"when the accounts are open.\""],
-        ["*", "\"Move your lorry, Bosco,\" says Njeri, behind the crowd. \"I sent for you to keep that white van in this market. But the robot is waving, and the robot does not lie.\""],
+        ["*", "\"Move your lorry, Bosco,\" says Njeri, behind the crowd. \"I sent for you to keep that white van in this market. But PoWBoT is waving, and PoWBoT does not lie.\""],
         ["*", "Bosco drives his coffee lorry out of the white van's way."],
         ["*", "Chisomo has a folded banknote in his hand. He looks at you for a long time. Then he puts the banknote back into his pocket."],
         ["*", "Ziada stands in front of the stage with the tin under her arm. She does not open the tin. Before the table closes, she goes home."],
@@ -849,7 +849,7 @@ SK.story.add("professor", {
       cam: "wide", set: ["fin.dawn", "story.knows"],
       say: [
         ["*", "It is the next morning. The Professor's white van has gone, and the cash box has gone with it. He did not tell you where he found you. A paper is pinned to the empty table: \"BACK ON SATURDAY WITH YOUR MONEY.\""],
-        ["*", "The green robot is still on its box. \"Trust the rain!\" it says, and it waves at the empty market."],
+        ["*", "The Professor's orange robot is still on its box. \"Trust the rain!\" it says, and it waves at the empty market."],
         ["njeri", "He will not come back on Saturday. A year ago he said \"thirty days\", and he was gone in three weeks.", "busy"],
         ["*", "Njeri says it to her customer, and she does not look at you. Nobody in the market has spoken to you this morning."],
         ["*", "At her bench, Ziada is not humming. A tin stands open on the bench. In the tin lie a tape player, and a metal plate with three screws."],
@@ -893,7 +893,7 @@ SK.story.add("professor", {
       say: [
         ["*", "The stage has been swept. The police came on the first bus, and they took the Professor away. Adjoa says that he left nine bowls unwashed."],
         ["*", "The blackboard is still here, under a sheet of plastic. Every name is on it, with the money that the Professor still owes."],
-        ["*", "The green robot stands at Mulenga's stall now. Mulenga says that it will make a good radio."]
+        ["*", "The Professor's orange robot stands at Mulenga's stall now. Mulenga says that it will make a good radio."]
       ],
       end: true
     },
@@ -902,7 +902,7 @@ SK.story.add("professor", {
       say: [
         ["*", "The stage has been swept. The police came on the first bus, and they took the Professor away. Adjoa says that he left nine bowls unwashed."],
         ["*", "The blackboard is still here, under a sheet of plastic. Every name is on it, with the money that the Professor still owes. At the bottom is your own sentence, with a line through it: \"I was never the Professor's robot.\""],
-        ["*", "The green robot stands at Mulenga's stall now. Mulenga says that it will make a good radio."]
+        ["*", "The Professor's orange robot stands at Mulenga's stall now. Mulenga says that it will make a good radio."]
       ],
       end: true
     },
@@ -917,7 +917,7 @@ SK.story.add("professor", {
     },
     epilogue_secret: {
       say: [
-        ["*", "The stage is empty. The green robot is still on its box. Its batteries have run down, and its arm has stopped half way up."],
+        ["*", "The stage is empty. The Professor's orange robot is still on its box. Its batteries have run down, and its arm has stopped half way up."],
         ["*", "The paper on the table says: \"BACK ON SATURDAY WITH YOUR MONEY.\" Three Saturdays have gone by."],
         ["STATIC", "You remember that evening. You remember all of it."]
       ],
