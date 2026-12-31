@@ -570,7 +570,9 @@
     speciose: { fem: true, hair: "#b9b2bb", top: "#8f2748", front: "#d9702e", lower: "#d9702e", shoe: "#4a2c22" },
     professor: { hair: "#f3d983", top: "#f3d983", front: "#6a2a9a", lower: "#f0d47a", shoe: "#f3d983", beard: "#1f1420" }
   };
-  const NEAR = 13, CLOSE = 6; // metres from the eye: full detail, and full detail in the shadow as well
+  // Metres from the eye: full detail, full detail in the shadow as well, and gone. Only a phone saves work here: on a computer
+  // everybody is their real self at any distance, so nobody is ever seen to change.
+  const [NEAR, CLOSE, GONE] = SK.math.PHONE ? [13, 6, 58] : [Infinity, Infinity, Infinity];
   let stoolShape = null;
   const person = (id, s, place) => {
     const g = gear[id] ||= build(id, s), rand = random(id.length * 977 + id.charCodeAt(0) * 31 + id.charCodeAt(1));
@@ -656,7 +658,7 @@
     const parts = body.children.filter(n => n !== far.node);
     let detail = -1;
     const show = d => {
-      const want = d < CLOSE ? 2 : d < (detail > 0 ? NEAR + 0.8 : NEAR - 0.8) ? 1 : d < 58 ? 0 : -2;
+      const want = d < CLOSE ? 2 : d < (detail > 0 ? NEAR + 0.8 : NEAR - 0.8) ? 1 : d < GONE ? 0 : -2;
       if (want === detail) return; detail = want;
       for (const n of parts) n.visible = want > 0;
       far.show(want === 2 ? 0 : want === 1 ? 2 : want === 0 ? 1 : 0);

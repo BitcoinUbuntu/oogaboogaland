@@ -390,7 +390,7 @@
       time += dt;
       env.fogNear = haze.near; env.fogFar = haze.far;
       const k = night < 0 ? smooth(0.2, 0.8, env.lamp) : night, n = strings.length;
-      for (let i = 0; i < n; i++) { const s = strings[i], want = clamp(k * (n + 5) - (i * 7 % n), 0, 5) / 5; s.group.visible = s.on > 0.05 || Math.abs(s.x - env.shadowX) + Math.abs(s.z - env.shadowZ) < 38; // unlit and far off, a bulb is only a blot of ink
+      for (let i = 0; i < n; i++) { const s = strings[i], want = clamp(k * (n + 5) - (i * 7 % n), 0, 5) / 5; s.group.visible = !SK.math.PHONE || s.on > 0.05 || Math.abs(s.x - env.shadowX) + Math.abs(s.z - env.shadowZ) < 38; // on a phone, unlit and far off, a bulb is only a blot of ink
         if (Math.abs(want - s.on) < 1e-3 && s.set) continue; s.on += (want - s.on) * (s.set ? damp(6, dt) : 1); s.set = true; for (let j = 0; j < s.list.length; j++) s.list[j].glow = s.on; }
       for (let i = 0; i < puffs.length; i++) { const p = puffs[i], t = (p.at + time * 0.16) % 1, s = p.s, a = s.size * (t < 0.2 ? smooth(0, 0.2, t) * 0.62 : 0.62 + t * 0.95) * (1 - smooth(0.62, 1, t)); p.n.visible = a > 0.02; p.n.position.x = s.x + Math.sin(p.turn + t * 5) * 0.16 * t + t * t * 1.5 * env.wind; p.n.position.y = s.y + t * 3.6 * s.size; p.n.position.z = s.z + Math.cos(p.turn + t * 4) * 0.2 * t + t * t * 0.5; p.n.scale.x = p.n.scale.y = p.n.scale.z = a * 0.8; p.n.rotation.y = p.turn + t * 1.5; }
       for (let i = 0; i < portal.length; i++) portal[i].n.rotation.z = time * portal[i].rate;

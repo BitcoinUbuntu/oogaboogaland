@@ -207,6 +207,52 @@
   const bao = (c, w, h) => { bar(c, 0, 0, w, h, "#8a4b2a"); bar(c, 6, 6, w - 12, h - 12, "#b06a38"); c.strokeStyle = "#5a2c18"; c.lineWidth = 3; c.beginPath(); c.moveTo(6, h / 2); c.lineTo(w - 6, h / 2); c.stroke(); const r = random(4); for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { const x = (i + 0.5) * (w - 16) / 8 + 8, y = (j + 0.5) * (h - 12) / 4 + 6; disc(c, x, y, h * 0.095, "#4a2415", INK, 2); const n = Math.floor(r() * 4); for (let k = 0; k < n; k++) disc(c, x + (r() - 0.5) * 9, y + (r() - 0.5) * 9, 3.2, "#cfe0d0"); } };
   const price = (rows, bg, head) => (c, w, h) => { bar(c, 0, 0, w, h, "#7a4326"); bar(c, 7, 7, w - 14, h - 14, bg); brush(c, head, 14, 14, w - 28, h * 0.15, { color: "#ffd23f", edge: null }); rows.forEach((r, i) => brush(c, r, 16, h * 0.27 + i * h * 0.70 / rows.length, w - 32, h * 0.46 / rows.length, { color: "#f4f0e2", edge: null, weight: 700, align: "left", face: SLAB })); wear(c, w, h, 21, 0.7); };
 
+  // The eight countries' flags, for the backs of the screens, each in its own proportions and with its pole on the left.
+  const star = (c, x, y, r, n, inner, fill, stroke, lw) => poly(c, Array.from({ length: n * 2 }, (_, i) => { const a = i * Math.PI / n - Math.PI / 2, q = i % 2 ? r * inner : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }), fill, stroke, lw);
+  const bands = (c, w, h, rows) => { const all = rows.reduce((n, r) => n + r[1], 0); let y = 0; for (const [color, part] of rows) { bar(c, 0, y, w, h * part / all + 1, color); y += h * part / all; } };
+  const flags = {
+    Kenya(c, w, h) {
+      bands(c, w, h, [["#0d0d0d", 6], ["#ffffff", 1], ["#bb1021", 6], ["#ffffff", 1], ["#006b3f", 6]]);
+      const x = w / 2, y = h / 2, leaf = (rx, ry, color) => { c.beginPath(); c.moveTo(x, y - ry); c.quadraticCurveTo(x + rx * 2, y, x, y + ry); c.quadraticCurveTo(x - rx * 2, y, x, y - ry); c.closePath(); c.fillStyle = color; c.fill(); };
+      for (const s of [-1, 1]) { c.save(); c.translate(x, y); c.rotate(s * 0.52); bar(c, -h * 0.009, -h * 0.36, h * 0.018, h * 0.76, "#ffffff"); poly(c, [[0, -h * 0.45], [h * 0.03, -h * 0.36], [0, -h * 0.27], [-h * 0.03, -h * 0.36]], "#ffffff"); c.restore(); }
+      leaf(h * 0.155, h * 0.36, "#bb1021");
+      c.save(); c.beginPath(); c.moveTo(x, y - h * 0.36); c.quadraticCurveTo(x + h * 0.31, y, x, y + h * 0.36); c.quadraticCurveTo(x - h * 0.31, y, x, y - h * 0.36); c.clip();
+      for (const s of [-1, 1]) { c.beginPath(); c.ellipse(x + s * h * 0.175, y, h * 0.085, h * 0.21, 0, 0, TAU); c.fillStyle = "#0d0d0d"; c.fill(); }
+      c.restore(); c.beginPath(); c.ellipse(x, y, h * 0.028, h * 0.075, 0, 0, TAU); c.fillStyle = "#ffffff"; c.fill();
+      for (const s of [-1, 1]) poly(c, [[x, y + s * h * 0.33], [x + h * 0.024, y + s * h * 0.20], [x, y + s * h * 0.12], [x - h * 0.024, y + s * h * 0.20]], "#ffffff");
+    },
+    SouthAfrica(c, w, h) {
+      bar(c, 0, 0, w, h / 2, "#e03c31"); bar(c, 0, h / 2, w, h / 2, "#001489");
+      const y = (t, color) => { c.strokeStyle = color; c.lineWidth = h * t; c.lineJoin = "miter"; c.miterLimit = 9; c.beginPath(); c.moveTo(-h * 0.25, -h / 6); c.lineTo(h / 2, h / 2); c.lineTo(-h * 0.25, h * 7 / 6); c.moveTo(h / 2, h / 2); c.lineTo(w + 9, h / 2); c.stroke(); };
+      y(1 / 3, "#ffffff");
+      poly(c, [[0, h * 0.09], [h * 0.55, h / 2], [0, h * 0.91]], "#ffb81c"); y(1 / 5, "#007749"); poly(c, [[0, h * 0.25], [h * 0.335, h / 2], [0, h * 0.75]], "#ffb81c"); poly(c, [[0, h * 0.305], [h * 0.26, h / 2], [0, h * 0.695]], "#0d0d0d");
+    },
+    Ghana(c, w, h) { bands(c, w, h, [["#ce1126", 1], ["#fcd116", 1], ["#006b3f", 1]]); star(c, w / 2, h * 0.515, h / 6, 5, 0.382, "#0d0d0d"); },
+    Nigeria(c, w, h) { bar(c, 0, 0, w, h, "#008751"); bar(c, w / 3, 0, w / 3, h, "#ffffff"); },
+    Mozambique(c, w, h) {
+      bands(c, w, h, [["#007168", 6], ["#ffffff", 0.8], ["#0d0d0d", 6], ["#ffffff", 0.8], ["#fce100", 6]]); poly(c, [[0, 0], [h * 0.68, h / 2], [0, h]], "#d21034");
+      const x = h * 0.245, y = h / 2; star(c, x, y, h * 0.215, 5, 0.382, "#fce100");
+      poly(c, [[x, y + h * 0.075], [x - h * 0.105, y + h * 0.045], [x - h * 0.105, y - h * 0.02], [x, y + h * 0.01], [x + h * 0.105, y - h * 0.02], [x + h * 0.105, y + h * 0.045]], "#ffffff", "#0d0d0d", h * 0.009);
+      c.strokeStyle = "#0d0d0d"; c.lineCap = "round"; c.lineWidth = h * 0.016; c.beginPath(); c.moveTo(x - h * 0.10, y + h * 0.105); c.lineTo(x + h * 0.10, y - h * 0.095); c.moveTo(x + h * 0.10, y + h * 0.105); c.lineTo(x - h * 0.10, y - h * 0.095); c.stroke(); // hoe and rifle, crossed
+      c.lineWidth = h * 0.026; c.beginPath(); c.moveTo(x - h * 0.10, y - h * 0.10); c.lineTo(x - h * 0.055, y - h * 0.125); c.moveTo(x + h * 0.02, y - h * 0.018); c.lineTo(x - h * 0.06, y + h * 0.062); c.stroke(); c.lineWidth = h * 0.014; c.beginPath(); c.moveTo(x + h * 0.005, y); c.quadraticCurveTo(x + h * 0.03, y + h * 0.02, x + h * 0.028, y + h * 0.048); c.stroke();
+    },
+    Zambia(c, w, h) {
+      bar(c, 0, 0, w, h, "#198a00"); const a = h * 0.165; ["#de2010", "#0d0d0d", "#ef7d00"].forEach((color, i) => bar(c, w - a * (3 - i), h * 0.36, a + 1, h * 0.64, color));
+      const x = w - a * 1.5, y = h * 0.2, u = h * 0.13; // the fish eagle, wings spread
+      c.fillStyle = "#ef7d00"; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x, y - u * 0.25); c.quadraticCurveTo(x + s * u * 0.7, y - u * 0.75, x + s * u * 1.75, y - u * 0.85); c.lineTo(x + s * u * 1.55, y - u * 0.42); c.lineTo(x + s * u * 1.3, y - u * 0.3); c.lineTo(x + s * u * 1.15, y + u * 0.02); c.lineTo(x + s * u * 0.85, y + u * 0.02); c.lineTo(x + s * u * 0.7, y + u * 0.3); c.lineTo(x, y + u * 0.42); c.closePath(); c.fill(); }
+      c.beginPath(); c.ellipse(x, y + u * 0.05, u * 0.27, u * 0.62, 0, 0, TAU); c.fill(); disc(c, x + u * 0.06, y - u * 0.66, u * 0.2, "#ef7d00"); poly(c, [[x + u * 0.2, y - u * 0.76], [x + u * 0.42, y - u * 0.58], [x + u * 0.18, y - u * 0.56]], "#ef7d00"); poly(c, [[x - u * 0.12, y + u * 0.5], [x + u * 0.12, y + u * 0.5], [x + u * 0.34, y + u * 1.02], [x - u * 0.34, y + u * 1.02]], "#ef7d00");
+    },
+    Burundi(c, w, h) {
+      bar(c, 0, 0, w, h, "#ce1126"); for (const x of [0, w]) poly(c, [[x, 0], [w / 2, h / 2], [x, h]], "#1eb53a");
+      c.strokeStyle = "#ffffff"; c.lineWidth = h * 0.13; c.lineCap = "butt"; c.beginPath(); c.moveTo(-w * 0.1, -h * 0.1); c.lineTo(w * 1.1, h * 1.1); c.moveTo(-w * 0.1, h * 1.1); c.lineTo(w * 1.1, -h * 0.1); c.stroke(); disc(c, w / 2, h / 2, h * 0.283, "#ffffff");
+      for (const [x, y] of [[0, -0.135], [-0.117, 0.068], [0.117, 0.068]]) star(c, w / 2 + x * h, h / 2 + y * h, h * 0.085, 6, 0.577, "#ce1126", "#1eb53a", h * 0.014);
+    },
+    Tanzania(c, w, h) {
+      poly(c, [[0, 0], [w, 0], [0, h]], "#1eb53a"); poly(c, [[w, 0], [w, h], [0, h]], "#00a3dd");
+      for (const [t, color] of [[19 / 48, "#fcd116"], [13 / 48, "#0d0d0d"]]) { c.strokeStyle = color; c.lineWidth = h * t; c.lineCap = "butt"; c.beginPath(); c.moveTo(-w * 0.2, h * 1.2); c.lineTo(w * 1.2, -h * 0.2); c.stroke(); }
+    }
+  };
+
   const plain = (name, bg, fg, drop, trim, o = {}) => board(name, o.sub, { bg, fg, drop, trim, pad: 30, ...o });
   // Everything to paint: name, width, height, painter. Tallest first, so the shelves of the sheet pack tight.
   const JOBS = [
@@ -230,6 +276,8 @@
     ["cuts", 190, 210, price(["Cut", "Cut & shave", "Cut & advice", "Advice only"], "#3a1f63", "PRICES")], ["repairs", 230, 210, price(["Screens", "Batteries", "Radios", "Honest opinions"], "#143a44", "WE FIX")],
     ["scrTZ", 224, 144, card("LATEST", "#1f9d57", "#15803f", "#ffd23f")], ["scrKE", 224, 144, card("KENYA", "#d8281f", "#a81c1a", "#1f9d57")], ["scrZA", 224, 144, card("SOUTH AFRICA", "#2457c5", "#1a3f96", "#ffd23f")], ["scrGH", 224, 144, card("GHANA", "#f5b52b", "#d8871f", "#d8281f")],
     ["scrNG", 224, 144, card("NIGERIA", "#1f9d6a", "#13774c", "#1f9d6a")], ["scrMZ", 224, 144, card("MOZAMBIQUE", "#17a69b", "#0c7f78", "#d8281f")], ["scrZM", 224, 144, card("ZAMBIA", "#f28c28", "#cf6a14", "#1f9d57")], ["scrBI", 224, 144, card("BURUNDI", "#c22f3c", "#93202f", "#1f9d57")],
+    ["backKE", 246, 164, flags.Kenya], ["backZA", 246, 164, flags.SouthAfrica], ["backGH", 246, 164, flags.Ghana], ["backNG", 288, 144, flags.Nigeria],
+    ["backMZ", 246, 164, flags.Mozambique], ["backZM", 246, 164, flags.Zambia], ["backBI", 260, 156, flags.Burundi], ["backTZ", 246, 164, flags.Tanzania],
     ["sats", 360, 130, satsSign], ["btc", 210, 210, sticker], ["bao", 256, 110, bao],
     ["s1", 340, 96, plain("CROSSROADS HOTEL", "#0f8f86", "#fff1d6", "#0a4a52", "#ffd23f")], ["s2", 320, 96, plain("SHOE DOCTOR", "#ffd23f", "#d8281f", "#fff1d6", "#2b1a33", { slant: 0.1 })],
     ["s3", 320, 96, plain("GRACE BAKERY", "#fbd0c6", "#8c1f4a", "#fff1d6", "#8c1f4a", { face: SLAB })], ["s4", 300, 96, plain("CHEMIST", "#f6f0e0", "#1f9d57", "#a7dcc0", "#1f9d57")],

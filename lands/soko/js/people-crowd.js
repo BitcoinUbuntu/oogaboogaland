@@ -5,7 +5,9 @@
   "use strict";
   const SK = window.SK, { node, add, hex, clamp, lerp, smooth, damp, turn, random } = SK.math, C = SK.clay, T = SK.tailor, F = SK.faces;
   const { clay, curve, steps, loft, mix, shade, SKIN, HEADSKIN, HAIR, INK } = C, PI = Math.PI;
-  const WAIST = 0.93, NEAR = 13, GONE = 58; // metres from the eye: where the detail ends, and where people do
+  // Metres from the eye: where the detail ends, where people do, their shadows, what they push and ride, and the animals.
+  // Only a phone saves work here: on a computer nobody and nothing changes or vanishes for being far away.
+  const WAIST = 0.93, [NEAR, GONE, SHADE, THINGS, BEASTS] = SK.math.PHONE ? [13, 58, 36, 45, 30] : Array(5).fill(Infinity);
 
   // ================= Shapes =================
   const SKINS = ["#8d5535", "#5c3725", "#7a472e", "#a36a45", "#4a2d20", "#6b3f2a", "#935b3c"];
@@ -58,15 +60,23 @@
     print(c => { c.fillStyle = "#2b1d40"; for (const y of [0, 50]) c.fillRect(0, y + 6, 100, 7); c.fillStyle = "#e8432e"; for (const y of [0, 50]) for (const x of [0, 25, 50, 75]) { c.beginPath(); c.moveTo(x + 2, y + 40); c.lineTo(x + 12.5, y + 19); c.lineTo(x + 23, y + 40); c.fill(); } });
     g.prints = tiles.map(t => [t.patch.u0 - tiles[0].patch.u0, t.patch.v0 - tiles[0].patch.v0]);
     const tile = tiles[0], TT = { patch: tile.patch, per: 5, rows: 4 };
-    const dress = (B, female) => { const c = clay(); c.surf({ at: B, us: steps(-PI, PI, 20), vs: [-0.21, -0.12, -0.03, 0.06, 0.15, 0.24, 0.31, 0.37, 0.41, 0.44], tile: TT, id: 60 }); return c.done(); };
+    const dress = (B, from = -0.21) => { const c = clay(); c.surf({ at: B, us: steps(-PI, PI, 20), vs: [-0.21, -0.12, -0.03, 0.06, 0.15, 0.24, 0.31, 0.37, 0.41, 0.44].filter(y => y >= from), tile: TT, id: 60 }); return c.done(); };
     const small = (o) => T.torso(o);
     g.shirt = dress((a, y, out) => small.m ? small.m(a, y, out) : (small.m = T.torso({ ch: 1.04, sh: 1.04, wa: 1.08, hp: 1.20 }))(a, y, out));
     const fB = T.torso({ ch: 0.94, sh: 0.92, wa: 1.0, hp: 1.05, bust: 0.026 }); g.blouse = dress((a, y, out) => fB(a, y, out));
+    // Under a skirt the blouse is tucked in: from the waist down it draws in, so it can't come through the cloth.
+    g.tucked = dress((a, y, out) => { fB(a, y, out); const k = lerp(1, 0.80, smooth(0.05, -0.06, y)); out[0] *= k; out[2] *= k; return out; }, -0.05);
     const mB = T.torso({ ch: 1.04, sh: 1.04, wa: 1.08, hp: 1.20 });
     // An apron, a jacket front and a collar: trim that goes over either top.
     { const c = clay(); T.apron(c, T.torso({ ch: 1.06, sh: 1.0, wa: 1.08, hp: 1.12, bust: 0.022 }), { color: "#ffffff", trim: "#8d8790", y0: -0.42, off: 0.016 }); g.apron = c.done(); }
     { const c = clay(); T.collar(c, { color: "#ffffff", gap: 0.3 }); T.placket(c, mB, { color: "#efe9ee", buttons: [0.0, 0.12, 0.24, 0.345], y0: -0.2, button: "#3a3040" }); c.group({ at: [0, -0.02, 0] }, q => 0); g.collar = c.done(); }
-    { const S = loft({ w: [[-0.70, 0.225], [-0.43, 0.205], [-0.12, 0.182], [0.03, 0.156]], f: [[-0.70, 0.180], [-0.43, 0.165], [-0.12, 0.140], [0.03, 0.114]], b: [[-0.70, 0.180], [-0.43, 0.172], [-0.12, 0.150], [0.03, 0.106]], fold: (a, y) => Math.sin(a * 7) * 0.011 * clamp(-y * 2.2 - 0.2) }), c = clay(); c.surf({ at: S, us: steps(-PI, PI, 30), vs: steps(-0.68, 0.03, 12), tile: { patch: tile.patch, per: 5, rows: 3 }, id: 61 }); g.skirt = c.done(); }
+    { const S = loft({ w: [[-0.70, 0.232], [-0.43, 0.205], [-0.12, 0.182], [0.055, 0.153]], f: [[-0.70, 0.208], [-0.43, 0.167], [-0.12, 0.142], [0.055, 0.120]], b: [[-0.70, 0.212], [-0.43, 0.176], [-0.12, 0.156], [0.055, 0.119]], fold: (a, y) => Math.sin(a * 7) * 0.011 * clamp(-y * 2.2 - 0.2) }), c = clay(), cloth = { patch: tile.patch, per: 5, rows: 3 };
+      const band = c => c.surf({ at: (a, v, out) => S(a, lerp(0.026, 0.060, v), out, v > 0 && v < 1 ? 0.006 : -0.012), us: steps(-PI, PI, 24), vs: [0, 0.2, 0.8, 1], color: "#c9bfc6", id: 62 });
+      c.surf({ at: S, us: steps(-PI, PI, 30), vs: steps(-0.68, 0.055, 12), tile: cloth, id: 61 }); band(c); g.skirt = c.done();
+      // Sitting: over the lap to the knees, then down. Each ring is a middle [y, z], half its width, half its depth, and how far it is tipped forward.
+      const L = [[0.055, 0, 0.153, 0.1195, 0], [-0.03, 0, 0.170, 0.135, 0.12], [-0.075, 0.055, 0.180, 0.142, 0.75], [-0.100, 0.17, 0.182, 0.105, 1.45], [-0.112, 0.30, 0.180, 0.096, 1.52], [-0.122, 0.405, 0.176, 0.092, 1.40], [-0.160, 0.455, 0.172, 0.088, 0.75], [-0.235, 0.468, 0.170, 0.088, 0.12], [-0.33, 0.466, 0.176, 0.092, 0], [-0.43, 0.462, 0.184, 0.098, 0]], l = clay();
+      const lap = (a, i, out) => { const [y, z, w, d, tip] = L[Math.round(i)], k = Math.cos(a) * d + Math.sin(a * 5 + 1) * 0.005 * clamp(i / 3 - 1); out[0] = Math.sin(a) * w; out[1] = y + Math.sin(tip) * k; out[2] = z + Math.cos(tip) * k; return out; };
+      l.surf({ at: (a, v, out) => lap(a, L.length - 1 - v, out), us: steps(-PI, PI, 24), vs: L.map((_, i) => i), tile: cloth, id: 61 }); band(l); g.lap = l.done(); }
     { const U = T.limb([[-0.285, 0.050], [-0.20, 0.058], [-0.08, 0.063], [0, 0.060], [0.03, 0.045], [0.046, 0]]), c = clay(); c.surf({ at: U, us: steps(-PI, PI, 10), vs: [-0.215, -0.12, -0.03, 0.024, 0.046], tile: { patch: tile.patch, per: 5, rows: 4 }, id: 60 }); g.sleeve = c.done(); }
     { const c = clay(), L = T.limb([[-0.25, 0.026], [-0.10, 0.040], [0, 0.043], [0.11, 0.043]]); c.surf({ at: L, us: steps(-PI, PI, 9), vs: [-0.25, -0.10, 0, 0.11], color: "#ffffff", id: SKIN });
       c.ball({ r: 0.040, at: [0, -0.293, 0.002], scale: [0.45, 1.15, 0.95], sides: 8, rings: 5, color: "#ffffff", id: SKIN }); for (let i = 0; i < 4; i++) c.tube({ path: [[0, -0.318, 0.028 - i * 0.018], [-0.003, -0.352, 0.029 - i * 0.019], [-0.014, -0.385 + Math.abs(i - 1.3) * 0.006, 0.028 - i * 0.018], [-0.017, -0.392 + Math.abs(i - 1.3) * 0.006, 0.028 - i * 0.018]], r: [0.0115, 0.0110, 0.0095, 0.001], sides: 5, color: "#ffffff", id: SKIN + 1 + i }); c.tube({ path: [[0, -0.275, 0.026], [-0.006, -0.310, 0.050], [-0.012, -0.335, 0.054]], r: [0.013, 0.0125, 0.003], sides: 5, color: "#ffffff", id: SKIN + 5 }); g.fore = c.done(); }
@@ -125,7 +135,7 @@
       const ink = Math.floor(rand() * 200), body = node({ position: { x: 0, y: WAIST, z: 0 } }), n = node({ scale: { x: size, y: size, z: size } });
       const p = { node: n, body, ink, fem, kid, size, seed: rand() * 100 };
       const put = (parent, geometry, extra) => { const q = mk(geometry, { ink, ...extra, castShadow: false }); add(parent, q); return q; }; // far figures cast everybody's shadow
-      p.torso = put(body, fem ? G.blouse : G.shirt, { tint: printN && !o.cloth && rand() < 0.35 ? tint("#fff3e0") : cloth, uvShift: shift, scale: { x: wide, y: 1, z: wide } });
+      p.torso = put(body, under ? G.tucked : fem ? G.blouse : G.shirt, { tint: printN && !o.cloth && rand() < 0.35 ? tint("#fff3e0") : cloth, uvShift: shift, scale: { x: wide, y: 1, z: wide } });
       const hs = (kid ? 1.30 : 1.12);
       p.head = put(p.torso, fem ? G.headF : G.headM, { uvShift: face.shift, position: { x: 0, y: 0.450, z: 0.012 }, scale: { x: hs / wide, y: hs, z: hs / wide } });
       // Hair or headwear.
@@ -135,7 +145,7 @@
       if (o.apron) put(p.torso, G.apron, { tint: tint(o.apron) }); else if (!fem && rand() < 0.5) put(p.torso, G.collar, { tint: cloth, castShadow: false });
       p.arm = [1, -1].map(m => { const up = put(body, G.sleeve, { tint: p.torso.tint, uvShift: shift, position: { x: m * 0.164 * wide, y: 0.332, z: 0 } }), fore = put(up, G.fore, { tint: skin, position: { x: 0, y: -0.272, z: 0 } }); if (m < 0) fore.rotation.y = 0; return { up, fore, m }; });
       const legTint = tint(pick(LEGS)), lw = Math.min(1.08, wide);
-      if (under) p.skirt = put(body, G.skirt, { tint: printN && rand() < 0.7 ? p.torso.tint : tint(pick(CLOTHS)), uvShift: rand() < 0.6 ? shift : G.prints[Math.floor(rand() * 8)], scale: { x: wide, y: 1, z: wide } });
+      if (under) p.skirt = put(body, o.sit ? G.lap : G.skirt, { tint: printN && rand() < 0.7 ? p.torso.tint : tint(pick(CLOTHS)), uvShift: rand() < 0.6 ? shift : G.prints[Math.floor(rand() * 8)], scale: { x: wide, y: 1, z: wide } });
       p.leg = [1, -1].map(m => { const th = node({ position: { x: m * (under ? 0.072 : 0.080) * lw, y: -0.10, z: 0 }, ink }); if (!under) { th.geometry = G.thigh; th.tint = legTint; th.castShadow = false; } add(body, th); const sh = put(th, under || kid ? G.bare : G.shin, { tint: under || kid ? skin : legTint, position: { x: 0, y: -0.415, z: 0 } }); return { th, sh }; });
       {
         const css = v => "#" + [0, 1, 2].map(i => Math.round(clamp(v[i]) * 255).toString(16).padStart(2, "0")).join(""), dye = (v, k) => k ? css([v[0] * 0.80 + 0.03, v[1] * 0.76 + 0.02, v[2] * 0.76 + 0.03]) : css(v);
@@ -143,7 +153,7 @@
         p.far = T.far({ fem, sit: o.sit, legs: !under, ink, wide, skin: css(skin), hair: css(worn), top, front: o.apron || top, lower: p.skirt ? dye(p.skirt.tint, 1) : css(legTint), shoe: "#4a3a44" });
       }
       add(n, body, p.far.node); add(root, n); people.push(p);
-      Object.assign(p, { x: 0, z: 0, yaw: 0, px: 0, pz: 0, speed: 0, go: 0, phase: rand() * 6, act: "stand", talk: 0, ox: 0, oz: 0, look: 0, lookAt: 0, order: rand(), away: 0, slow: 0, wait: 0, tick: Math.floor(rand() * 8), rate: 1 });
+      Object.assign(p, { seen: 1, x: 0, z: 0, yaw: 0, px: 0, pz: 0, speed: 0, go: 0, phase: rand() * 6, act: "stand", talk: 0, ox: 0, oz: 0, look: 0, lookAt: 0, order: rand(), away: 0, slow: 0, wait: 0, tick: Math.floor(rand() * 8), rate: 1 });
       return p;
     };
 
@@ -226,14 +236,13 @@
       if (p.act === "boda" || p.act === "sit") {
         const h = p.act === "boda" ? 0.87 : p.seat; b.position.y = h / p.size + 0.10; b.position.z = p.act === "boda" ? -0.28 : 0; tr.x = 0.05 + breath;
         for (let i = 0; i < 2; i++) { const m = i ? -1 : 1, L = p.leg[i]; if (p.act === "boda") { L.th.rotation.x = -0.95; L.th.rotation.z = m * 0.34; L.sh.rotation.x = 0.80; } else { L.th.rotation.x = -1.46; L.th.rotation.z = m * 0.08; L.sh.rotation.x = 1.42 + Math.sin(p.seed + i) * 0.12; } }
-        if (p.skirt) { p.skirt.rotation.x = -1.30; p.skirt.scale.y = 0.62; p.skirt.position.y = -0.03; }
         if (p.reads) { arm(p, 1, -0.55, 0.05, -1.35, -0.35, k); arm(p, 0, -0.45, 0.1, -0.75, -0.3, k); p.head.rotation.x = 0.38; p.head.rotation.y = -0.1; return; }
         for (let i = 0; i < 2; i++) arm(p, i, p.act === "boda" && i ? -0.95 : -0.42, 0.10, p.act === "boda" && i ? -0.45 : -0.75 + breath * 2, -0.25, k);
       } else {
         // Standing and walking share one stride that fades in and out.
-        p.away += (moving - p.away) * damp(8, dt); p.phase += p.speed * dt * 4.6 / p.size; const w = p.away, ph = p.phase;
+        p.away += (moving - p.away) * damp(8, dt); p.phase += p.speed * dt * (p.skirt ? 5.6 : 4.6) / p.size; const w = p.away, ph = p.phase;
         b.position.y = WAIST - 0.018 * w + Math.abs(Math.cos(ph)) * 0.026 * w; b.rotation.z = Math.sin(t * 0.5 + p.seed) * 0.018 * (1 - w) + (p.fem ? Math.sin(ph) * 0.030 * w : 0); tr.x = 0.03 * w + breath * 0.6; tr.y = Math.sin(ph) * 0.09 * w;
-        const kn = p.skirt ? 0.62 : 1;
+        const kn = p.skirt ? 0.5 : 1; // small quick steps, or the legs would come through the cloth
         for (let i = 0; i < 2; i++) { const s = Math.sin(ph + i * PI), c = Math.cos(ph + i * PI), L = p.leg[i]; L.th.rotation.x = -s * 0.50 * w * kn; L.sh.rotation.x = (0.06 + Math.max(0, c) * 0.85) * w * kn + 0.02; }
         if (p.skirt) { p.skirt.scale.z = 1 + Math.abs(Math.sin(ph)) * 0.14 * w; p.skirt.rotation.x = Math.sin(ph * 2) * 0.02 * w; }
         if (p.act === "push") { for (let i = 0; i < 2; i++) arm(p, i, -0.62, 0.16, -0.42, 0, k); tr.x = 0.16; p.arm[0].up.position.z = p.arm[1].up.position.z = 0.03; }
@@ -276,7 +285,7 @@
 
     const animals = (dt, t, px, pz, eye) => {
       for (const b of beasts) {
-        b.node.visible = Math.hypot(b.x - eye.x, b.z - eye.z) < 30;
+        b.node.visible = Math.hypot(b.x - eye.x, b.z - eye.z) < BEASTS;
         const dx = b.x - px, dz = b.z - pz, d = Math.hypot(dx, dz); b.t -= dt;
         const scare = d < (b.kind === "hen" ? 1.7 : 1.2);
         if (scare) { b.go = b.run * (b.kind === "hen" ? 2.4 : 1.6); b.yaw = turn(b.yaw + turn(Math.atan2(dx, dz) - b.yaw) * damp(9, dt)); b.t = 0.7; }
@@ -290,7 +299,7 @@
       dog.scale.y = 1 + Math.sin(t * 1.9) * 0.035;
       for (let f = 0; f < 2; f++) { let near = false; for (const b of birds) if (b.flock === f && b.fly <= 0 && Math.hypot(b.x - px, b.z - pz) < 2.6) near = true; if (near) { let best = at[f], far = -1; for (let i = 0; i < roost.length; i++) { const d = Math.hypot(roost[i].x - px, roost[i].z - pz); if (i !== at[1 - f] && d > far && d < 34) { far = d; best = i; } } at[f] = best; for (const b of birds) if (b.flock === f && b.fly <= 0) { b.fly = 1; b.wait = (b.seed % 1) * 0.35; b.fx = b.x; b.fz = b.z; const a = b.seed * 5; b.tx = roost[best].x + Math.cos(a) * 1.4; b.tz = roost[best].z + Math.sin(a) * 1.4; b.dur = 2.2 + Math.hypot(b.tx - b.x, b.tz - b.z) * 0.10 + (b.seed % 0.7); } } }
       for (const b of birds) {
-        const N = b.node; N.visible = Math.hypot(N.position.x - eye.x, N.position.z - eye.z) < 30;
+        const N = b.node; N.visible = Math.hypot(N.position.x - eye.x, N.position.z - eye.z) < BEASTS;
         if (b.fly > 0) {
           if (b.wait > 0) { b.wait -= dt; continue; }
           b.fly -= dt / b.dur; const k = 1 - Math.max(0, b.fly), e = k * k * (3 - 2 * k), up = Math.sin(Math.min(1, k * 1.02) * PI), s = Math.sin(k * PI * 2 + b.seed) * 1.6 * up;
@@ -302,10 +311,12 @@
     };
 
     // ---- Frame ----
-    let frame = 0;
+    let frame = 0; const last = { x: 1e9, z: 1e9 };
     const update = (dt, t, eye) => {
       frame++;
-      const px = bot.node.position.x, pz = bot.node.position.z;
+      const px = bot.node.position.x, pz = bot.node.position.z, own = Math.hypot(eye.x - px, eye.z - pz) < 0.6;
+      // The picture jumped to somewhere else: nobody is halfway there.
+      const cut = Math.hypot(eye.x - last.x, eye.z - last.z) > 1.5; last.x = eye.x; last.z = eye.z;
       // Walkers give way to each other: a few pairs are looked at each frame.
       for (let i = frame % 4; i < walkers.length; i += 4) {
         const p = walkers[i]; p.block = 0; p.bx = p.bz = 0; const sx = Math.sin(p.yaw), sz = Math.cos(p.yaw);
@@ -315,18 +326,21 @@
         if (!p.node.visible) continue;
         // Nobody walks between the camera and two people talking.
         if (lane.on) { const vx = eye.x - lane.x, vz = eye.z - lane.z, k = ((p.x - lane.x) * vx + (p.z - lane.z) * vz) / (vx * vx + vz * vz || 1); p.aside = k > -0.1 && k < 1.5 && Math.hypot(p.x - lane.x - vx * k, p.z - lane.z - vz * k) < 1.3; } else p.aside = false;
-        const d = Math.hypot(p.x - eye.x, p.z - eye.z), every = d > 60 ? 6 : d > 34 ? 3 : 1;
+        const d = Math.hypot(p.x - eye.x, p.z - eye.z), every = !SK.math.PHONE ? 1 : d > 60 ? 6 : d > 34 ? 3 : 1;
         p.slow += dt;
         // Near: every part, and a plain figure for the shadow. Further off: the plain figure alone. Past that, nobody.
         const near = d < (p.near ? NEAR + 0.8 : NEAR - 0.8); p.near = near;
-        // Somebody right in front of the lens would fill the picture: they are left out of it until they have passed.
-        const inLens = d < 1.7 || p.aside;
-        p.body.visible = near && !inLens; p.far.show(p.aside ? 0 : near ? 2 : d < GONE ? 1 : 0, d < 36);
+        // Somebody right in front of the lens would fill the picture: they fade as they come, and are back when they have passed.
+        // Through PoWBoT's own eyes they may come much closer. A phone simply leaves them out.
+        const want = p.aside ? 0 : SK.math.PHONE ? +(d > 1.7) : own ? smooth(0.35, 0.75, d) : smooth(1.2, 2.3, d);
+        p.seen = cut || SK.math.PHONE ? want : Math.min(p.seen + clamp(want - p.seen, -dt * 6, dt * 4), own ? 1 : smooth(0.5, 1.4, d));
+        p.body.fade = p.seen;
+        p.body.visible = near && p.seen > 0; p.far.show(p.seen < 0.3 && p.aside ? 0 : near ? 2 : d < GONE ? 1 : 0, d < SHADE);
         if ((frame + p.tick) % every) continue;
         if (d > GONE && !p.walk) { p.slow = 0; continue; }
         step(p, Math.min(p.slow, 0.12), t, px, pz); stand(p); p.slow = 0;
       }
-      for (const { thing, owner } of things) { const d = Math.hypot(owner.x - eye.x, owner.z - eye.z); thing.visible = owner.node.visible && !owner.aside && d < 45 && d > 1.7; }
+      for (const { thing, owner } of things) { const d = Math.hypot(owner.x - eye.x, owner.z - eye.z); thing.fade = owner.seen; thing.visible = owner.node.visible && d < THINGS && owner.seen > 0; }
       animals(dt, t, px, pz, eye);
     };
     for (const p of people) { p.slow = 0; for (let i = 0; i < 12; i++) step(p, 0.05, i * 0.05, 1e4, 1e4); stand(p); }

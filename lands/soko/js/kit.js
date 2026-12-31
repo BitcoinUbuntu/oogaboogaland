@@ -11,7 +11,7 @@
   const { hex, TAU, mat4, clamp } = SK.math;
   const FLOATS = 14; // position 3, normal 3, colour 3, glow, ink, sway, uv 2
 
-  const SHEET_W = 4096, SHEET_H = 2048, GAP = 4;
+  const SHEET_W = 4096, SHEET_H = 2304, GAP = 4;
   let sheet = null, pen = null, shelfX = GAP, shelfY = GAP, shelfH = 0, sheetVersion = 0;
   const openSheet = () => {
     if (sheet) return;

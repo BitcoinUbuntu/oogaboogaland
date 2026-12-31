@@ -18,7 +18,7 @@
     { id: "speciose", country: "Burundi", trader: "Spéciose", bands: ["#ce1126", "#ffffff", "#1eb53a"] }
   ];
   const VIDEO_HOSTS = new Set(["blossom.primal.net", "video.nostr.build"]);
-  const POST_HOSTS = new Set(["primal.net", "njump.me", "x.com"]);
+  const POST_HOSTS = new Set(["primal.net", "njump.me"]); // Nostr only: a clip whose post is on X stays out
 
   const safeUrl = (text, hosts) => {
     try {

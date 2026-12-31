@@ -83,7 +83,7 @@
   // Scene graph: a node owns its place; `updateWorld` runs once a frame before drawing.
   const node = (o = {}) => ({
     position: vec(), rotation: vec(), scale: vec(1, 1, 1), geometry: null, visible: true, children: [], parent: null,
-    tint: null, glow: 0, uvShift: null, castShadow: true, world: mat4.create(), local: mat4.create(), ...o
+    tint: null, glow: 0, fade: 1, uvShift: null, castShadow: true, world: mat4.create(), local: mat4.create(), ...o
   });
   const add = (parent, ...kids) => { for (const k of kids) { k.parent = parent; parent.children.push(k); } return parent; };
   const updateWorld = (n, parent) => {
@@ -95,5 +95,7 @@
     }
     for (let i = 0; i < n.children.length; i++) updateWorld(n.children[i], n.world);
   };
-  SK.math = { clamp, lerp, smooth, damp, turn, random, hex, mat4, vec, node, add, updateWorld, TAU: Math.PI * 2 };
+  // A phone or a tablet: fewer people in the market, and plainer ones far off.
+  const PHONE = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  SK.math = { PHONE, clamp, lerp, smooth, damp, turn, random, hex, mat4, vec, node, add, updateWorld, TAU: Math.PI * 2 };
 })();
