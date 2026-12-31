@@ -103,13 +103,13 @@
     round(0, 0, 3.0);
     for (const [x, y, z] of [[2.2, 4.4, 1.6], [-2.3, 4.5, 1.2]]) put(G.lantern(2), x, y + 0.6, z);
     for (const [x, y, z, reach, g, b] of [[0.6, 3.6, 4.6, 9, 0.62, 0.3], [-4.6, 3.4, 0.6, 8, 0.56, 0.3], [4.2, 3.4, -2.6, 8, 0.52, 0.42], [-1.2, 3.4, -4.6, 8, 0.56, 0.34], [3.4, 6.4, 3.6, 8.5, 0.66, 0.34], [-3.8, 6.4, 2.6, 8.5, 0.6, 0.4]]) lamp(x, y, z, reach, 1.1, g, b).bias = 24;
-    { // The bao board lives on its own bench; his stool one side, whoever is losing on the other.
+    { // The bao board lives on its own bench, close by his right side: he turns to it on his stool. Its seeds are real (js/people-bao.js). A stool waits across from him.
       const b = kit.mesh(); b.box({ size: [1.25, 0.08, 0.5], at: [0, 0.44, 0], color: C.wood }); for (const x of [-0.5, 0.5]) b.box({ size: [0.1, 0.42, 0.4], at: [x, 0.21, 0], color: C.bark }); b.box({ size: [0.98, 0.09, 0.42], at: [0, 0.52, 0], color: "#8a4b2a" }).picture({ patch: P.bao, size: [0.96, 0.41], at: [0, 0.568, 0], rot: [-PI / 2, 0, 0] });
       const f = 0.54, X = (lx, lz) => 3 + lx * Math.cos(f) + lz * Math.sin(f), Z = (lx, lz) => 5 - lx * Math.sin(f) + lz * Math.cos(f);
-      put(b.done(), X(-1.15, 0.1), 0, Z(-1.15, 0.1), f + PI / 2); solid(X(-1.15, 0.1), Z(-1.15, 0.1), 0.62, 0.28, f + PI / 2);
-      put(G.stool(C.wood, C.red), X(-1.95, 0.1), 0, Z(-1.95, 0.1)); put(G.bench(1.9, "#17918a", C.bark), X(0.2, -0.75), 0, Z(0.2, -0.75), f); solid(X(0.2, -0.75), Z(0.2, -0.75), 0.95, 0.18, f);
+      put(b.done(), X(-0.74, 0), 0, Z(-0.74, 0), f + PI / 2); solid(X(-0.74, 0), Z(-0.74, 0), 0.62, 0.28, f + PI / 2);
+      put(G.stool(C.wood, C.red), X(-1.52, 0), 0, Z(-1.52, 0)); put(G.bench(1.9, "#17918a", C.bark), X(0.2, -0.75), 0, Z(0.2, -0.75), f); solid(X(0.2, -0.75), Z(0.2, -0.75), 0.95, 0.18, f);
       put(G.radio(C.red, 0.4, 0.26, 0), X(0.85, -0.75), 0.46, Z(0.85, -0.75), f); put(G.jar(0.2, 0.46, C.clay, C.cream), X(1.55, -0.9), 0, Z(1.55, -0.9));
-      seats.push({ x: X(-1.95, 0.1), z: Z(-1.95, 0.1), yaw: f + PI / 2, h: 0.45 });
+      seats.push({ x: X(-1.52, 0), z: Z(-1.52, 0), yaw: f + PI / 2, h: 0.45 });
     }
     for (const d of [66, 158, 246, 340]) { const a = d * PI / 180, x = Math.cos(a) * 6.9, z = Math.sin(a) * 6.9, y = PI / 2 - a; put(G.bench(2.2, [C.yellow, C.red, C.teal, C.pink][d % 4], C.bark), x, 0, z, y); solid(x, z, 1.1, 0.2, y); for (const k of [-0.6, 0.55]) seats.push({ x: x + Math.cos(y) * k, z: z - Math.sin(y) * k, yaw: y, h: 0.46 }); }
 
@@ -159,6 +159,7 @@
     }
 
     // ---- the stage and the night cinema -------------------------------------------------------------------------------
+    const goodwill = node({});
     {
       const s = STAGE, k = kit.mesh(), key = "stage", W = s.x1 - s.x0, D = s.z1 - s.z0, zm = (s.z0 + s.z1) / 2;
       k.box({ size: [W - 0.02, s.h - 0.08, D], at: [0, (s.h - 0.08) / 2, zm], color: "#5a2f56" }); for (let i = 0; i < 12; i++) k.box({ size: [W / 12, 0.09, D + 0.16], at: [s.x0 + (i + 0.5) * W / 12, s.h - 0.045, zm], color: ["#c07a3c", "#b06a34", "#cf8a4c"][i % 3] });
@@ -167,7 +168,9 @@
       // Back wall: a painted sunburst gone chalky, and his face-shaped hole in everyone's year.
       const back = kit.mesh(); back.box({ size: [W + 0.4, 5.2, 0.2], at: [0, s.h + 2.6, s.z0 + 0.1], color: "#6a3a86" }); for (let i = 0; i < 11; i++) { const a = PI * (i + 0.25) / 11, b = PI * (i + 0.75) / 11, R = 4.7, lim = t => [clamp(Math.cos(t) * R, -5, 5), clamp(Math.sin(t) * R, 0, 5)]; const p = lim(a), q = lim(b); back.face({ points: [[0, s.h + 0.1, s.z0 + 0.215], [p[0], s.h + 0.1 + p[1], s.z0 + 0.215], [q[0], s.h + 0.1 + q[1], s.z0 + 0.215]], color: i % 2 ? "#d98a4a" : "#c96a4a" }); }
       const post = (name, x, y, rz, w = 1.25, z = s.z0 + 0.25) => back.picture({ patch: P[name], w, at: [x, y, z], rot: [0, 0, rz] });
-      post("poster2", 0, s.h + 2.35, -0.03, 2.1); post("poster1", -2.3, s.h + 1.8, 0.06); post("poster3", 2.3, s.h + 1.9, -0.05); post("poster3", -3.9, s.h + 1.7, -0.04); post("poster1", 3.85, s.h + 1.65, 0.1); put(back.done(), 0, 0, 0, 0, 1, { glow: 0.32 }, key);
+      post("poster2", 0, s.h + 2.35, -0.03, 2.1); post("poster1", -2.3, s.h + 1.8, 0.06); post("poster3", 2.3, s.h + 1.9, -0.05); post("poster4", -3.9, s.h + 1.7, -0.04); post("poster5", 3.85, s.h + 1.65, 0.1); put(back.done(), 0, 0, 0, 0, 1, { glow: 0.32 }, key);
+      // Dr Goodwill's, pasted over the middle one (setGoodwill).
+      goodwill.geometry = G.merge([G.place(kit.mesh().picture({ patch: P.goodwill, w: 2.1, at: [0, s.h + 2.35, s.z0 + 0.275], rot: [0, 0, -0.03] }).done(), 0, 0, 0, 0, 1, { glow: 0.32 })]); goodwill.visible = false; add(root, goodwill);
       for (const x of [s.x0, s.x1]) for (const z of [s.z0 + 0.2, s.z1 - 0.2]) k.cyl({ r: 0.12, h: 5.4, at: [x, s.h + 2.7, z], sides: 8, color: C.teal }).cyl({ r: 0.125, h: 0.4, at: [x, s.h + 1.2, z], sides: 8, open: true, color: C.yellow });
       put(G.iron(W + 1.4, D + 1.6, "#c6d0d2", "#8c9fab", 0.4, 21), 0, s.h + 5.5, zm + 0.2, 0, 1, { rx: 0.08 }, key);
       for (const x of [-1, 1]) { put(G.drape(x < 0 ? "discs" : "suns", 1.4, 4.9, 4, 0.35), x * 4.25, s.h + 5.2, s.z1 - 0.35, 0, 1, null, key); put(G.speaker(1.0, 1.9), x * 4.1, s.h, s.z1 - 1.0, x * -0.2, 1, null, key); solid(x * 4.1, s.z1 - 1.0, 0.55, 0.45); }
@@ -222,7 +225,7 @@
     // ---- filling: what a working place leaves about --------------------------------------------------------------------
     const at = (g, x, z, yaw = 0, s = 1, r = 0, y = 0) => { put(g, x, y, z, yaw, s); if (r) round(x, z, r); };
     // Minibus rank: the shelter. The buses are ours.
-    { const k = kit.mesh(); for (const x of [-1.9, 1.9]) k.box({ size: [0.12, 2.7, 0.12], at: [x, 1.35, 0], color: C.red }).box({ size: [0.12, 2.7, 0.12], at: [x, 1.35, -1.4], color: C.red }); k.box({ size: [4.4, 0.12, 2], at: [0, 2.75, -0.7], rot: [0.08, 0, 0], color: C.yellow }).box({ size: [3.8, 1.5, 0.06], at: [0, 1.5, -1.42], color: C.teal }).add(G.bench(3.2, C.plank), { at: [0, 0, -1] }); k.picture({ patch: P.poster3, w: 0.75, at: [-1.3, 1.55, -1.38], rot: [0, 0, 0.05] }).picture({ patch: P.poster1, w: 0.75, at: [1.2, 1.5, -1.38], rot: [0, 0, -0.08] }).picture({ patch: P.poster1, w: 0.95, at: [-0.9, 1.5, -1.46], rot: [0, PI, 0.04] }).picture({ patch: P.poster1, w: 0.95, at: [0.5, 1.55, -1.46], rot: [0, PI, -0.05] }); put(k.done(), 17.6, 0, 34.2, 0.9, 1, { glow: 0.15 }); solid(17.6 - Math.sin(0.9) * 0.9, 34.2 - Math.cos(0.9) * 0.9, 2, 0.4, 0.9); lamp(18, 2.3, 34.6, 5, 0.95, 0.75, 0.45); }
+    { const k = kit.mesh(); for (const x of [-1.9, 1.9]) k.box({ size: [0.12, 2.7, 0.12], at: [x, 1.35, 0], color: C.red }).box({ size: [0.12, 2.7, 0.12], at: [x, 1.35, -1.4], color: C.red }); k.box({ size: [4.4, 0.12, 2], at: [0, 2.75, -0.7], rot: [0.08, 0, 0], color: C.yellow }).box({ size: [3.8, 1.5, 0.06], at: [0, 1.5, -1.42], color: C.teal }).add(G.bench(3.2, C.plank), { at: [0, 0, -1] }); k.picture({ patch: P.poster3, w: 0.75, at: [-1.3, 1.55, -1.38], rot: [0, 0, 0.05] }).picture({ patch: P.poster5, w: 0.75, at: [1.2, 1.5, -1.38], rot: [0, 0, -0.08] }).picture({ patch: P.poster4, w: 0.95, at: [-0.9, 1.5, -1.46], rot: [0, PI, 0.04] }).picture({ patch: P.poster1, w: 0.95, at: [0.5, 1.55, -1.46], rot: [0, PI, -0.05] }); put(k.done(), 17.6, 0, 34.2, 0.9, 1, { glow: 0.15 }); solid(17.6 - Math.sin(0.9) * 0.9, 34.2 - Math.cos(0.9) * 0.9, 2, 0.4, 0.9); lamp(18, 2.3, 34.6, 5, 0.95, 0.75, 0.45); }
     at(G.stackTyres(5), 36.4, 31, 0, 1, 0.4); at(G.stackTyres(3), 37.2, 30.2, 0, 1, 0.4); at(G.stackTyres(4), 25.4, 41, 0, 1, 0.4);
     // Borehole yard.
     at(G.pump(), 37, -20, 0.4, 1, 1.35); for (let i = 0; i < 9; i++) at(G.jerry([C.yellow, C.sky, C.yellow, C.red, C.white][i % 5]), 34.6 - i * 0.42 + rnd() * 0.1, -18.2 + i * 0.5, rnd() * 3, 1.1); { const b = kit.mesh(); for (const x of [-1, 1]) b.box({ size: [0.1, 3.1, 0.1], at: [x * 1.5, 1.55, 0], color: C.cobalt }); b.box({ size: [3.1, 0.92, 0.08], at: [0, 2.8, 0], color: C.ink }).picture({ patch: P.water, w: 2.95, at: [0, 2.8, 0.05] }).picture({ patch: P.water, w: 2.95, at: [0, 2.8, -0.05], rot: [0, PI, 0] }); put(b.done(), 38.6, 0, -23.2, -0.7); }
@@ -242,7 +245,7 @@
       [G.banana(2.6, 1), -29.4, 11.6, 0, 0.3], [G.banana(2.9, 2), -28.4, 10.8, 1, 0.3], [G.banana(2.5, 3), 34.4, -26, 0, 0.3], [G.banana(2.8, 4), 13.2, 41.4, 0, 0.3], [G.banana(2.4, 5), 14.6, 41, 1, 0.3], [G.banana(2.7, 6), -7.6, 43.4, 0, 0.3], [G.crate(C.plank), -21.6, 26.4, 0.4, 0.35], [G.crate(C.teal), -21.1, 26.9, 1.2, 0.35], [G.drum(C.yellow), 40.2, 1.6, 0, 0.35], [G.drum(C.sky, C.cream), 40.9, 2.2, 0, 0.35]
     ];
     for (const [g, x, z, yaw = 0, r = 0, y = 0, s = 1] of loose) at(g, x, z, yaw, s, r, y);
-    for (const [x, z, yaw, name] of [[-8.6, 29.5, 0.6, "poster1"], [15.6, 20.2, -0.7, "poster3"], [-25.4, 12.6, 1.2, "poster2"], [31.8, 5.2, -1.2, "poster1"], [10.2, -20.4, -0.5, "poster2"], [-9.8, -18.6, 0.5, "poster3"]]) { const k = kit.mesh(); k.box({ size: [1.1, 1.62, 0.07], at: [0, 1.05, 0], color: C.wood }).picture({ patch: P[name], w: 0.98, at: [0, 1.06, 0.04] }).picture({ patch: P.poster2, w: 0.98, at: [0, 1.06, -0.04], rot: [0, PI, 0] }); for (const s of [-0.5, 0.5]) k.box({ size: [0.08, 1.9, 0.08], at: [s, 0.95, 0], color: C.bark }); put(k.done(), x, 0, z, yaw); solid(x, z, 0.55, 0.12, yaw); }
+    for (const [x, z, yaw, name, behind] of [[-8.6, 29.5, 0.6, "poster1", "poster4"], [15.6, 20.2, -0.7, "poster3", "poster2"], [-25.4, 12.6, 1.2, "poster2", "poster5"], [31.8, 5.2, -1.2, "poster5", "poster3"], [10.2, -20.4, -0.5, "poster2", "poster3"], [-9.8, -18.6, 0.5, "poster4", "poster1"]]) { const k = kit.mesh(); k.box({ size: [1.1, 1.62, 0.07], at: [0, 1.05, 0], color: C.wood }).picture({ patch: P[name], w: 0.98, at: [0, 1.06, 0.04] }).picture({ patch: P[behind], w: 0.98, at: [0, 1.06, -0.04], rot: [0, PI, 0] }); for (const s of [-0.5, 0.5]) k.box({ size: [0.08, 1.9, 0.08], at: [s, 0.95, 0], color: C.bark }); put(k.done(), x, 0, z, yaw); solid(x, z, 0.55, 0.12, yaw); }
     for (let i = 0; i < 110; i++) { const a = rnd() * TAU, r = 14 + rnd() * 30, x = Math.cos(a) * r, z = Math.sin(a) * r; if (groundAt(x, z) || LANES.some(l => apart(l, a) < 1.8 / r)) continue; put(G.tuft(i % 2 ? "#8fae3f" : "#b0a848"), x, 0, z, a, 0.8 + rnd() * 0.7); }
     const pebble = G.rock(); for (let i = 0; i < 90; i++) { const a = rnd() * TAU, r = 10 + rnd() * 34, x = Math.cos(a) * r, z = Math.sin(a) * r; if (!groundAt(x, z)) put(pebble, x, 0, z, a, 0.4 + rnd() * 0.9); }
 
@@ -302,6 +305,7 @@
     SK.ours.build({ put, solid, lamp, root, smoke: (x, y, z, size) => smokes.push({ x, y, z, size }) });
     SK.rail.build({ put, lamp }); SK.train.build({ put, lamp, solid, root, smokes, G, kit });
     SK.station.build({ put, solid, lamp, root, P, kit, G });
+    const evening = SK.evening.build({ root, G }); solids.push(...evening.solids); // in nobody's way until it stands
     // Bake.
     // The town and the wires cast nothing: a low sun has to reach the market floor.
     for (const [key, items] of chunks) add(root, node({ geometry: G.merge(items), fixed: true, castShadow: !/^(town|far|wire)/.test(key) }));
@@ -410,6 +414,8 @@
       ].map(clear).map(clear),
       setTaking(id, lit, instant) { const s = takers[id]; if (!s) return; s.lit = !!lit; if (instant) s.t = lit ? 1 : 0; if (!lit && instant) { s.sats.visible = false; for (const p of s.stickers) p.n.visible = false; } },
       setNight(k) { night = clamp(k); },
+      setGoodwill(on) { goodwill.visible = on; },
+      setEvening: evening.show, evening: evening.moves,
       counts: { lamps: lamps.length, solids: solids.length, bulbs: strings.reduce((n, s) => n + s.list.length, 0), chunks: chunks.size }
     };
   };

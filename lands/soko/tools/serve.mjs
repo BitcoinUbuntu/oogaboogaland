@@ -5,7 +5,7 @@ import { dirname, extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), port = Number(process.argv[2]) || 8090;
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".webm": "video/webm" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".webm": "video/webm", ".m4a": "audio/mp4", ".flac": "audio/flac" };
 createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(req.url.split("?")[0]), file = normalize(join(root, path.endsWith("/") ? path + "index.html" : path));

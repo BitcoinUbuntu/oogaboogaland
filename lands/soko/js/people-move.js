@@ -106,8 +106,11 @@
       b.position.x = s * 0.014; b.position.y = p.seat / size + 0.10; b.position.z = 0; b.rotation.y = s * 0.04; b.rotation.z = s * 0.03; put(B, 0, b.rotation.y, b.rotation.z);
       tr.x = 0.03 + p.bow * 0.42 + breath * 0.014 + (p.reads ? 0.10 : drift(t * 0.27, seed + 2) * 0.05); tr.y = look * 0.22 * (1 - p.bow * 0.5); tr.z = -s * 0.055; put(Tt, tr.x, tr.y, tr.z);
       const tap = Math.max(0, Math.sin(t * 6.1)) * 0.20 * smooth(0.25, 0.6, drift(t * 0.19, seed + 6));
-      for (let i = 0; i < 2; i++) { const m = i ? -1 : 1, near = k.odd > 0 === !i; foot(p, i, m * (p.skirt ? 0.075 : 0.10 + k.out * 0.25), 0, (p.skirt ? 0.42 : 0.385) + (near ? 0.045 : -0.035) * (p.skirt ? 0.4 : 1), k.out, i ? -tap : 0); }
+      for (let i = 0; i < 2; i++) { const m = i ? -1 : 1, near = k.odd > 0 === !i; foot(p, i, m * (p.skirt ? 0.075 : 0.10 + k.out * 0.25), 0, (p.skirt ? 0.42 : p.step || 0.385) + (near ? 0.045 : -0.035) * (p.skirt ? 0.4 : 1), k.out, i ? -tap : 0); }
+      // An onion in the left hand and a knife in the right one: slowly along it, quickly back, and the onion turns a little each time.
+      let cut = 0, back = 0; if (p.peels) { p.peeling += (p.peels - p.peeling) * damp(3, dt); p.does.way = "lap"; const u = (t * 0.62 + seed) % 1; cut = smooth(0, 0.68, u); back = smooth(0.70, 0.96, u); p.onion.rotation.y = (Math.floor(t * 0.62 + seed) + back) * 0.55; p.peel.rotation.y = -p.onion.rotation.y; p.peel.rotation.x = drift(t * 1.6, seed) * 0.16; }
       for (let i = 0; i < 2; i++) {
+        if (p.peels) { const q = p.peeling, s = (cut - back) * q, g = p.hand[i], w = i ? [lerp(0.095, 0.052, q), lerp(0.045, 0.175, q) - s * 0.050, lerp(0.285, 0.330, q) - s * 0.055, 0.85, -0.55, -0.35, lerp(1.2, 0.55, q) + s * 0.25] : [lerp(0.085, 0.040, q), lerp(0.050, 0.120, q), lerp(0.275, 0.285, q), 0.85, -0.6, -0.35, 0.9], e = damp(14, dt); for (let j = 0; j < 7; j++) g[j] += (w[j] - g[j]) * e; const m = i ? -1 : 1, a = shoulder(p, i); H[0] = m * g[0]; H[1] = g[1]; H[2] = g[2]; P[0] = m * g[3]; P[1] = g[4]; P[2] = g[5]; limb(a.up, a.fore, S, H, UPPER, HAND, P, 1, -m * g[6]); continue; }
         const g = p.hand[i], w = p.reads ? (i ? p.table ? [0.045, 0.045, 0.255, 0.55, -1, -0.5, 0] : [0.030, 0.275 + drift(t * 0.5, seed) * 0.012, 0.315, 0.55, -1, -0.5, 0] : [0.105, 0.005, 0.285, 0.6, -0.4, -0.8, 1.45]) : D.way === "knees" ? [0.030, 0.010 + i * 0.022, 0.395, 1, -0.6, -0.1, 0.9] : D.way === "lap" ? [0.022, 0.022 + i * 0.018, 0.205, 0.9, -0.5, -0.5, 1.2] : [0.105, 0.018, 0.275, 0.6, -0.4, -0.8, 1.45], e = damp(3.2, dt);
         for (let j = 0; j < 7; j++) g[j] += (w[j] - g[j]) * e; const m = i ? -1 : 1;
         // Those lie on the legs, so they are places from the hips, not from the chest.
@@ -124,14 +127,14 @@
     const th = p.ph, mid = th - TAU * 0.29, bounce = k.bounce * (load ? 0.45 : 1) * (long / 0.3);
     // Standing, the weight is on one leg, and now and then it goes over to the other.
     const D = p.stood; D.t -= dt; if (D.t <= 0 && D.q >= 1 && w < 0.1) { D.t = (3 + k.r() * 7) * k.calm; D.from = D.to; D.to = -D.to * (0.6 + k.r() * 0.4) / Math.abs(D.to); D.q = 0; } D.q = Math.min(1, D.q + dt / 1.1);
-    const lean = lerp(D.from, D.to, smooth(0, 0.75, D.q)), slow = drift(t * 0.42, seed), reach = o.reach || 0, says = o.talk || 0, beat = says ? Math.sin(t * 5.3 + seed) * 0.5 + Math.sin(t * 3.1 + seed * 2) * 0.5 : 0;
+    const lean = lerp(D.from, D.to, smooth(0, 0.75, D.q)), slow = drift(t * 0.42, seed), reach = o.reach || 0, high = o.high || 0, says = o.talk || 0, beat = says ? Math.sin(t * 5.3 + seed) * 0.5 + Math.sin(t * 3.1 + seed * 2) * 0.5 : 0;
     const hip = Math.cos(mid) * k.hips * w;
     p.bank += (clamp(p.turning * p.v * 0.045, -0.09, 0.09) * w - p.bank) * damp(5, dt); // into the bend
     b.position.x = lean * 0.042 * still + slow * 0.006 * still + Math.cos(mid) * 0.020 * w; b.position.z = reach * -0.045 + drift(t * 0.33, seed + 1) * 0.008 * still;
     b.position.y = WAIST - (0.010 + Math.abs(lean) * 0.006) * still - (0.004 + long * long * 0.24) * w + Math.cos(mid * 2) * long * long * 0.17 * (0.75 + 0.25 * bounce) * w + breath * 0.0012 - reach * 0.012;
     b.rotation.y = -Math.cos(th) * 0.13 * w * (skirt ? 0.8 : 1) + slow * 0.04 * still; b.rotation.z = lean * 0.066 * still * k.hips + hip * 0.045 - p.bank * 0.4; put(B, 0, b.rotation.y, b.rotation.z);
     const chest = Math.cos(th - 0.25) * 0.115 * w * (push ? 0.4 : load ? 0.5 : 1) * k.swing + (look * 0.16 + drift(t * 0.37, seed + 4) * 0.05) * still; // which way the shoulders turn, as seen from the ground
-    tr.x = k.lean * (0.4 + 0.6 * w) + (push ? 0.20 : 0) + (load ? -k.lean * 0.9 : 0) + breath * 0.010 + Math.sin(th * 2) * 0.012 * w - J * 0.20 + reach * 0.30 + says * (0.035 + beat * 0.025) + drift(t * 0.29, seed + 5) * 0.022 * still;
+    tr.x = k.lean * (0.4 + 0.6 * w) + (push ? 0.20 : 0) + (load ? -k.lean * 0.9 : 0) + breath * 0.010 + Math.sin(th * 2) * 0.012 * w - J * 0.20 + reach * (0.30 - high * 0.22) + says * (0.035 + beat * 0.025) + drift(t * 0.29, seed + 5) * 0.022 * still;
     tr.y = chest - b.rotation.y + says * drift(t * 1.3, seed) * 0.08; tr.z = -(b.rotation.z + p.bank * 0.4) * 1.15 - p.bank * 0.6 - lean * 0.018 * still + hip * 0.010 + (p.bag !== undefined ? (p.bag ? 1 : -1) * -0.025 : 0); put(Tt, tr.x, tr.y, tr.z);
     let ahead = 0, behind = 0;
     for (let i = 0; i < 2; i++) {
@@ -165,7 +168,7 @@
         const both = smooth(-0.2, 0.3, drift(t * 0.31, seed + 9)), h = says * smooth(-0.35, 0.25, drift(t * 0.9, seed + 2)) * (i ? 1 : both), n = i * 2.3;
         const q = [0.175 + drift(t * 1.7, seed + n) * 0.075, 0.070 + drift(t * 2.1, seed + n + 1) * 0.075 + beat * 0.030, 0.255 + drift(t * 1.5, seed + n + 2) * 0.050, 0.6, -1, -0.5, -0.5 + drift(t * 1.2, seed + n) * 0.6]; for (let j = 0; j < 7; j++) G[j] = lerp(G[j], q[j], h);
       }
-      if (reach > 0 || o.lift) { const r = p.bag === 1 ? 0 : 1; if (i === r) { const q = [0.120, 0.015, 0.395, 0.6, -0.7, -0.5, 1.3], e = [0.055, 0.145 + drift(t * 0.9, seed) * 0.015, 0.265, 0.7, -1, -0.3, 0.2 + drift(t * 1.1, seed) * 0.7]; for (let j = 0; j < 7; j++) G[j] = lerp(lerp(G[j], e[j], o.lift || 0), q[j], reach); } }
+      if (reach > 0 || o.lift) { const r = p.bag === 1 ? 0 : 1; if (i === r) { const q = [0.120 - high * 0.03, 0.015 + high * 0.46, 0.395 + high * 0.03, 0.6, -0.7, -0.5, 1.3], e = [0.055, 0.145 + drift(t * 0.9, seed) * 0.015, 0.265, 0.7, -1, -0.3, 0.2 + drift(t * 1.1, seed) * 0.7]; for (let j = 0; j < 7; j++) G[j] = lerp(lerp(G[j], e[j], o.lift || 0), q[j], reach); } }
       round(G); const e = damp(says > 0 || reach > 0 ? 7 : 4.2, dt); for (let j = 0; j < 7; j++) g[j] += (G[j] - g[j]) * e;
       // Walking: the arm swings from the shoulder, further forward than back, and the elbow follows a moment later.
       hang(G, a.wide, 0.02 + (sw > 0 ? sw * 0.36 : sw * 0.38) * big + J, k.bend + (0.5 + late * 0.5) * 0.30 * big + (bag ? 0.05 : 0), (bag ? 0.17 : 0.095) + Math.max(0, -sw) * 0.05, 0.30);
@@ -173,7 +176,7 @@
       carry(p, i, G, shrug);
       if (bag && p.basket) { put(U, a.up.rotation.x, a.up.rotation.y, a.up.rotation.z); put(F, a.fore.rotation.x, a.fore.rotation.y, a.fore.rotation.z); mul(W, U, F); mul(W2, B, W); const s = SK.arms.spring(p.sway, clamp(sw * 0.10 * w + J * 0.5, -0.3, 0.3), 7.5, 0.18, dt); put(F, -s, 0, 0); undo(W, W2, F); take(p.basket.rotation, W); }
     }
-    if (reach > 0) nod = lerp(nod, 0.55, reach); if (o.lift) nod = lerp(nod, 0.42, o.lift * (1 - reach));
+    if (reach > 0) nod = lerp(nod, 0.55, reach * (1 - high)); if (o.lift) nod = lerp(nod, 0.42, o.lift * (1 - reach));
     if (says) { nod += beat * 0.045; look += drift(t * 1.1, seed + 7) * 0.12; }
     seen(b.rotation.y + tr.y, tr.x * (load ? 1 : 0.85), load ? -tr.z - b.rotation.z : (k.tilt + slow * 0.03) - (tr.z + b.rotation.z) * 0.9 + (o.hears || 0) * 0.07 * m1(seed));
   };

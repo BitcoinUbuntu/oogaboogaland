@@ -6,7 +6,7 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const SVG = "http://www.w3.org/2000/svg", HOME = "https://oogabooga.land/", PREFS_KEY = "soko.settings";
-  const TYPE_CPS = 62, WAKE_MS = 2850, PICK_MS = 620, SLIP_MS = 3600, TRUST_MS = 1900, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 700, STOW_MS = 520, MEET_MS = 1100, SEAT_MS = 540, TRANSCRIPT_MAX = 400, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
+  const TYPE_CPS = 62, WAKE_MS = 2850, PICK_MS = 620, SLIP_MS = 3600, TRUST_MS = 1900, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 700, STOW_MS = 520, MEET_MS = 1100, SEAT_MS = 540, TRANSCRIPT_MAX = 400, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
   const BURST = [90, 103, 82, 96, 86, 104, 84, 92, 101, 83, 98, 87, 104, 81, 94, 88, 100]; // how far each point of the burst reaches
 
   // Who can speak: the name, the line under it, and an ink that reads on the paper.
@@ -30,13 +30,13 @@
   };
   // How each voice is introduced, the first time it speaks up: a taste of it, never instructions.
   const MEET = {
-    UBUNTU: { job: "Reads people", text: "You have voices in your head. Everyone does. This one is kind." },
-    HYPE: { job: "Gets carried away", text: "Everything is amazing! Say yes! Say it louder!" },
-    LEDGER: { job: "Keeps the facts", text: "Dry, exact, and a little smug about it." },
-    HAGGLE: { job: "Knows prices", text: "What it costs, and what they’d really take for it." },
-    FUD: { job: "Fears the worst", text: "Fear, uncertainty and doubt. Hype’s gloomy twin." },
-    LOCK: { job: "Keeps things safe", text: "Trusts nobody. Usually has a point." },
-    STATIC: { job: "Notices odd things", text: "What’s left of your memory. It picks up small sounds." }
+    UBUNTU: { job: "Reads people", text: "This voice watches faces. It tells you how a person feels." },
+    HYPE: { job: "Gets carried away", text: "This voice loves big promises. It shouts before it thinks." },
+    LEDGER: { job: "Keeps the facts", text: "This voice counts and checks. It is always sure of its numbers." },
+    HAGGLE: { job: "Knows prices", text: "This voice knows what a thing costs, and what the seller would take." },
+    FUD: { job: "Fears the worst", text: "This voice is afraid of everything. Sometimes it is right." },
+    LOCK: { job: "Keeps things safe", text: "This voice trusts nobody. It asks who holds the key." },
+    STATIC: { job: "Notices odd things", text: "This voice is what is left of your memory. It hears small sounds." }
   };
 
   const FALSE_FRIENDS = ["HYPE", "FUD"];   // the two that mislead
@@ -131,14 +131,16 @@
   };
   const button = (label, onclick, cls = "", ic = null) => h("button.btn" + cls, { onclick }, ic && icon(ic), h("span", null, label));
 
+  // The song is off until somebody turns it on (M, or Settings): it is to be replaced. `song` marks a choice made since then,
+  // so a volume remembered from before doesn't bring it back.
   const readPrefs = () => {
-    const p = { text: 1, calm: null, sound: .8, music: .4, tips: [] };
+    const p = { text: 1, calm: null, sound: .8, music: 0, song: 1, tips: [] };
     try {
       const q = JSON.parse(localStorage.getItem(PREFS_KEY));
       if ([0, 1, 2].includes(q?.text)) p.text = q.text;
       if (typeof q?.calm === "boolean") p.calm = q.calm;
       if (Array.isArray(q?.tips)) p.tips = q.tips.filter(t => t === "tap" || t === "ask");
-      for (const k of ["sound", "music"]) if (q?.[k] >= 0 && q[k] <= 1) p[k] = q[k];
+      for (const k of ["sound", ...(q?.song === 1 ? ["music"] : [])]) if (q?.[k] >= 0 && q[k] <= 1) p[k] = q[k];
     } catch { /* A blocked or damaged store means the defaults. */ }
     return p;
   };
@@ -310,6 +312,8 @@
       aims.who = p.who;
       for (const k of ["mouth", "his"]) { aims[k].x = p[k].x; aims[k].y = p[k].y; aims[k].on = p[k].on; }
       if (!T || T.dream) return;
+      // Their words lie on their side of the window, and PoWBoT's on his.
+      if (talkBox.classList.contains("leftward") !== !!p.left) { talkBox.classList.toggle("leftward", !!p.left); layout(); }
       for (const [el, b] of drawn) {
         if (!b.to) continue;
         const to = aims[b.to], on = to.on && (b.to === "his" || aims.who === b.who);
@@ -514,7 +518,8 @@
       const L = T.typing = lineNode(who, text);
       L.quick = who === "*";
       live.textContent = who === "*" ? text : `${VOICE[who]?.name || nameOf(who)}: ${text}`;
-      call("onLine", who, text, T.moods[who] || "neutral");
+      // A line that shows a place or a thing has the picture to itself: the last words said would lie over it.
+      if (call("onLine", who, text, T.moods[who] || "neutral") && who === "*" && T.said.querySelector(".speech")) { drop(T.said, ".speech"); layout(); }
       setFoot(null);
       if (!T.dream) tip("tap", coarse.matches ? "Tap anywhere to hear what comes next." : "Click anywhere, or press Space, to hear what comes next.");
       type();
@@ -620,7 +625,7 @@
       // The one picked stays lit where it is while he says it, and the rest of them go.
       T.mode = "said";
       T.head.classList.add("chosen-one"); r.b.classList.add("said-it");
-      if (!act) call("onLine", "you", r.text, "neutral");
+      if (!act) call("onLine", "you", r.text, "neutral", true);
       const t = T;
       setTimeout(() => { if (T === t) { T.head.classList.remove("chosen-one"); then(); } }, PICK_MS);
     };
@@ -717,6 +722,7 @@
       layer.hidden = false;
       guard();
       box.focus({ preventScroll: true });
+      call("onPage", kind, true);
       return box;
     };
     const closeModal = () => {
@@ -726,7 +732,7 @@
       layer.hidden = true;
       layer.replaceChildren();
       guard();
-      m.onclose?.();
+      m.onclose?.(); call("onPage", m.kind, false);
       if (m.back?.isConnected) m.back.focus({ preventScroll: true });
     };
     layer.addEventListener("pointerdown", e => { if (e.target === layer && modal?.closable) closeModal(); });
@@ -836,34 +842,6 @@
       draw();
     };
 
-    screen.sign = (p, face, out) => {
-      const MESSAGE = p.text || "I am PoWBoT, and I am standing on this stage.", SIG = "3f9a 71c4 e02b 88d6 5ac1 0e7f b293 46fd", bar = h("i");
-      let t0 = 0, held = 0;
-      const card = (title, sig, ok) => h("div.sig" + (ok ? ".good" : ".poor"), null, h("b", null, title), h("p.msg", null, `“${MESSAGE}”`), h("p.code", null, sig), h("p.verdict", null, icon(ok ? "tick" : "close"), ok ? "Matches the published key" : "Does not match the published key"));
-      const head = other => s("svg", { class: "face" + (other ? " other" : ""), viewBox: "-20 -18 40 31", "aria-hidden": "true" }, botHead());
-      const signed = () => {
-        swap(face, h("h3", null, icon("key"), "Check the signature"), head(false), card("PoWBoT signed", SIG, true), h("p.left", null, "The matching public key was printed, with a date, before anyone here had heard of Golden Block."), button("Ask the Other One to sign", other, ".wide"));
-        live.textContent = "Signed. It matches the published key.";
-      };
-      const other = () => {
-        swap(face, h("h3", null, icon("key"), "Check the signature"), head(true), card("The Other One signed", "tru5 tthe bloc ktru stth ebl0 ck!! ----", false), h("p.lead", null, "Same shell, same coin, same smile. A face can be painted on. The key cannot."), button("Hold up the phone", () => out("done"), ".wide"));
-        live.textContent = "The Other One’s signature does not match the published key.";
-      };
-      const stop = () => { t0 = 0; cancelAnimationFrame(held); bar.style.transform = "scaleX(0)"; };
-      const tick = now => {
-        if (gone || !t0 || !face.isConnected) return;
-        const t = Math.min(1, (now - t0) / HOLD_MS);
-        bar.style.transform = `scaleX(${t})`;
-        if (t < 1) held = requestAnimationFrame(tick); else signed();
-      };
-      const start = () => { if (t0) return; t0 = performance.now(); held = requestAnimationFrame(tick); };
-      const hold = h("button.btn.wide.hold", { onpointerdown: e => { if (e.button === 0) start(); }, onpointerup: stop, onpointerleave: stop, onpointercancel: stop, onblur: stop, oncontextmenu: e => e.preventDefault(),
-        onkeydown: e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); start(); } }, onkeyup: e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); stop(); } },
-        // A click with no press behind it comes from a screen reader or a switch, which cannot hold.
-        onclick: e => { if (e.detail === 0 && !t0) signed(); } }, bar, icon("key"), h("span", null, "Hold to sign"));
-      swap(face, h("h3", null, icon("key"), "Sign with your key"), head(false), h("div.sig", null, h("b", null, "Message"), h("p.msg", null, `“${MESSAGE}”`)), h("p.lead", null, "Your private key was made the first time you were switched on. It has never left you, and it is not leaving now."), h("p.left", null, "Hold the button until the bar is full."), hold);
-    };
-
     // ---- Journal ----
     let page = "notes";
     const parts = v => (Array.isArray(v) ? v : [v]).filter(x => typeof x === "string" && x).map(x => h("p", null, x));
@@ -896,7 +874,7 @@
       count(0);
       const sheet = h("div.sheet", { tabindex: "0", role: "tabpanel" });
       const tabs = Object.keys(PAGES).map(id => h("button.tab", { role: "tab", onclick: () => show(id) }, PAGES[id].name, id === "blocks" && (() => { const n = state.blocks().filter(b => b.state !== "cleared").length; return n > 0 && h("i", null, String(n)); })()));
-      const show = id => { page = id; tabs.forEach((t, i) => t.setAttribute("aria-selected", Object.keys(PAGES)[i] === id)); sheet.replaceChildren(); add(sheet, PAGES[id].make()); sheet.scrollTop = 0; };
+      const show = id => { if (sheet.firstChild) call("onPage", "notebook", null); page = id; tabs.forEach((t, i) => t.setAttribute("aria-selected", Object.keys(PAGES)[i] === id)); sheet.replaceChildren(); add(sheet, PAGES[id].make()); sheet.scrollTop = 0; };
       openModal("notebook", "Journal", [h("header", null, h("h2", null, letters("Journal"))), h("div.tabs", { role: "tablist" }, tabs), sheet]);
       show(page);
     };
@@ -1001,6 +979,7 @@
     const credits = () => openModal("credits", "About SOKO", [h("header", null, h("h2", null, letters("About"))), h("div.sheet", null,
       h("p", null, "SOKO is a story by the PoWBoT project, made as a neighbour to Ooga Booga Land. This is an unofficial preview. The traders, the market and the Professor are made up."),
       h("h3", null, "The clips"), h("p", null, "The videos are real. Circular economy projects in seven African countries film themselves paying local merchants in bitcoin and post the clips publicly on Nostr. The list comes from powbot.africa; the files play from the public servers they were posted to."),
+      h("h3", null, "The market you hear"), h("p", null, "Real places, recorded by people who gave their recordings away on Radio Aporee: Owino market in Kampala by pit.sch, Butare in Rwanda by zwabo, Kermel market and a metal workshop in Dakar by stefanrummel, Colobane market and Petersen bus station in Dakar by adrame.ismael, tailors, the call to prayer and the railway station in Bamako by Jean-François Cavro, a tailor in Ségou and the Zanzibar funfair by gerrit.kalsbeek, a yard and a game of checkers in Tutu, Ghana, by Massimo Carozzi, a carpenter in Koforidua by Samuel Kudjodzi, a kitchen tent on Kilimanjaro by will, the animal market in Marrakesh by udo noll (CC BY 3.0, shortened), hens by Thijs Geritz and a rooster by blechi. The hammer, knife, broom, tap, clippers, dishes, drum, bicycle bell, horn, cricket and goats come from an old film studio's sound library, given away under CC0. Pans, doors and other small sounds are by Kenney (kenney.nl)."),
       h("h3", null, "Your privacy"), h("p", null, "Your story and settings stay in this browser. There is no sign-in and no tracking. Opening a stall screen asks powbot.africa for the latest list, and playing a clip asks the server that holds it."),
       h("h3", null, "About the money"), h("p", null, "The sats in the game are pretend. Nothing here is financial advice."), h("p", null, h("a", { href: "https://powbot.africa/", target: "_blank", rel: "noopener noreferrer" }, icon("out"), "Visit powbot.africa")))]);
     const title = ({ onStart, onContinue, hasSave }) => {

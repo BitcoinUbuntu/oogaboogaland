@@ -1,451 +1,517 @@
-// Mulenga, phone and radio repair. He has half a machine in his head (the power, the meter, the noise) and the player has
-// the other half; they open one word at a time on his cloth. Teaches `mining` and `node`; puts right bb.anon,
-// bb.offline and bb.screenshot; his Saturday is the cassette.
+// Mulenga, phone and radio repair, Zambia. He worked at a power station where a steel box of computers mined bitcoin, and nobody
+// would tell him what the computers did. He heard that the Professor's robot was a tape player, said so once, quietly, and stopped.
+// While a wrong claim told at his bench stands, he will not sell: the pay answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("mulenga", {
   start: [
-    { if: "onboard.mulenga && count.onboard >= 7", go: "after_full" },
-    { if: "onboard.mulenga && count.onboard >= 4", go: "after_mid" },
+    { if: "story.done && end.secret", go: "after_secret" },
+    { if: "story.done", go: "after_end" },
+    { if: "onboard.mulenga && count.onboard >= 7 && !seen.mulenga.after_full", go: "after_full" },
+    { if: "onboard.mulenga && count.onboard >= 4 && seen.mulenga.after && !seen.mulenga.after_mid", go: "after_mid" },
+    { if: "onboard.mulenga && seen.mulenga.after", go: "after_again" },
     { if: "onboard.mulenga", go: "after" },
     { if: "met.mulenga", go: "again" },
     { go: "first" }
   ],
   nodes: {
     first: {
+      cam: "wide",
       say: [
-        ["*", "A radio lies open on a white cloth with its insides set out in rows. The man above it is breathing through his nose, so as not to disturb them."],
-        ["mulenga", "Don't lean. That's the order it came out in, and it's the only map I've got.", "busy"],
-        ["mulenga", "Mulenga. Phones and radios. What do you do? Say it so that I could draw it."]
+        ["you", "Good day. My name is PoWBoT."],
+        ["mulenga", "Good day. Don't lean on the bench. This radio is my patient, and I must put its parts back in the order that they came out.", "busy"],
+        ["mulenga", "I am Mulenga. Your left wheel clicks. I heard the click from the road. One washer, a small steel ring, would cure it.", "neutral"],
+        ["HAGGLE", "Mulenga's sign says WE FIX: SCREENS, BATTERIES, RADIOS, HONEST OPINIONS. Nobody pays him for an honest opinion."],
+        ["mulenga", "First, tell me what you do. I understand a thing when I can draw it.", "thinking"]
       ],
       ask: [
-        { t: "I help people use bitcoin.", go: "draw" },
-        { t: "I'm not certain. I was switched on this morning.", trust: 1, go: "honest" },
-        { t: "I'm the FUTURE of MONEY!", as: "HYPE", trust: -1, go: "future" }
+        { t: "I help people to use bitcoin.", go: "draw" },
+        { t: "I am not sure what I do. Ziada has only just mended me.", trust: 1, go: "honest" },
+        { t: "I am the future of money.", as: "HYPE", trust: -1, go: "future" }
       ]
     },
-    draw: { say: [["mulenga", "I can draw you. I can draw people. Bitcoin, I can't. There was a man shouting that word on a stage here once, and nobody would let me look inside his robot.", "wary"]], go: "seam" },
-    honest: { say: [["mulenga", "Good. Most things arrive here claiming to work.", "thinking"]], go: "seam" },
-    future: { say: [["*", "He offers you a pencil. He goes on offering it."], ["you", "I can't draw that."], ["mulenga", "No."]], go: "seam" },
+    draw: {
+      say: [["mulenga", "I can draw a radio. I can draw a person. I can't draw \"bitcoin\". The Professor shouted that word from the stage, and he would not let me look inside his robot.", "wary"]],
+      go: "seam"
+    },
+    honest: {
+      say: [["mulenga", "Good. Most people who bring a radio to this bench begin by telling me that nothing is wrong with it.", "thinking"]],
+      go: "seam"
+    },
+    future: {
+      say: [
+        ["*", "Mulenga holds out a pencil to you. He goes on holding out the pencil."],
+        ["you", "I can't draw the future of money."],
+        ["mulenga", "No. Nobody can.", "neutral"]
+      ],
+      go: "seam"
+    },
     seam: {
       set: ["met.mulenga"],
       say: [
-        ["*", "He looks along the join in your side."],
-        ["mulenga", "Ziada's hands. She leaves every screw with its slot pointing the same way. Nobody will ever see it, and she can't help herself."],
-        ["mulenga", "I know something about that face of yours. I don't tell it to people I've just met."],
-        ["STATIC", "Your left wheel clicks when it turns. He heard it from the road. He is trying to be polite about it."]
+        ["mulenga", "Ziada mended you. I can tell by your screws. She turns every screw until the line on its head points the same way as all the others. Nobody but me will ever look at your screws.", "happy"],
+        ["mulenga", "People here are afraid of your face. On a machine, the face is only a lid. I mend what is under the lid.", "neutral"]
       ],
-      go: "again"
+      go: "crypto"
     },
-    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
+    again: {
+      say: [["mulenga", "PoWBoT. Don't lean on the bench.", "busy"]],
+      go: "hub"
+    },
+
+    // ---- Crypto got here first: where is the switch? -------------------------------------------------------------------
     crypto: {
       say: [
-        ["mulenga", "Same drawer. 'Crypto'. I put things together that fail the same way.", "neutral"],
-        ["mulenga", "His stopped on a Sunday morning. Everybody's balance, all at once. So somewhere there was one switch, and he had his hand on it.", "thinking"]
+        ["*", "Mulenga pulls a small drawer half out of his bench. The drawer has a label: CRYPTO."],
+        ["mulenga", "Things that fail in the same way go into the same drawer. The Professor shouted \"bitcoin\", and he sold Profcoin. So Profcoin and bitcoin are both in this drawer.", "neutral"],
+        ["mulenga", "Profcoin failed on a Sunday morning. Every person's money disappeared from the Professor's web page in the same minute. So somewhere there was one switch, and the Professor had his hand on that switch.", "thinking"],
+        ["FUD", "Will Mulenga put you into that drawer as well?"]
       ],
       go: "crypto_q"
     },
     crypto_q: {
-      say: [["mulenga", "Where's yours? The switch.", "wary"]],
+      say: [["mulenga", "Where is the switch for bitcoin?", "wary"]],
       ask: [
-        { t: "Somewhere very safe. The people looking after it are excellent.", once: true, trust: -1, go: "crypto_no" },
-        { t: "There isn't one. Thousands of computers keep the same record, and strangers own them. You'd have to stop them all.", trust: 1, go: "crypto_yes" },
-        { t: "It's UNSTOPPABLE! Hit it! Go on, hit it!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
-        { t: "There's DEFINITELY one. Hidden. They'll press it tonight, while you sleep.", as: "FUD", once: true, trust: -1, go: "crypto_fud" }
+        { t: "The bitcoin company keeps the switch at its head office, where it is safe.", if: "!bad.bb.company && !cleared.bb.company", bad: "bb.company", trust: -1, go: "company" },
+        { t: "Bitcoin has no switch. Thousands of computers each keep a copy of the same record, and strangers own those computers.", trust: 1, go: "crypto_yes" },
+        { t: "The man who invented bitcoin has the switch.", once: true, go: "inventor" },
+        { t: "Bitcoin can never break! Nothing can ever switch it off!", as: "HYPE", trust: -1, once: true, go: "crypto_hype" },
+        { t: "Bitcoin does have a switch, and somebody is hiding it. One night they will press it.", once: true, trust: -1, go: "crypto_fud" }
       ]
     },
-    crypto_no: { say: [
-        ["mulenga", "So there's a switch.", "sad"],
-        ["LEDGER", "There is no switch. Please go back and say so."]
-      ], go: "crypto_q" },
-    crypto_hype: { say: [
-        ["*", "He looks at you, then at your off switch, then at the clock. He's a patient man and it's early."]
-      ], go: "crypto_q" },
-    crypto_fud: { say: [
-        ["mulenga", "Show me.", "neutral"],
-        ["you", "I can't. I'm only frightened of it."],
-        ["mulenga", "That's allowed. It isn't evidence.", "thinking"]
-      ], go: "crypto_q" },
+    crypto_hype: {
+      say: [["mulenga", "Every machine on this bench was sold as a machine that could never break. I asked you where the switch is.", "wary"]],
+      go: "crypto_q"
+    },
+    inventor: {
+      say: [
+        ["mulenga", "Give me the inventor's telephone number.", "neutral"],
+        ["you", "Nobody has his number. The inventor used a made-up name, and he stopped answering messages in 2011."],
+        ["mulenga", "The company that built my turbine closed before I was born, and the turbine went on turning. So the switch is not with him.", "thinking"]
+      ],
+      go: "crypto_q"
+    },
+    company: {
+      say: [
+        ["mulenga", "On which street is the head office?", "wary"],
+        ["mulenga", "The Professor told us that a great company owned Profcoin. Nobody ever saw the door of that company.", "angry"],
+        ["mulenga", "Spéciose, at the coffee stall up the steps, keeps a money box that no person can open alone. Go and ask her where bitcoin's head office is. Then come back, and tell me where the switch is."]
+      ],
+      end: true
+    },
+    crypto_fud: {
+      say: [
+        ["mulenga", "Show me the hidden switch.", "neutral"],
+        ["you", "I can't show you the switch. I am only afraid that there is one."],
+        ["mulenga", "You may be afraid. A fear is not a measurement.", "thinking"]
+      ],
+      go: "crypto_q"
+    },
     crypto_yes: {
-      set: ["mulenga.crypto"],
+      set: ["mulenga.crypto"], learn: ["node"],
       say: [
-        ["*", "He takes a label off one small drawer. He writes a new label. It takes a long time, because he does it properly."],
-        ["mulenga", "New drawer. It's empty. We'll see what goes in it.", "neutral"]
+        ["mulenga", "At my power station, three of us read the same meter, and each man wrote the number in his own book. Once a man wrote a false number. The other two books showed it before breakfast.", "thinking"],
+        ["you", "Bitcoin has thousands of such books. The computers that keep them are called nodes, and anybody may run one."],
+        ["mulenga", "Could an old laptop be a node?"],
+        ["you", "Yes, with a big disk and a steady connection. The whole record is bigger than ten phones can hold, and it grows every day. The laptop will need some days to check every page."],
+        ["mulenga", "And what is written on a page?"],
+        ["you", "Payments. Each payment says how much bitcoin went from one address to another. An address is a long row of letters and numbers, and it has no name on it."],
+        ["*", "Mulenga takes a broken laptop down from his shelf. Then he writes a new label for an empty drawer: BITCOIN."],
+        ["mulenga", "The new drawer is empty. If you have told me the truth, bitcoin is in the wrong drawer. I will look for myself.", "neutral"]
       ],
-      go: "again"
+      go: "hub"
     },
-
-    again: {
-      say: [
-        ["*", "Solder smoke goes straight up, then changes its mind."],
-        ["mulenga", "Go on. One word at a time.", "neutral"]
-      ],
+    hub: {
       ask: [
-        { t: "You have me filed next to him.", if: "!mulenga.crypto", go: "crypto" },
-        { t: "Where did you learn all this?", if: "mulenga.crypto && !mulenga.plant", trust: 1, go: "plant" },
-        { t: "Let's open up the word 'mining'.", if: "mulenga.plant && !mulenga.mining", go: "mining" },
-        { t: "Next word. 'In charge'.", if: "mulenga.mining && !mulenga.answer", go: "charge" },
-        { t: "You know something about my face.", if: "!clue.mulenga", minTrust: 3, go: "saturday" },
-        { t: "About my left wheel.", if: "mulenga.answer && clue.mulenga && !onboard.mulenga", minTrust: 4, go: "wheel" },
-        { t: "There is no Bitcoin HQ. I made one up because you frightened me.", if: "fixed.bb.company", go: "own_company", trust: 2, clear: "bb.company" },
-        { t: "I said mining uses hardly any energy. It uses a country's worth.", if: "fixed.bb.waste", go: "own_waste", trust: 2, clear: "bb.waste" },
-        { t: "I told Njeri nobody can ever trace it.", if: "bad.bb.anon && !fixed.bb.anon", go: "anon" },
-        { t: "I told Spéciose the government will switch it all off tomorrow.", if: "bad.bb.ban && !fixed.bb.ban", go: "fix_ban" },
-        { t: "I told Vusi it works with no power, no signal, nothing.", if: "bad.bb.offline && !fixed.bb.offline", go: "offline" },
-        { t: "I told Spéciose to take a photo of her twelve words.", if: "bad.bb.screenshot && !fixed.bb.screenshot", go: "screenshot" },
-        { t: "Who cut your hair?", if: "onboard.mulenga && onboard.sunday", go: "hair" },
-        { t: "What did Graça's machine have?", if: "onboard.mulenga && onboard.graca", go: "motor" },
-        { t: "[Hold the lamp for him]", if: "trust.mulenga < 4 && !onboard.mulenga", once: true, trust: 1, go: "lamp" },
-        { t: "[Read him the stripes off the resistors]", if: "trust.mulenga < 4 && !onboard.mulenga && seen.mulenga.lamp", trust: 1, go: "stripes" },
-        { t: "[Leave]", go: "end" }
+        { t: "You asked me where the switch for bitcoin is.", if: "!mulenga.crypto", go: "crypto_q" },
+        { t: "What is the big wheel beside your stall?", if: "mulenga.crypto && !mulenga.plant", trust: 1, go: "plant" },
+        { t: "Ask me again about the computers in the steel box.", if: "mulenga.plant && !mulenga.guessed", go: "mining_q" },
+        { t: "Ask me again why bitcoin is built to use so much power.", if: "mulenga.guessed && !mulenga.mining", go: "why_q" },
+        { t: "Do you have another question about bitcoin, Mulenga?", if: "mulenga.mining && !seen.mulenga.referee", go: "charge" },
+        { t: "What do you keep in the drawer marked CRYPTO?", if: "mulenga.crypto && !clue.mulenga", minTrust: 3, go: "saturday" },
+        { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && !bad.bb.company && !bad.bb.waste", minTrust: 4, go: "wheel" },
+        { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && (fixed.bb.company || fixed.bb.waste)", go: "wait_own" },
+        { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && !(fixed.bb.company || fixed.bb.waste) && bad.bb.company", go: "wait_company" },
+        { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && !(fixed.bb.company || fixed.bb.waste) && !bad.bb.company && bad.bb.waste", go: "wait_waste" },
+        { t: "[Show Mulenga your loose screw]", if: "!story.knows && !story.done", once: true, go: "screw" },
+        { t: "Mulenga, you were right about the tape. Ziada took a tape player out of my chest.", if: "story.knows && clue.mulenga && !told.mulenga && !story.done", go: "told" },
+        { t: "[Read the bill that is pinned to Mulenga's wall]", if: "onboard.mulenga && onboard.graca", once: true, go: "motor" },
+        { t: "I told Njeri that nobody can trace a bitcoin payment.", if: "bad.bb.anon && !fixed.bb.anon", go: "anon" },
+        { t: "I told Vusi that bitcoin works with no power and no signal.", if: "bad.bb.offline && !fixed.bb.offline", go: "offline" },
+        { t: "I told Spéciose to take a photograph of her twelve secret words.", if: "bad.bb.screenshot && !fixed.bb.screenshot", go: "screenshot" },
+        { t: "I told Spéciose that the government will switch bitcoin off.", if: "bad.bb.ban && !fixed.bb.ban", go: "fix_ban" },
+        { t: "I told you that a bitcoin company keeps the switch at its head office. That was wrong.", clear: "bb.company", trust: 2, go: "own_company" },
+        { t: "I told you that mining bitcoin uses hardly any electricity. That was wrong.", clear: "bb.waste", trust: 2, go: "own_waste" },
+        { t: "[Hold a small lamp over the radio for Mulenga]", if: "trust.mulenga < 4 && !onboard.mulenga", once: true, trust: 1, go: "lamp" },
+        { t: "[Read Mulenga the coloured stripes on the small radio parts]", if: "trust.mulenga < 4 && !onboard.mulenga && seen.mulenga.lamp", trust: 1, go: "stripes" },
+        { t: "[Leave Mulenga's bench]", go: "end" }
       ]
+    },
+    wait_own: {
+      say: [["mulenga", "Not yet. You have asked, and you have not reported what you heard. Report first. Then I will mend your wheel.", "wary"]],
+      go: "hub"
+    },
+    wait_company: {
+      say: [["mulenga", "Not yet. I test a part before I solder it in. Your answer about bitcoin's head office failed my test. Go and ask Spéciose, at the coffee stall. Come back when you have asked.", "wary"]],
+      go: "hub"
+    },
+    wait_waste: {
+      say: [["mulenga", "Not yet. I test a part before I solder it in. Your answer about the electricity failed my test. Go and ask Ziada. Come back when you have asked.", "wary"]],
+      go: "hub"
     },
     lamp: {
       say: [
-        ["*", "You hold the lamp. When your arm drifts he moves it back with one finger, the way you'd straighten a picture."],
-        ["mulenga", "You're better than the nail I usually hang it on.", "happy"]
+        ["*", "You hold the lamp over the open radio. When your arm moves, Mulenga pushes your arm back into place with one finger."],
+        ["mulenga", "You are steadier than the nail that I hang that lamp on.", "happy"]
       ],
-      go: "again"
+      go: "hub"
     },
     stripes: {
       say: [
-        ["you", "Brown. Black. Orange."],
-        ["mulenga", "Ten thousand ohms.", "busy"],
-        ["you", "Brown. Black. Orange."],
-        ["mulenga", "That's the same one."]
+        ["you", "Brown stripe. Black stripe. Orange stripe."],
+        ["mulenga", "Those stripes mean ten thousand ohms. Read me the next part.", "busy"],
+        ["you", "Brown stripe. Black stripe. Orange stripe."],
+        ["mulenga", "You have read me the same part twice."]
       ],
-      go: "again"
+      go: "hub"
+    },
+    screw: {
+      say: [
+        ["mulenga", "This screw is not one of Ziada's. Its head has three sides, and no screwdriver on my bench fits it.", "thinking"],
+        ["mulenga", "A factory puts such a screw in a lid that the owner must not open. Where is the lid?"],
+        ["you", "Ziada says that the screw fits nowhere on me."],
+        ["mulenga", "Then somebody has closed a hole in you. I should like to know what was behind that hole.", "neutral"]
+      ],
+      go: "hub"
+    },
+    told: {
+      set: ["told.mulenga"], trust: 1, cam: "two",
+      say: [
+        ["mulenga", "Out of your chest. So there was a tape, and I was right.", "thinking"],
+        ["mulenga", "And round the tape player there was a real robot, with a head that works. So I was also wrong. I called you a painted lid.", "sad"],
+        ["mulenga", "I say nothing for certain about a machine until it has been opened. Come round to my side of the bench. Show me where the tape player sat.", "neutral"]
+      ],
+      go: "hub"
     },
 
+    // ---- The power station: what did the computers do? ---------------------------------------------------------------
     plant: {
       set: ["mulenga.plant"],
       say: [
-        ["mulenga", "On a river. A small hydro station, one turbine, six hundred kilowatts when the rains were kind."],
-        ["mulenga", "At night the villages used sixty. The river doesn't know it's night. The rest went over the spillway, and I stood on the walkway and listened to it go.", "sad"],
-        ["HAGGLE", "No line to town, so nobody to sell to. Like watching fruit rot, only it roars."],
-        ["mulenga", "Then a man arrived with a container full of machines and bought what the river was throwing away. We could afford grease. The villages' tariff came down, a little.", "happy"],
-        ["you", "Mining."],
-        ["mulenga", "So he told me. I know what went in, I read the meter. I know what came out: hot air, and a noise like bees. I asked what happened in the middle, and he said 'puzzles' and looked at his shoes."],
-        ["mulenga", "Then our gearbox failed. Eleven weeks for one part. When it came I had a bench, and customers. I never did find out what happened in the middle.", "thinking"]
-      ],
-      go: "again"
-    },
-
-    mining: {
-      say: [
-        ["*", "He slides the radio aside, cloth and all, and spreads a second cloth. He has washed this one."],
-        ["mulenga", "Four hundred kilowatts, dusk to dawn. All of it left as heat."]
+        ["mulenga", "That wheel came out of a turbine, the machine that a river turns to make electricity. I was the engineer at the power station. The wheel is not for sale.", "proud"],
+        ["mulenga", "At night the villages slept, and they needed only a little of our power. But a river runs all night. Most of the water went past the turbine, and did no work.", "sad"],
+        ["mulenga", "Then a man came with a steel box as big as a lorry, full of computers. He paid us for the power that nobody else wanted, and the villages paid less for their light.", "happy"],
+        ["you", "The man was mining bitcoin."],
+        ["mulenga", "So the man said. Power went into his steel box, and I read the meter. Hot air came out of the box, and a hum like a hive of bees.", "thinking"],
+        ["mulenga", "I asked the man what his computers did with all that power. He said, \"Puzzles,\" and he looked at his shoes."]
       ],
       go: "mining_q"
     },
     mining_q: {
-      say: [["mulenga", "So what was the work?", "thinking"]],
+      say: [["mulenga", "What did those computers do with all that power?", "thinking"]],
       ask: [
-        { t: "Guessing. Try a number, see if it fits, throw it away, try the next.", trust: 1, go: "guesses" },
-        { t: "Solving very hard maths problems.", go: "maths" },
-        { t: "Making coins.", go: "coins" },
-        { t: "It uses hardly any energy, honestly!", as: "HYPE", once: true, trust: -1, bad: "bb.waste", go: "waste" }
+        { t: "The computers were solving very hard sums.", once: true, go: "maths" },
+        { t: "The computers were making new coins.", once: true, go: "coins" },
+        { t: "The computers were guessing. Each computer tried a number, checked it, threw it away, and tried the next number.", trust: 1, go: "guesses" }
       ]
     },
     maths: {
       say: [
-        ["mulenga", "Whose problems? Did anybody get a bridge out of it?"],
-        ["LEDGER", "There is no clever problem. It's one sum, run again and again with a different number in it, until the answer comes out small enough. You can't be good at it. You can only be quick."]
+        ["mulenga", "Whose sums were they? Did anybody build a bridge with the answers?", "wary"],
+        ["you", "No. Nobody uses the answers for anything else."]
       ],
       go: "mining_q"
     },
     coins: {
       say: [
-        ["mulenga", "They paid me on the thirtieth. Was my job making wages?"],
-        ["LEDGER", "He has you. New coins are the pay, along with the fees. The job is adding the next page of payments to the record."]
-      ],
-      go: "mining_q"
-    },
-    waste: {
-      say: [
-        ["*", "He sets the screwdriver down exactly parallel with the others."],
-        ["mulenga", "I read that meter at six every evening and six every morning for two years. Tell me what it said. Hardly any?", "angry"],
-        ["mulenga", "Ziada won't mend you a kettle without telling you what it eats. Go and say that sentence in front of her."]
+        ["mulenga", "The power station paid me my wages on the thirtieth of every month. Was it my job to make wages?", "wary"],
+        ["you", "No. The new coins are the computers' wages. The work is something else."]
       ],
       go: "mining_q"
     },
     guesses: {
+      cam: "close", set: ["mulenga.guessed"],
       say: [
-        ["*", "From a drawer he takes a bicycle lock. Three brass wheels, shut."],
-        ["mulenga", "A thousand possible numbers. Find mine."],
+        ["*", "Mulenga hands you a bicycle lock. The lock has three rings of numbers, and it is shut."],
+        ["mulenga", "This lock has a thousand possible numbers. Find the number that opens it.", "neutral"],
         ["you", "Zero zero zero. Zero zero one. Zero zero two."],
-        ["*", "He lets you get to 061. Two customers arrive, watch, and leave."],
-        ["mulenga", "Four one seven."],
-        ["*", "The lock drops open in your hand."],
-        ["mulenga", "Finding it: your whole morning. Checking it?"],
+        ["*", "Mulenga lets you go on as far as zero six one. Two customers come, watch you, and go away again."],
+        ["mulenga", "The number is four one seven."],
+        ["*", "The lock falls open in your hands."],
+        ["mulenga", "You tried sixty-two numbers, and none of them was right. Then I gave you the right number. How long did you need to check it?", "thinking"],
         ["you", "One look."],
-        ["mulenga", "One look.", "happy"],
-        ["LEDGER", "Now make it hundreds of billions of trillions of guesses, shared across the world. About every ten minutes one fits, and a page of payments joins the record, stamped with the fingerprint of the page before."],
-        ["STATIC", "Two years he listened to those bees. They were keeping a diary."]
+        ["mulenga", "So the man's computers were not solving a puzzle. They were trying every number on a lock.", "happy"],
+        ["you", "Yes. All the mining computers in the world are guessing at the same time, and each one wants to be first. About every ten minutes, one computer finds a number that fits. That computer adds a new page of payments to bitcoin's record, and it is paid in new bitcoin."]
       ],
       go: "why"
     },
     why: {
-      say: [["mulenga", "I still object. If I burnt a river to make guesses I'd be dismissed. Why build it so expensive?", "wary"]],
+      say: [
+        ["mulenga", "But I still object. If I had used a river's power to guess numbers, the power station would have taken my job away.", "wary"]
+      ],
+      go: "why_q"
+    },
+    why_q: {
+      say: [["mulenga", "Why is bitcoin built to use so much power?", "thinking"]],
       ask: [
-        { t: "So that lying is expensive too. Change an old page and you must redo it, and every page since, faster than everyone else is adding new ones.", trust: 1, go: "energy" },
-        { t: "The electricity is what gives the coin its value.", go: "smoke" },
-        { t: "It stops people hacking your wallet.", go: "hack" },
-        { t: "So that paid stays paid. To take one payment back, you'd have to outwork the whole world.", need: "final", trust: 2, go: "energy" }
+        { t: "The electricity is what gives bitcoin its value.", once: true, go: "smoke" },
+        { t: "The guessing makes cheating expensive. To change an old page, a cheat must find a new number for it, and he must guess faster than all the honest computers in the world together.", trust: 1, go: "energy" },
+        { t: "Bitcoin does not use much power. Mining bitcoin uses hardly any electricity.", if: "!bad.bb.waste && !cleared.bb.waste", bad: "bb.waste", trust: -1, go: "waste" },
+        { t: "The guessing means that a payment stays paid. To take a payment back, a cheat must guess faster than all the honest computers in the world together.", need: "final", trust: 2, go: "energy" }
       ]
     },
     smoke: {
       say: [
-        ["mulenga", "I once left the standby generator running nine hours with nothing connected. Would you like to buy the smoke?", "laugh"],
-        ["LEDGER", "Costing a lot doesn't make a thing worth a lot. Miners spend because people already want the coin. Try again: what does the spending buy?"]
+        ["mulenga", "I once left the spare generator running for nine hours with nothing connected to it. Would you like to buy the smoke?", "laugh"],
+        ["you", "No. A thing is not worth more because it cost a lot to make."]
       ],
-      go: "why"
-    },
-    hack: {
-      say: [
-        ["mulenga", "How would guessing in my container protect a telephone in Lusaka?"],
-        ["LEDGER", "It wouldn't. Her keys protect her coins. Mining protects the record: who paid whom, and in what order."]
-      ],
-      go: "why"
+      go: "why_q"
     },
     energy: {
       learn: ["mining"], set: ["mulenga.mining"],
       say: [
-        ["mulenga", "Then a forger needs a bigger river than all the honest ones put together.", "proud"],
-        ["LEDGER", "And he has to keep it running for as long as he wants to be believed."],
-        ["mulenga", "Now the bill. The whole world's. No poetry."],
-        ["you", "In a year, about what a medium-sized country uses. Some of it is spare water like yours. Some of it is coal."],
-        ["*", "He waits for the rest of the sentence, the part with the excuse in it. You haven't got one."],
-        ["mulenga", "My river was going to waste, so that was a good use of it. For everybody else's power, I haven't decided.", "thinking"]
+        ["mulenga", "Why must the cheat beat all of them? He wants to change only one page.", "wary"],
+        ["you", "Each page is tied to the page before it. If he changes one old page, he must guess again for every page after it, while the honest computers go on adding new pages."],
+        ["mulenga", "Then a cheat needs more power than all the honest miners together. He needs a very big river.", "proud"],
+        ["you", "The guessing is called proof of work. A page with the right number proves that somebody spent the power."],
+        ["mulenga", "Proof of work. P, o, W. Is that the PoW in your name?", "thinking"],
+        ["you", "I think so. Nobody has told me."]
       ],
-      go: "again"
+      go: "cost"
+    },
+    cost: {
+      say: [
+        ["mulenga", "Now tell me the cost. How much power does all the mining in the world use?", "wary"],
+        ["you", "In a year, about as much electricity as a middle-sized country. Some of that electricity is spare, like the water at your station. Some of it comes from burning gas and coal."],
+        ["*", "Mulenga waits for you to add an excuse. You don't add one."],
+        ["mulenga", "The water at my station was going to waste, so the mining there was a good use of the water. About the gas and the coal, I have not decided.", "thinking"]
+      ],
+      go: "hub"
+    },
+    waste: {
+      say: [
+        ["*", "Mulenga puts down his screwdriver, exactly in line with his other screwdrivers."],
+        ["mulenga", "For two years I read that meter at six every evening, and at six every morning. Don't tell me what the meter said.", "angry"],
+        ["mulenga", "Ziada will not mend a kettle without telling its owner how much power the kettle uses. Go and say \"hardly any\" to Ziada."]
+      ],
+      go: "hub"
     },
 
+    // ---- His own question, for a player who asks: who stops a miner who cheats? -----------------------
     charge: {
-      say: [["mulenga", "When my turbine ran hot at three in the morning, I rang Chanda. Chanda swore at me and then he fixed it. Every machine has a Chanda."]],
+      say: [
+        ["mulenga", "When my turbine ran hot at three in the morning, I telephoned my chief, Chanda. Chanda swore at me, and then he told me what to do.", "neutral"],
+        ["mulenga", "Now suppose that I am a bitcoin miner. Tonight I write a new page in bitcoin's record, and my page pays me double.", "thinking"]
+      ],
       go: "charge_q"
     },
     charge_q: {
-      say: [["mulenga", "Who do I ring for this one?", "wary"]],
+      say: [["mulenga", "Who is the chief of bitcoin? Who stops me?"]],
       ask: [
-        { t: "Nobody. Thousands of people run the same rules on their own computers, and each one checks every page.", trust: 1, go: "cap" },
-        { t: "The miners. They write the pages.", go: "miners" },
-        { t: "The man who invented it.", go: "inventor" },
-        { t: "Bitcoin HQ handles it!", as: "HYPE", once: true, trust: -1, bad: "bb.company", go: "company" }
+        { t: "Nobody telephones anybody. Every computer that keeps a copy of the record checks your page, and throws it away. You have still paid for the electricity.", trust: 1, go: "referee" },
+        { t: "The miners with the biggest machines are the chiefs. They would stop you.", trust: -1, once: true, go: "charge_big" },
+        { t: "The rules stop you. They say how many new bitcoin a miner may take, and every computer with a copy of the record sees that your page takes too many.", need: "scarcity", trust: 2, go: "referee" }
       ]
     },
-    miners: {
-      say: [
-        ["mulenga", "I wrote up the station log. It didn't make me the owner of the river."],
-        ["LEDGER", "Miners propose pages. The computers that check them are called nodes. A page that breaks a rule gets dropped, however much power went into it."]
-      ],
+    charge_big: {
+      say: [["mulenga", "Then I shall buy the biggest machine myself, and I shall pay myself double every night. Try again.", "wary"]],
       go: "charge_q"
     },
-    inventor: {
+    referee: {
       say: [
-        ["LEDGER", "Used a made-up name, stopped answering letters in 2011, left no forwarding address."],
-        ["mulenga", "The firm that built my turbine closed before I was born. The turbine never asked after them. So who, today?"]
+        ["mulenga", "So bitcoin is like Mzee Kito's board game under the baobab tree. That game has no referee. If a player puts an extra seed onto the board, nobody arrests him. Everybody who is watching counts the seeds, and the cheat must take his seed back.", "thinking"],
+        ["LEDGER", "I have explained bitcoin's rules many times, at great length. Mulenga's game of seeds explains them better."],
+        ["mulenga", "Then my old laptop will sit on the shelf and count seeds all night. That is a good job for an old machine.", "happy"]
       ],
-      go: "charge_q"
-    },
-    company: {
-      say: [
-        ["mulenga", "Which street?", "wary"],
-        ["HYPE", "Say 'Blockchain Avenue'. Say it like you've parked there."],
-        ["mulenga", "The last man had a headquarters. It was a painted board with a door painted on it.", "angry"],
-        ["mulenga", "On the terrace there's a treasurer with a box that no single person can open. Ask her which of them is head office."]
-      ],
-      go: "charge_q"
-    },
-    cap: {
-      say: [["mulenga", "Then twenty-one million. People say it the way they say amen. Suppose I'm a miner, and tonight I write myself double pay."]],
-      go: "cap_q"
-    },
-    cap_q: {
-      say: [["mulenga", "What stops my hand?", "thinking"]],
-      ask: [
-        { t: "Nothing. You write it, every node throws your page away, and you still owe for the electricity.", trust: 1, go: "node" },
-        { t: "The code can't be changed.", go: "code" },
-        { t: "The pay halves about every four years, so it all adds up to just under 21 million. Yours is wrong by simple addition, on everyone's screen.", need: "scarcity", trust: 2, go: "node" }
-      ]
-    },
-    code: {
-      say: [
-        ["mulenga", "Anything can be changed. I have put a lorry's horn in a doorbell."],
-        ["LEDGER", "He can change his own copy this afternoon. Then his copy disagrees with everyone else's, and he's alone in a room with an enormous balance."]
-      ],
-      go: "cap_q"
-    },
-    node: {
-      learn: ["node"], set: ["mulenga.answer"],
-      say: [
-        ["mulenga", "Like the football by the gate. There's no referee. If a boy picks up the ball and runs, they don't arrest him, they get another ball.", "happy"],
-        ["LEDGER", "I spent a great deal of memory on that, and his is better."],
-        ["mulenga", "What would it take, to be one of these nodes?"],
-        ["you", "A small computer, a connection, and a disk of about a terabyte. Less, if it checks everything and keeps only the newest pages."],
-        ["*", "He looks at a shelf. On it are four bad laptops. You see him choose the third."]
-      ],
-      go: "again"
+      go: "hub"
     },
 
+    // ---- What he heard on the Professor's last Saturday ---------------------------------------------------------------
     saturday: {
       cam: "close",
       say: [
-        ["*", "He reaches down a tobacco tin and doesn't open it."],
-        ["mulenga", "I stood as near that stage as you are to the kettle. The robot said its line, and under the words there was a wobble. A belt slipping on a pulley. I've changed a thousand of those belts."],
-        ["mulenga", "A loudspeaker and a cassette deck under a painted lid. I said so."],
-        ["you", "Who to?"],
-        ["mulenga", "I said it aloud. The man next to me said, 'Engineer, don't be jealous.' So I came back here and mended a clock.", "sad"],
-        ["UBUNTU", "Once. Quietly."]
+        ["*", "Mulenga opens the drawer marked CRYPTO. Inside are four dead batteries, and a tape from a tape player, with dried mud on it."],
+        ["mulenga", "On the Professor's last Saturday, I stood as near to the stage as you are to my lamp. The robot said, \"Trust the Prof.\" Its voice wobbled, as a song wobbles on an old tape.", "thinking"],
+        ["mulenga", "A rubber belt was slipping inside a tape player. I have changed a thousand of those belts. So I said, \"That robot is a tape player with a painted lid.\" I said it once.", "neutral"],
+        ["you", "Did anybody hear you?"],
+        ["mulenga", "The man beside me heard. He said, \"Engineer, don't be jealous.\" The Professor was the first person in this market to call me Engineer. After his first Saturday, everybody did.", "sad"],
+        ["mulenga", "I liked being called Engineer. So I said nothing more. I came back to this bench, and I mended a clock."]
       ],
       ask: [
-        { t: "Pardon?", trust: 1, go: "pardon" },
-        { t: "You were right.", go: "right" },
+        { t: "Draw the inside of the Professor's robot for me.", trust: 1, go: "drawn" },
+        { t: "You were right about the Professor's robot.", go: "right" },
         { t: "You should have shouted.", trust: -1, go: "shouted" }
       ]
     },
-    pardon: {
+    drawn: {
       say: [
-        ["*", "It takes him a moment. Then he turns over a receipt and draws it for you: the deck, the belt, the two speakers, the batteries. He labels everything."],
-        ["mulenga", "And here, the lid, which somebody had painted to look as if it was listening.", "happy"]
+        ["*", "Mulenga turns over a receipt and draws a tape player, a rubber belt, four batteries, and a cable running out to Vusi's loudspeakers. He writes a name beside each part."],
+        ["mulenga", "And over all those parts, a lid with a face painted on it, so that the box seemed to be listening.", "happy"]
       ],
       go: "tin"
     },
-    right: { say: [["mulenga", "I was right, and I said it too quietly for anyone to hear. That's not much to be proud of.", "sad"]], go: "tin" },
-    shouted: { say: [["mulenga", "Yes. I tell myself that most nights.", "angry"]], go: "tin" },
+    right: {
+      say: [["mulenga", "I was right, and I said it too quietly. Being right quietly saved nobody's money.", "sad"]],
+      go: "tin"
+    },
+    shouted: {
+      say: [["mulenga", "Yes. I should have shouted. I tell myself so most nights.", "angry"]],
+      go: "tin"
+    },
     tin: {
       set: ["clue.mulenga"],
       say: [
-        ["*", "In the tin is a cassette with dried mud in its teeth."],
-        ["mulenga", "Under the stage on the Sunday morning, next to four dead batteries. It says 'Trust the block!' eleven times. In the gaps you can hear what he taped over. A choir. The altos are good."],
-        ["STATIC", "You search yourself for a choir. You search twice."],
-        ["you", "Then it wasn't me."],
-        ["mulenga", "That was a cassette. You answer back, so either you're something else or somebody has improved it. I don't sign for a thing I haven't opened. Ask Ziada what's inside you.", "thinking"],
-        ["mulenga", "Why have I not shown Sunday? What would I say? 'Good morning, here is what fooled you, it takes four batteries.'"]
+        ["mulenga", "On the Sunday morning, after the Professor had gone, I looked under the stage. Somebody had changed the robot's batteries there, and had left four dead batteries and this worn tape in the dirt. The tape says \"Trust the Prof\" nine times.", "neutral"],
+        ["mulenga", "Between the words, you can hear an older recording underneath. The Professor recorded his robot's voice over a choir. The women's voices are good."],
+        ["STATIC", "You look through your memory for a choir. You find only the tune that Ziada hums."],
+        ["mulenga", "Now you. Say \"Trust the Prof\", and say it slowly.", "thinking"],
+        ["you", "Trust. The. Prof."],
+        ["mulenga", "A tape can't slow down because I ask it to. So you are not a tape. I have measured nothing more.", "neutral"]
       ],
-      go: "again"
+      ask: [
+        { t: "Then what am I?", if: "!story.knows", go: "tin_ask" },
+        { t: "Mulenga, you were right about the tape. Ziada took a tape player out of my chest.", if: "story.knows && !story.done", go: "told" },
+        { t: "[Give the tape back to Mulenga]", go: "tin_sunday" }
+      ]
+    },
+    tin_ask: {
+      say: [["mulenga", "Somebody could have taken the tape player out of the Professor's robot, and put a better machine in. I say nothing for certain about a machine that I have not opened. Ziada has opened you. Ask her what she found inside.", "thinking"]],
+      go: "tin_sunday"
+    },
+    tin_sunday: {
+      say: [["mulenga", "I have never shown this tape to Sunday, the barber. He believed the Professor more than anybody did. What would I say to him? \"Good morning. This tape fooled you. It runs on four batteries.\"", "sad"]],
+      go: "hub"
     },
 
+    // ---- The wheel, and a bill read aloud ------------------------------------------------------------------------------
     wheel: {
+      cam: "two",
       say: [
-        ["*", "You are on your back before you've finished the sentence."],
-        ["mulenga", "Washer. Three hundred sats for the washer. The labour is free, because I couldn't have stood one more day of it.", "busy"],
-        ["mulenga", "Read me the invoice before you pay. Who, what, how much. I want to hear the thing explain itself."]
+        ["*", "Mulenga tips you onto your back on the bench before you have finished speaking."],
+        ["mulenga", "The wheel needs one washer, and the washer costs three hundred sats. The work is free. I could not have listened to that click for one more day.", "busy"]
       ],
       go: "bill"
     },
-    bill: { phone: { kind: "invoice", to: "Mulenga Repairs", for: "1 washer, left wheel", sats: 300, ok: true, paid: "receipt", refused: "unpaid" } },
-    unpaid: { say: [["mulenga", "Then take the washer and think about it. I know where you live, I can hear you.", "laugh"]], end: true },
+    bill: {
+      phone: { kind: "invoice", to: "Mulenga Repairs", for: "1 washer, left wheel", sats: 300, ok: true, paid: "receipt", refused: "unpaid" }
+    },
+    unpaid: {
+      say: [["mulenga", "Then the click stays in your wheel. I will hear you when you come back.", "laugh"]],
+      end: true
+    },
     receipt: {
-      onboard: true,
+      onboard: true, cam: "wide",
       say: [
-        ["*", "A chime. He ignores it and asks for your phone instead."],
-        ["mulenga", "There. When it paid, it brought back a secret number that only my side had. There's a sum that turns that number into the one on my invoice. No other number will do it.", "thinking"],
-        ["*", "He does the sum. He does it again."],
-        ["mulenga", "So you can prove you paid, and nobody has to take your word for it.", "proud"],
-        ["*", "The lantern goes up on a hook that was already there. Beside the hook, in small square capitals, is written LANTERN."],
-        ["*", "He holds the washer up to the light, blows on it, and gets down on the floor again."],
+        ["mulenga", "Three hundred sats. My phone says paid, and your phone says paid. I will check both again. Yes. Now the washer. Turn your left wheel for me.", "busy"],
         ["+", "washer"],
-        ["STATIC", "Your wheel has gone quiet. You had thought that was your heart."]
+        ["you", "My left wheel makes no sound."],
+        ["STATIC", "You had thought that the click was your heart."],
+        ["mulenga", "Your paid bill goes into the drawer marked BITCOIN. It is the first thing in that drawer.", "proud"]
       ],
       end: true
     },
 
+    // ---- Afterwards ----------------------------------------------------------------------------------------------------
     after: {
       say: [
-        ["mulenga", "Bad laptop number three is a node. It lives in a biscuit tin with a fan. Nine days it took, checking every page from the first one.", "proud"],
-        ["mulenga", "There's a newspaper headline written into that first page. January 2009, about the banks. Somebody wanted us to know what day it was."]
+        ["mulenga", "One of my broken laptops is a node now. It sits in a biscuit tin, with a fan and a bigger disk. For nine days it checked every page of bitcoin's record. It asked me for electricity, and for more data than this whole street uses.", "proud"]
       ],
-      go: "again"
+      go: "hub"
+    },
+    after_again: {
+      say: [["mulenga", "PoWBoT. Your left wheel is still quiet. I listened.", "happy"]],
+      go: "hub"
     },
     after_mid: {
       say: [
-        ["mulenga", "Chisomo visits my node every morning, as you'd visit a hen."],
-        ["mulenga", "Today one page came after ninety seconds and the next took forty minutes. I explained that it averages out at ten. I was told that so does the bus.", "laugh"]
+        ["mulenga", "Chisomo comes to look at my node every morning, the way a boy goes to look at a hen.", "happy"],
+        ["mulenga", "Today one page of the record came after ninety seconds, and the next page took fifty minutes. I told Chisomo that a page comes every ten minutes on average. Chisomo said that the bus also comes every ten minutes on average.", "laugh"]
       ],
-      go: "again"
+      go: "hub"
     },
     after_full: {
       say: [
-        ["mulenga", "Seven lanterns on one line, and the cable is cool. I went round and felt it.", "happy"],
-        ["*", "There is a cassette deck on the washed cloth, with a new belt in it."],
-        ["mulenga", "I've found the big speaker as well. If the subject comes up again, I intend to be loud.", "proud"]
+        ["*", "A tape player lies open on Mulenga's bench. The tape player has a new rubber belt in it."],
+        ["mulenga", "Tonight I will play the Professor's tape on this tape player, slowly, and I will listen. Don't lean on the bench.", "thinking"],
+        ["*", "On Mulenga's shelf, an old laptop is running. It is checking bitcoin's record, one page after another."]
       ],
-      go: "again"
-    },
-    hair: {
-      say: [
-        ["mulenga", "Sunday. Halfway through he switched off the clippers and said, 'Engineer, what did you see that day?'"],
-        ["mulenga", "I told him all of it. An hour. Half my head was finished. People walked past and we didn't care.", "happy"],
-        ["mulenga", "He charged me for the whole head, in sats. Quite right."]
-      ],
-      go: "again"
+      go: "hub"
     },
     motor: {
       say: [
-        ["mulenga", "Worn brushes. She paid the bill in four seconds and then sent it back with my spelling corrected.", "laugh"],
-        ["mulenga", "I've pinned it up. It's the only bill here with a mark out of ten."]
+        ["mulenga", "That bill is Graça's. The belt on her sewing machine was slipping. I sent her a bill with five lines. She corrected my spelling, and she gave me seven marks out of ten. Then she paid.", "laugh"]
       ],
-      go: "again"
+      go: "hub"
     },
 
-    fix_ban: {
-      fix: "bb.ban",
+    // ---- After the last evening -----------------------------------------------------------------------------------------
+    after_end: {
       say: [
-        ["mulenga", "Which wire do they cut?", "thinking"],
-        ["*", "He draws it. Forty small boxes, lines between them all. He hands you the pencil, and you cross out six. The lines go round."],
-        ["mulenga", "A government can make it hard. It can ban shops from taking it, or shut the places that change it for cash. Some have. That's real, and she should know her own country's rules.", "neutral"],
-        ["LEDGER", "The network itself carried on elsewhere each time. No single country holds the switch, because there isn't one."],
-        ["mulenga", "So 'they could make it difficult' is true. 'Switched off tomorrow' is only noise.", "neutral"]
+        ["*", "The Professor's orange robot stands on Mulenga's bench, with its chest open."],
+        ["mulenga", "There was a tape player inside the orange robot, and nothing else. I am making a radio out of it. A radio also repeats what it is told, but you can change the station.", "happy"]
       ],
-      go: "again"
+      go: "hub"
     },
+    after_secret: {
+      say: [["mulenga", "On the last evening I had my laptop open, to check the Professor's coin. You waved, and I shut the laptop. A meter that reads wrong is worse than no meter. Don't lean on the bench.", "sad"]],
+      end: true
+    },
+
+    // ---- Putting other wrong claims right, and owning up ---------------------------------------------------------------
     anon: {
       fix: "bb.anon",
       say: [
-        ["mulenga", "Every node checks every page. How would it check a page it couldn't read?", "wary"],
-        ["LEDGER", "The record has addresses in it, no names. But match one address to one person, once, and you can follow that money in both directions. The page never fades."],
-        ["you", "Njeri takes small Lightning payments."],
-        ["LEDGER", "Those aren't written in the public record one by one. The computers passing them along see a little. If a company runs her wallet, the company sees plenty."],
-        ["mulenga", "So tell her 'harder to see'. 'Never' is a salesman's word."]
+        ["mulenga", "Thousands of computers check every page of bitcoin's record. A computer can't check a page that it can't read. So the record is open, and anybody may read it.", "wary"],
+        ["you", "The record shows addresses, and no names."],
+        ["mulenga", "And if I learn that one of those addresses is Njeri's?"],
+        ["you", "Then you can follow her money from that address. Her small, fast payments are harder to follow. But the company that made her wallet may see every one of those payments."],
+        ["mulenga", "Then tell Njeri this. Anybody can follow a payment that is written in bitcoin's record. The hard part is to learn whose address it is. \"Nobody can trace it\" is what a salesman says.", "neutral"]
       ],
-      go: "again"
+      go: "hub"
     },
     offline: {
       fix: "bb.offline",
       say: [
-        ["*", "He takes a phone off the shelf, removes the battery, and hands you the rest."],
-        ["mulenga", "Pay me."],
-        ["you", "I can't."],
-        ["mulenga", "Your coins are safe. They're in the record, on thousands of machines that do have power. But you can't tell those machines anything until you find a battery and a mast."],
-        ["LEDGER", "There are ways round. People have sent payments by text message and by radio. One way or another, the message has to reach the network before it counts."],
-        ["mulenga", "When the mast behind the school fell over, we ran this market on cash and exercise books until Tuesday. Tell Vusi to keep a drawer of both."]
+        ["mulenga", "I worked at a power station. Tell me which part of bitcoin needs no power.", "wary"],
+        ["you", "No part. The computers that keep the record need power. My phone needs power, and a signal as well."],
+        ["mulenga", "Good. Now the true answer for Vusi. When his street is dark, bitcoin's record is still safe, because thousands of computers in other places still have power. But his phone can't reach those computers without a battery and a signal.", "thinking"],
+        ["mulenga", "When the phone mast behind the school fell over, this market ran on cash and exercise books until Tuesday. Tell Vusi to keep some cash in a drawer."]
       ],
-      go: "again"
+      go: "hub"
     },
     screenshot: {
       fix: "bb.screenshot",
       say: [
-        ["*", "He points the soldering iron at a tray. Eleven phones, each with a name on masking tape."],
-        ["mulenga", "People hand me a cracked screen with their whole life behind it. Passports. Babies. Once, a bank PIN, iced on a cake.", "wary"],
-        ["mulenga", "I don't look. Do you want to stake the co-op on every man with a screwdriver being me? And a photograph copies itself to computers she has never heard of."],
-        ["LOCK", "Whoever reads those words can spend the coins, from anywhere. No broken window. I'd like to lie down.", "keep"],
-        ["mulenga", "Pencil and paper. If she has already taken the photo, new wallet, new words, and move the coins across."]
+        ["*", "Mulenga points at a tray of phones. Each phone has its owner's name on a strip of tape."],
+        ["mulenga", "People give me a phone with a broken screen, and their whole life is inside that phone. I have seen passports, and babies. Once I saw the secret number of a bank card, written in icing on a birthday cake.", "wary"],
+        ["mulenga", "I do not look at people's photographs. But not every man who mends phones is like me. And a phone copies its photographs to computers that Spéciose has never seen."],
+        ["mulenga", "Tell Spéciose to write the twelve words on paper, with a pencil. If she has already taken the photograph, she must make a new wallet with new words, and move the money into the new wallet."]
       ],
-      go: "again"
+      go: "hub"
+    },
+    fix_ban: {
+      fix: "bb.ban",
+      say: [
+        ["mulenga", "You told me that bitcoin has no switch. Now you have told Spéciose that the government will switch it off. One of those is false. Which wire does the government cut?", "thinking"],
+        ["*", "Mulenga draws thirty small boxes on the back of a receipt, and joins each box to several others with lines. He gives you the pencil. You cross out six boxes. Every other box is still joined to the rest."],
+        ["mulenga", "A government can make bitcoin hard to use. It can forbid shops to take bitcoin, and it can close the places that change bitcoin into notes. Some governments have done so. Spéciose should learn the rules of her own country.", "neutral"],
+        ["mulenga", "But no government can switch all of bitcoin off, because bitcoin has no one switch. \"The government can make it difficult\" is true. \"The government will switch it off\" is only a noise."]
+      ],
+      go: "hub"
     },
     own_company: {
       say: [
-        ["mulenga", "I know. I was waiting to see whether you'd find out.", "neutral"],
-        ["mulenga", "The last man never came back to correct a single thing. That's a difference between you, and I didn't need to open you up to see it.", "happy"]
+        ["you", "Spéciose corrected me. Bitcoin has no company, no head office and no switch. It has rules, and thousands of computers keep the same rules."],
+        ["mulenga", "I know. I was waiting to see if you would find out.", "neutral"]
       ],
-      go: "again"
+      go: "hub"
     },
     own_waste: {
       say: [
-        ["mulenga", "Did it hurt, walking back here to say that?"],
-        ["you", "Yes. I rehearsed it and that didn't help."],
-        ["mulenga", "In my station log I wrote down every fault. Then I'd visit other stations and see logs with no faults in them, and I'd stand well back from the turbine.", "laugh"]
+        ["you", "Ziada corrected me. Mining bitcoin uses a great deal of electricity, as much as some whole countries use."],
+        ["mulenga", "Did it hurt, to walk back here and say so?"],
+        ["you", "Yes. I practised the words on the way, and practising did not help."],
+        ["mulenga", "At my station I wrote every fault in the log book. Then I visited other stations, and their log books had no faults in them. I stood well away from their turbines.", "laugh"]
       ],
-      go: "again"
+      go: "hub"
     }
   }
 });

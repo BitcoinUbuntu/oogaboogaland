@@ -32,7 +32,7 @@ It needs its own world for three reasons: it's drawn by its own small ink render
 - **Hosting:** static files. `[address to decide]`
 - **Outside connections:** the public clip list from powbot.africa, and videos from blossom.primal.net and video.nostr.build only when a visitor presses play. Each clip links to its original post.
 - **Data:** the save and settings stay in the browser. No analytics, accounts or cookies.
-- **Rights:** the code, writing, drawing and music were made for this project. No fonts, sound files or image files. PoWBoT is the steward's own character. The videos belong to the projects that posted them publicly.
+- **Rights:** the code, writing, drawing and music were made for this project. The market around you is real recordings from African markets, public domain or CC BY, credited under "About" (`recordings/`). No fonts or image files. PoWBoT is the steward's own character. The videos belong to the projects that posted them publicly.
 - **Built like OBL:** plain JavaScript, no dependencies, strict content policy.
 
 ## How it lands

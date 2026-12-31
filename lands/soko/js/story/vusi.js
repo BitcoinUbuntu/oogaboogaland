@@ -1,9 +1,14 @@
-// Vusi, spaza shop and grill, South Africa. An old salesman makes you answer the card of questions he was paid to dodge:
-// fees, settlement, refunds, prices, power cuts, records.
+// Vusi, spaza shop and grill, South Africa. He sold card machines for eleven years and never answered a shopkeeper straight.
+// He still carries the salesman's list: the shopkeeper's questions on the front, the paid answers on the back. PoWBoT reads him both.
+// While a wrong claim told to Vusi stands, he will not sell: the pay answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("vusi", {
   start: [
-    { if: "onboard.vusi && count.onboard >= 6", go: "after_late" },
-    { if: "onboard.vusi && count.onboard >= 3", go: "after_mid" },
+    { if: "story.done && end.secret", go: "after_secret" },
+    { if: "story.done", go: "after_end" },
+    { if: "told.vusi && !seen.vusi.back", go: "back" },
+    { if: "count.onboard == 7 && !seen.vusi.eve", go: "eve" },
+    { if: "onboard.vusi && count.onboard >= 3 && seen.vusi.after && !seen.vusi.after_mid", go: "after_mid" },
+    { if: "onboard.vusi && seen.vusi.after", go: "after_again" },
     { if: "onboard.vusi", go: "after" },
     { if: "met.vusi", go: "again" },
     { go: "first" }
@@ -12,513 +17,494 @@ SK.story.add("vusi", {
     first: {
       set: ["met.vusi"], cam: "wide",
       say: [
-        ["*", "A card machine props the shop door open. It has been there long enough for a gecko to move into the paper slot."],
-        ["vusi", "Welcome, welcome, how's business, I love what you've done with the wheels. See that? Eleven years in sales. It doesn't wash off.", "happy"],
-        ["vusi", "I sold those things from here to the coast. So go on. Pitch me. I'll tell you which page of the manual you're on.", "neutral"],
-        ["HYPE", "A COLLEAGUE!"],
-        ["LOCK", "He knows every trick we have. He probably had them laminated."]
+        ["you", "Good day. My name is PoWBoT."],
+        ["vusi", "Good day, good day! Welcome, my friend. How is business? How are the wheels?", "happy"],
+        ["vusi", "Did you hear me? That is a salesman's voice. For eleven years I sold card machines, the machines that take a customer's bank card. That is my own machine, on top of the paper plates.", "laugh"],
+        ["vusi", "Go on, then. Sell me something. My company gave every salesman a book of tricks. I will tell you which page of that book you are on.", "neutral"],
+        ["HYPE", "A salesman! At last, somebody who talks as I do."]
       ],
       ask: [
-        { t: "I haven't got a pitch.", go: "p_none", trust: 1 },
-        { t: "How many lanterns can I put you down for today?", as: "HYPE", go: "p_close", trust: -1 },
-        { t: "Why is it holding the door?", go: "p_door", trust: 1 }
+        { t: "How many stickers do you want, ten or twenty?", as: "HYPE", go: "p_close", trust: -1 },
+        { t: "I would like to buy a pie. I can only pay in sats.", go: "p_pie", trust: 1 },
+        { t: "Why do you keep a card machine on top of your paper plates?", go: "p_machine", trust: 1 }
       ]
     },
-    p_none: {
-      say: [
-        ["vusi", "Page nine. 'Disarm the prospect.'", "laugh"],
-        ["you", "I really don't have one."],
-        ["vusi", "And you say it so well! I'd have hired you.", "thinking"]
-      ],
-      go: "card"
+    p_pie: {
+      say: [["vusi", "You want to buy a pie with money that I don't take. You are not buying a pie, my friend. You are selling me sats, and the pie is your excuse.", "laugh"]],
+      go: "crypto"
     },
     p_close: {
       say: [
-        ["vusi", "Page two! The assumptive close! 'How many', never 'would you like'. I haven't heard it done that badly since I trained a man called Gift.", "laugh"],
-        ["vusi", "It worked on my own aunt. She still has the contract in a drawer. She still has the machine.", "wary"]
+        ["vusi", "Page two! \"Never ask if the customer wants one. Ask how many he wants.\" I have not heard that trick done so badly since I trained a man called Gift.", "laugh"]
       ],
-      go: "card"
+      go: "crypto"
     },
-    p_door: {
+    p_machine: {
+      say: [["vusi", "Because the machine is heavy, and it is mine. I paid for that machine for thirty-six months. And the company gave me the cheap price, because I worked for it.", "sad"]],
+      go: "crypto"
+    },
+
+    // ---- Crypto got here first: what do I get for bringing a friend? -------------------------------------------------
+    crypto: {
       say: [
-        ["vusi", "Because it's heavy and it's mine. Thirty-six months I paid for that machine. I could've bought a door that stays open by itself.", "neutral"],
-        ["vusi", "And I got the staff rate.", "sad"]
+        ["vusi", "First, a salesman's question. The Professor paid a bonus. For every two friends you brought him, he gave you more Profcoin.", "neutral"],
+        ["vusi", "A product that pays each customer to find the next customer! I sold rubbish for eleven years, and I never had a trick as clever as that.", "laugh"],
+        ["vusi", "So. I bring you two friends who will take sats. What am I paid?", "thinking"]
       ],
+      ask: [
+        { t: "Bring ten friends, and your face goes up on a banner.", as: "HYPE", trust: -1, go: "crypto_hype" },
+        { t: "I could find you a small payment, for the first few friends.", trust: -1, go: "crypto_no" },
+        { t: "Somebody must be taking a share of the money somewhere. There is always a trick. Don't trust bitcoin at all.", trust: -1, go: "crypto_fud" },
+        { t: "Nothing. Bitcoin has no company that could pay you a bonus, and nobody pays me.", trust: 1, go: "crypto_yes" }
+      ]
+    },
+    crypto_yes: {
+      say: [
+        ["vusi", "No company. But there are companies that sell bitcoin, and a company always pays for new customers.", "wary"],
+        ["you", "Some of those companies do pay a bonus. Ask each company where the money for its bonus comes from."],
+        ["vusi", "Ha! And nobody pays you. But somebody paid for those wheels. What does that person get?", "thinking"],
+        ["you", "Ziada mended me. Lorry drivers pay her in sats, and she wants to spend those sats on your pies."],
+        ["vusi", "So Ziada wants to be my customer. I can believe that. Come round to this side of the grill.", "neutral"]
+      ],
+      go: "crypto_done"
+    },
+    crypto_hype: {
+      say: [
+        ["vusi", "The card machine company put my face on a banner once. My mother still has that banner.", "sad"]
+      ],
+      go: "crypto_done"
+    },
+    crypto_no: {
+      say: [
+        ["vusi", "So there is a payment after all. And the money for it comes out of the pocket of the next customer.", "wary"],
+        ["you", "No. I can't pay you. There is no money to pay you with."],
+        ["vusi", "Then why did you offer me a payment? I made offers like that for eleven years, and I still can't say why.", "thinking"]
+      ],
+      go: "crypto_done"
+    },
+    crypto_fud: {
+      say: [
+        ["vusi", "Ah, the frightened voice. We salesmen used that voice to sell insurance on the card machines.", "laugh"],
+        ["vusi", "I asked what I am paid. You have not answered."]
+      ],
+      go: "crypto_done"
+    },
+    crypto_done: {
+      set: ["vusi.crypto"],
       go: "card"
     },
     card: {
       say: [
-        ["*", "From under the till he takes a card, laminated, soft at the corners. OBJECTIONS, it says. Under each question is a reply in blue. The replies have all been crossed out."],
-        ["vusi", "What shopkeepers ask, and what I was paid to say so they'd stop asking. I never answered one straight in eleven years."],
-        ["vusi", "You'll do it for me. All the questions, no page numbers. If you don't know, say you don't know. That one's not in the manual at all.", "thinking"],
-        ["HAGGLE", "He wants something to believe in, and he'd like it itemised."]
+        ["*", "Vusi takes a folded list out of his shirt pocket and puts it in your hand."],
+        ["vusi", "Every salesman carried this list. On the front are the questions that a shopkeeper always asks. On the back are the answers that we were paid to give.", "neutral"],
+        ["vusi", "In eleven years I never gave a shopkeeper an honest answer to one of those questions. One of those shopkeepers was my own aunt. She still pays rent on the card machine that I sold her.", "sad"],
+        ["vusi", "Read the questions to me, and answer each question about your sats. If you don't know, say so. \"I don't know\" is not on the back of the list.", "thinking"]
       ],
-      go: "again"
+      go: "hub"
     },
-    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
-    crypto: {
-      say: [
-        ["vusi", "Heard it? I admired it. 'Crypto, my friend. Get in early.' And for every two mates you brought him, he paid you a bonus.", "neutral"],
-        ["vusi", "A product that pays you to find the next customer. I've sold a lot of rubbish, and even I never had that one.", "laugh"]
-      ],
-      go: "crypto_q"
-    },
-    crypto_q: {
-      say: [["vusi", "So here's a sales question. I bring you two mates. What's my cut?", "thinking"]],
-      ask: [
-        { t: "Nothing. Nobody pays you to bring people in, and I'm not paid if you do.", trust: 1, go: "crypto_yes" },
-        { t: "Bring TEN and we'll put your face on a banner!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
-        { t: "I could find you something small, for the first few.", once: true, trust: -1, go: "crypto_no" },
-        { t: "There's a cut, isn't there? There's always a catch. Don't trust it. Don't trust ME.", as: "FUD", once: true, trust: -1, go: "crypto_fud" }
-      ]
-    },
-    crypto_no: { say: [
-        ["LOCK", "Find it where? From whom? Think about who pays that.", "keep"],
-        ["vusi", "And there it is. Page nine. The small something comes out of the next bloke's pocket.", "wary"]
-      ], go: "crypto_q" },
-    crypto_hype: { say: [
-        ["vusi", "I've had the banner. My mother's still got the banner.", "sad"]
-      ], go: "crypto_q" },
-    crypto_fud: { say: [
-        ["vusi", "You've come into my shop to talk me out of your own product.", "laugh"],
-        ["vusi", "I asked what the cut is. If you don't know, say you don't know. 'Be afraid' isn't an answer, it's a different pitch.", "thinking"]
-      ], go: "crypto_q" },
-    crypto_yes: {
-      set: ["vusi.crypto"],
-      say: [
-        ["vusi", "Nothing. That's the worst offer I've had in eleven years.", "laugh"],
-        ["vusi", "It's also the first one that didn't need my mates' money. Right. The card. Let's hear your answers.", "neutral"]
-      ],
-      go: "again"
-    },
-
     again: {
-      say: [["*", "Smoke, onions, a coil of sausage. Vusi turns the meat with one hand and holds the laminated card in the other, well clear of the fat."]],
+      say: [["vusi", "My friend with the wheels! Come to the counter. I have the list ready.", "happy"]],
+      go: "hub"
+    },
+    hub: {
       ask: [
-        { t: "You've heard this pitch before. From him.", if: "!vusi.crypto", go: "crypto" },
-        { t: "Question one. 'What does it cost me?'", if: "vusi.crypto && !vusi.fees", go: "fees" },
-        { t: "Question two. 'When is it mine, and who can take it back?'", if: "vusi.crypto && !vusi.final", go: "final" },
-        { t: "Question three. 'What do I write on my price board?'", if: "vusi.crypto && !vusi.price", go: "price" },
-        { t: "The last one's in biro. 'And when the lights go?'", if: "vusi.crypto && !vusi.lights", go: "lights" },
-        { t: "What's in the hardback book?", if: "vusi.fees && vusi.final && !clue.vusi", minTrust: 3, go: "book" },
-        { t: "That's the whole card. One pie, please.", if: "vusi.fees && vusi.final && vusi.price && clue.vusi", minTrust: 4, go: "pay" },
-        { t: "I told Njeri payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
-        { t: "I told Graça it's only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
-        { t: "I told Graça it's legal everywhere, no questions.", if: "bad.bb.legal && !fixed.bb.legal", go: "fix_legal" },
-        { t: "I said you could just reverse a payment. You can't.", clear: "bb.refund", trust: 2, go: "own_refund" },
-        { t: "I said it works with no power and no signal. It doesn't.", clear: "bb.offline", trust: 2, go: "own_offline" },
-        { t: "[Take the tongs. Mind the sausage.]", if: "trust.vusi < 4", trust: 1, go: "tongs" },
-        { t: "[Leave]", go: "end" }
+        { t: "[Read Vusi the first question on the list]", if: "!vusi.fees", go: "fees" },
+        { t: "[Read Vusi the next question on the list]", if: "vusi.fees && !vusi.final", go: "final" },
+        { t: "[Read Vusi the last question. It is written in pen]", if: "vusi.final && !vusi.lights", go: "lights" },
+        { t: "[Give Vusi back his list]", if: "vusi.lights && !clue.vusi", minTrust: 3, go: "book" },
+        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && !bad.bb.refund && !bad.bb.offline", minTrust: 4, go: "pay" },
+        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && (fixed.bb.refund || fixed.bb.offline)", go: "wait_own" },
+        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && !(fixed.bb.refund || fixed.bb.offline) && bad.bb.refund", go: "wait_refund" },
+        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && !(fixed.bb.refund || fixed.bb.offline) && !bad.bb.refund && bad.bb.offline", go: "wait_offline" },
+        { t: "Vusi, the cable from your loudspeakers went into my back. I was the Professor's robot.", if: "story.knows && clue.vusi && !told.vusi && !story.done", go: "told" },
+        { t: "I told Njeri that bitcoin payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
+        { t: "I told Graça that bitcoin is only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
+        { t: "I told Graça that bitcoin is legal everywhere, and that no questions are asked.", if: "bad.bb.legal && !fixed.bb.legal", go: "fix_legal" },
+        { t: "I told you a bitcoin payment can be reversed. That was wrong.", clear: "bb.refund", trust: 2, go: "own_refund" },
+        { t: "I told you bitcoin works with no power and no signal. That was wrong.", clear: "bb.offline", trust: 2, go: "own_offline" },
+        { t: "[Take the tongs and watch Vusi's grill]", if: "trust.vusi < 4", trust: 1, go: "tongs" },
+        { t: "[Leave Vusi's stall]", go: "end" }
       ]
+    },
+    wait_own: {
+      say: [["vusi", "Not yet, my friend. You have been to ask, and you have not told me who was right. Tell me first. Then I will sell you a pie.", "wary"]],
+      go: "hub"
+    },
+    wait_refund: {
+      say: [["vusi", "Not yet, my friend. For eleven years I told shopkeepers things that were not true, and I know the sound. You told me that a payment can be reversed. Go and ask Sunday, the barber. Then come back and tell me who was right.", "wary"]],
+      go: "hub"
+    },
+    wait_offline: {
+      say: [["vusi", "Not yet, my friend. For eleven years I told shopkeepers things that were not true, and I know the sound. You told me that bitcoin works with no power. Go and ask Mulenga, at the radio stall. Then come back and tell me who was right.", "wary"]],
+      go: "hub"
     },
     tongs: {
-      say: [
-        ["vusi", "Quarter turn. Leave it. Everybody wants to turn it, and it only wants to be left. Eleven years, nobody taught me that about people.", "neutral"],
-        ["*", "You leave it. It is harder than turning it."]
-      ],
-      go: "again"
+      say: [["vusi", "Turn the meat a little. Now leave it alone. Everybody turns the meat too often. Meat cooks best when nobody touches it.", "neutral"]],
+      go: "hub"
     },
 
+    // ---- The front of the card: what does it cost? -------------------------------------------------------------------
     fees: {
       say: [
-        ["vusi", "Mine first, so it's fair. Hundred rand on the card: two ninety-five gone. Then the monthly rental, busy or dead. Then the paper roll, which they sell you, so you can print the customer proof of what they took.", "busy"],
-        ["vusi", "And the magic words were 'your customer never sees it'. True! I never saw it either, till I bought a shop.", "laugh"],
-        ["vusi", "Now yours. What does it cost me?", "neutral"]
+        ["you", "\"What does the machine cost me?\" On the back of the list it says, \"Your customer never sees the charge.\""],
+        ["vusi", "And the customer never did see the charge, because the shopkeeper paid it. The machine took three rand out of every hundred rand. The shopkeeper also paid rent for the machine every month, busy or quiet.", "busy"],
+        ["vusi", "Now your sats. What do they cost me?", "neutral"]
       ],
       ask: [
-        { t: "The payer covers the trip. Your wallet may charge you to receive it. Turning it into rand costs again.", need: "lightning", go: "fees_full", trust: 2 },
-        { t: "Usually under one percent.", go: "fees_usually" },
-        { t: "Nothing at all.", go: "fees_nothing" },
-        { t: "I don't know all of it. Where would you look?", go: "fees_ask", trust: 1 }
+        { t: "Sats cost you nothing at all.", go: "fees_nothing" },
+        { t: "I don't know every cost. Where would you look for the costs?", go: "fees_ask", trust: 1 },
+        { t: "The customer pays a small fee to send the sats. Your wallet app may charge you. Changing sats into notes costs money again.", need: "lightning", go: "fees_full", trust: 2 },
+        { t: "The fee is usually less than one sat for every hundred sats that are sent.", go: "fees_usually" }
       ]
+    },
+    fees_nothing: {
+      say: [["vusi", "Every salesman who ever told me \"it costs nothing\" was hiding a cost. I was that salesman for eleven years.", "wary"]],
+      go: "fees_doors"
+    },
+    fees_usually: {
+      say: [["vusi", "\"Usually.\" That word is on the back of the card as well. Who takes the fee, and who pays it?", "thinking"]],
+      go: "fees_doors"
+    },
+    fees_ask: {
+      say: [["vusi", "Now that is an answer I never gave.", "happy"]],
+      go: "fees_doors"
+    },
+    fees_doors: {
+      say: [
+        ["vusi", "A salesman finds a hidden cost by following the money. Somebody carries the sats to me. My wallet app receives the sats. Somebody changes the sats into notes. That makes three who may want to be paid, unless you show me fewer.", "thinking"]
+      ],
+      go: "fees_done"
     },
     fees_full: {
       say: [
-        ["*", "Vusi puts the tongs down. The sausage, unsupervised, does very well."],
-        ["vusi", "Three places. You said three places, and one of them was bad news for you.", "happy"]
-      ],
-      go: "fees_done"
-    },
-    fees_usually: {
-      say: [
-        ["vusi", "'Usually.' Page six. I wore a hole in 'usually'.", "laugh"],
-        ["vusi", "I believe your number. I'm asking for the names. Who takes it, off whom, when? A percentage with no name on it is somebody hiding.", "thinking"]
-      ],
-      go: "fees_done"
-    },
-    fees_nothing: {
-      say: [
-        ["vusi", "Every man who ever told me 'nothing' had a something he hadn't got to yet. I know, I was him. I had the shoes.", "wary"],
-        ["LEDGER", "He's correct. There are three somethings. May we?"]
-      ],
-      go: "fees_done"
-    },
-    fees_ask: {
-      say: [
-        ["vusi", "I'd stand at every door the money goes through and see who's got a hand out. Come. Let's walk it.", "happy"]
+        ["*", "Vusi takes the list from you, and he writes your three costs on the front of it."],
+        ["vusi", "Three costs, and you named all three before I asked. Which wallet app charges the least?", "thinking"],
+        ["you", "I don't know."],
+        ["vusi", "Then I will read every line of the rules. I know where a company hides its charges.", "happy"]
       ],
       go: "fees_done"
     },
     fees_done: {
       set: ["vusi.fees"], learn: ["fees"],
-      say: [
-        ["LEDGER", "Door one, the computers that pass the payment along. The payer covers those, often a fraction of a percent. Door two, your wallet. Some charge to open a channel, which is the room that money arrives in. Some take a cut of what comes in."],
-        ["LEDGER", "Door three, whoever swaps sats for rand. And if you use bitcoin's main ledger instead of Lightning, that fee goes by how busy it is. A pie can cost the same to move as a house."],
-        ["vusi", "So for pies, never the main ledger. And I must read what my wallet charges before I love it.", "thinking"],
-        ["*", "He writes three words on the card, in the white margin: PAYER. WALLET. SWAP. He blows on the ink."],
-        ["vusi", "Cheaper than the machine, if I choose properly. 'If I choose properly' would have got me fired.", "happy"]
-      ],
-      go: "again"
+      go: "hub"
     },
 
+    // ---- When is it mine, and who can take it back? --------------------------------------------------------------------
     final: {
       say: [
-        ["vusi", "Settlement. I take a card on Friday night, it lands Tuesday. Long weekend, Wednesday. My butcher has never heard the word settlement. He has heard the word Friday.", "neutral"],
-        ["vusi", "Then the chargeback. Three months later a man I've never met tells his bank he never ate my chicken. The bank writes to me. Can I prove he chewed?", "angry"],
-        ["vusi", "So somebody pays me on yours, and it's wrong. Wrong amount, bad pie, whatever. What do I do?", "thinking"]
+        ["you", "\"When is the money mine?\" On the back of the list it says, \"Three working days.\""],
+        ["vusi", "I sell a chicken on Friday night, and the customer pays by card. The money comes to me on Tuesday. My butcher wants to be paid on Saturday.", "neutral"],
+        ["vusi", "And now and then, months later, a man I have never met tells his bank that he never ate my chicken. The bank takes the money back out of my account.", "angry"],
+        ["vusi", "So a customer pays me in sats, and something is wrong. She has paid too much, or the pie is bad. What happens?", "thinking"]
       ],
       ask: [
-        { t: "Easy. If it goes wrong, you just reverse it.", if: "!bad.bb.refund && !cleared.bb.refund", bad: "bb.refund", trust: -1, go: "refund_bad" },
-        { t: "You pay them back. A new payment, from you to them.", go: "final_right", trust: 1 },
-        { t: "The wallet app can cancel it if you ring quickly.", go: "final_ring" }
+        { t: "The wallet company can cancel the payment, if you telephone the company quickly.", go: "final_ring" },
+        { t: "You pay the customer back yourself, with a new payment from you to her.", go: "final_right", trust: 1 },
+        { t: "If a payment goes wrong, you just reverse it.", if: "!bad.bb.refund && !cleared.bb.refund", bad: "bb.refund", trust: -1, go: "refund_bad" }
       ]
+    },
+    final_right: {
+      say: [["vusi", "That is how cash works. I open my money drawer and I put the money back in her hand, because I choose to. And no bank can reach into the drawer three months later.", "thinking"]],
+      go: "dlamini"
     },
     refund_bad: {
       say: [
-        ["vusi", "Reverse. You came to the one man in this market who still dreams about reversals and told him there's a button.", "angry"],
-        ["vusi", "Who presses it? If there's a button, somebody's finger is on it, and we're back to the bank and the chicken.", "wary"],
-        ["vusi", "Go and sit in Sunday's chair. Ask the barber how much of that Saturday he managed to reverse. Ask gently, he holds the razor.", "neutral"]
+        ["vusi", "Reverse the payment? Then somebody has a button to reverse it. Whoever has that button can also take my money back, as the bank took back the money for my chicken.", "angry"],
+        ["vusi", "Is there such a button, or is there not? Sunday the barber paid the Professor in front of this whole market. Go and sit in Sunday's chair, and ask him whether a payment comes back.", "wary"]
       ],
-      go: "final_done"
-    },
-    final_right: {
-      say: [
-        ["vusi", "So I refund because I decide to. Like cash. I open the till, I put it in her hand.", "thinking"],
-        ["LEDGER", "Exactly like cash, except that she gives you an invoice for it, since you can't see her hand."]
-      ],
-      go: "final_done"
+      go: "dlamini"
     },
     final_ring: {
       say: [
-        ["vusi", "I've been on that phone line. Press one for grief.", "laugh"],
-        ["LEDGER", "Once a Lightning payment lands, no app, bank or bitcoin employee can pull it back. There are also no bitcoin employees."]
+        ["vusi", "I have telephoned companies before. A recorded voice tells me to wait, and I wait.", "laugh"],
+        ["you", "I was wrong. There is nobody to telephone. Once a payment has reached your own wallet, nobody can take it back."]
       ],
-      go: "final_done"
+      go: "dlamini"
     },
-    final_done: {
+    dlamini: {
       say: [
-        ["vusi", "Seconds, and it's mine for good. That's lovely for the shop. Now stand on her side of the counter.", "thinking"],
-        ["vusi", "Mrs Dlamini down my road bought a fridge. The box had bricks in it. The chargeback I hate is the only reason she's got a fridge. What do you say to Mrs Dlamini?", "wary"]
+        ["vusi", "Mrs Dlamini on my road bought a fridge from a man with a van. The box had bricks in it. Her bank got her money back. If she had paid the man in sats, what would she get back?", "wary"]
       ],
       ask: [
-        { t: "That she's less protected. Paying a stranger this way is like handing them cash, so she should only do it when she'd hand over cash.", go: "dlamini_right", trust: 1 },
-        { t: "That sellers will be honest, because the technology is.", go: "dlamini_tech" },
-        { t: "That it's for pies, face to face. Fridges, let her use the card.", go: "dlamini_right", trust: 1 }
+        { t: "Sellers will be honest, because bitcoin is honest.", go: "dlamini_tech" },
+        { t: "Nothing. So Mrs Dlamini should pay in sats for a pie from you. For a fridge from a man with a van, she should use her card.", go: "dlamini_card", trust: 1 },
+        { t: "Nothing, unless the man chose to pay her back. Paying in sats is like handing over cash.", go: "dlamini_cash", trust: 1 }
       ]
-    },
-    dlamini_right: {
-      set: ["vusi.final"], learn: ["final"],
-      say: [
-        ["vusi", "You just told me when to use the other product.", "proud"],
-        ["vusi", "Then I do refunds big and loud. On the wall: BAD PIE, MONEY BACK, ASK VUSI. If no bank's going to make me do it, they'd better know I will.", "happy"]
-      ],
-      go: "again"
     },
     dlamini_tech: {
       set: ["vusi.final"], learn: ["final"],
       say: [
-        ["vusi", "The bricks were very honest. They weighed exactly what a fridge weighs.", "neutral"],
-        ["you", "She's less protected this way. For a fridge from a stranger she should use the card."],
-        ["vusi", "Better. For pies, she knows where I live. I'll put it on the wall: BAD PIE, MONEY BACK, ASK VUSI.", "happy"]
+        ["vusi", "The man with the van was not honest, and bitcoin would not have changed him. Mrs Dlamini gets nothing, my friend, unless the man with the van feels sorry.", "neutral"]
       ],
-      go: "again"
+      go: "hub"
+    },
+    dlamini_card: {
+      set: ["vusi.final"], learn: ["final"],
+      say: [["vusi", "You have just told a customer to use a card and not your sats. When I was a salesman, the company took a man's car away for saying such a thing.", "laugh"]],
+      go: "hub"
+    },
+    dlamini_cash: {
+      set: ["vusi.final"], learn: ["final"],
+      say: [["vusi", "Like cash. Then Mrs Dlamini should pay in sats only where she knows the seller. She knows where I live.", "thinking"]],
+      go: "hub"
     },
 
-    price: {
-      say: [
-        ["*", "The board says PIE 22. The second 2 has been a 0, and possibly an 18, in other lives."],
-        ["vusi", "Rate moves all day. Do I stand here with a wet cloth and a stick of chalk like a man bailing a boat?", "busy"]
-      ],
-      ask: [
-        { t: "Leave it in rand. The phone works out the sats when each customer pays.", go: "price_right", trust: 1 },
-        { t: "Work it out once, in the morning, and use that till you close.", go: "price_morning" },
-        { t: "Pick a price in sats and never touch it again.", go: "price_fixed" }
-      ]
-    },
-    price_right: {
-      say: [["vusi", "Twenty-two rand of sats, whatever that is at that second. My margin stays where I left it.", "happy"]],
-      go: "price_done"
-    },
-    price_morning: {
-      say: [
-        ["vusi", "So at four o'clock I'm either robbing people or feeding them for charity, and I find out which when I cash up.", "laugh"],
-        ["HAGGLE", "There's nine percent in a pie. Mornings and afternoons can differ by more than that. Rand on the board, sats at the till."]
-      ],
-      go: "price_done"
-    },
-    price_fixed: {
-      say: [
-        ["vusi", "And my flour? My butcher? They're in rand, and they're not waiting for the sats to come round to them.", "wary"],
-        ["LEDGER", "Fixed in sats, a pie might be a bargain in March and an insult in June. Rand on the board, converted at each sale."]
-      ],
-      go: "price_done"
-    },
-    price_done: {
-      say: [["vusi", "Fine at the counter. But I shut at nine with sats in the phone, and at six the butcher wants rand. What happened overnight?", "thinking"]],
-      ask: [
-        { t: "Could be up, could be well down. Change what you owe the butcher the same day. Only keep what you can spare.", need: "volatility", go: "night_know", trust: 2 },
-        { t: "Probably nothing. It's one night.", go: "night_nothing" },
-        { t: "I don't know. That's the trouble with it.", go: "night_dunno", trust: 1 }
-      ]
-    },
-    night_know: {
-      set: ["vusi.price"],
-      say: [
-        ["vusi", "You got that from Adjoa. That's somebody who's had to feed people on Thursday with what was left of Tuesday's money.", "happy"],
-        ["*", "PIE 22. He goes over the 22 in fresh chalk, and leaves the rest of the board alone."]
-      ],
-      go: "again"
-    },
-    night_nothing: {
-      set: ["vusi.price"],
-      say: [
-        ["vusi", "'Probably nothing.' That's on a gravestone somewhere, and the man was in retail.", "wary"],
-        ["LEDGER", "It has moved a tenth in a night, both ways. What he owes in the morning should be turned to rand in the evening."],
-        ["vusi", "I like the one in your chest who sounds like an auditor.", "neutral"]
-      ],
-      go: "again"
-    },
-    night_dunno: {
-      set: ["vusi.price"],
-      say: [["vusi", "Right. So the butcher's share goes to rand before I lock up, and I only keep overnight what I can afford to lose a bit of.", "thinking"]],
-      go: "again"
-    },
-
+    // ---- The question in pen: the dark ---------------------------------------------------------------------------------
     lights: {
       say: [
-        ["vusi", "I wrote that one myself. It's Tuesday, it's raining, it's load-shedding, and the phone tower's battery gave up at half past eight. Four people want supper. Go.", "neutral"]
+        ["you", "The last question is written in pen. \"What happens when the lights go off?\""],
+        ["vusi", "I wrote that question myself. On the back is what I used to say. \"That will hardly ever happen.\"", "neutral"],
+        ["vusi", "It is Tuesday night. It is raining, the power is off, and there is no phone signal. Four people want supper. What do I do?"],
+        ["FUD", "No power, no signal, no sats and no supper. We should never have left Ziada's bench."]
       ],
       ask: [
-        { t: "NO POWER! NO SIGNAL! NO PROBLEM! IT JUST WORKS!", as: "HYPE", if: "!bad.bb.offline && !cleared.bb.offline", bad: "bb.offline", trust: -1, go: "offline" },
-        { t: "Then it's cash until the signal comes back.", go: "lights_cash", trust: 1 },
-        { t: "People have sent payments by radio and by satellite.", go: "lights_radio" }
+        { t: "People have sent bitcoin by radio, with no phone signal at all.", go: "lights_radio" },
+        { t: "Bitcoin works with no power and no signal. Nothing can switch bitcoin off.", if: "!bad.bb.offline && !cleared.bb.offline", bad: "bb.offline", trust: -1, go: "offline" },
+        { t: "Then you take cash until the signal comes back.", go: "lights_cash", trust: 1 }
       ]
     },
     offline: {
       set: ["vusi.lights"],
       say: [
-        ["*", "Vusi switches off his phone and lays it on the counter between you. The two of you look at it."],
-        ["vusi", "Go on, then. Just work.", "wary"],
-        ["*", "It takes about a minute for this to become unbearable."],
-        ["vusi", "Mulenga ran a power station before he ran a soldering iron. Ask him what your network needs to run. Then come back and tell me about the dark.", "neutral"]
+        ["*", "Vusi switches off his phone and puts it on the counter between you."],
+        ["vusi", "Go on, then. My phone has no power. Pay me.", "wary"],
+        ["vusi", "Mulenga worked at a power station before he mended radios. Ask him what your bitcoin needs. Then come back and tell me what happens when the power is off."]
       ],
-      go: "again"
+      go: "hub"
     },
     lights_cash: {
       set: ["vusi.lights"],
       say: [
         ["vusi", "Cash. You came all this way to sell me cash.", "laugh"],
-        ["vusi", "The card machine died in the dark too. I had a paragraph for that. It began 'in the unlikely event', and it was every Tuesday.", "sad"]
+        ["vusi", "My card machine stopped in the dark as well. And the power went off every Tuesday.", "sad"]
       ],
-      go: "again"
+      go: "hub"
     },
     lights_radio: {
       set: ["vusi.lights"],
       say: [
-        ["vusi", "Lovely. I'll tell the four people in the rain to come back with a satellite.", "laugh"],
-        ["LEDGER", "What you said is true. It's also no use to a man selling pies. Both phones need a connection. Without one, cash."]
+        ["vusi", "Lovely. I will tell four people in the rain to come back with a radio mast.", "laugh"],
+        ["LEDGER", "It is true. People have sent bitcoin by radio. That is no use to a man who sells pies."]
       ],
-      go: "again"
+      go: "hub"
     },
 
+    // ---- What falls out of his book ------------------------------------------------------------------------------------
     book: {
       cam: "close",
       say: [
-        ["vusi", "Records! The dull part, where people actually lose their shops. Every sale: date, what for, how many sats, what that was in rand that minute.", "proud"],
-        ["vusi", "Tax office here wants it in rand. It's income, same as cash. And if I hold the sats and they grow, that can be taxed as well, so I need to know what they were worth when they walked in.", "neutral"],
-        ["LOCK", "Different country, different rules. He should ask someone local who does this for a living. So should everybody.", "keep"],
-        ["*", "He flips back to show you last year's columns. A pink slip slides out and lands face up next to the sauce."],
-        ["*", "HIRE. 1 x amplifier. 2 x speakers. 1 x microphone. 3 weeks. HIRER: Prof. DEPOSIT: and then nothing. PAID: and then nothing."],
-        ["STATIC", "Two speakers. That's how they could hear him all the way down at Njeri's."]
+        ["*", "Vusi opens a big book to put the list away. A pink slip of paper falls out of the book, and you pick the slip up."],
+        ["you", "\"Hire. Two loudspeakers, one microphone. Three weeks. Hired by: the Professor.\" After the word \"Paid\", nothing is written."]
       ],
       ask: [
-        { t: "You hired him the sound.", go: "docket" },
-        { t: "He never paid you.", go: "docket_paid" },
-        { t: "[Put the slip back in the book.]", go: "docket", trust: 1 }
+        { t: "The Professor never paid you.", go: "docket_paid" },
+        { t: "[Put the slip back in the book and say nothing]", go: "docket_quiet", trust: 1 },
+        { t: "The Professor hired his loudspeakers from you.", go: "docket" }
       ]
     },
     docket_paid: {
-      say: [["vusi", "That's what I say when people see it. 'He did me too, you know.' They nod, and they don't ask what it was he hired. It's a good line. Page eleven.", "sad"]],
+      say: [["vusi", "That is what I tell people. \"The Professor robbed me too, you know.\" People nod, and nobody asks what he hired from me.", "sad"]],
+      go: "docket"
+    },
+    docket_quiet: {
+      say: [["vusi", "No. Leave the slip on the counter. It has been shut in that book for a year.", "neutral"]],
       go: "docket"
     },
     docket: {
       set: ["clue.vusi"],
       say: [
-        ["vusi", "I set the levels. I stood at the back and gave him a thumbs-up so he'd know they could hear him by the gate.", "sad"],
-        ["vusi", "And I knew. I don't mean I knew what his coin was. I knew the pauses. He'd ask a question, wait, and let them nod. That's page four. That's my page four."],
-        ["vusi", "I thought, this guy's good. That's what I thought, my friend. I was enjoying the technique.", "angry"],
-        ["UBUNTU", "Don't forgive him. He hasn't asked, and it isn't yours to give."],
-        ["you", "Why do you keep the slip?"],
-        ["vusi", "It's a record.", "neutral"]
+        ["vusi", "I set up the loudspeakers for the Professor myself. I stood at the back of the crowd with my thumb in the air, so that he knew people could hear him as far as the gate.", "sad"],
+        ["vusi", "Before the Professor came, the market's choir hired those loudspeakers every Saturday. The women have not sung since he left."],
+        ["vusi", "Every day the Professor ate a pie at this counter, and every day he remembered what I had told him the day before. No customer listens like that. Only a salesman does.", "angry"],
+        ["vusi", "On the first Saturday the Professor's robot only waved. On the second Saturday it had a voice, and a cable ran from its back into my loudspeakers. I plugged that cable in myself. Turn round.", "thinking"],
+        ["*", "You turn round. Vusi looks at your back for some time."],
+        ["vusi", "There is no socket in your back.", "neutral"]
       ],
-      go: "again"
+      ask: [
+        { t: "So you can't say that I was the Professor's robot.", if: "!story.knows", go: "docket_cant" },
+        { t: "Ziada closed the hole. The cable from your loudspeakers went into my back.", if: "story.knows && !told.vusi && !story.done", go: "told" },
+        { t: "[Turn back round, and say nothing]", go: "docket_cant" }
+      ]
+    },
+    docket_cant: {
+      say: [
+        ["vusi", "My friend, I once sold a mended card machine as a new one. A socket can be taken out, and the hole can be closed.", "neutral"],
+        ["vusi", "And I know page nine of the salesman's book. \"Admit one small fault, and the customer will believe everything else.\" An honest robot would tell me the faults of his sats. A clever salesman would do the same. I can't tell which you are yet.", "thinking"],
+        ["vusi", "I will sell you a pie either way. And I will watch you."]
+      ],
+      go: "hub"
     },
 
+    // ---- The first payment, and the first refund -----------------------------------------------------------------------
     pay: {
       cam: "two",
       say: [
-        ["vusi", "One pie, one coffee. That coffee's Spéciose's, so be respectful. Twenty-two and twelve. Phone does the sum.", "busy"],
-        ["*", "He turns the screen to you with the little flourish of a man presenting a contract. He notices the flourish and puts that hand in his pocket."]
+        ["vusi", "Ziada put a bitcoin wallet on this phone a month ago. She made me write twelve words on a paper, and she looked at the wall while I wrote. I have not opened the wallet since. A salesman knows when somebody is selling to him.", "neutral"],
+        ["vusi", "One pie and one coffee. My prices stay as they are, in notes. I type the price, and the phone turns it into sats.", "busy"]
       ],
-      phone: { kind: "invoice", to: "Vusi's Corner", for: "1 pie, 1 coffee", sats: 1350, ok: true, paid: "paid", refused: "refused" }
+      phone: { kind: "invoice", to: "Vusi's Spaza", for: "1 pie, 1 coffee", sats: 1350, ok: true, paid: "paid", refused: "refused" }
     },
     refused: {
-      say: [
-        ["vusi", "A declined pie. And no reason given! At least the bank sends a code.", "laugh"],
-        ["vusi", "No hard feelings. Page fourteen: 'the no is only a not yet'. Horrible page.", "neutral"]
-      ],
-      go: "again"
+      say: [["vusi", "You refused my pie, and you gave no reason! Even a bank gives a reason.", "laugh"]],
+      go: "hub"
     },
     paid: {
       say: [
-        ["*", "Vusi starts to count aloud, as a joke. He gets as far as 'one' and most of 'two'."],
-        ["vusi", "That's it? It's in? It isn't pending? I've said 'pending' at funerals, man.", "happy"],
-        ["vusi", "Pie! Mind the gravy.", "busy"],
+        ["vusi", "The sats have come? Already? For eleven years I told people \"three working days\".", "happy"],
+        ["vusi", "Here is your pie. Be careful with the gravy, it is hot.", "busy"],
         ["+", "pie"],
-        ["*", "He reaches for the coffee pot and tips it. It gives him one brown drop."],
-        ["vusi", "Eish. I've sold you coffee I haven't got. No, wait. This is good. This is question two. Refund!", "laugh"],
-        ["*", "His thumb goes hunting around the screen, top corner, bottom corner, where a button used to live. It comes back."],
-        ["vusi", "Right. No button. So you make the square this time, and I pay you.", "thinking"]
+        ["*", "Vusi tips the coffee pot over a cup. One drop comes out."],
+        ["vusi", "I have sold you a coffee that I haven't got, and nobody but me can send your sats back. So you make a bill for the coffee, four hundred and seventy-six sats, and I will pay it.", "thinking"]
       ],
       ask: [
-        { t: "[Make him an invoice for the coffee.]", go: "refund" },
-        { t: "Keep it. Call it a tip.", go: "refund_tip" }
+        { t: "Keep the money for the coffee. Call it a tip.", go: "refund_tip" },
+        { t: "[Make Vusi a bill for the coffee]", go: "refund" }
       ]
     },
     refund_tip: {
-      say: [["vusi", "No, no. Then I've learnt nothing and you've bought invisible coffee. Square. Come on.", "neutral"]],
+      say: [["vusi", "No. Then you have paid for a coffee that doesn't exist, and I am no better than the Professor. Make the bill.", "neutral"]],
       go: "refund"
     },
     refund: {
-      sats: 476, onboard: true, cam: "wide",
+      sats: 476,
       say: [
-        ["*", "Four hundred and seventy-six sats come back to you. He writes both lines in the hardback book: one in, one out, with the rand beside each."],
-        ["vusi", "Nobody made me do that. Do you know, in eleven years I never saw anybody give a refund just because it was right?", "proud"],
-        ["*", "He drags the card machine out from the doorway, ties the lantern pole to it with wire, and stands it up. It makes an excellent base. The gecko leaves, with dignity. The door swings shut."],
-        ["vusi", "Now I need something for the door.", "laugh"]
+        ["*", "Four hundred and seventy-six sats come back to your phone."],
+        ["*", "On Vusi's wall are the words NO CREDIT TODAY, ASK TOMORROW. Under those words he chalks a new line. BAD PIE, MONEY BACK, ASK VUSI."]
+      ],
+      go: "stuck"
+    },
+    // The sticker goes up here, after he has asked for it.
+    stuck: {
+      onboard: true, cam: "wide",
+      say: [
+        ["vusi", "PoWBoT. Is that your name? I call everybody \"my friend\", so that I need not remember names. PoWBoT.", "thinking"]
       ],
       end: true
     },
 
+    // ---- Afterwards ----------------------------------------------------------------------------------------------------
     after: {
+      say: [["vusi", "PoWBoT! Two students paid in sats just now. Then they stood and waited for a printed slip. I told them, \"Look at your phones. Your phones have the record.\"", "happy"]],
+      go: "after_hub"
+    },
+    // The last evening. He has hired out his loudspeakers again, and this time he was paid first.
+    eve: {
       say: [
-        ["vusi", "Most of them still pay cash. Two students paid sats just now and stood there waiting for a slip. I told them, look at my face, that's your slip.", "happy"]
+        ["vusi", "PoWBoT! Dr Goodwill has hired my loudspeakers for tonight. This time I took the money first, and he paid for one hour.", "happy"],
+        ["vusi", "I shall sit beside the switch, with my watch on my knee."]
       ],
+      go: "after_hub"
+    },
+    after_again: {
+      say: [["vusi", "PoWBoT! The pies are hot.", "happy"]],
       go: "after_hub"
     },
     after_mid: {
       say: [
-        ["vusi", "You know what's odd? They ask me questions now and I just answer them. It's so much quicker.", "laugh"],
-        ["vusi", "Found a wallet charge I'd missed, too. Small one. It's on the card now, in red. Every shop that asks gets shown the red.", "proud"]
-      ],
-      go: "after_hub"
-    },
-    after_late: {
-      say: [
-        ["*", "The amplifier is out on the counter with its lid off, dusted. Two speakers stand behind it, facing the wall like children in trouble."],
-        ["vusi", "If anybody gets up on that stage again, they're going to need sound. And I'll be the one at the desk.", "neutral"],
-        ["vusi", "I know where the off switch is. I should've known last time.", "thinking"]
+        ["vusi", "On Tuesday night there was no phone signal for two hours. No signal means no sats, and four people had no cash.", "neutral"],
+        ["vusi", "I let the four people eat first and pay later, PoWBoT, under my own sign that says NO CREDIT. Three of the four have paid me.", "laugh"]
       ],
       go: "after_hub"
     },
     after_hub: {
-      say: [["*", "The laminated card is pinned up where customers can read it. The door is being held open by a brick."]],
       ask: [
-        { t: "Where are the onions from?", if: "onboard.njeri", go: "web_njeri" },
-        { t: "You've got coffee again.", if: "onboard.speciose", go: "web_speciose" },
-        { t: "Did the brick come with a contract?", go: "web_brick" },
-        { t: "I told Njeri payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
-        { t: "I told Graça it's only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
-        { t: "I told Graça it's legal everywhere, no questions.", if: "bad.bb.legal && !fixed.bb.legal", go: "fix_legal" },
-        { t: "I said you could just reverse a payment. You can't.", clear: "bb.refund", trust: 2, go: "own_refund" },
-        { t: "I said it works with no power and no signal. It doesn't.", clear: "bb.offline", trust: 2, go: "own_offline" },
-        { t: "[Leave]", go: "end" }
+        { t: "Vusi, the cable from your loudspeakers went into my back. I was the Professor's robot.", if: "story.knows && clue.vusi && !told.vusi && !story.done", go: "told" },
+        { t: "Where do your onions come from?", if: "onboard.njeri", once: true, go: "web_njeri" },
+        { t: "Where has your card machine gone?", once: true, go: "web_brick" },
+        { t: "I told Njeri that bitcoin payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
+        { t: "I told Graça that bitcoin is only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
+        { t: "I told Graça that bitcoin is legal everywhere, and that no questions are asked.", if: "bad.bb.legal && !fixed.bb.legal", go: "fix_legal" },
+        { t: "[Leave Vusi's stall]", go: "end" }
       ]
     },
     web_njeri: {
       say: [
-        ["vusi", "Njeri. I pay her in the sats I took for the pies. I don't change it into rand first, so nobody takes a cut for changing it.", "happy"],
-        ["vusi", "She asked what I charge for a fried onion. I said, Njeri, that's page one. Never discuss margin with a supplier.", "laugh"]
-      ],
-      go: "after_hub"
-    },
-    web_speciose: {
-      say: [
-        ["vusi", "Paid the co-op an hour ago. Two women had to unlock something before I got my receipt. I've met banks with less security and worse manners.", "happy"]
+        ["vusi", "The onions come from Njeri, and I pay her with the sats that I took for pies.", "happy"],
+        ["vusi", "Njeri asked what I charge for a fried onion. A salesman never tells his supplier his price.", "laugh"]
       ],
       go: "after_hub"
     },
     web_brick: {
-      say: [["vusi", "Thirty-six months. I beat them down from forty-eight.", "laugh"]],
+      say: [
+        ["vusi", "Back to the company. I fetched my aunt's card machine and sent it back, and I sent my own machine back with it. She will pay no more rent for it.", "neutral"],
+        ["vusi", "A brick holds my paper plates down now. A brick costs me nothing every month.", "laugh"]
+      ],
       go: "after_hub"
     },
 
-    fix_crime: {
-      fix: "bb.crime",
-      say: [
-        ["vusi", "Only criminals. Must be a slow day for crime, then. My last bitcoin sale was one pie and a receipt.", "laugh"],
-        ["vusi", "Crooks use it. Crooks use cash, and cars, and my cousin's WhatsApp group. Most of what goes through is ordinary people moving money.", "neutral"],
-        ["LEDGER", "And the main ledger is public, for good. A thief who uses it leaves a trail that never washes off."],
-        ["vusi", "Tell Graça it's a tool, and who's holding it matters. She sells scissors people could rob a bank with. She'll get it.", "thinking"]
-      ],
-      go: "fix_back"
+    // ---- After the last evening -----------------------------------------------------------------------------------------
+    after_end: {
+      say: [["vusi", "On Saturday the choir sings on the stage, with my loudspeakers. I gave the women the family price. The salesman's book has no family price, my friend.", "happy"]],
+      go: "after_hub"
     },
+    after_secret: {
+      say: [["vusi", "The Professor paid for my loudspeakers this time, cash first. I have never earned worse money. Good day, robot.", "sad"]],
+      end: true
+    },
+
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.vusi"], trust: -1, cam: "two",
+      say: [
+        ["*", "Vusi puts down the tongs."],
+        ["vusi", "So the cable that I plugged in went into your back.", "thinking"],
+        ["vusi", "Page one of the salesman's book says, \"Never tell a customer who owned the thing before him.\" You are a terrible salesman, PoWBoT. Leave me alone with my grill for a while.", "wary"]
+      ],
+      end: true
+    },
+    back: {
+      trust: 2,
+      say: [
+        ["vusi", "PoWBoT. I have read the salesman's book again. Page nine says, \"Admit one small fault.\" No page says, \"Admit your worst fault.\"", "thinking"],
+        ["vusi", "Whatever you are, you are not a salesman, my friend.", "neutral"]
+      ],
+      end: true
+    },
+
+    // ---- Putting other people's wrong claims right -------------------------------------------------------------------
     fix_free: {
       fix: "bb.free",
       say: [
-        ["*", "Vusi closes his eyes, the way another man might at the first bars of a song."],
-        ["vusi", "Always free. Two words, and I'd have been sacked for either one without the small print.", "laugh"],
-        ["vusi", "Tell her: the one who pays covers the hops, and it's small. Her wallet may take something when money comes in. If she goes on the main ledger, the fee goes up when it's busy, and some days it's more than the onion.", "neutral"],
-        ["vusi", "And tell her 'always' was the lie. If you'd said 'cheap, let's check', she'd have let you carry the good cabbages.", "thinking"]
+        ["*", "Vusi stops turning the meat."],
+        ["vusi", "\"Always free.\" Say those words again, slowly. I want to enjoy them.", "laugh"],
+        ["vusi", "The customer pays a fee to send the sats. The fee is small, and it is seldom nothing. Njeri's wallet app may also keep a small fee.", "neutral"],
+        ["vusi", "\"A payment is cheap, and I will check the fee\" would have been true. Go and tell Njeri that."]
       ],
-      go: "fix_back"
+      end: true
+    },
+    fix_crime: {
+      fix: "bb.crime",
+      say: [
+        ["vusi", "Only for criminals? My friend, criminals use cash, and cars, and telephones. Nobody says that a telephone is only for criminals.", "laugh"],
+        ["vusi", "Mulenga tells me that every bitcoin payment written in the record stays there, for anybody to read. A thief does not like a record that never forgets. Tell Graça that honest people use bitcoin too, as honest people use cash.", "thinking"]
+      ],
+      end: true
     },
     fix_legal: {
       fix: "bb.legal",
       say: [
-        ["vusi", "Everywhere. No questions. My friend, I have a hardback book full of nothing but questions.", "wary"],
-        ["vusi", "Here I can take it, and I owe tax on it. There are countries that ban it, countries that allow it with a licence, and countries where the law's changed since breakfast.", "busy"],
-        ["vusi", "Graça's cloth and her boy's wages go over a border. That's two sets of rules. She asks on both sides, she writes everything down. You go and tell her that before a man with a stamp does.", "neutral"],
-        ["LEDGER", "The network doesn't check papers. The people standing at each end still have to have them."]
+        ["vusi", "Everywhere, and no questions? My friend, every country asks its own questions about money. I keep a book of the rules for this country.", "wary"],
+        ["vusi", "In this country I may take bitcoin, and I owe tax on what I earn. Some countries forbid bitcoin, and some countries have changed their law since last year.", "busy"],
+        ["vusi", "Graça's cloth crosses a border, and so do her son's wages. Tell her to ask what the law says on both sides of the border, and to write the answers down.", "neutral"]
       ],
-      go: "fix_back"
+      end: true
     },
     own_refund: {
       say: [
-        ["you", "I said you could reverse it. There's no button and nobody to press one. The only time to check is before you pay."],
-        ["vusi", "Sunday's words. With the swearing taken out.", "laugh"],
-        ["vusi", "Eleven years, and I never once went back to a customer to say I'd told them wrong. How's it feel?", "thinking"],
-        ["you", "Terrible on the way here. Better now."],
-        ["vusi", "I'll put that in. Page one.", "happy"]
+        ["you", "Sunday corrected me. A bitcoin payment can't be reversed. Nobody has a button to reverse it."],
+        ["vusi", "In eleven years I never went back to a customer to say that I had told him a wrong thing. How does it feel?", "thinking"],
+        ["you", "It felt bad on the way here. It feels better now."],
+        ["vusi", "Hm. I owe my aunt a sentence like yours.", "neutral"]
       ],
-      go: "fix_back"
+      go: "hub"
     },
     own_offline: {
       say: [
-        ["you", "The network keeps running when your street is dark, because it's spread over so many other streets. You can't reach it from here without power in the phone and a signal."],
-        ["vusi", "So it's all still running. I just can't get to it.", "thinking"],
-        ["*", "From under the counter he brings out a power bank, a torch and a biscuit tin of small change, and lines them up beside the phone."],
-        ["vusi", "The Tuesday kit. See, I can sell it now. I know what's wrong with it.", "proud"]
+        ["you", "Mulenga corrected me. Bitcoin keeps running when your street is dark, because it runs on computers all over the world. But your phone can't reach bitcoin without power and a signal."],
+        ["vusi", "My sats stay safe in the dark. I just can't reach them until the power comes back.", "thinking"],
+        ["vusi", "Then I keep a charged battery and a box of small change under the counter. Now that I know the fault, I can sell sats honestly.", "proud"]
       ],
-      go: "fix_back"
+      go: "hub"
     },
-    fix_back: {
-      say: [["*", "He turns the sausage a quarter turn, and leaves it."]],
-      ask: [
-        { t: "[Stay at the grill]", if: "!onboard.vusi", go: "again" },
-        { t: "[Stay at the grill]", if: "onboard.vusi", go: "after_hub" },
-        { t: "[Leave]", go: "end" }
-      ]
-    }
   }
 });

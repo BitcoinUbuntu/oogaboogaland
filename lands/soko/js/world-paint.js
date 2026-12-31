@@ -85,64 +85,13 @@
     blocks: (a, b, d, e) => (c, w, h) => { const n = 4, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = i * s, y = j * s, k = (i * 3 + j * 5) % 4; bar(c, x, y, s, s, [a, b, d, e][k]); const o = [d, e, a, b][k]; if (k % 2) { poly(c, [[x, y], [x + s, y], [x, y + s]], o); } else { for (let q = 0; q < 3; q++) bar(c, x + s * 0.12, y + s * (0.15 + q * 0.27), s * 0.76, s * 0.12, o); } c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(x, y, s, s); } }
   };
 
-  // The robot he brought along, as the printer saw it: white shell, gold coin face, no wheels, waving. It could be PoWBoT's
-  // twin, but for the sign on the coin: a block, for his own coin. Never bitcoin's sign. (x, y) is the middle of the head.
-  const sidekick = (c, x, y, r) => {
-    const E = "#3a2232", SHELL = "#f7ecd4", TIN = "#8fa3ad", at = (u, v) => [x + u * r, y + v * r], L = r * 0.12;
-    const rod = (a, b, wide, fill) => { c.lineCap = "round"; for (const [q, f] of [[wide + L * 1.5, E], [wide, fill]]) { c.strokeStyle = f; c.lineWidth = q; c.beginPath(); c.moveTo(...at(...a)); c.lineTo(...at(...b)); c.stroke(); } };
-    // The waving arm behind, then body, then head.
-    rod([-0.75, 1.55], [-1.25, 1.05], r * 0.16, TIN); rod([-1.25, 1.05], [-1.22, 0.45], r * 0.16, TIN); disc(c, ...at(-1.22, 0.22), r * 0.24, SHELL, E, L);
-    rod([0.7, 1.55], [1.02, 2.1], r * 0.16, TIN); disc(c, ...at(1.05, 2.2), r * 0.2, SHELL, E, L);
-    poly(c, [[-0.62, 1.1], [0.62, 1.1], [0.78, 1.5], [0.6, 2.25], [-0.6, 2.25], [-0.78, 1.5]].map(p => at(...p)), SHELL, E, L);
-    rod([-0.72, -0.8], [-0.98, -1.72], r * 0.05, TIN); rod([0.72, -0.8], [1.10, -1.62], r * 0.05, TIN); disc(c, ...at(-0.98, -1.76), r * 0.1, TIN, E, L * 0.8); disc(c, ...at(1.10, -1.66), r * 0.1, TIN, E, L * 0.8);
-    for (const m of [-1, 1]) { c.beginPath(); c.ellipse(...at(m * 1.02, 0.1), r * 0.22, r * 0.4, 0, 0, TAU); c.fillStyle = TIN; c.fill(); c.strokeStyle = E; c.lineWidth = L; c.stroke(); }
-    disc(c, x, y, r, SHELL, E, L * 1.2); disc(c, ...at(-0.04, 0.1), r * 0.76, "#e09a2c", E, L); disc(c, ...at(-0.04, 0.1), r * 0.65, "#f0bb3c");
-    // A block, seen from above one corner.
-    const B = (u, v) => at(-0.04 + u * 0.30, -0.08 + v * 0.30);
-    poly(c, [B(0, -1), B(0.9, -0.5), B(0, 0), B(-0.9, -0.5)], "#fffaf0", E, L * 0.7); poly(c, [B(-0.9, -0.5), B(0, 0), B(0, 1), B(-0.9, 0.5)], "#e6d3ae", E, L * 0.7); poly(c, [B(0.9, -0.5), B(0, 0), B(0, 1), B(0.9, 0.5)], "#c9a56a", E, L * 0.7);
-    // Shut, smiling eyes, and the grin.
-    c.strokeStyle = E; c.lineWidth = L * 0.9; c.lineCap = "round"; for (const u of [-0.46, 0.38]) { c.beginPath(); c.arc(...at(u, 0.32), r * 0.12, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
-    c.beginPath(); c.arc(...at(-0.04, 0.34), r * 0.26, 0, Math.PI); c.closePath(); c.fillStyle = E; c.fill();
-  };
-
-  const professor = seed => (c, w, h) => {
-    const r = random(seed);
-    // The sheet itself, torn at the edges: what is missing is cut right out.
-    const edge = [];
-    for (let i = 0; i <= 10; i++) edge.push([w * i / 10, r() * 6]);
-    for (let i = 1; i <= 14; i++) edge.push([w - r() * 6, h * i / 14]);
-    for (let i = 9; i >= 0; i--) edge.push([w * i / 10, h - r() * (seed % 2 && i < 5 ? h * 0.2 : 9)]);
-    for (let i = 13; i > 0; i--) edge.push([r() * 6 + (seed % 3 === 0 && i > 8 ? r() * w * 0.22 : 0), h * i / 14]);
-    c.save(); c.beginPath(); edge.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.clip();
-    bar(c, 0, 0, w, h, "#d9b25a"); rays(c, w / 2, h * 0.5, h, 18, "#e7cb82");
-    bar(c, 0, 0, w, h * 0.21, "#5b3a63");
-    brush(c, "GOLDEN", w * 0.06, h * 0.025, w * 0.88, h * 0.075, { color: "#f3d27c", line: 0.1 });
-    brush(c, "BLOCK", w * 0.06, h * 0.115, w * 0.88, h * 0.075, { color: "#f3d27c", line: 0.1 });
-    // White suit, hat, open arms, a gold cube in one hand, standing behind the band of words. The face is only a shape:
-    // nobody agrees on it now.
-    const X = w * 0.56, Y = h * 0.365, s = w * 0.60, at = p => [X + p[0] * s, Y + p[1] * s], E = "#3a2232";
-    poly(c, [[-0.40, 1.3], [-0.36, 0.52], [-0.74, 0.20], [-0.68, 0.06], [-0.26, 0.235], [-0.10, 0.19], [0.10, 0.19], [0.26, 0.235], [0.56, -0.02], [0.66, 0.10], [0.36, 0.52], [0.40, 1.3]].map(at), "#f7ecd4", E, 4);
-    poly(c, [[-0.13, 0.19], [0, 0.62], [0.13, 0.19]].map(at), "#7b4a66", E, 3);
-    c.strokeStyle = E; c.lineWidth = 3; c.beginPath(); c.moveTo(...at([0, 0.62])); c.lineTo(...at([0, 1.3])); c.stroke();
-    disc(c, ...at([0, 0.02]), s * 0.215, "#7a4b3a", E, 4);
-    c.strokeStyle = E; c.lineWidth = 4; c.beginPath(); c.ellipse(...at([0, -0.10]), s * 0.36, s * 0.07, 0, 0, TAU); c.fillStyle = "#f7ecd4"; c.fill(); c.stroke();
-    poly(c, [[-0.20, -0.11], [-0.175, -0.33], [0.175, -0.33], [0.20, -0.11]].map(at), "#f7ecd4", E, 4); poly(c, [[-0.195, -0.125], [-0.188, -0.185], [0.188, -0.185], [0.195, -0.125]].map(at), "#7b4a66");
-    poly(c, [[0.60, -0.26], [0.735, -0.19], [0.735, -0.03], [0.60, 0.04], [0.465, -0.03], [0.465, -0.19]].map(at), "#f0bb3c", E, 4);
-    c.lineWidth = 3; c.beginPath(); c.moveTo(...at([0.465, -0.19])); c.lineTo(...at([0.60, -0.12])); c.lineTo(...at([0.735, -0.19])); c.moveTo(...at([0.60, -0.12])); c.lineTo(...at([0.60, 0.04])); c.stroke();
-    sidekick(c, w * 0.22, h * 0.56, w * 0.125);
-    bar(c, 0, h * 0.70, w, h * 0.3, "#8c3f3c");
-    brush(c, "DOUBLES", w * 0.06, h * 0.725, w * 0.88, h * 0.085, { color: "#f7ecd4", line: 0.1 });
-    brush(c, "EVERY 30 DAYS", w * 0.06, h * 0.83, w * 0.88, h * 0.05, { color: "#f3d27c", line: 0.12 });
-    brush(c, "THE NEXT BIG CRYPTO", w * 0.06, h * 0.905, w * 0.88, h * 0.035, { color: "#f7ecd4", edge: null });
-    if (seed === 2) { c.save(); c.translate(w * 0.51, h * 0.40); c.rotate(-0.16); brush(c, "WHERE IS HE?", -w * 0.46, -h * 0.04, w * 0.92, h * 0.08, { color: "#d8281f", edge: null }); c.restore(); }
-    // Bleached by a year of sun.
-    c.globalAlpha = 0.26; bar(c, 0, 0, w, h, "#efd9b8"); c.globalAlpha = 0.5; c.strokeStyle = "#c9a97e"; c.lineWidth = 2;
-    for (const y of [0.33, 0.66]) { c.beginPath(); c.moveTo(0, h * y); c.lineTo(w, h * y); c.stroke(); }
-    c.restore(); c.globalAlpha = 1;
-    c.globalCompositeOperation = "destination-out";
-    for (let i = 0; i < 2; i++) { const x = r() < 0.5 ? 0 : w, y = h * (0.25 + r() * 0.42), q = w * (0.05 + r() * 0.07); poly(c, [[x, y - q], [x + q * 1.4, y - q * 0.2], [x + q * 0.5, y + q], [x - q, y + q * 0.4]], "#000"); }
-    c.globalCompositeOperation = "source-over";
-  };
+  // The Professor's poster in five states: its name scraped off, WHERE IS HE?, a goat, a liar's nose, the coin scraped off. Made by the Design Lab (soko-posters); side by side on one
+  // picture, painted onto the sheet as soon as it is in.
+  const profcoin = new Image(); profcoin.src = "art/profcoin.webp";
+  // Pasted over the middle one on the stage once five traders take bitcoin (setGoodwill in world.js). From the same makers.
+  const coming = new Image(); coming.src = "art/goodwill.webp";
+  const goodwill = (c, w, h) => { if (coming.complete && coming.naturalWidth) c.drawImage(coming, 0, 0, w, h); };
+  const professor = i => (c, w, h) => { if (profcoin.complete && profcoin.naturalWidth) c.drawImage(profcoin, i * 420, 0, 420, 630, 0, 0, w, h); };
 
   const heads = (c, w, h) => {
     bar(c, 0, 0, w, h, INK); bar(c, 8, 8, w - 16, h - 16, "#ffd23f"); bar(c, 16, 16, w - 32, h - 32, "#7fd0e6");
@@ -229,7 +178,7 @@
   // The whole sticker in one painting, clear outside the circle, so no layers fight each other at a distance.
   const sticker = (c, w, h) => { disc(c, w / 2, h / 2, w * 0.49, "#fff"); disc(c, w / 2, h / 2, w * 0.43, "#f7931a"); btc(c, w * 0.495, h / 2, h * 0.29); };
   const satsSign = (c, w, h) => { bar(c, 0, 0, w, h, "#fff"); bar(c, 7, 7, w - 14, h - 14, "#f7931a"); btc(c, h * 0.5, h / 2, h * 0.3); brush(c, "BITCOIN", h * 0.92, h * 0.15, w - h * 1.04, h * 0.4, { color: "#fff", edge: null, drop: "#8a3d08" }); brush(c, "ACCEPTED HERE", h * 0.92, h * 0.64, w - h * 1.04, h * 0.18, { color: INK, edge: null }); };
-  const bao = (c, w, h) => { bar(c, 0, 0, w, h, "#8a4b2a"); bar(c, 6, 6, w - 12, h - 12, "#b06a38"); c.strokeStyle = "#5a2c18"; c.lineWidth = 3; c.beginPath(); c.moveTo(6, h / 2); c.lineTo(w - 6, h / 2); c.stroke(); const r = random(4); for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { const x = (i + 0.5) * (w - 16) / 8 + 8, y = (j + 0.5) * (h - 12) / 4 + 6; disc(c, x, y, h * 0.095, "#4a2415", INK, 2); const n = Math.floor(r() * 4); for (let k = 0; k < n; k++) disc(c, x + (r() - 0.5) * 9, y + (r() - 0.5) * 9, 3.2, "#cfe0d0"); } };
+  const bao = (c, w, h) => { bar(c, 0, 0, w, h, "#8a4b2a"); bar(c, 6, 6, w - 12, h - 12, "#b06a38"); c.strokeStyle = "#5a2c18"; c.lineWidth = 3; c.beginPath(); c.moveTo(6, h / 2); c.lineTo(w - 6, h / 2); c.stroke(); for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { const x = (i + 0.5) * (w - 16) / 8 + 8, y = (j + 0.5) * (h - 12) / 4 + 6; disc(c, x, y, h * 0.095, "#4a2415", INK, 2); } };
   const price = (rows, bg, head) => (c, w, h) => { bar(c, 0, 0, w, h, "#7a4326"); bar(c, 7, 7, w - 14, h - 14, bg); brush(c, head, 14, 14, w - 28, h * 0.15, { color: "#ffd23f", edge: null }); rows.forEach((r, i) => brush(c, r, 16, h * 0.27 + i * h * 0.70 / rows.length, w - 32, h * 0.46 / rows.length, { color: "#f4f0e2", edge: null, weight: 700, align: "left", face: SLAB })); wear(c, w, h, 21, 0.7); };
 
   // The eight countries' flags, for the backs of the screens, each in its own proportions and with its pole on the left.
@@ -279,10 +228,16 @@
   };
 
   const plain = (name, bg, fg, drop, trim, o = {}) => board(name, o.sub, { bg, fg, drop, trim, pad: 30, ...o });
+  // Left on the table the morning after, in the Professor's best hand.
+  const saturday = (c, w, h) => {
+    bar(c, 0, 0, w, h, "#fff1d6"); c.strokeStyle = INK; c.lineWidth = 5; c.strokeRect(2, 2, w - 4, h - 4);
+    [["BACK ON", 0.17, 0.17], ["SATURDAY", 0.37, 0.24], ["WITH YOUR MONEY", 0.70, 0.14]].forEach(([t, y, hh], i) => brush(c, t, w * 0.07, h * y, w * 0.86, h * hh, { color: i === 1 ? "#5a2f86" : INK, edge: null, face: SLAB }));
+    disc(c, w / 2, h * 0.08, 8, "#d8281f", INK, 3);
+  };
   // Everything to paint: name, width, height, painter. Tallest first, so the shelves of the sheet pack tight.
   const JOBS = [
     ["heads", 450, 470, heads], ["notices", 680, 370, notices], ["cinema", 512, 288, leader], ["spazaAd", 560, 300, spazaAd], ["muralSun", 600, 250, muralSun], ["muralHands", 600, 250, muralHands],
-    ["poster1", 208, 312, professor(1)], ["poster2", 208, 312, professor(2)], ["poster3", 208, 312, professor(3)],
+    ["poster1", 312, 468, professor(0)], ["poster2", 312, 468, professor(1)], ["poster3", 312, 468, professor(2)], ["poster4", 312, 468, professor(3)], ["poster5", 312, 468, professor(4)], ["goodwill", 312, 468, goodwill],
     ["gate", 860, 190, board("SOKO", "KARIBU · THE CROSSROADS MARKET", { bg: "#3a1f63", fg: "#ffc233", lift: "#ffe08a", drop: "#e8432e", trim: "#ffc233", sun: "rgba(255,120,60,.22)" })],
     ["njeri", 720, 176, board("NJERI GREENS", "TOMATO · SUKUMA · MAIZE · HONEST SCALE", { bg: "#0f6b3f", fg: "#fff1d6", lift: "#ffffff", drop: "#e8432e", trim: "#ffd23f", band: "#0b5534", left: tomato })],
     ["vusi", 760, 176, board("VUSI'S SPAZA", "FLAME GRILL · OPEN TILL LATE", { bg: "#d8281f", fg: "#ffd23f", lift: "#fff0a8", drop: "#5e0f1a", trim: "#fff1d6", band: "#b31d1d", slant: 0.1, right: flame })],
@@ -297,6 +252,7 @@
     ["weave", 224, 224, patterns.weave("#ffc233", "#14703f", "#d8281f", "#2c2a7a")], ["fans", 224, 224, patterns.fans("#1b3f8f", "#fff1d6", "#3aa7d8", "#ffc233")],
     ["suns", 224, 224, patterns.suns("#b3195e", "#ffc233", "#ff8a3d", "#fff1d6")], ["lattice", 224, 224, patterns.lattice("#0f8f86", "#ffd23f", "#e8432e", "#fff1d6")],
     ["leaves", 224, 224, patterns.leaves("#fbe0a6", "#17805a", "#e2572b", "#fff1d6")], ["blocks", 224, 224, patterns.blocks("#5a2f86", "#ff7d4a", "#ffd23f", "#17a69b")],
+    ["saturday", 310, 210, saturday],
     ["veg", 190, 210, price(["Tomato", "Sukuma", "Maize", "Dhania"], "#20352f", "TODAY")], ["menu", 230, 210, price(["Fufu & light soup", "Banku & tilapia", "Jollof", "Waakye (ask me)"], "#2b2030", "CHOP")],
     ["cuts", 190, 210, price(["Cut", "Cut & shave", "Cut & advice", "Advice only"], "#3a1f63", "PRICES")], ["repairs", 230, 210, price(["Screens", "Batteries", "Radios", "Honest opinions"], "#143a44", "WE FIX")],
     ["scrTZ", 224, 144, card("LATEST", "#1f9d57", "#15803f", "#ffd23f")], ["scrKE", 224, 144, card("KENYA", "#d8281f", "#a81c1a", "#1f9d57")], ["scrZA", 224, 144, card("SOUTH AFRICA", "#2457c5", "#1a3f96", "#ffd23f")], ["scrGH", 224, 144, card("GHANA", "#f5b52b", "#d8871f", "#d8281f")],
@@ -315,7 +271,9 @@
   ];
   let done = null;
   SK.marketPaint = () => {
-    if (!done) { done = {}; for (const [name, w, h, draw] of [...JOBS].sort((a, b) => b[2] - a[2])) done[name] = SK.kit.paint(w, h, draw); }
+    if (!done) { done = {}; for (const [name, w, h, draw] of [...JOBS].sort((a, b) => b[2] - a[2])) done[name] = SK.kit.paint(w, h, draw);
+      if (!(coming.complete && coming.naturalWidth)) coming.addEventListener("load", () => done.goodwill.repaint(goodwill), { once: true });
+      if (!(profcoin.complete && profcoin.naturalWidth)) profcoin.addEventListener("load", () => { for (const i of [0, 1, 2, 3, 4]) done[`poster${i + 1}`].repaint(professor(i)); }, { once: true }); }
     return done;
   };
 })();

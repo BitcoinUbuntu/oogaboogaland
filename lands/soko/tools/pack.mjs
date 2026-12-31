@@ -2,7 +2,7 @@
 // content policy is pinned to the inlined blocks by hash.
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
-import { readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,4 +25,7 @@ html = swap(html, "script-src 'self'", `script-src ${hash(js)}`);
 html = swap(html, "style-src 'self'", `style-src ${hash(css)}`);
 if (/<script\s+src=/i.test(html)) throw new Error("a script tag was not inlined");
 writeFileSync(out, html);
+// The sound files stay beside the page, with the script that makes the other sounds as a worker.
+const beside = dirname(out); cpSync(join(root, "recordings"), join(beside, "recordings"), { recursive: true });
+mkdirSync(join(beside, "js"), { recursive: true }); cpSync(join(root, "js/trades.js"), join(beside, "js/trades.js"));
 console.log(`packed ${sources.length} scripts, ${(html.length / 1024).toFixed(0)} KB, ${(gzipSync(html).length / 1024).toFixed(0)} KB gzipped`);

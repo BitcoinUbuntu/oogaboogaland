@@ -1,0 +1,24 @@
+// For the console of the game itself (index.html?debug=1): watches Mzee Kito play and measures every frame. `into` is how deep any
+// part of his hands goes into the board or his thighs' cloth (mm), `miss` how far the fingertips end from the pit they aim at when
+// a seed falls, `carry` how far a held seed is from the fingertips. sow(30) runs 30 seconds.
+window.sow = (seconds = 30) => {
+  const O = window.__soko, v = O.people.cast.kito, f = v.flesh, g = f.geometry, F = SK.kit.FLOATS, B = SK.bao.one, names = f.model.pieces.body.parts, hands = [[], []];
+  const bones = f.model.names; for (let i = 0; i < g.data.length / F; i++) if (names[g.data[i * F + 10]] === "Arms") { let b = 0; for (let a = 1; a < 4; a++) if (g.skin[i * 8 + 4 + a] > g.skin[i * 8 + 4 + b]) b = a; const n = bones[g.skin[i * 8 + b]]; if (/finger|wrist/.test(n)) hands[n.endsWith("L") ? 0 : 1].push(i); }
+  const at = i => { const o = [0, 0, 0]; for (let a = 0; a < 4; a++) { const w = g.skin[i * 8 + 4 + a] / 255; if (!w) continue; const b = g.skin[i * 8 + a] * 12; for (let r = 0; r < 3; r++) o[r] += w * (f.bones[b + r * 4] * g.data[i * F] + f.bones[b + r * 4 + 1] * g.data[i * F + 1] + f.bones[b + r * 4 + 2] * g.data[i * F + 2] + f.bones[b + r * 4 + 3]); } return o; };
+  const top = 0.568, out = { frames: 0, into: 0, drops: 0, miss: 0, carry: 0, seeds: new Set(), held: 0, jump: 0, bend: 0 }; let was = B.held, prev = null; const depths = [];
+  for (let k = 0; k < seconds * 30; k++) {
+    O.update(1 / 30); out.frames++; out.seeds.add(B.seeds.length); const tip = f.pinch(1); out.held = Math.max(out.held, B.held);
+    for (const i of hands[1]) { const p = at(i); if (Math.abs(p[0]) < 0.49 && Math.abs(p[2] - SK.bao.AT[2]) < 0.21 && p[1] < top) { const d = (top - p[1]) * 1000; if (d > out.into) { out.into = d; out.where = p.map(x => +x.toFixed(3)); let b = 0; for (let a = 1; a < 4; a++) if (g.skin[i * 8 + 4 + a] > g.skin[i * 8 + 4 + b]) b = a; out.part = bones[g.skin[i * 8 + b]]; } } }
+    for (const s of B.seeds) { if (s.p === -1 && s.t >= 1) out.carry = Math.max(out.carry, 1000 * Math.hypot(s.at[0] - tip[0], s.at[1] - tip[1], s.at[2] - tip[2])); if (s.t < 0.3 && s.p >= 0 && s.from && B.held < was) { const c = B.pit(s.p), m = 1000 * Math.hypot(tip[0] - c[0], tip[2] - c[2]); out.miss = Math.max(out.miss, m); out.drops++; depths.push(Math.round(m) + "/" + Math.round((tip[1] - top) * 1000)); } }
+    if (prev) { const j = 1000 * Math.hypot(...tip.map((x, i) => x - prev[i])); if (j > 60) out.jumps = (out.jumps || "") + " " + (k / 30).toFixed(1) + "s:" + Math.round(j); } if (prev) out.jump = Math.max(out.jump, 1000 * Math.hypot(...tip.map((x, i) => x - prev[i]))); prev = tip; was = B.held;
+  }
+  out.seeds = [...out.seeds]; out.depths = depths.join(" "); for (const k in out) if (typeof out[k] === "number") out[k] = +out[k].toFixed(1); return out;
+};
+// Every one of his pits in turn, his hand held still in it: how far the fingertips stay from it, in mm.
+window.pits = (seconds = 2) => { const O = window.__soko, v = O.people.cast.kito, W = SK.cast.CAST.kito, B = SK.bao.one, was = W.work, out = {}; for (const p of B.way) { const c = B.down(p); W.work = r => { r.at = "work"; r.plant(1, SK.bao.KNEE[0]); B.hold(r, p); B.follow(r, 0); }; for (let i = 0; i < seconds * 30; i++) O.update(1 / 30); const t = v.flesh.pinch(1); out[p] = t.map((x, i) => Math.round((x - c[i]) * 1000)).join(" "); } W.work = was; return out; };
+// His legs against the table while he plays and as he turns: how deep the trousers and shoes come into the bench (mm), measured in the
+// table's own frame, whatever way he faces. `bench` is [half width, half depth, underside, top].
+window.legroom = (bench = [0.625, 0.25, 0.42, 0.48]) => { const O = window.__soko, v = O.people.cast.kito, f = v.flesh, g = f.geometry, F = SK.kit.FLOATS, names = f.model.pieces.body.parts, n = SK.bao.one.node, a = v.node.rotation.y - n.rotation.y, c = Math.cos(a), s = Math.sin(a); let worst = 0, where = null, over = 0;
+  for (let i = 0; i < g.data.length / F; i++) { if (!/^(Trousers|Turn-up|Shoe|Sole|Heel|Vest|Cuff|Shirt)/.test(names[g.data[i * F + 10]])) continue; const o = [0, 0, 0]; for (let k = 0; k < 4; k++) { const w = g.skin[i * 8 + 4 + k] / 255; if (!w) continue; const b = g.skin[i * 8 + k] * 12; for (let r = 0; r < 3; r++) o[r] += w * (f.bones[b + r * 4] * g.data[i * F] + f.bones[b + r * 4 + 1] * g.data[i * F + 1] + f.bones[b + r * 4 + 2] * g.data[i * F + 2] + f.bones[b + r * 4 + 3]); }
+    const x = o[0] * c + o[2] * s, z = o[2] * c - o[0] * s - SK.bao.AT[2]; if (Math.abs(x) < bench[0] && Math.abs(z) < bench[1] && o[1] > bench[2] && o[1] < 0.568) { const d = Math.min(bench[0] - Math.abs(x), bench[1] - Math.abs(z), o[1] - bench[2]); if (d > worst) { worst = d; where = [names[g.data[i * F + 10]], ...o.map(q => +q.toFixed(3))]; } } }
+  return [+(worst * 1000).toFixed(1), where]; };

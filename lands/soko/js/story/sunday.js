@@ -1,508 +1,543 @@
-// Sunday, barber, Nigeria. He will only speak to your reflection until you earn the chair. Then: what a promise is, what
-// proof is, and an invoice with the wrong name on it.
+// Sunday, barber, Nigeria. He lost the most, and he brought eleven friends in with him. He talks to his whole shop at once,
+// and to PoWBoT only through the mirror, until he turns the chair. His test is a bill with the wrong name on it.
+// While a wrong claim told in his shop stands, he will not sell: the pay answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("sunday", {
   start: [
+    { if: "story.done && end.secret", go: "after_secret" },
+    { if: "story.done", go: "after_end" },
+    { if: "told.sunday && !seen.sunday.after_told", go: "after_told" },
+    { if: "count.onboard == 7 && !seen.sunday.eve", go: "eve" },
     { if: "onboard.sunday && count.onboard >= 5 && !sunday.chalk", go: "chalk" },
-    { if: "onboard.sunday && count.onboard >= 6", go: "after_late" },
-    { if: "onboard.sunday && count.onboard >= 3", go: "after_mid" },
+    { if: "onboard.sunday && count.onboard >= 6 && seen.sunday.after && !seen.sunday.after_late", go: "after_late" },
+    { if: "onboard.sunday && seen.sunday.after", go: "after_again" },
     { if: "onboard.sunday", go: "after" },
     { if: "sunday.turned", go: "again" },
-    { if: "met.sunday", go: "mirror" },
+    { if: "met.sunday", go: "back" },
     { go: "first" }
   ],
   nodes: {
     first: {
-      set: ["met.sunday"], cam: "wide",
+      set: ["met.sunday", "sunday.later"], cam: "wide",
       say: [
-        ["*", "One chair, one mirror, five men waiting, one of them half shaved. The barber sees you in the glass. The clippers stop."],
-        ["sunday", "Baba Tunde. Don't move your head.", "angry"],
-        ["sunday", "There's a thing standing behind me in my own mirror. If I turn round I'll say to it what I've been saying to my ceiling for a year, and there are children outside.", "angry"],
-        ["*", "Baba Tunde, who has one sideburn, does not move his head."],
-        ["UBUNTU", "He put the clippers down before he spoke. He didn't want them in his hand."]
+        ["you", "Good day. My name is PoWBoT."],
+        ["sunday", "Baba Tunde, keep your head still. I am holding clippers.", "angry"],
+        ["sunday", "There is a robot in my mirror, standing behind me in my own shop. If I turn round, I will shout words at it that children should not hear. And there are children on my bench.", "angry"],
+        ["HAGGLE", "His board shows nine haircuts, and you have no hair. What can you buy here?"]
       ],
       ask: [
-        { t: "Relax! I'm the REAL one! Trust me!", as: "HYPE", if: "!bad.bb.trustme && !cleared.bb.trustme", bad: "bb.trustme", trust: -1, go: "trustme" },
-        { t: "I don't know if that was me. I can't remember.", go: "unknown", trust: 1 },
-        { t: "Would you like me to go?", go: "leave_offer" }
+        { t: "I am not the Professor's robot. You can trust me.", if: "!story.knows && !bad.bb.trustme && !cleared.bb.trustme", bad: "bb.trustme", trust: -1, go: "trustme" },
+        { t: "I can't remember the Professor's three Saturdays. I remember only rain, and then Ziada's bench.", go: "unknown", trust: 1 },
+        { t: "Shall I go?", go: "leave_offer" }
       ]
     },
     trustme: {
       say: [
-        ["*", "All five waiting men breathe in through their teeth, at different pitches."],
-        ["sunday", "Baba Tunde, did you hear it? Same two words. He used to lean on the 'trust', like this, like a man leaning on your car.", "angry"],
-        ["sunday", "Let somebody take it to Ziada. She put it together, she can tell it what a face is worth.", "wary"],
-        ["HYPE", "I thought that was warm."]
+        ["sunday", "Baba Tunde, did you hear the robot? It said \"trust\". The robot on the stage said \"trust\" all day long, Saturday after Saturday, and it never got tired.", "angry"],
+        ["sunday", "Go back to Ziada, robot. She mended you. Ask her what the word \"trust\" has cost the people in this shop.", "wary"]
       ],
       go: "mirror"
     },
     unknown: {
       say: [
-        ["sunday", "It doesn't know! Thief of the year, and it's come as a lost child.", "angry"],
-        ["*", "Baba Tunde says, without moving his head, that the other one never said 'I don't know' in three weeks."],
-        ["sunday", "Who's paying for this haircut, Tunde?", "wary"],
-        ["*", "Oddly, nobody answers that."]
+        ["sunday", "The robot doesn't know! Baba Tunde, a robot helped to rob us, and now a robot comes back and says that it can't remember.", "angry"],
+        ["sunday", "What? Baba Tunde says that the robot on the stage never once said \"I don't know\". Baba Tunde should keep his head still.", "wary"]
       ],
       go: "mirror"
     },
     leave_offer: {
       say: [
-        ["sunday", "Would I like! Now it asks. It should have asked before the first Saturday.", "angry"],
-        ["sunday", "No. Stay where I can see it. Next to the broom.", "wary"]
+        ["sunday", "Now the robot asks if it should go! It should have asked that a year ago, before the Professor's first Saturday.", "angry"],
+        ["sunday", "No. The robot stays where I can see it, beside the broom.", "wary"]
       ],
       go: "mirror"
     },
+    back: {
+      set: ["sunday.later"],
+      say: [["sunday", "Baba Tunde. The robot is in my mirror again.", "wary"]],
+      go: "mirror"
+    },
+    // He works with his back to PoWBoT. What he has to say, he says to the man in the chair.
     mirror: {
-      say: [["*", "Sunday works with his back to you. When he has something to say, he tells the customer, and the customer relays it with his eyebrows."]],
       ask: [
-        { t: "[Take the hint. Sweep.]", if: "trust.sunday < 2 && !seen.sunday.sweep", trust: 1, go: "sweep" },
-        { t: "[Sweep under the bench this time.]", if: "trust.sunday < 2 && seen.sunday.sweep", trust: 1, go: "sweep_more" },
-        { t: "[Baba Tunde is trying to catch your eye.]", if: "!seen.sunday.tunde", go: "tunde" },
-        { t: "[The clippers have stopped. He's looking at the floor you swept.]", if: "trust.sunday >= 2", go: "turned" },
-        { t: "I came here and said 'trust me'. I'd like to try that again.", clear: "bb.trustme", trust: 2, go: "own_trustme" },
-        { t: "I said it was as good as guaranteed. It isn't.", clear: "bb.double", trust: 2, go: "own_double" },
-        { t: "[Leave, quietly]", go: "end" }
+        { t: "[Put Adjoa's soup on Sunday's shelf]", if: "onboard.adjoa && !sunday.soup", trust: 1, go: "soup" },
+        { t: "[Look at the bowl on Sunday's shelf]", if: "sunday.soup && sunday.later && !sunday.bowl", go: "bowl" },
+        { t: "[Take the broom and sweep the floor]", if: "trust.sunday < 2 && !seen.sunday.sweep", trust: 1, go: "sweep" },
+        { t: "[Sweep under the bench as well]", if: "trust.sunday < 2 && seen.sunday.sweep", trust: 1, go: "sweep_more" },
+        { t: "[Baba Tunde, the man in the chair, is whispering to you. Listen]", if: "!seen.sunday.tunde", go: "tunde" },
+        { t: "[Sunday's hair clippers have stopped. Wait]", if: "trust.sunday >= 2", go: "turned" },
+        { t: "I said \"trust me\" in this shop. That was wrong.", clear: "bb.trustme", trust: 2, go: "own_trustme" },
+        { t: "I told Baba Tunde that bitcoin was guaranteed to double. That was wrong.", clear: "bb.double", trust: 2, go: "own_double" },
+        { t: "[Leave Sunday's shop quietly]", go: "end" }
       ]
     },
     sweep: {
       say: [
-        ["*", "You sweep. Grey hair, black hair, one astonishing curl of orange. You make a tidy pile and wait beside it."],
-        ["sunday", "Baba Tunde, tell it that it missed the corner.", "neutral"],
-        ["*", "You did miss the corner."]
+        ["sunday", "Baba Tunde, tell the robot that it missed the corner.", "neutral"],
+        ["you", "I did miss the corner."]
       ],
       go: "mirror"
     },
     sweep_more: {
       say: [
-        ["*", "Under the bench you find a comb, a button and eleven years of somebody's toffee papers. You line them up on the shelf in order of size."],
-        ["sunday", "Tell it that comb's been missing since my daughter's wedding.", "wary"]
+        ["*", "Under the bench you find a comb, a button and many sweet wrappers."],
+        ["sunday", "Baba Tunde, tell the robot that the comb has been missing since my daughter's wedding.", "wary"]
       ],
       go: "mirror"
     },
     tunde: {
-      say: [
-        ["*", "Baba Tunde leans out of the chair as far as the cape allows."],
-        ["*", "\"So, this one,\" he whispers, at a volume suited to a football ground. \"Does this one also double?\""],
-        ["LOCK", "Six people are listening, and one of them is holding a razor."]
-      ],
+      say: [["*", "Baba Tunde leans towards you from the barber's chair. His name means the father of Tunde, and nobody in the market calls him anything else. \"Your bitcoin,\" he whispers, loudly enough for the whole shop to hear. \"Does it double, like Profcoin?\""]],
       ask: [
-        { t: "It's basically guaranteed.", as: "HYPE", if: "!bad.bb.double && !cleared.bb.double", bad: "bb.double", trust: -1, go: "double" },
-        { t: "Only if you wait long enough.", go: "tunde_wait" },
-        { t: "No. It can go down, and nobody's in charge of making it go up.", go: "tunde_no", trust: 1 }
+        { t: "Yes. Bitcoin is guaranteed to double.", if: "!bad.bb.double && !cleared.bb.double", bad: "bb.double", trust: -1, go: "double" },
+        { t: "No. The price of bitcoin can go down, and nobody can promise that it will go up.", go: "tunde_no", trust: 1 },
+        { t: "Bitcoin only doubles if you wait long enough.", go: "tunde_wait" }
       ]
     },
     double: {
       say: [
-        ["*", "Sunday unplugs the clippers. He winds the cord round his hand, slowly, for something to do with the hand."],
-        ["sunday", "Baba Tunde, ask it who's the guarantor. Name, address, mother's village.", "angry"],
-        ["sunday", "Mzee Kito taught half this market to count. Let it go and tell him 'guaranteed'. I want to hear the old man laugh from here.", "wary"]
+        ["sunday", "Baba Tunde, ask the robot who gives the guarantee. I want his name, his address, and his mother's village.", "angry"],
+        ["sunday", "Mzee Kito taught half the people in this market to count. Let the robot go and say \"guaranteed\" to him. I want to hear the old man laugh from here.", "wary"]
       ],
       go: "mirror"
     },
     tunde_wait: {
-      say: [
-        ["sunday", "Ah, 'long enough'. How long is that, Tunde? It's one day longer than you waited.", "wary"],
-        ["LEDGER", "He's right to be rude. Nobody knows what it will be worth, over any length of time. You dressed a hope up as a timetable."],
-        ["you", "I take that back. I don't know if it'll go up."]
-      ],
+      say: [["sunday", "\"Long enough.\" How long is long enough, Baba Tunde? I will tell you. It is always one day longer than you have waited.", "wary"]],
       go: "mirror"
     },
     tunde_no: {
-      say: [
-        ["*", "Baba Tunde sits back, visibly let down."],
-        ["sunday", "Tunde! Why are you disappointed? WHY is your face disappointed? You see? This is how they got in!", "angry"]
-      ],
+      say: [["sunday", "Baba Tunde! Why do you look disappointed? You wanted bitcoin to double! That is how the Professor fooled us!", "angry"]],
       go: "mirror"
     },
+
+    // ---- Adjoa's bowl. It is eaten between one visit and the next ------------------------------------------------------
+    soup: {
+      set: ["sunday.soup"], unset: ["sunday.later"],
+      say: [
+        ["sunday", "What is that on my shelf? That is one of Adjoa's bowls. Baba Tunde, nobody asked you to smell it.", "wary"],
+        ["you", "I paid Adjoa for the soup in sats."],
+        ["sunday", "Adjoa took sats? From you? Adjoa trusts nobody. She counts the money twice, even when the priest pays her.", "thinking"],
+        ["you", "She says that she has filled your bowl every noon for a year."],
+        ["sunday", "Every noon.", "sad"],
+        ["sunday", "Leave the bowl there. I am not hungry."]
+      ],
+      end: true
+    },
+    bowl: {
+      set: ["sunday.bowl"],
+      say: [
+        ["*", "The bowl is empty. It has been washed."],
+        ["sunday", "Baba Tunde was hungry. Take the bowl back to Adjoa.", "neutral"]
+      ],
+      end: true
+    },
+
+    // ---- The chair -------------------------------------------------------------------------------------------------------
     turned: {
       set: ["sunday.turned"], cam: "close",
       say: [
-        ["*", "He turns round. Without the mirror, he's shorter than his voice."],
-        ["sunday", "Sit down. Tunde, get up, you're finished.", "wary"],
-        ["*", "Baba Tunde is not finished. He goes and sits on the bench with his one sideburn, to watch."],
-        ["sunday", "No hair, no ears, no neck. This is the most restful head I've ever had in this chair.", "neutral"],
-        ["*", "He shakes out the cape, ties it on, and stands there with the clippers. Then he puts them down and gets the brass polish."],
-        ["sunday", "If you're him, I'm polishing evidence. If you're not, you're dirty. Either way.", "thinking"]
+        ["*", "Sunday turns round at last. He is smaller than he looked in the mirror."],
+        ["sunday", "Good day. My mother taught me to answer a greeting, whoever gives it. Baba Tunde, get up, your haircut is finished. You, robot. Sit in the chair.", "wary"],
+        ["sunday", "No hair, no beard, and no opinion about football. You are the quietest customer who has ever sat in this chair.", "neutral"],
+        ["sunday", "I can't cut your hair, so I will polish your head. Whatever robot you are, your head is dirty.", "thinking"]
       ],
-      go: "again"
+      go: "chair"
     },
-    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
-    crypto: {
-      say: [
-        ["sunday", "I think 'crypto' is a word for taking a man's money while he's looking at a chart.", "angry"],
-        ["sunday", "You know what I found out after? He made his coin on a Tuesday. By Wednesday he'd given nine in every ten to himself. Then he came and sold us the last one.", "angry"]
-      ],
-      go: "crypto_q"
-    },
-    crypto_q: {
-      say: [["sunday", "So don't tell me about the future. Tell me how many of yours the maker kept for himself, before anybody else could buy.", "wary"]],
-      ask: [
-        { t: "Who cares? Get in NOW and you're the early one!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
-        { t: "Only a fair share, for all their work.", once: true, trust: -1, go: "crypto_no" },
-        { t: "None were set aside first. The early ones came easier, but they were earned in the open, and anyone could join in.", trust: 1, go: "crypto_yes" },
-        { t: "They kept ALL of it, I bet. Everybody's in on it. Everybody.", as: "FUD", once: true, trust: -1, go: "crypto_fud" }
-      ]
-    },
-    crypto_no: { say: [
-        ["sunday", "A fair share! He said fair share! Baba Tunde, what did he say?", "angry"],
-        ["*", "'Fair share,' says Baba Tunde, without moving his head."]
-      ], go: "crypto_q" },
-    crypto_hype: { say: [
-        ["*", "Every man on the bench breathes in at the same moment."],
-        ["sunday", "That's the sentence. That one, there. It went round this market in an afternoon, and I've had a year to look at it.", "angry"]
-      ], go: "crypto_q" },
-    crypto_fud: { say: [
-        ["sunday", "You bet? I asked for a number, and it's brought me weather!", "angry"],
-        ["*", "'Partly cloudy,' says Baba Tunde."]
-      ], go: "crypto_q" },
-    crypto_yes: {
-      set: ["sunday.crypto"],
-      say: [
-        ["LEDGER", "The first block carries a newspaper headline from January 2009. So nobody could have started in secret before that."],
-        ["sunday", "'The early ones came easier.' You didn't have to tell me that part.", "thinking"],
-        ["sunday", "He'd never have told me that part. Hold still, you've a smudge.", "neutral"]
-      ],
-      go: "again"
-    },
-
     again: {
-      say: [["*", "You're in the chair with a cape on. The bench has a good view of you both and no intention of leaving."]],
+      set: ["sunday.later"],
+      say: [["sunday", "Sit in the chair. I have not finished your head.", "neutral"]],
+      go: "chair"
+    },
+    chair: {
       ask: [
-        { t: "You think I'm him with better polish.", if: "!sunday.crypto", go: "crypto" },
-        { t: "How did he get you? You notice everything.", if: "sunday.crypto && !seen.sunday.pr_done", go: "promise" },
-        { t: "You said something about a practical.", if: "seen.sunday.pr_done && !sunday.trap && !seen.sunday.fool", go: "trap" },
-        { t: "Test me again. I'll read it this time.", if: "!sunday.trap && seen.sunday.fool", go: "trap2" },
-        { t: "What's written on the back of the mirror?", if: "sunday.trap && !clue.sunday", go: "list" },
-        { t: "I still owe you for the polish.", if: "clue.sunday", minTrust: 4, go: "pay" },
-        { t: "I told Vusi you can just reverse a bad payment.", if: "bad.bb.refund && !fixed.bb.refund", go: "fix_refund" },
-        { t: "I told Adjoa it would be worth nothing by Christmas.", if: "bad.bb.zero && !fixed.bb.zero", go: "fix_zero" },
-        { t: "I came here and said 'trust me'. I'd like to try that again.", clear: "bb.trustme", trust: 2, go: "own_trustme" },
-        { t: "I said it was as good as guaranteed. It isn't.", clear: "bb.double", trust: 2, go: "own_double" },
-        { t: "[Sit still and be polished.]", if: "trust.sunday < 4", trust: 1, go: "polish" },
-        { t: "[Leave]", go: "end" }
+        { t: "[Sit still while Sunday polishes your head]", if: "!sunday.crypto", go: "crypto" },
+        { t: "How did the Professor fool you? You see everything in that mirror.", if: "sunday.crypto && !sunday.trap", go: "promise" },
+        { t: "What is written on the back of your mirror?", if: "sunday.trap && !clue.sunday", minTrust: 3, go: "list" },
+        { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday && !bad.bb.trustme && !bad.bb.double", minTrust: 4, go: "pay" },
+        { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday && (fixed.bb.trustme || fixed.bb.double)", go: "wait_own" },
+        { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday && !(fixed.bb.trustme || fixed.bb.double) && bad.bb.trustme", go: "wait_trustme" },
+        { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday && !(fixed.bb.trustme || fixed.bb.double) && !bad.bb.trustme && bad.bb.double", go: "wait_double" },
+        { t: "[Think about telling Sunday what you were]", if: "story.knows && clue.sunday && !told.sunday && !story.done", go: "tell" },
+        { t: "[Put Adjoa's soup on Sunday's shelf]", if: "onboard.adjoa && !sunday.soup", trust: 1, go: "soup" },
+        { t: "[Look at the bowl on Sunday's shelf]", if: "sunday.soup && sunday.later && !sunday.bowl", go: "bowl" },
+        { t: "I told Vusi that a bitcoin payment can be reversed.", if: "bad.bb.refund && !fixed.bb.refund", go: "fix_refund" },
+        { t: "I told Adjoa that bitcoin would be worth nothing by Christmas.", if: "bad.bb.zero && !fixed.bb.zero", go: "fix_zero" },
+        { t: "I said \"trust me\" in this shop. That was wrong.", clear: "bb.trustme", trust: 2, go: "own_trustme" },
+        { t: "I told Baba Tunde that bitcoin was guaranteed to double. That was wrong.", clear: "bb.double", trust: 2, go: "own_double" },
+        { t: "[Sit still and be polished]", if: "sunday.crypto && trust.sunday < 4", trust: 1, go: "polish" },
+        { t: "[Leave Sunday's shop]", go: "end" }
       ]
     },
     polish: {
-      say: [
-        ["sunday", "You know what I like? You can't tell me about your marriage. Everybody who sits here, forty minutes, the marriage.", "neutral"],
-        ["*", "The bench agrees that this is true, and starts telling you about its marriages."]
-      ],
-      go: "again"
+      say: [["sunday", "Do you know what I like about you? You can't tell me about your marriage. Everybody else who sits in this chair talks about his marriage for half an hour.", "neutral"]],
+      go: "chair"
+    },
+    wait_own: {
+      say: [["sunday", "Pay? Baba Tunde, the robot wants to pay! First let the robot tell this shop what he heard when he went to ask. We are listening, robot.", "wary"]],
+      go: "chair"
+    },
+    wait_trustme: {
+      say: [["sunday", "Pay? Baba Tunde, the robot wants to pay! First go back to Ziada, robot. Ask her what the word \"trust\" has cost the people in this shop. Your head will still be dirty when you come back.", "wary"]],
+      go: "chair"
+    },
+    wait_double: {
+      say: [["sunday", "Pay? Baba Tunde, the robot wants to pay! First go and say \"guaranteed to double\" to Mzee Kito, under the baobab. Your head will still be dirty when you come back.", "wary"]],
+      go: "chair"
     },
 
-    promise: {
+    // ---- Crypto got here first: how many did the maker keep? ---------------------------------------------------------
+    crypto: {
       say: [
-        ["sunday", "Listen well, because everybody tells it as if we were fools. I questioned that man. I asked forty questions. He had forty answers and a glass of my water.", "angry"],
-        ["sunday", "He didn't say 'trust me' to me, that was for the crowd. To me he said, 'Don't trust me, Sunday. Try small.' So I tried small. Ten days, and he brought it back doubled. Early, he said, as a favour. Cash. I counted it on that shelf.", "neutral"],
-        ["sunday", "So I had proof, abi? I'd held it in my hand. Now tell me, you with the coin. What was it proof of?", "thinking"]
+        ["sunday", "After the Professor ran away, my nephew found out how Profcoin was made. The Professor made every Profcoin himself, in one afternoon. He gave himself nine coins out of every ten. Then he came here and sold us the tenth coin.", "angry"],
+        ["sunday", "So don't tell me about the future. Tell me how many bitcoins the maker of bitcoin gave to himself, before anybody else could have one.", "wary"]
       ],
       ask: [
-        { t: "That he had some other person's money to give you.", go: "pr_other", trust: 1 },
-        { t: "That the scheme worked, until he got greedy.", go: "pr_worked" },
-        { t: "Of nothing you could check without asking him.", need: "signature", go: "pr_check", trust: 2 },
-        { t: "That you should have asked a forty-first question.", go: "pr_blame", trust: -1 }
+        { t: "The maker of bitcoin kept only a fair share for himself, for all his work.", trust: -1, go: "crypto_no" },
+        { t: "The maker of bitcoin gave himself no bitcoins. He had to earn them by the same rules as everybody else.", trust: 1, go: "crypto_yes" },
+        { t: "Who cares who had the first bitcoins? Buy bitcoin now, and you will be one of the early people.", as: "HYPE", trust: -1, go: "crypto_hype" },
+        { t: "The maker of bitcoin kept most of the coins for himself, I am sure. The makers of coins always do.", trust: -1, go: "crypto_fud" }
+      ]
+    },
+    crypto_yes: {
+      say: [
+        ["sunday", "Earn them how?", "wary"],
+        ["you", "About every ten minutes, new bitcoins go to one of the computers that do bitcoin's work. His computer did that work, like anybody's. The first bitcoins were easy to earn, because very few people were trying."],
+        ["sunday", "So he came early, and the early coins were cheap for him. And where is this maker now?", "thinking"],
+        ["you", "Nobody knows who he was. He went away years ago, and bitcoin has worked without him ever since."],
+        ["sunday", "He went away! Baba Tunde, do you hear? The Professor also went away.", "angry"],
+        ["you", "The Professor took your money with him. Bitcoin's record is open, and anybody can read it. As far as anybody can see, nearly all of the maker's bitcoins have never moved."],
+        ["sunday", "A man who made money, and did not spend it. I don't understand that man, Baba Tunde. But I can't find the lie.", "thinking"]
+      ],
+      go: "crypto_done"
+    },
+    crypto_no: {
+      say: [["sunday", "A fair share! Baba Tunde, did the robot say \"fair share\"? The Professor said \"fair share\". He said it with his hand on my shoulder.", "angry"]],
+      go: "crypto_done"
+    },
+    crypto_hype: {
+      say: [["sunday", "\"One of the early people.\" Those are the Professor's words. In one afternoon I repeated those words to everybody in this market.", "angry"]],
+      go: "crypto_done"
+    },
+    crypto_fud: {
+      say: [["sunday", "I asked the robot for a number, and it gives me a guess.", "angry"]],
+      go: "crypto_done"
+    },
+    crypto_done: {
+      set: ["sunday.crypto"],
+      say: [["sunday", "Hold still. You have a mark on your head.", "neutral"]],
+      go: "chair"
+    },
+
+    // ---- What his proof was proof of ---------------------------------------------------------------------------------
+    promise: {
+      say: [
+        ["sunday", "Listen well, everybody on this bench, because people tell this story as if we were fools. I asked the Professor fifty questions. He sat in my shop and drank my water, and he had fifty answers.", "angry"],
+        ["sunday", "To the crowd he said, \"Trust me.\" To me he said, \"Don't trust me, Sunday. Try Profcoin with a little money.\" So I gave him a little money. Ten days later he brought my money back doubled, in cash, and I counted it on the shelf under this mirror.", "neutral"],
+        ["sunday", "So I had proof. I had held the doubled money in my hand. Now tell me, robot. What did that doubled money prove?", "thinking"]
+      ],
+      ask: [
+        { t: "The doubled money proved that Profcoin worked, until the Professor got greedy.", go: "pr_worked" },
+        { t: "The doubled money proved that the Professor had somebody else's money to give you.", go: "pr_other", trust: 1 },
+        { t: "The doubled money proved nothing that you could check for yourself, without asking the Professor.", need: "node", go: "pr_check", trust: 2 },
+        { t: "The doubled money proved that you should have asked fifty-one questions.", go: "pr_blame", trust: -1 }
       ]
     },
     pr_other: {
-      say: [
-        ["sunday", "Say it louder. Tunde can't hear with that sideburn.", "neutral"],
-        ["sunday", "It was somebody's money. I bought my wife shoes with it.", "sad"]
-      ],
+      say: [["sunday", "It was somebody else's money. My wife is still wearing the shoes that I bought with it.", "sad"]],
       go: "pr_done"
     },
     pr_worked: {
-      say: [
-        ["sunday", "It never worked! What was it doing? Where was the farm? Where was the shop? It was a queue with a cashbox at the front!", "angry"],
-        ["LEDGER", "Each payout came out of a later arrival's pocket. That kind of thing must run out. Greed only chooses the date."]
-      ],
+      say: [["sunday", "Profcoin never worked! It had no farm and no shop to earn money. It had only a line of people, and a cash box. The Professor paid the first people in the line with the money of the people who came after them!", "angry"]],
       go: "pr_done"
     },
     pr_check: {
       say: [
-        ["sunday", "Yes. His paper, his web page, his cash, his good shoes. Everything I looked at, he was the one holding it up.", "thinking"],
-        ["sunday", "Ziada's been at you. That woman won't believe it's raining till she's measured the bucket.", "laugh"]
+        ["sunday", "Yes. I looked at the paper that called him a professor, at his cash and at his good shoes. The Professor himself showed me every one of those things.", "thinking"],
+        ["sunday", "You learnt that from Mulenga. That man will not believe that it is raining until he has put a bucket outside and measured the water.", "laugh"]
       ],
       go: "pr_done"
     },
     pr_blame: {
       say: [
-        ["*", "The cloth stops on your forehead."],
-        ["sunday", "Yes. Thank you. My mother-in-law found that one too.", "angry"],
-        ["UBUNTU", "He's asked himself the forty-first every night since. Leave that alone, and look at what he's showing you. The first payout was the bait."]
+        ["sunday", "Fifty-one questions. My mother-in-law told me the same. I did not thank her either.", "angry"],
+        ["UBUNTU", "Every night for a year, Sunday has asked himself what he should have asked the Professor."]
       ],
       go: "pr_done"
     },
     pr_done: {
       learn: ["promise"],
       say: [
-        ["sunday", "Here's what it cost me to learn, and I'm giving it to you with the polish. If a man promises you how much and by when, he's going to pay you with somebody else's money. If he wants you to bring a friend, it's your friend's money.", "neutral"],
-        ["you", "Bitcoin doesn't promise you a profit. It can lose you money with no thief in it at all."],
-        ["sunday", "Then why's nobody ever said that part to me with a microphone?", "wary"],
-        ["*", "He folds the cloth in four, and over your head he and Blessing, who sells sunglasses through the gap in the partition, exchange a look."],
-        ["sunday", "Fine theory. I'd like to see a practical.", "thinking"],
-        ["LOCK", "What look? What was that look? Did anyone else get the look?"]
+        ["you", "Bitcoin promises you nothing. Nobody promises that the price will double, or when. You can lose money on bitcoin with no thief anywhere near you."],
+        ["sunday", "Then why has nobody ever stood on a stage with a microphone and said so?", "wary"],
+        ["sunday", "You talk well. I have been robbed by a man who talked well. Now I want to see what you do.", "thinking"]
       ],
-      go: "again"
+      go: "trap"
     },
 
+    // ---- The bill with the wrong name --------------------------------------------------------------------------------
     trap: {
       cam: "two",
-      say: [
-        ["sunday", "Nine hundred sats, one head, polished. The young ones put this wallet on my phone, let's see if it's good for anything.", "neutral"],
-        ["*", "He holds out a phone in a sparkly case. The bench has stopped discussing its marriages."],
-        ["HYPE", "He's PAYING ATTENTION TO US! I mean we're paying him! Go go go, before he changes his mind!"],
-        ["STATIC", "Sunday's phone was on the shelf. It's still on the shelf."]
-      ],
-      phone: { kind: "invoice", to: "Blessing Sunglasses", for: "Polish, 1 head", sats: 900, ok: false, odd: "The name at the top is Blessing Sunglasses. You're in Sunday's chair, paying Sunday.", paid: "fool", refused: "caught" }
+      say: [["sunday", "Nine hundred sats, for one polish. Here is the bill. Pay it.", "neutral"]],
+      phone: { kind: "invoice", to: "Blessing Sunglasses", for: "Polish, 1 head", sats: 900, ok: false, odd: "The name at the top is Blessing Sunglasses. You are in Sunday's chair, paying Sunday.", paid: "fool", refused: "caught" }
     },
     fool: {
+      set: ["sunday.trap"], learn: ["invoice"],
       say: [
-        ["*", "From behind the partition comes a cheerful ping."],
-        ["*", "\"God bless you!\" calls Blessing. \"Would you like sunglasses?\""],
-        ["sunday", "It paid her! It said 'I don't know', it swept my floor, it sat here like a bishop, and it PAID HER!", "laugh"],
-        ["you", "Can she send it back?"],
-        ["*", "Everyone turns to the partition. There's a pause while Blessing considers whether she can. She finds she'd rather not."],
-        ["sunday", "You read the price. You didn't read the name. My friend, I've done it myself, and mine had more zeros.", "neutral"]
+        ["*", "Next door, a phone makes a sound, and a woman laughs. \"God bless you, robot!\" she calls. \"I told Sunday that you would not read it!\""],
+        ["sunday", "The robot paid Blessing! It swept my floor, it sat in my chair, and then it paid the woman next door!", "laugh"],
+        ["you", "Can Blessing send the sats back?"],
+        ["sunday", "She can. Ask her if she will. You read the price on the bill, and you didn't read the name. My friend, I did the same with the Professor's paper, and I lost far more than nine hundred sats.", "neutral"]
       ],
-      ask: [
-        { t: "I saw the number I expected and stopped reading.", go: "fool_own", trust: 1 },
-        { t: "You handed me the wrong phone.", go: "fool_blame", trust: -1 }
-      ]
-    },
-    fool_own: {
-      learn: ["invoice"],
-      say: [
-        ["sunday", "That's it. That's the whole trick, all the way up to the white suit. You see one thing you expected, and you stop looking at the rest.", "thinking"],
-        ["LOCK", "Name, amount, what it's for. All of it, before you press. You can't fix it afterwards.", "keep"],
-        ["sunday", "Come. Again. I won't tell you what I've changed.", "neutral"]
-      ],
-      go: "again"
-    },
-    fool_blame: {
-      learn: ["invoice"],
-      say: [
-        ["sunday", "I did! I did it on purpose, with a smile! Who do you think's going to do it to you, somebody with a sign round his neck?", "angry"],
-        ["LOCK", "Name, amount, what it's for. Every time, before you press. I tried to tell you about the look."]
-      ],
-      go: "again"
-    },
-    trap2: {
-      cam: "two",
-      say: [
-        ["*", "It's his own phone this time. He holds it up, looking at the ceiling with enormous innocence."],
-        ["sunday", "Nine hundred. As agreed. Take your time. Or hurry! There's a queue!", "busy"]
-      ],
-      phone: { kind: "invoice", to: "Sunday's Chair", for: "Polish, 1 head", sats: 9000, ok: false, odd: "You agreed nine hundred. This says nine thousand.", paid: "fool2", refused: "caught" }
-    },
-    fool2: {
-      sats: 8100,
-      say: [
-        ["sunday", "Nine THOUSAND! What are you, a politician?", "laugh"],
-        ["*", "He makes you produce an invoice of your own, reads it aloud to the bench line by line, and sends eight thousand one hundred back."],
-        ["sunday", "You're getting that because I'm me. If I was somebody else you'd be waving at my back. Now you've bought one polish, and you still can't read. We go again.", "neutral"]
-      ],
-      go: "again"
+      go: "face"
     },
     caught: {
       set: ["sunday.trap"], learn: ["invoice"], trust: 2, cam: "close",
       say: [
-        ["you", "This isn't what we agreed. I'm not paying it."],
-        ["*", "Nobody moves. Then, behind the partition, Blessing says a word she'll have to apologise for on her own time."],
-        ["sunday", "HA! It read it! Tunde, it READ it! She said it wouldn't! She owes me a pair of the big ones!", "laugh"],
-        ["*", "He walks once round the chair, for want of a longer shop. When he gets back to the front he's stopped laughing."],
-        ["sunday", "I had the whole market looking at me, and he put the paper in my hand, and I said yes, yes, fine. You had that whole bench on your neck, and you read it.", "thinking"],
-        ["LOCK", "And tell him this. Whoever makes the invoice can type any name they like. If the name's wrong, stop. If it's right, still look at who's holding it up.", "keep"],
-        ["sunday", "Your chest is talking. I can hear it buzzing. Is it one of the sensible ones?", "neutral"],
-        ["*", "His elbow catches the mirror, which swings out an inch on its hinge. There's writing on the back. He shuts it."]
+        ["you", "The name on this bill is Blessing Sunglasses. I am not paying it."],
+        ["sunday", "HA! The robot read the bill! Baba Tunde, it READ the bill! Blessing sells sunglasses next door, and she bet me that the robot would not read it. Now she owes me a pair of her big sunglasses!", "laugh"],
+        ["sunday", "A year ago the whole market was looking at me. The Professor put a paper in my hand, and I said yes, yes, fine. Today everybody on this bench was looking at you, and you read the bill.", "thinking"]
       ],
-      go: "again"
+      go: "face"
+    },
+    face: {
+      cam: "close",
+      say: [
+        ["*", "Sunday turns the mirror on its hinge, so that you can see your own face. As the mirror turns, you see writing on the back of it."],
+        ["sunday", "I have watched faces in this mirror for twenty years. The robot on the stage had your face, and it had your smile. I waved at it once, like a fool.", "thinking"],
+        ["sunday", "People ask me, \"Sunday, is it the same robot?\" They must not ask me. I looked at the Professor for three weeks, and I saw a friend. Nobody should believe my eyes.", "sad"]
+      ],
+      go: "chair"
     },
 
+    // ---- The back of the mirror --------------------------------------------------------------------------------------
     list: {
       set: ["clue.sunday"], cam: "close",
       say: [
-        ["*", "He takes a while to decide. Then he swings the mirror out on its hinge. On the back, in marker, are eleven names, each with a row of small boxes. Two of the rows are full of ticks. Nine are empty."],
-        ["LEDGER", "Third name down: B. Tunde. Thirty-four ticks. He never paid for that haircut. I did wonder."],
-        ["sunday", "We had a savings circle. Twelve of us, nine years. Every month everybody puts in, one person takes the pot. Nine years, and nobody ever missed.", "proud"],
-        ["sunday", "When I got my double back I brought it to the circle. I put it on the table. And that Saturday it was me who had the microphone. 'Ladies and gentlemen, my good friend the Professor.' I'd ironed my shirt.", "sad"],
-        ["sunday", "They trusted me. Him, they only met.", "sad"],
-        ["*", "On the bench, Baba Tunde turns a page of an old newspaper and pretends to read it."],
-        ["sunday", "So they cut free, till it's paid or till I'm bald. Nine of them have never come in for it. Tunde comes every ten days, and his hair doesn't grow that fast.", "neutral"],
-        ["STATIC", "Thirty-four times he has sat down there and not said why."]
+        ["*", "Sunday swings the mirror right round. On the back are eleven names. Beside each name is a long row of small boxes. One row has many ticks in it. Ten rows are empty."],
+        ["sunday", "We had an esusu, a savings circle. There were twelve of us, for nine years. Every month each of us put money in, and one of us took all of that month's money home. In nine years nobody missed a month.", "proud"],
+        ["sunday", "When my money came back doubled, I bought my wife new shoes, and I took her to the circle's meeting in them. Nobody needed to ask me if Profcoin paid.", "sad"],
+        ["sunday", "And on the Professor's last Saturday I was the one holding the microphone. \"Ladies and gentlemen, my good friend the Professor.\" I had ironed my best shirt.", "sad"],
+        ["sunday", "My eleven friends trusted me. They had only just met the Professor.", "sad"],
+        ["sunday", "So I cut my friends' hair without pay, until I have paid back what they lost. One tick is one free haircut. Ten of the eleven friends have never come. Baba Tunde comes every ten days, and his hair does not grow so fast.", "neutral"]
       ],
       ask: [
-        { t: "He isn't coming for the haircut.", go: "list_tunde" },
-        { t: "He used you. You were the proof.", go: "list_proof" },
-        { t: "[Swing the mirror back for him.]", go: "list_shut" }
+        { t: "Baba Tunde does not come for the haircut.", go: "list_tunde" },
+        { t: "The Professor used you. You were his proof that Profcoin paid.", go: "list_proof" },
+        { t: "[Swing the mirror back for Sunday]", go: "list_shut" }
       ]
     },
     list_tunde: {
-      say: [
-        ["sunday", "I know why he's coming! You think I don't know? If I say I know, I'll have to do something with my face.", "sad"]
-      ],
-      go: "again"
+      say: [["sunday", "I know. Baba Tunde comes to sit with me. If I say more, I will cry in front of my customers.", "sad"]],
+      go: "chair"
     },
     list_proof: {
-      say: [
-        ["sunday", "Yes. He paid me that first money the way you'd pay for a signboard. Best price he ever got.", "angry"]
-      ],
-      go: "again"
+      say: [["sunday", "Yes. The doubled money that the Professor paid me was his advertisement. It was the cheapest advertisement that he ever bought. And he still argued with me over the price of his haircut.", "angry"]],
+      go: "chair"
     },
     list_shut: {
-      say: [
-        ["*", "The mirror clicks. You're both in it again: a barber, and a very shiny head."],
-        ["sunday", "Hm. You've come up nicely.", "neutral"]
-      ],
-      go: "again"
+      say: [["sunday", "Leave the names where they are. Your head is shining nicely now.", "neutral"]],
+      go: "chair"
     },
 
+    // ---- The first payment -------------------------------------------------------------------------------------------
     pay: {
       cam: "two",
       say: [
-        ["*", "His own phone. He types, and shows it to you, and then, with his arm straight out, he walks it along the entire bench."],
-        ["sunday", "Read! All of you. Name. Price. What for. Tunde, find your glasses. Nobody in this shop's paying what they haven't read.", "busy"]
+        ["sunday", "Now read this bill, all of you. Read the name, the price, and what the money is for. Baba Tunde, find your glasses. Nobody in this shop pays a bill that he has not read.", "busy"]
       ],
-      phone: { kind: "invoice", to: "Sunday's Chair", for: "Polish, 1 head", sats: 900, ok: true, paid: "paid", refused: "refused" }
+      phone: { kind: "invoice", to: "Sunday Best Barbers", for: "Polish, 1 head", sats: 900, ok: true, paid: "paid", refused: "refused" }
     },
     refused: {
       say: [
-        ["sunday", "It refused! There's nothing wrong with it! Look at me, I'm being doubted in my own shop, and I've never been so happy.", "laugh"],
-        ["sunday", "Take a breath. It's only me. Whenever you're ready.", "neutral"]
+        ["sunday", "The robot refused! There is nothing wrong with that bill! I am being doubted in my own shop, and I have never been so happy.", "laugh"],
+        ["sunday", "Take your time. This time the name on the bill is mine.", "neutral"]
       ],
-      go: "again"
+      go: "chair"
     },
     paid: {
+      say: [
+        ["sunday", "Nine hundred sats have come, and I gave you a polish for them. Is that all? The Professor paid me to bring my friends. Must I bring a friend to you?", "thinking"],
+        ["you", "No. You need not bring anybody."],
+        ["sunday", "Then hear me, all of you. I am not telling anybody to take sats. A year ago I told you what to do with your money, and I was wrong. Today I only show you what is on my phone.", "neutral"],
+        ["sunday", "Where is Chisomo? I want a sticker on this mirror, where every customer in my chair must look at it.", "happy"]
+      ],
+      go: "stuck"
+    },
+    // The sticker goes up here, after he has asked for it. The second parcel comes with it.
+    stuck: {
       onboard: true, cam: "wide",
       say: [
-        ["*", "Ping. Sunday reads the screen, and passes it down the bench, and it comes back up with a thumbprint on it."],
-        ["sunday", "Nine hundred, and I gave somebody something for it. That's all it is? No friend to bring?", "thinking"],
-        ["you", "No friend to bring."],
-        ["sunday", "Hear me, then. I'm not telling any of you to do this. I told you something once. I'm only showing you my phone.", "neutral"],
-        ["*", "The bench thinks about it. Baba Tunde gets up, unhooks the lantern from the doorway where the coats go, and holds it out to him."],
-        ["sunday", "And for the avoidance of doubt I still don't like that face. I'd keep the head, though. The head is some of my best work. Take the cloth. Small circles.", "happy"],
-        ["+", "cloth"],
-        ["*", "He hangs the lantern. Then he sits Baba Tunde down and starts, at last, on the other sideburn."]
+        ["*", "Chisomo brings the sticker, and a parcel with your name on it. In the parcel are a tin of metal polish and a message: \"For a robot who has slept out in the rain. Rust begins behind the ears. From a friend.\""],
+        ["sunday", "This is expensive polish. Who is this friend, Chisomo?", "wary"],
+        ["chiso", "The parcel came on the night bus. That is all I know.", "sad"],
+        ["FUD", "Who knows that you slept out in the rain?"],
+        ["sunday", "I still don't like your face. But your head is some of my best work. Take this cloth, and polish your head in small circles."],
+        ["+", "cloth"]
       ],
       end: true
     },
 
+    // ---- Afterwards ----------------------------------------------------------------------------------------------------
     after: {
+      set: ["sunday.later"],
       say: [
-        ["sunday", "My robot! Come, come, stand by the door, you're good for business. Not too close. You reflect.", "happy"],
-        ["sunday", "Three people paid sats already. I made each one read it to me like a school prize-giving.", "proud"]
+        ["sunday", "My robot! Stand by the door. Customers come in to look at you. Don't stand too close to them. Your head shines in their eyes.", "happy"],
+        ["sunday", "Three people have paid me in sats. I made each of them read the bill out loud first, like a child reading in front of the school.", "proud"]
       ],
       go: "after_hub"
     },
-    after_mid: {
+    // The last evening. He hopes to get his friends' money back, and he is ashamed of hoping.
+    eve: {
+      set: ["sunday.later"],
       say: [
-        ["sunday", "Look at these lanterns! And nobody's got a commission! I asked. I went round and asked each of them, 'who brought you?' They said, 'nobody, I sell onions.'", "laugh"],
-        ["sunday", "That's how I'll know, you see. Next time. I'll ask what I get for bringing a friend, and if there's an answer, I'll reach for the broom.", "neutral"]
+        ["sunday", "I am shutting the shop at five o'clock! A doctor has come to give this market its money back. Baba Tunde, stop laughing. I only want to hear what the man says.", "wary"],
+        ["*", "Sunday's best shirt hangs beside the mirror, newly ironed. His broom stands at the door."]
       ],
+      go: "after_hub"
+    },
+    after_again: {
+      set: ["sunday.later"],
+      say: [["sunday", "My robot! Stand by the door.", "happy"]],
       go: "after_hub"
     },
     after_late: {
+      set: ["sunday.later"],
       say: [
-        ["*", "The mirror's been swung round the wrong way, so that its back faces the shop. All eleven rows are ticked now, right to the end, in nine kinds of handwriting."],
-        ["sunday", "I came back from Adjoa's and they were on that bench. The nine. A whole year they've crossed the road from me. They'd used MY marker! I said, you can't tick it, you haven't had the haircuts. Tunde said, 'Sunday. Read it. It says paid.'", "sad"],
-        ["sunday", "So now they're starting the circle again. They want me to hold the book. I said I'd think about it. I've already ironed the shirt.", "laugh"]
+        ["*", "The mirror is turned with its back to the room. All eleven rows are full of ticks now. Ten of the rows are ticked in ten different kinds of handwriting."],
+        ["sunday", "I came back from my lunch, and ten men were sitting here. They are the ten friends who never came for their free haircuts. For a year they have crossed the road to keep away from me. They had ticked their own rows, with my pen. I said, you can't tick those boxes, you have not had the haircuts.", "sad"],
+        ["sunday", "Baba Tunde said, \"Sunday. Every box on your mirror is ticked. You have paid us.\""],
+        ["sunday", "Now they want to start the savings circle again, and they want me to keep the account book. I said that I would think about it. I have already ironed my best shirt.", "laugh"]
+      ],
+      go: "after_hub"
+    },
+    chalk: {
+      set: ["sunday.chalk", "sunday.later"], cam: "close",
+      say: [
+        ["*", "There is a new line at the bottom of Sunday's price board, in fresh chalk. ROBOT POLISH: 900 SATS."],
+        ["LEDGER", "Sunday did not turn a price in notes into sats. He chose a number of sats."],
+        ["sunday", "What are you looking at? That is what a robot polish costs. I said nine hundred sats, and you paid nine hundred sats.", "neutral"],
+        ["you", "If the price of bitcoin moves, nine hundred sats will buy you more bread, or less."],
+        ["sunday", "Then I will fetch the chalk and change the number. The price of a haircut stays in notes, because my landlord wants his rent in notes. I am not mad. But a robot polish is a new thing, and it can have a new kind of price.", "laugh"]
       ],
       go: "after_hub"
     },
     after_hub: {
-      say: [["*", "Baba Tunde has both sideburns and no reason to be here. He's here."]],
       ask: [
-        { t: "Adjoa says you eat two plates and complain about both.", if: "onboard.adjoa", go: "web_adjoa" },
-        { t: "Is that Mulenga's hair on the floor?", if: "onboard.mulenga", go: "web_mulenga" },
-        { t: "Has Blessing forgiven me?", go: "web_blessing" },
-        { t: "I told Vusi you can just reverse a bad payment.", if: "bad.bb.refund && !fixed.bb.refund", go: "fix_refund" },
-        { t: "I told Adjoa it would be worth nothing by Christmas.", if: "bad.bb.zero && !fixed.bb.zero", go: "fix_zero" },
-        { t: "I came here and said 'trust me'. I'd like to try that again.", clear: "bb.trustme", trust: 2, go: "own_trustme" },
-        { t: "I said it was as good as guaranteed. It isn't.", clear: "bb.double", trust: 2, go: "own_double" },
-        { t: "[Leave]", go: "end" }
+        { t: "[Think about telling Sunday what you were]", if: "story.knows && clue.sunday && !told.sunday && !story.done", go: "tell" },
+        { t: "Do you eat at Adjoa's now?", if: "sunday.bowl && !story.done", once: true, go: "web_adjoa" },
+        { t: "Is that Mulenga's hair on the floor?", if: "onboard.mulenga", once: true, go: "web_mulenga" },
+        { t: "Did Blessing keep the sats that I paid her by mistake?", if: "seen.sunday.fool", once: true, go: "web_blessing" },
+        { t: "Has Blessing given you the sunglasses that she owes you?", if: "seen.sunday.caught", once: true, go: "web_bet" },
+        { t: "[Put Adjoa's soup on Sunday's shelf]", if: "onboard.adjoa && !sunday.soup && !story.done", go: "soup" },
+        { t: "[Look at the bowl on Sunday's shelf]", if: "sunday.soup && sunday.later && !sunday.bowl && !story.done", go: "bowl" },
+        { t: "I told Vusi that a bitcoin payment can be reversed.", if: "bad.bb.refund && !fixed.bb.refund", go: "fix_refund" },
+        { t: "I told Adjoa that bitcoin would be worth nothing by Christmas.", if: "bad.bb.zero && !fixed.bb.zero", go: "fix_zero" },
+        { t: "[Leave Sunday's shop]", go: "end" }
       ]
-    },
-    chalk: {
-      set: ["sunday.chalk"], cam: "close",
-      say: [
-        ["*", "There's a new line at the bottom of Sunday's price board, under CUT and SHAVE and CHILD (STILL) and CHILD (NOT STILL). The chalk is fresh. It says ROBOT, POLISH: 900 SATS."],
-        ["LEDGER", "He hasn't written it in anything else. No money beside it, no 'about'. Did you ask him to do that?"],
-        ["you", "I didn't ask him to do that."],
-        ["sunday", "What are you all staring at? That's what it costs. I said nine hundred, it paid nine hundred. What else would I write?", "neutral"],
-        ["LEDGER", "People have spent it here all day. That's the first time anybody has set a price in it."],
-        ["you", "If the rate moves, nine hundred will buy you more, or less."],
-        ["sunday", "Then I'll fetch the chalk. A cut stays in the money my landlord takes, I'm not mad. But how many robots does my landlord polish?", "laugh"]
-      ],
-      go: "after_hub"
     },
     web_adjoa: {
       say: [
-        ["sunday", "I go there for the bench. The rice is a diplomatic incident. I pay in sats so there's a permanent record of what I've suffered.", "laugh"],
-        ["LEDGER", "It's Lightning. It isn't written in the public ledger."],
-        ["sunday", "Then I'll tell people myself.", "proud"]
+        ["sunday", "No. A year ago I held the Professor's microphone, and Adjoa carried her tin up to the stage. I have not sat on her bench since.", "sad"],
+        ["sunday", "Her soup comes across the market now. Baba Tunde eats the soup. I only wash the bowl. Baba Tunde, stop laughing.", "wary"]
       ],
       go: "after_hub"
     },
     web_mulenga: {
       say: [
-        ["sunday", "It is, and he paid for that cut in sats he got for fixing a sewing machine. He tried to explain to me how the sats work. I said, brother, most people do the marriage.", "laugh"],
-        ["sunday", "Then I asked him what he saw that Saturday. A year he's been sitting in that chair, and I'd never asked. I switched off the clippers and stood there an hour, with half his head done.", "sad"]
+        ["sunday", "It is Mulenga's hair. He tried to tell me how sats work, with a drawing. I said, brother, I only cut hair.", "laugh"],
+        ["sunday", "Then I asked him what he saw on the Professor's last Saturday. Mulenga has come to this chair every month for a year, and I had never asked him. I listened for an hour, with half his hair cut.", "sad"]
       ],
       go: "after_hub"
     },
     web_blessing: {
-      say: [
-        ["*", "\"There is nothing to forgive!\" calls Blessing. A pair of very large sunglasses comes round the edge of the partition on the end of a broom handle. They fit a round face surprisingly well."],
-        ["sunday", "Read the price tag first!", "laugh"]
-      ],
+      say: [["sunday", "Blessing kept the sats. She says that you have bought a pair of her big sunglasses, and she is keeping the sunglasses for you. Next time, read the name on the bill.", "laugh"]],
       go: "after_hub"
     },
+    web_bet: {
+      say: [["sunday", "She has. They are her biggest sunglasses. I wear them when I count my money, so that nobody can see if I am pleased.", "laugh"]],
+      go: "after_hub"
+    },
+
+    // ---- After the last evening -----------------------------------------------------------------------------------------
+    after_end: {
+      set: ["sunday.later"],
+      say: [["sunday", "The savings circle met on Friday, with thirteen chairs. Adjoa took the first turn, and she counted the money twice in front of all of us. Nobody minded.", "happy"]],
+      go: "after_hub"
+    },
+    after_secret: {
+      say: [["sunday", "A year ago my eleven friends paid the Professor because of me. Last night they paid him again because of you. Now you know how I have slept this year.", "sad"]],
+      end: true
+    },
+
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.sunday"], trust: -1, cam: "two",
+      say: [
+        ["sunday", "Baba Tunde. Did you hear the robot? It was the Professor's robot. It says so itself, in my shop, in front of my mirror.", "angry"],
+        ["you", "Yes. I stood beside you, and a tape spoke out of my chest."],
+        ["sunday", "Eleven names are written on the back of that mirror! Out! Take your shining head out of my shop!", "angry"],
+        ["*", "A towel hits the door behind you."]
+      ],
+      end: true
+    },
+    tell: {
+      say: [
+        ["FUD", "Sunday has a broom, a towel and eleven names on his mirror."],
+        ["LOCK", "A secret like yours does not stay on one bench. If Sunday must hear it, he should hear it from you."]
+      ],
+      ask: [
+        { t: "Sunday, I was the robot beside you on the stage.", go: "told" },
+        { t: "[Say nothing today]", if: "!onboard.sunday", go: "chair" },
+        { t: "[Say nothing today]", if: "onboard.sunday", go: "after_hub" }
+      ]
+    },
+    after_told: {
+      trust: 2, set: ["sunday.later"],
+      say: [
+        ["sunday", "Baba Tunde, the robot has come back. Give me my towel.", "wary"],
+        ["sunday", "I stood on that stage as well, robot. I held the microphone, and nobody had put a tape in my chest. I said every word myself. Sit in the chair. Your head is dull.", "sad"]
+      ],
+      end: true
+    },
+
+    // ---- Putting other people's wrong claims right -------------------------------------------------------------------
     fix_zero: {
       fix: "bb.zero",
       say: [
-        ["sunday", "Nothing by Christmas! And who told you? Christmas?", "angry"],
-        ["sunday", "He told me it doubles in thirty days. You told her it's dead by December. It's the same trick! You both say you know what happens next month, and nobody does.", "thinking"],
-        ["LEDGER", "The price has fallen by more than half, several times. It could again. Nobody can put a date on it, in either direction."],
-        ["sunday", "So say that. 'It can fall hard, and I don't know when.' It's not a good sentence for a stage. That's how you know it's honest.", "neutral"]
+        ["sunday", "Worth nothing by Christmas! And who told you that?", "angry"],
+        ["sunday", "The Professor told me that Profcoin doubles in thirty days. You told Adjoa that bitcoin will be worth nothing by Christmas. It is the same trick. Both of you say that you know what will happen next month, and nobody knows.", "thinking"],
+        ["sunday", "Go back to Adjoa and say this. \"The price of bitcoin can fall a long way, and I don't know when.\" No crowd ever came to hear a man say that.", "neutral"]
       ],
-      go: "own_back"
+      end: true
     },
     fix_refund: {
       fix: "bb.refund",
       say: [
-        ["sunday", "Reverse it. Reverse it! You know who I rang, that Sunday morning? Everybody. I had a bucket of coins for the calls.", "angry"],
-        ["sunday", "He took cash, and cash doesn't come home when you whistle. If your thing's the same, then say so. 'Once you press, it's gone, unless the other person decides to send it back.'", "neutral"],
-        ["LEDGER", "That's accurate. A refund's a new payment, and the only person who can make it is the one who was paid."],
-        ["sunday", "So do all your checking first. Read the name, read the price, look at the person. Go and tell Vusi. Tell him the barber says there's no reverse, only brakes.", "thinking"]
+        ["sunday", "Reverse a payment! Do you know who I telephoned, the morning after the Professor ran away? The police, the bank, and the bus station. Nobody could bring my money back.", "angry"],
+        ["sunday", "The Professor took cash, and nobody can take a cash payment back. If bitcoin is the same, say so. \"Once you pay, the money is gone, unless the other person chooses to send it back.\"", "neutral"],
+        ["sunday", "Then read the bill before you pay! Go and tell Vusi that the barber says so. A payment is like a haircut. Once I have cut the hair, I can't put it back.", "thinking"]
       ],
-      go: "own_back"
+      end: true
     },
     own_trustme: {
       say: [
-        ["you", "I came in here and said 'I'm the real one, trust me.' I had no right to ask for that. Anybody with a tin of paint can have this face, so it tells you nothing."],
-        ["sunday", "And what will tell me something?", "wary"],
-        ["you", "Only a thing you can test when I'm not in the room. If I can't give you one, you should go on wondering."],
-        ["sunday", "So don't trust you.", "thinking"],
+        ["you", "I told this shop to trust me. I had no right to say it. I can't remember one day before Ziada's bench."],
+        ["sunday", "Then what can I believe?", "wary"],
+        ["you", "Only a thing that you can check for yourself, when I am not in the room."],
+        ["sunday", "So I should not trust you.", "thinking"],
         ["you", "Please don't."],
-        ["sunday", "Best thing anybody's said in this shop in a year. Tunde, write that down.", "happy"]
+        ["sunday", "That is the best thing anybody has said in this shop for a year. Baba Tunde, write it down.", "happy"]
       ],
-      go: "own_back"
+      end: true
     },
     own_double: {
       say: [
-        ["you", "I said guaranteed. Nobody can guarantee it. There's nobody holding the price up. It can fall, and it has, hard."],
-        ["sunday", "Did the old man laugh?", "neutral"],
-        ["you", "He put one seed on the board and we both waited for it to become two."],
-        ["sunday", "How long did he leave you there? He did my son the whole of break, over long division.", "laugh"]
+        ["you", "I told Baba Tunde that bitcoin was guaranteed to double. Nobody can guarantee that, and the price can fall hard."],
+        ["sunday", "Did old Kito laugh at you?", "neutral"],
+        ["you", "Yes. Then he put one seed in a hole on his game board, and he told me to call him when the one seed had become two seeds."],
+        ["sunday", "And did the one seed become two seeds?"],
+        ["you", "No. One seed in a hole stays one seed."],
+        ["sunday", "I know. I have been waiting a year for my money to come back.", "sad"]
       ],
-      go: "own_back"
+      end: true
     },
-    own_back: {
-      say: [["*", "The bench gives its opinion of what you just said. It's mixed, long, and largely about marriage."]],
-      ask: [
-        { t: "[Stay in the shop]", if: "!sunday.turned && !onboard.sunday", go: "mirror" },
-        { t: "[Stay in the shop]", if: "sunday.turned && !onboard.sunday", go: "again" },
-        { t: "[Stay in the shop]", if: "onboard.sunday", go: "after_hub" },
-        { t: "[Leave]", go: "end" }
-      ]
-    }
   }
 });

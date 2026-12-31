@@ -1,456 +1,504 @@
-// Adjoa, chop bar, Ghana. One meal, told slowly: what inflation does to a pot, what a swinging price does to a promise,
-// and the tin under the counter that nobody is to lift.
+// Adjoa, chop bar, Ghana. She gives orders and explains nothing. The robot on the stage never held anything, so she makes
+// PoWBoT hold things: the barber's soup first, and at the end her blue tin.
+// While a wrong claim told to Adjoa stands, she will not sell: the buy answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("adjoa", {
   start: [
-    { if: "onboard.adjoa && count.onboard >= 6 && seen.adjoa.after_mid", go: "after_late" },
-    { if: "onboard.adjoa && count.onboard >= 3 && seen.adjoa.after", go: "after_mid" },
+    { if: "story.done && end.secret", go: "after_secret" },
+    { if: "story.done", go: "after_end" },
+    { if: "told.adjoa && !seen.adjoa.back", go: "back" },
+    { if: "count.onboard == 7 && !seen.adjoa.eve", go: "eve" },
+    { if: "onboard.adjoa && count.onboard >= 6 && seen.adjoa.after_mid && !seen.adjoa.after_late", go: "after_late" },
+    { if: "onboard.adjoa && count.onboard >= 3 && seen.adjoa.after && !seen.adjoa.after_mid", go: "after_mid" },
+    { if: "onboard.adjoa && seen.adjoa.after", go: "after_again" },
     { if: "onboard.adjoa", go: "after" },
-    { if: "clue.adjoa", go: "again_tin" },
+    { if: "adjoa.paid", go: "again_tin" },
     { if: "met.adjoa", go: "again" },
     { go: "first" }
   ],
   nodes: {
     first: {
-      set: ["met.adjoa"], cam: "two",
+      set: ["met.adjoa"], cam: "wide",
       say: [
-        ["adjoa", "Sit.", "neutral"],
-        ["you", "I don't eat."],
-        ["adjoa", "Did I ask you what you do? Sit. You're blocking the light, and I'm counting.", "busy"],
-        ["*", "Adjoa counts the bowls going out. When they come back, she counts them again. Between two numbers she sets one in front of you: light soup, one piece of fish, steam."],
-        ["UBUNTU", "The benches are full, and she has given a chair to a machine with that face. Be very careful with this."],
-        ["STATIC", "Under the counter there's a blue tin with a lid. Three people have needed something from behind it. Not one of them touched it."]
+        ["you", "Good day. My name is PoWBoT."],
+        ["adjoa", "Sit. You are frightening my customer, Mr Owusu, and he has not paid for his soup yet.", "wary"],
+        ["you", "I can't eat. I am a robot."],
+        ["adjoa", "Nobody told you to eat. Hold this bowl. It is soup for Sunday, the barber, and he has not come for it.", "busy"],
+        ["HAGGLE", "Adjoa knows that Mr Owusu has not paid yet. She has still filled a bowl for the barber, and the barber is not even here."]
       ],
       ask: [
-        { t: "Thank you. I'll keep it warm for somebody.", go: "sit_warm", trust: 1 },
-        { t: "I could show you a better way to save.", go: "sit_save", trust: -1 },
-        { t: "Why are you being kind to me?", go: "sit_kind" }
+        { t: "[Hold the bowl with both hands]", go: "look", trust: 1 },
+        { t: "While I hold the bowl, may I tell you about a better way to save money?", as: "HYPE", go: "sit_save", trust: -1 },
+        { t: "When is the barber coming?", go: "sit_late" }
       ]
-    },
-    sit_warm: {
-      say: [
-        ["*", "You put both hands round the bowl. You run a little hot. It holds."],
-        ["adjoa", "Hm. The last one only waved.", "thinking"],
-        ["adjoa", "That's Sunday's. He comes in, he says my rice insults his whole country, he eats two plates. Keep it warm.", "happy"]
-      ],
-      go: "again"
     },
     sit_save: {
-      say: [
-        ["*", "Her ladle stops over the pot. One drop falls. She waits for it before she speaks."],
-        ["adjoa", "I've been shown a better way. It had a microphone. Drink your soup.", "angry"],
-        ["HAGGLE", "Nobody opens with savings to a woman who's holding something hot."]
-      ],
-      go: "again"
+      say: [["adjoa", "No. The Professor has already told this whole market about a better way to save money. He used a microphone. Keep the bowl level.", "angry"]],
+      go: "look"
     },
-    sit_kind: {
-      say: [
-        ["adjoa", "I'm not being kind. I'm looking at you. A person sitting down is easier to look at.", "neutral"],
-        ["*", "She looks at you. It takes as long as it takes."],
-        ["adjoa", "I was born on a Monday, that's what my name is. Monday people finish what they start. I haven't started with you yet.", "thinking"]
-      ],
-      go: "again"
+    sit_late: {
+      say: [["adjoa", "The barber is not coming. He has not come for a year. Keep his soup warm.", "neutral"]],
+      go: "look"
     },
-    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
-    crypto: {
+    look: {
       say: [
-        ["adjoa", "I feed everybody. The crypto men ate here too, three weeks, and they praised the fish.", "neutral"],
-        ["adjoa", "A woman on that bench asked for some of hers back. He told her it was sleeping. Locked. Ninety days, for her own good. You don't wake a thing that's growing.", "sad"],
-        ["*", "She says it to the blue tin."]
+        ["adjoa", "The robot on the stage never held anything. It stood beside the Professor, and it waved.", "thinking"],
+        ["you", "I am holding this bowl."],
+        ["adjoa", "Yes, you are. That boy with the broom is my grandson, Kofi.", "busy"],
+        ["*", "\"The Professor's robot had a P on its face,\" says Kofi. \"This robot has a B.\""],
+        ["adjoa", "Kofi! Sweep round the blue tin. Nobody moves that tin.", "busy"],
+        ["you", "What is in the tin?"],
+        ["adjoa", "Keep the bowl straight, or the soup will spill."]
       ],
-      go: "crypto_q"
+      go: "q1"
     },
-    crypto_q: {
-      say: [["adjoa", "Yours. If I put some in on Monday and my roof goes on Tuesday, how many days is it asleep?", "thinking"]],
-      ask: [
-        { t: "Only a short while, so that it can grow.", once: true, trust: -1, go: "crypto_no" },
-        { t: "Forget the roof! By Friday you'll buy a HOUSE!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
-        { t: "None. If the wallet's yours, you can spend it on Tuesday. It might be worth less than on Monday, and I'd tell you that first.", trust: 1, go: "crypto_yes" },
-        { t: "Don't touch it. It'll be worth nothing by Christmas.", as: "FUD", if: "!bad.bb.zero && !cleared.bb.zero", bad: "bb.zero", once: true, trust: -1, go: "crypto_fud" }
-      ]
+    again: {
+      say: [["adjoa", "You. Sit. The soup is where you left it.", "busy"]],
+      go: "hub"
     },
-    crypto_no: { say: [
-        ["UBUNTU", "Her hand has gone to the lid of the tin. You've just used his sentence."],
-        ["adjoa", "Growing. Yes. That was the word.", "wary"]
-      ], go: "crypto_q" },
-    crypto_hype: { say: [
-        ["adjoa", "I have a house. It's the roof I asked about.", "angry"]
-      ], go: "crypto_q" },
-    crypto_fud: { say: [
-        ["adjoa", "The man in white knew what it would be worth by Christmas as well.", "wary"]
-      ], go: "crypto_q" },
-    crypto_yes: {
-      set: ["adjoa.crypto"],
-      say: [
-        ["*", "She stirs the whole way round the pot before she answers."],
-        ["adjoa", "He never once told me it could be worth less. Eat your soup. All right, look at your soup.", "neutral"]
-      ],
-      go: "again"
+    again_tin: {
+      say: [["adjoa", "You. Sit down. This time, don't shout.", "wary"]],
+      go: "hub"
     },
 
-    again: {
-      say: [["*", "The pot mutters. Adjoa has fed the grandparents of half this bench, and she corrects their elbows in the same voice."]],
+    // ---- Crypto got here first: who holds the lock? --------------------------------------------------------------------
+    q1: {
+      say: [
+        ["adjoa", "A woman I know gave her savings to the Professor. He told her that her savings were locked up for ninety days, and she was glad. She thought a lock was a safe thing.", "neutral"],
+        ["adjoa", "Now she asks me about your bitcoin. If she put her money into bitcoin, who could lock her money up?", "thinking"]
+      ],
       ask: [
-        { t: "You fed me. You still think I'm one of his.", if: "!adjoa.crypto", go: "crypto" },
-        { t: "How long have you had that ladle?", if: "adjoa.crypto && !adjoa.ladle", go: "ladle" },
-        { t: "If notes keep losing value, where do people keep their savings?", if: "adjoa.ladle && !adjoa.swing", go: "saving" },
-        { t: "[She's looking at the tin. Look at it too.]", if: "adjoa.swing", minTrust: 4, go: "tin" },
-        { t: "I told you it only goes up. It doesn't.", clear: "bb.up", trust: 2, go: "own_up" },
-        { t: "I told you it would be worth nothing by Christmas. I made that up.", clear: "bb.zero", trust: 2, go: "own_zero" },
-        { t: "I told you to move all your savings. That was bad advice.", clear: "bb.allin", trust: 2, go: "own_allin" },
-        { t: "[Wash bowls. Count them out loud.]", if: "trust.adjoa < 4", trust: 1, go: "bowls" },
-        { t: "[Leave, and thank her]", go: "end" }
+        { t: "The woman would never want her money back. The price of bitcoin only goes up.", if: "!bad.bb.up && !cleared.bb.up", bad: "bb.up", trust: -1, go: "q1_up" },
+        { t: "Nobody. There is no lock. The woman can change her bitcoin back into notes on any day, if somebody will buy it.", trust: 1, go: "q1_yes" },
+        { t: "Nobody, if the woman keeps the key to her bitcoin herself. If a company keeps the key for her, the company can make her wait.", need: "keys", trust: 2, go: "q1_key" },
+        { t: "The woman should lock her bitcoin away herself, for years. Bitcoin is for people who can wait.", trust: -1, go: "q1_wait" },
+        { t: "The lock makes no difference. By Christmas, bitcoin will be worth nothing.", if: "!bad.bb.zero && !cleared.bb.zero", bad: "bb.zero", trust: -1, go: "q1_fud" }
+      ]
+    },
+    q1_yes: {
+      say: [
+        ["adjoa", "And who buys her bitcoin?", "wary"],
+        ["you", "Anybody who wants bitcoin. People all over the world buy and sell bitcoin all day, and the price is whatever they pay each other. The woman gets the price of the day when she sells, high or low."],
+        ["adjoa", "Like fish. Then the price may be low on the very day that she needs her money.", "thinking"]
+      ],
+      go: "q1_done"
+    },
+    q1_key: {
+      say: [
+        ["adjoa", "Spéciose taught you that. Nobody else in this market talks about keys.", "thinking"],
+        ["you", "If the woman loses her key, nobody can get her bitcoin back for her."],
+        ["adjoa", "This woman has never lost a key in her life. She has lost other things."]
+      ],
+      go: "q1_done"
+    },
+    q1_wait: {
+      say: [["adjoa", "The Professor told her the same. \"Madam, Profcoin is for people who can wait.\" Then he smiled at the people behind her.", "wary"]],
+      go: "q1_done"
+    },
+    q1_up: {
+      say: [
+        ["adjoa", "The Professor said the same about Profcoin, and a robot with your face waved beside him.", "wary"],
+        ["adjoa", "Mzee Kito was a teacher. He plays a board game under the big baobab tree. Go and tell him that the price of bitcoin only goes up."]
+      ],
+      go: "q1_done"
+    },
+    q1_fud: {
+      say: [["adjoa", "Who told you that? Do you know what will happen at Christmas? I don't know what the fish will cost tomorrow. Go and tell Sunday, the barber, that bitcoin will be worth nothing. He likes an argument.", "angry"]],
+      go: "q1_done"
+    },
+    q1_done: {
+      set: ["adjoa.crypto"],
+      go: "hub"
+    },
+    hub: {
+      ask: [
+        { t: "[Go on holding the soup]", if: "!adjoa.swing", go: "fish" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && !bad.bb.up && !bad.bb.zero && !bad.bb.allin", minTrust: 4, go: "offer" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && (fixed.bb.up || fixed.bb.zero || fixed.bb.allin)", go: "wait_own" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && !(fixed.bb.up || fixed.bb.zero || fixed.bb.allin) && bad.bb.up", go: "wait_up" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && !(fixed.bb.up || fixed.bb.zero || fixed.bb.allin) && !bad.bb.up && bad.bb.zero", go: "wait_zero" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && !(fixed.bb.up || fixed.bb.zero || fixed.bb.allin) && !bad.bb.up && !bad.bb.zero && bad.bb.allin", go: "wait_allin" },
+        { t: "[Lift the blue tin for Adjoa]", if: "adjoa.paid", go: "tin" },
+        { t: "I told you the price of bitcoin only goes up. That was wrong.", clear: "bb.up", trust: 2, go: "own_up" },
+        { t: "I told you bitcoin would be worth nothing by Christmas. That was wrong.", clear: "bb.zero", trust: 2, go: "own_zero" },
+        { t: "I told you that the woman should put all her savings into bitcoin. That was wrong.", clear: "bb.allin", trust: 2, go: "own_allin" },
+        { t: "[Count Adjoa's clean bowls]", if: "trust.adjoa < 4 && !seen.adjoa.bowls", trust: 1, go: "bowls" },
+        { t: "[Fan the charcoal under Adjoa's pot]", if: "trust.adjoa < 4 && seen.adjoa.bowls", trust: 1, go: "quiet" },
+        { t: "[Give the bowl back and leave]", go: "end" }
       ]
     },
     bowls: {
       say: [
-        ["you", "Twenty-six, twenty-seven, twenty-eight."],
-        ["adjoa", "Twenty-nine. Kofi's sitting on one.", "neutral"],
-        ["*", "Kofi, who is seventy, lifts himself an inch. Twenty-nine."]
+        ["you", "Twenty-seven bowls. Twenty-eight."],
+        ["adjoa", "Twenty-nine. Kofi is sitting on a bowl. Count again.", "neutral"]
       ],
-      go: "again"
+      go: "hub"
+    },
+    quiet: {
+      say: [["*", "You fan the charcoal. Adjoa serves four people, and she looks at you twice."]],
+      go: "hub"
+    },
+    wait_own: {
+      say: [["adjoa", "No. You went to ask, and you have not told me what you heard. Tell me first. The soup will keep.", "wary"]],
+      go: "hub"
+    },
+    wait_up: {
+      say: [["adjoa", "No. You said on my bench that the price of bitcoin only goes up. Go and say it to Mzee Kito, under the baobab. The soup will keep.", "wary"]],
+      go: "hub"
+    },
+    wait_zero: {
+      say: [["adjoa", "No. You said on my bench that bitcoin will be worth nothing by Christmas. Go and say it to Sunday, the barber. The soup will keep.", "wary"]],
+      go: "hub"
+    },
+    wait_allin: {
+      say: [["adjoa", "No. You said on my bench that a woman should put all her savings into bitcoin. Go and say it to Spéciose, at the coffee stall. The soup will keep.", "wary"]],
+      go: "hub"
     },
 
-    ladle: {
-      cam: "close",
+    // ---- The ladle, and the school fees --------------------------------------------------------------------------------
+    fish: {
+      learn: ["inflation"],
       say: [
-        ["adjoa", "This? My grandmother's. The handle's been changed twice. The bowl of it, never.", "proud"],
-        ["adjoa", "When I was a girl one coin filled it. Then five coins. Then a note. Then so many notes that people brought them in a carrier bag, and I weighed the bag with my hand and said, sit, it's about right."],
-        ["adjoa", "Then one July the government took four zeros off the money. Ten thousand on Saturday, one on Monday. Everybody clapped. And we started climbing again from the one.", "laugh"],
-        ["*", "She lifts the ladle, full, level, and tips it back without losing any."],
-        ["adjoa", "Same ladle. So, clever coin. What changed?", "thinking"]
+        ["adjoa", "Mr Owusu, I have not made the fish smaller. Your banknotes buy less fish than they bought last year.", "busy"],
+        ["adjoa", "This ladle was my grandmother's. She sold one ladle of soup for one coin. My mother sold one ladle of soup for one note. I sell one ladle of soup for a handful of notes, and it is the same ladle.", "thinking"]
+      ],
+      go: "fees"
+    },
+    fees: {
+      say: [
+        ["adjoa", "The woman I know has to pay school fees in ten weeks, and she has saved only one third of the money. Every month her notes buy less. Somebody has told her to put her savings into bitcoin until the day she must pay. What do I tell her?", "wary"],
+        ["LEDGER", "In the past, the price of bitcoin has fallen by half in less than ten weeks. The price has also doubled in that time."]
       ],
       ask: [
-        { t: "The money did. Each note holds less soup than it used to.", go: "ladle_money", trust: 1 },
-        { t: "The fish, the gas, the lorry. Things got dearer.", go: "ladle_things" },
-        { t: "When notes are easier to make than fish, the notes lose.", need: "scarcity", go: "ladle_scarce", trust: 2 }
+        { t: "Tell the woman to put all her savings into bitcoin. In ten weeks her savings could grow to pay the whole school fee.", if: "!bad.bb.allin && !cleared.bb.allin", bad: "bb.allin", trust: -1, go: "fees_all" },
+        { t: "Tell the woman no. In ten weeks her savings could be worth only half of what they are worth today.", if: "!bad.bb.up", trust: 1, go: "fees_no" },
+        { t: "Tell the woman no. In ten weeks her savings could be worth only half of what they are worth today.", if: "bad.bb.up", go: "fees_turn" },
+        { t: "Tell the woman to put a little of her savings into bitcoin, and see what happens.", go: "fees_little" }
       ]
     },
-    ladle_money: {
-      say: [["adjoa", "And the one holding the notes feels rich right up to the counter.", "neutral"]],
-      go: "ladle_done"
+    fees_no: {
+      say: [["adjoa", "Then she keeps her savings in notes. The notes buy a little less every month, but she knows how many notes she has.", "thinking"]],
+      go: "fees_done"
     },
-    ladle_things: {
+    fees_turn: {
+      say: [["adjoa", "You told me that the price of bitcoin only goes up. Now you tell me that it can fall by half. I asked one robot, and I have two answers.", "wary"]],
+      go: "fees_done"
+    },
+    fees_little: {
+      say: [["adjoa", "A little of her savings. And on the day she must pay, does she tell the school that a little of the fee is missing?", "wary"]],
+      go: "fees_done"
+    },
+    fees_all: {
       say: [
-        ["adjoa", "Some years, yes. When the rains fail, tomatoes go up. Then the rains come and tomatoes come down.", "thinking"],
-        ["adjoa", "I've had fifty years of rain, good and bad. The soup never once went back to a coin."],
-        ["LEDGER", "She has separated a price shock from a long inflation, using a tomato. Both are real. Only one of them goes back down."]
+        ["adjoa", "All her savings! The Professor also told this woman to put in all her savings, and she did as he said.", "angry"],
+        ["adjoa", "Somebody built you to say such things. Go up the steps to the coffee stall, and say \"all your savings\" to Spéciose. Forty-one families give her their savings to keep."]
       ],
-      go: "ladle_done"
+      go: "fees_done"
     },
-    ladle_scarce: {
-      say: [
-        ["adjoa", "Mzee Kito and his cowries. He told me that one when I was thirty. I gave him extra fish for it, and he's been telling it to me ever since.", "laugh"]
-      ],
-      go: "ladle_done"
-    },
-    ladle_done: {
-      set: ["adjoa.ladle"], learn: ["inflation"],
-      say: [
-        ["LEDGER", "Inflation: prices rising across the board, year on year. More money chasing the same fish does it. So does a currency people are running away from."],
-        ["adjoa", "I'll tell you what I did about it. I never made the ladle smaller. I'd have died of shame.", "neutral"],
-        ["*", "She turns her back to you to say the rest, and does something unnecessary to the salt."],
-        ["adjoa", "I cut the fish smaller. One bad year I cut it so small that a child asked me what it was.", "sad"],
-        ["UBUNTU", "She checked who was sitting nearest first."]
-      ],
-      go: "again"
-    },
-
-    saving: {
-      say: [
-        ["adjoa", "Where? In anything that isn't notes. My brother keeps his in cement. Forty bags, for a house. My neighbour keeps hers in goats.", "neutral"],
-        ["HAGGLE", "How are the goats?"],
-        ["adjoa", "The goats had a cough. The cement got wet, so now he has forty stones.", "laugh"],
-        ["adjoa", "This bitcoin of yours. If the government wants more of it, can they print it? Can you?", "thinking"]
-      ],
-      ask: [
-        { t: "No. Twenty-one million and it stops. So it ONLY GOES UP!", as: "HYPE", if: "!bad.bb.up && !cleared.bb.up", bad: "bb.up", trust: -1, go: "up" },
-        { t: "No. There's a limit of twenty-one million, and nobody can print past it.", go: "supply", trust: 1 },
-        { t: "A government can't, but the bitcoin company could.", go: "supply_company" }
-      ]
-    },
-    up: {
-      say: [
-        ["HYPE", "It's just maths, sweetheart! Fewer of them, more of us!"],
-        ["adjoa", "There's only one of my brother's house. Nobody has ever wanted it.", "wary"],
-        ["adjoa", "Go and sit with Mzee Kito. Ask him the difference between rare and expensive. And don't say 'only up' at my counter again.", "neutral"]
-      ],
-      go: "swing"
-    },
-    supply: {
-      say: [
-        ["adjoa", "So nobody can water it.", "thinking"],
-        ["LEDGER", "Nobody can add to it. That tells her how many there are. It tells her nothing about what one will fetch on Friday."]
-      ],
-      go: "swing"
-    },
-    supply_company: {
-      say: [
-        ["LEDGER", "There's no company. The limit, twenty-one million, is enforced by everybody who runs the software. A person printing extra would find the others simply ignore it."],
-        ["you", "I had that wrong. Nobody can print past the limit, because all the others check."],
-        ["adjoa", "Like this bench when somebody says he's paid.", "laugh"]
-      ],
-      go: "swing"
-    },
-    swing: {
-      say: [
-        ["adjoa", "Then answer me with rice. On Monday I put the price of one bag of rice into it. On Friday I take it out. What have I got?", "neutral"],
-        ["*", "The bench has gone quiet. Kofi has stopped chewing. Everybody here has a bag of rice in their life."]
-      ],
-      ask: [
-        { t: "A bag. Or a bag and a chicken. Or two-thirds of a bag. I can't tell you which.", go: "swing_right", trust: 1 },
-        { t: "Over many years it's done well.", go: "swing_years" },
-        { t: "If your money's melting anyway, the safe thing is to move all your savings, today.", if: "!bad.bb.allin && !cleared.bb.allin", bad: "bb.allin", trust: -1, go: "allin" }
-      ]
-    },
-    swing_right: {
-      say: [
-        ["adjoa", "Two-thirds of a bag.", "thinking"],
-        ["adjoa", "Thank you. The man in the white suit only ever had the chicken in his story.", "neutral"]
-      ],
-      go: "swing_done"
-    },
-    swing_years: {
-      say: [
-        ["adjoa", "I didn't say years, I said Friday. School doesn't ask me about many years. School has a date.", "angry"],
-        ["STATIC", "She said rice. Then she said school."],
-        ["you", "By Friday it could be less. Much less. I should've started there."]
-      ],
-      go: "swing_done"
-    },
-    allin: {
-      say: [
-        ["*", "Adjoa puts the lid on the pot. Without the steam you can see her face properly."],
-        ["adjoa", "Melting, yes. Slowly. I can watch it, I can plan round it, I can cut the fish. And you'd have me run out of a leaking house into the sea.", "angry"],
-        ["*", "Her hand goes down, under the counter, and comes back with nothing."],
-        ["adjoa", "Spéciose looks after other people's savings. Say that sentence to her. Stand near the door when you do.", "wary"]
-      ],
-      go: "swing_done"
-    },
-    swing_done: {
+    fees_done: {
       set: ["adjoa.swing"], learn: ["volatility"],
-      say: [
-        ["LEDGER", "For the record. It has lost more than half its price several times, sometimes within months. Climbing back from the big falls took years, and nothing says it has to do it again."],
-        ["adjoa", "So the cedi leaks and this one jumps. A leaking pot and a jumping goat.", "laugh"],
-        ["adjoa", "Money I need by a date can't be on a goat."],
-        ["*", "She counts the bowls. Twenty-nine. She counts them again. In between, she glances down at the blue tin, and that she doesn't count at all."]
-      ],
-      go: "again"
+      go: "hub"
     },
 
+    // ---- One bowl -------------------------------------------------------------------------------------------------------
+    offer: {
+      cam: "two",
+      say: [
+        ["adjoa", "A robot, buying soup.", "wary"],
+        ["you", "I can't eat the soup. I can carry it to somebody who can."],
+        ["adjoa", "My granddaughter Esi put a bitcoin wallet on my phone in the school holidays. I told her that I would never open the wallet.", "thinking"],
+        ["adjoa", "Tomorrow morning I pay the fish woman for fish and the charcoal man for charcoal, and both of them want notes. If I take your sats, what do I do with the sats tonight?", "wary"]
+      ],
+      ask: [
+        { t: "Keep the sats. In a year they may buy two bowls of soup.", trust: -1, go: "offer_keep" },
+        { t: "I don't know. I only know that I can't pay you any other way.", go: "offer_true" },
+        { t: "Spend the sats in the morning. Ask Njeri to take them for the tomatoes.", go: "offer_njeri" }
+      ]
+    },
+    offer_keep: {
+      say: [["adjoa", "And in a year the sats may buy half a bowl. The Professor also told me what my money would do in a year.", "angry"]],
+      go: "hub"
+    },
+    offer_true: {
+      say: [["adjoa", "Nor do I. Then we will both find out what I can do with your sats.", "neutral"]],
+      go: "pay"
+    },
+    offer_njeri: {
+      say: [["adjoa", "Njeri may laugh at me. If she does, Ziada can have the sats. Ziada would take bottle tops as money, only to see what happened.", "neutral"]],
+      go: "pay"
+    },
+    pay: {
+      say: [
+        ["adjoa", "One bowl. If your sats are worth nothing in the morning, I have lost one bowl of cold soup. I have typed in my price in notes, and the phone says seven hundred and sixty sats.", "neutral"],
+        ["adjoa", "A bill will come to your phone. Read the bill before you pay. I would."]
+      ],
+      phone: { kind: "invoice", to: "Adjoa's Chop Bar", for: "Fufu and light soup, 1 bowl", sats: 760, ok: true, paid: "paid", refused: "refused" }
+    },
+    refused: {
+      say: [["adjoa", "You said no. The soup will not get cheaper.", "wary"]],
+      go: "hub"
+    },
+    paid: {
+      set: ["adjoa.paid"],
+      say: [
+        ["adjoa", "Seven hundred and sixty sats, and all of them are on my phone.", "thinking"],
+        ["adjoa", "Kofi! Take this phone to Njeri. Ask her if she will take these sats for tomorrow's tomatoes. If she laughs, take the phone on to Ziada, and ask her for notes.", "busy"],
+        ["*", "Kofi runs off with Adjoa's phone. Adjoa watches him until he is out of sight."]
+      ],
+      go: "tin"
+    },
+
+    // ---- The blue tin ----------------------------------------------------------------------------------------------------
     tin: {
       cam: "close",
       say: [
-        ["*", "The benches empty. People go back to their stalls. Adjoa wipes a counter that's already clean, all the way along, until she's standing over it."],
-        ["adjoa", "You've strong arms. Lift that up here for me.", "neutral"],
-        ["*", "It's heavy. It shifts as you lift it, all at once, with a dry hiss, like rain a long way off."],
-        ["HAGGLE", "Coins clink, notes slide about. That isn't either.", "keep"],
-        ["UBUNTU", "Then don't say so. She knows what it sounds like."]
+        ["adjoa", "Now. Put the soup down, and lift the blue tin on to the counter for me.", "neutral"],
+        ["*", "The tin is heavy. Something dry slides about inside it."],
+        ["FUD", "Put the tin down. If you drop it, people will say that you stole it."]
       ],
       ask: [
-        { t: "[Set it down gently. Say nothing.]", go: "tin_open", trust: 1 },
-        { t: "That's not money.", go: "tin_open" },
-        { t: "Shall I put it back?", go: "tin_back" }
+        { t: "This tin is heavy! Is this where you keep your money?", once: true, trust: -1, go: "tin_loud" },
+        { t: "[Put the tin on the counter and say nothing]", trust: 1, go: "tin_open" },
+        { t: "Shall I put the tin back?", go: "tin_back" }
       ]
     },
+    tin_loud: {
+      say: [
+        ["*", "Mr Owusu turns round on his bench. So does the woman beside him."],
+        ["adjoa", "It is a tin of beans. Put it down. You may go.", "angry"]
+      ],
+      end: true
+    },
     tin_back: {
-      say: [["adjoa", "I've put it back every night for a year. Leave it where it is.", "sad"]],
+      say: [["adjoa", "I have put that tin back every night for a year. Leave it on the counter.", "sad"]],
       go: "tin_open"
     },
     tin_open: {
-      set: ["clue.adjoa"], cam: "close",
+      set: ["clue.adjoa"],
       say: [
-        ["*", "She takes off the lid. Maize. Dry kernels, nearly to the top."],
-        ["adjoa", "My granddaughter Esi is going to be a nurse. One year done. Her second year's fees live in this tin. Her mother knows that. Esi knows that.", "neutral"],
-        ["adjoa", "I'd kept one note back that Saturday, for salt. Going past Njeri's I had her break it, so I could give him half of that as well.", "sad"],
-        ["adjoa", "My daughter dusts under here. So it must weigh right when she moves it. I tried beans. Beans are too light."],
-        ["*", "She levels the maize with the side of her hand, exactly as she levels rice."],
-        ["adjoa", "I count everything twice. I counted that once, and I've told nobody. And now I've told a thing with a coin for a face.", "sad"],
-        ["HYPE", "We can fix this! We can win it BACK! Say it! Oh, say it, look at her!"]
+        ["*", "Adjoa turns her back to the benches and takes the lid off. The tin is full of dry maize."],
+        ["adjoa", "A year ago there were school fees in this tin, for my granddaughter Esi. I carried the tin up to the stage in my arms. I count everything twice. That day I counted the money only once.", "sad"],
+        ["adjoa", "The Professor had eaten at my bench every day for three weeks, and he had washed his own bowl. He knew Esi's name. He took the tin from me with both hands, and the robot beside him waved."],
+        ["adjoa", "That robot had your face, and it gave nothing back. You have just put my tin down where I told you. Hold the lid.", "thinking"]
       ],
+      go: "tin_hub"
+    },
+    tin_hub: {
       ask: [
-        { t: "You could still win it back, if you put in everything you've got.", as: "HYPE", if: "!bad.bb.allin && !cleared.bb.allin", bad: "bb.allin", trust: -1, go: "tin_win" },
-        { t: "Bitcoin won't get it back. If anyone tells you it will, that's him again.", go: "tin_straight", trust: 1 },
-        { t: "When are the fees due?", go: "tin_due", trust: 1 }
+        { t: "Why is the tin full of maize?", once: true, go: "tin_maize" },
+        { t: "Who else has seen inside this tin?", once: true, go: "tin_who" },
+        { t: "How will you pay the school?", once: true, go: "tin_due" },
+        { t: "[Offer Adjoa every sat on your phone]", once: true, go: "tin_give" },
+        { t: "[Put the lid back on the tin]", if: "onboard.njeri", go: "kofi_njeri" },
+        { t: "[Put the lid back on the tin]", if: "!onboard.njeri", go: "kofi_ziada" },
+        { t: "[Hold the lid, and wait]", go: "tin_wait" }
       ]
     },
-    tin_win: {
-      say: [
-        ["*", "She doesn't shout. She puts the lid back on, and presses round the edge with her thumb, a little at a time, the whole way."],
-        ["adjoa", "You heard him say that. Somewhere in there, you've kept it.", "angry"],
-        ["LOCK", "The second scam is always sold to the people who lost to the first one. Listen to me next time. Listen to anyone but him.", "keep"],
-        ["adjoa", "Take that to Spéciose, and come back without it.", "wary"]
-      ],
-      go: "tin_rule"
+    tin_maize: {
+      say: [["adjoa", "My grandson Kofi shakes every tin that he is told to leave alone. So this tin must feel as heavy as a tin of money, and it must make a noise. I tried rice first. Rice was too quiet.", "neutral"]],
+      go: "tin_hub"
     },
-    tin_straight: {
+    tin_who: {
       say: [
-        ["adjoa", "Good. If you'd said the other thing I would have put you in the river.", "neutral"],
-        ["UBUNTU", "She means it. She's also moved the fish bone out of your bowl."]
+        ["adjoa", "Nobody. Half the market saw me carry this tin up to the stage, and they think that I gave the Professor a little, as they did. My daughter thinks that the tin is still full of money. Esi thinks so too.", "sad"],
+        ["you", "Why did you show the maize to me?"],
+        ["adjoa", "Because you can't tell anybody. Nobody listens to a robot with your face."]
       ],
-      go: "tin_rule"
+      go: "tin_hub"
     },
     tin_due: {
       say: [
-        ["adjoa", "Ten weeks. There. You ask like a person who owes money.", "thinking"],
-        ["adjoa", "Sixty-one bowls a day, less what goes to Njeri, gas, the girl who helps. I can fill a third. I've done it four ways and it's a third.", "sad"]
+        ["adjoa", "Last term I sold my mother's cloth to Graça, the tailor. I told her that I was tired of the colour.", "sad"],
+        ["adjoa", "For this term I have saved one third of the school fees. If I sell sixty bowls a day for ten weeks, I will have half of the fees in total."]
       ],
-      go: "tin_rule"
+      go: "tin_hub"
     },
-    tin_rule: {
+    tin_give: {
       say: [
-        ["adjoa", "So here's what I've been turning over while you warmed that soup. I sell the soup, somebody pays me in this. I haven't put anything in. I've been paid.", "thinking"],
-        ["LEDGER", "Correct, and it's the safest way to begin. What she earns that way she can spend or change to cedis the same day."],
-        ["adjoa", "First the pot: tomatoes, fish, gas. Then the tin, in cedis, real ones, on top of this rubbish till it's all pushed out. After that, if it's Friday and there's a spoonful left, the spoonful can stay on your jumping goat."],
-        ["you", "And if the goat runs off?"],
-        ["adjoa", "Then I've lost a spoonful.", "neutral"],
-        ["*", "She takes a pencil from her headscarf and writes it on the inside of the tin's lid: POT. TIN. SPOON. She reads it twice."]
+        ["you", "Take these sats. There are thousands of them on this phone."],
+        ["adjoa", "Whose sats are they?", "wary"],
+        ["you", "The sats are Ziada's. She lent them to me."],
+        ["adjoa", "Then you are being kind with Ziada's money. The Professor was kind with other people's money too. Put the phone away."]
       ],
-      go: "again_tin"
+      go: "tin_hub"
     },
-    again_tin: {
-      say: [["*", "The tin is back under the counter. Its lid is on the wrong way up, so that she can read it."]],
-      ask: [
-        { t: "I'd like to buy a bowl of soup.", minTrust: 4, go: "pay" },
-        { t: "Esi should hear this from you, before she opens the tin.", if: "!seen.adjoa.esi", go: "esi", trust: 1 },
-        { t: "I told you it only goes up. It doesn't.", clear: "bb.up", trust: 2, go: "own_up" },
-        { t: "I told you it would be worth nothing by Christmas. I made that up.", clear: "bb.zero", trust: 2, go: "own_zero" },
-        { t: "I told you to put everything in. That was bad advice.", clear: "bb.allin", trust: 2, go: "own_allin" },
-        { t: "[Dry the bowls. Miss none.]", if: "trust.adjoa < 4", trust: 1, go: "dry" },
-        { t: "[Leave, and thank her]", go: "end" }
-      ]
+    tin_wait: {
+      say: [["adjoa", "The lid goes on the tin, PoWBoT. It is not a hat.", "neutral"]],
+      go: "tin_hub"
     },
-    dry: {
-      say: [["*", "You dry twenty-nine bowls. She checks two, then only one, then she lets you stack them."]],
-      go: "again_tin"
-    },
-    esi: {
+    kofi_njeri: {
       say: [
-        ["adjoa", "She'd stop her studies. She'd come here, tie on a cloth, and say, Nana, I prefer it. And I would have to watch her prefer it.", "sad"],
-        ["adjoa", "And don't you try to fix me. Ziada fixes things. You hold the bowl.", "neutral"]
+        ["*", "Kofi runs back with Adjoa's phone, and with a bag of tomatoes."],
+        ["adjoa", "Njeri took my sats for tomatoes. Then your sats are money in this market. Chisomo! Bring me a sticker.", "thinking"]
       ],
-      go: "again_tin"
+      go: "lantern"
     },
-
-    pay: {
-      cam: "two",
+    kofi_ziada: {
       say: [
-        ["adjoa", "It's the bowl you've been holding. Sunday's late, he can have the next one. Yes, you'll pay for it and he'll eat it. That's how a chop bar works.", "happy"],
-        ["*", "She types the price in cedis with one finger, checks it, deletes it, and types the same price again."]
+        ["*", "Kofi runs back with Adjoa's phone, and with banknotes in his other hand."],
+        ["adjoa", "Njeri laughed, and Ziada gave him notes for the sats. One woman who will change my sats is enough to begin with. Chisomo! Bring me a sticker.", "thinking"]
       ],
-      phone: { kind: "invoice", to: "Adjoa Chop Bar", for: "Light soup, 1 bowl", sats: 760, ok: true, paid: "paid", refused: "refused" }
+      go: "lantern"
     },
-    refused: {
+    lantern: {
+      onboard: true, cam: "wide",
       say: [
-        ["adjoa", "You looked twice and said no. I can't be angry with somebody who looks twice.", "laugh"],
-        ["adjoa", "But the soup costs what it costs."]
-      ],
-      go: "again_tin"
-    },
-    paid: {
-      onboard: true, cam: "close",
-      say: [
-        ["*", "There's a bell by the pot, for telling the back kitchen that a bowl is ready. The phone makes its small noise, and she rings the bell at it."],
-        ["adjoa", "Seven hundred and sixty.", "thinking"],
-        ["*", "She puts the phone face down. She waits. She turns it over."],
-        ["adjoa", "Seven hundred and sixty. It didn't move while I wasn't looking.", "neutral"],
-        ["LEDGER", "The number of sats won't change. What they buy will. She knows. She's just enjoying the first part."],
-        ["adjoa", "I don't trust it. I don't trust the cedi, and I've been cooking for it all my life. Hang that lamp up. Higher. They have to see it from the lorry park.", "busy"],
-        ["*", "Sunday comes in, stops, and looks from the lantern to you to the bowl. He picks up the spoon and says that Ghana has gone too far this time. He says it again, more slowly, until the bowl is empty."],
-        ["adjoa", "You paid for it, you wash it.", "laugh"],
+        ["*", "Adjoa takes the sticker from Chisomo, and she puts it up herself."],
+        ["*", "Then she pours the cold soup back into the pot, and she fills the bowl again with hot soup and fresh fufu."],
+        ["adjoa", "Sunday, the barber, has not sat on my bench for a year. Every noon I fill his bowl, and every noon I pour his soup back into the pot. Take this bowl across the market to him.", "sad"],
+        ["adjoa", "The bowl is mine. Bring it back. I count my bowls."],
         ["+", "bowl"]
       ],
       end: true
     },
 
+    // ---- Afterwards ----------------------------------------------------------------------------------------------------
     after: {
+      say: [["adjoa", "PoWBoT. Sit. Mr Owusu is not frightened of you any more, and he has paid for his soup.", "neutral"]],
+      go: "after_hub"
+    },
+    // The last evening. She means to pay Dr Goodwill's fee, and she tells nobody.
+    eve: {
       say: [
-        ["adjoa", "I sent the soup money straight to Njeri for tomatoes. It was in my hand about as long as a hot potato.", "happy"],
-        ["adjoa", "The first spoon is Friday. I haven't decided if I like Fridays.", "thinking"]
+        ["adjoa", "PoWBoT. Don't sit. I am closing early, because I have something to do at the stage tonight.", "neutral"],
+        ["*", "The blue tin stands on the bench beside her, with a roll of banknotes on its lid. Adjoa counts the banknotes, and then she counts them again."]
       ],
+      go: "after_hub"
+    },
+    after_again: {
+      say: [["adjoa", "PoWBoT. Sit.", "neutral"]],
       go: "after_hub"
     },
     after_mid: {
       say: [
-        ["*", "There's a young woman behind the counter, tying on a cloth. She ties it like someone who has read how."],
-        ["adjoa", "That's Esi. She came on the lorry, so I opened the tin for her. She laughed! Then she cried, then she asked how many cups of maize it was. She'll be a good nurse, she wants the number.", "proud"],
-        ["adjoa", "She wanted to give up the course and stay. I said, Saturdays. Only Saturdays. We shook hands on it like two lawyers.", "neutral"]
+        ["adjoa", "People on my benches have begun to say what they lost to the Professor. Every one of them says \"a little\". I have told only a robot.", "thinking"],
+        ["adjoa", "Take this ladle and stir the soup. Don't let it burn. I have to telephone my granddaughter, and I need both hands for the telephone."],
+        ["*", "Adjoa holds the phone to her ear with both hands. You can hear only her side of the talk."],
+        ["adjoa", "Esi. Are you sitting down? Then sit on the bed.", "neutral"],
+        ["adjoa", "No, nobody has died. Listen to me. The blue tin is full of maize, Esi. For a year it has been maize."],
+        ["adjoa", "Because I gave the money to the Professor. Yes. Me.", "sad"],
+        ["adjoa", "Why are you laughing? Stop that. Now don't cry."],
+        ["adjoa", "No. You will not leave that school. I have saved one third of the fees, and I am going to ask the school for more time to pay. You may come and cook on Saturdays.", "angry"],
+        ["*", "Adjoa puts the phone in her apron and takes the ladle back."],
+        ["adjoa", "Esi asked me how many cups of maize are in the tin. Esi counts everything. She learnt that from her grandmother.", "laugh"]
       ],
       go: "after_hub"
     },
     after_late: {
       say: [
-        ["*", "Adjoa bangs the blue tin on the counter. It hisses, and in the hiss there's something flat and solid, knocking."],
-        ["adjoa", "The first of it. Cedis. The goats got the maize that came out. And I put on my good cloth and rang the school to ask for time. They couldn't see the cloth. I'd never asked anybody for time.", "proud"],
-        ["adjoa", "The rate by the gate has moved twice since you paid me. What you paid me was worth a bit more, then a bit less. I looked, I laughed, I went to buy fish.", "laugh"]
+        ["adjoa", "Lift the tin again.", "neutral"],
+        ["*", "The tin is lighter. Less maize slides about inside it, and banknotes rustle."],
+        ["adjoa", "For every note that goes into the tin, a cup of maize comes out. Esi told me to do it that way, so that I can see how much money is still missing.", "thinking"],
+        ["adjoa", "The school has given me until the end of term to pay. I have never asked anybody for more time before. I did not like asking."]
       ],
       go: "after_hub"
     },
     after_hub: {
-      say: [["*", "She sets a bowl in front of you. It isn't for you. You hold it."]],
       ask: [
-        { t: "And Sunday? Does he pay in sats?", if: "onboard.sunday", go: "web_sunday" },
-        { t: "Are Njeri's tomatoes any better?", if: "onboard.njeri", go: "web_njeri" },
-        { t: "Pot, tin, spoon. Has it held?", go: "web_rule" },
-        { t: "I told you it only goes up. It doesn't.", clear: "bb.up", trust: 2, go: "own_up" },
-        { t: "I told you it would be worth nothing by Christmas. I made that up.", clear: "bb.zero", trust: 2, go: "own_zero" },
-        { t: "I told you to put everything in. That was bad advice.", clear: "bb.allin", trust: 2, go: "own_allin" },
-        { t: "[Leave, and thank her]", go: "end" }
+        { t: "[Think about telling Adjoa what you were]", if: "story.knows && !told.adjoa && !story.done", go: "tell" },
+        { t: "Does Njeri take your sats?", if: "onboard.njeri", once: true, go: "web_njeri" },
+        { t: "Who else pays you in sats?", once: true, go: "web_drivers" },
+        { t: "[Hold out the barber's empty bowl]", if: "sunday.bowl && !seen.adjoa.bowl_back && !story.done", go: "bowl_back" },
+        { t: "Has Sunday come back to your bench?", if: "seen.adjoa.bowl_back && onboard.sunday && !story.done", once: true, go: "web_sunday" },
+        { t: "[Leave Adjoa's chop bar]", go: "end" }
       ]
+    },
+    web_njeri: {
+      say: [["adjoa", "Njeri takes my sats. Kofi says that she made a joke first, with her scale. He will not tell me the joke. He says that it was not funny.", "neutral"]],
+      go: "after_hub"
+    },
+    web_drivers: {
+      say: [
+        ["adjoa", "The lorry drivers. They used to pay me with notes from three countries, and I never had the right change.", "busy"],
+        ["adjoa", "One night the price of bitcoin fell. In the morning my sats bought four tomatoes fewer, and nobody gave me those tomatoes back. Now I spend my sats on the day that I earn them.", "wary"]
+      ],
+      go: "after_hub"
+    },
+    bowl_back: {
+      say: [
+        ["adjoa", "This bowl has been washed. Sunday the barber has never washed a bowl in his life. Who ate the soup?", "wary"],
+        ["you", "Sunday said that his customer, Baba Tunde, was hungry."],
+        ["adjoa", "Baba Tunde did not wash that bowl either.", "thinking"],
+        ["adjoa", "Keep the bowl. You are carrying Sunday's lunch tomorrow as well."]
+      ],
+      go: "after_hub"
     },
     web_sunday: {
       say: [
-        ["adjoa", "He does. He reads my name off the screen to the whole bench, then the price, then he says 'for this?' Then he pays.", "laugh"],
-        ["adjoa", "For a year he's looked to see who's on my bench before he'll sit. Today he just sat. Both plates.", "neutral"]
+        ["adjoa", "No. But his bowl comes back washed, and today Baba Tunde brought a message with the bowl. Sunday will cut Kofi's hair for nothing.", "thinking"],
+        ["adjoa", "Sunday cuts hair for nothing when he owes a person money. He does not owe me money. I think that the haircut is for the soup. I have told Kofi to go."]
       ],
       go: "after_hub"
     },
-    web_njeri: {
+
+    // ---- After the last evening -----------------------------------------------------------------------------------------
+    after_end: {
       say: [
-        ["adjoa", "No soft one in the bag today. First time in all the years. I said nothing. I sent her a fish.", "happy"]
+        ["*", "Sunday is sitting on Adjoa's bench, with a bowl of soup in front of him."],
+        ["adjoa", "For a year, nobody told me that my soup needs salt. Now Sunday tells me every noon. PoWBoT, sit.", "neutral"]
       ],
       go: "after_hub"
     },
-    web_rule: {
+    after_secret: {
       say: [
-        ["adjoa", "Since when, this afternoon? Esi did a sum and said if we borrowed from the tin for the spoon, we'd catch up faster. I turned the lid round and let her read it. She went a bit red. I'd done the same sum myself, once.", "neutral"]
+        ["*", "Adjoa is pouring dry maize into her blue tin. She shuts the lid when she sees you."],
+        ["adjoa", "The bench is for customers.", "sad"]
       ],
-      go: "after_hub"
+      end: true
+    },
+
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.adjoa"], trust: -1, cam: "close",
+      say: [
+        ["*", "Adjoa puts down the ladle."],
+        ["adjoa", "I showed you my maize. I have shown nobody else. And all that time you were the robot that waved at me.", "sad"],
+        ["you", "I did not know what I was, until Ziada showed me."],
+        ["*", "Adjoa turns her back, and she goes on cooking. She does not tell you to sit."]
+      ],
+      end: true
+    },
+    tell: {
+      say: [
+        ["UBUNTU", "Adjoa showed you what is in her tin. She has not shown anybody else."],
+        ["FUD", "She carried that tin up to the stage, and a robot waved at her. You were the robot."]
+      ],
+      ask: [
+        { t: "Adjoa, the robot that waved when the Professor took your tin was me.", go: "told" },
+        { t: "[Say nothing today]", go: "after_hub" }
+      ]
+    },
+    back: {
+      trust: 2,
+      say: [
+        ["adjoa", "Sit.", "neutral"],
+        ["*", "Adjoa puts a bowl of hot soup into your hands."],
+        ["adjoa", "The robot on the stage never held anything. You have held my soup, my tin and my secret. Hold the bowl straight.", "thinking"]
+      ],
+      end: true
+    },
+
+    // ---- Owning up -----------------------------------------------------------------------------------------------------
+    own_up: {
+      say: [
+        ["you", "The price of bitcoin goes down as well as up. Mzee Kito says that a rare thing has a price only while somebody wants to buy it."],
+        ["adjoa", "Mzee Kito was my daughter's teacher. Once he kept her at school until dark, until she could do fractions. He let you go early.", "laugh"]
+      ],
+      go: "hub"
     },
     own_zero: {
       say: [
-        ["you", "Nobody knows the price at Christmas. It can fall hard. It can also not. I was frightened, and I said it as if it was a fact."],
-        ["adjoa", "My husband was like that about rain.", "laugh"],
-        ["adjoa", "Next time you're frightened, say you're frightened. Sit.", "happy"]
+        ["you", "I don't know what bitcoin will be worth at Christmas. Nobody does."],
+        ["adjoa", "My husband always says that he knows when it will rain. He is always sure, and he often comes home wet.", "laugh"]
       ],
-      go: "own_back"
-    },
-    own_up: {
-      say: [
-        ["you", "I said it only goes up. Mzee Kito showed me the difference. Rare means there aren't many. Expensive means people want one today, and tomorrow they can change their minds."],
-        ["adjoa", "I hope he enjoyed himself.", "laugh"],
-        ["you", "Very much."],
-        ["adjoa", "I've had nephews apologise to me and end up owed money. That was a clean one. Here, hold this bowl.", "happy"]
-      ],
-      go: "own_back"
+      go: "hub"
     },
     own_allin: {
       say: [
-        ["you", "I told you to put in all of it. I took that to Spéciose. She sent me back with two words: small part. The school money stays out, and the food, and anything you owe. I said it to you as if I was telling you the time, and I'm sorry."],
-        ["adjoa", "Did she raise her voice?", "neutral"],
-        ["you", "She lowered it."],
-        ["*", "Adjoa refills the bowl in front of you, to the exact height it was before."],
-        ["adjoa", "He took everything I offered him, and he never came back to say one word. You came back. Eat. Well. Hold it.", "happy"]
+        ["you", "Spéciose says that a person should put into bitcoin only money that she could lose and still eat. I told you the opposite."],
+        ["adjoa", "You went all the way up the steps to the coffee stall, and Spéciose told you that you were wrong. Then you came back to tell me.", "thinking"],
+        ["adjoa", "Sit down. You have walked enough."]
       ],
-      go: "own_back"
+      go: "hub"
     },
-    own_back: {
-      say: [["*", "She counts you, for some reason, along with the bowls."]],
-      ask: [
-        { t: "[Stay a while]", if: "!onboard.adjoa && !clue.adjoa", go: "again" },
-        { t: "[Stay a while]", if: "!onboard.adjoa && clue.adjoa", go: "again_tin" },
-        { t: "[Stay a while]", if: "onboard.adjoa", go: "after_hub" },
-        { t: "[Leave, and thank her]", go: "end" }
-      ]
-    }
   }
 });

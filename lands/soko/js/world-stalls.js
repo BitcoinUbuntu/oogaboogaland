@@ -32,10 +32,7 @@
   const post = (k, x, z, h, c = C.wood, r = 0.07) => k.cyl({ r, top: r * 0.85, h, at: [x, h / 2, z], sides: 7, color: c });
 
   // Where a trader works and lays the tools down: a small table at the right hand, turned the way they turn to it.
-  // Only the people made in Blender (`place` in people-cast.js) work at one; the others would have it in their way.
-  const tabled = () => !!SK.cast?.CAST.njeri?.place;
   const bench = (S, top, leg, h = 0.92, cloth = null, more = null) => {
-    if (!tabled()) return;
     const k = SK.kit.mesh(), A = -1.15, x = Math.sin(A) * 0.46, z = Math.cos(A) * 0.46;
     k.box({ size: [0.62, 0.04, 0.34], at: [0, h - 0.02, 0], color: top }).box({ size: [0.54, 0.03, 0.26], at: [0, h * 0.35, 0], color: leg });
     for (const a of [-0.27, 0.27]) for (const b of [-0.13, 0.13]) k.box({ size: [0.04, h - 0.04, 0.04], at: [a, h / 2 - 0.02, b], color: leg });
@@ -96,7 +93,7 @@
     adjoa(S) {
       const k = S.k;
       // The pot she is minding, on a clay coal stove at her right hand.
-      if (tabled()) { const c = SK.kit.mesh(), x = Math.sin(-1.15) * 0.43, z = Math.cos(-1.15) * 0.43;
+      { const c = SK.kit.mesh(), x = Math.sin(-1.15) * 0.43, z = Math.cos(-1.15) * 0.43;
         c.lathe({ points: [[0, 0], [0.17, 0], [0.13, 0.12], [0.12, 0.34], [0.19, 0.50], [0.19, 0.55], [0.16, 0.55], [0.13, 0.48], [0, 0.48]], sides: 12, color: "#b5603a" }).cyl({ r: 0.145, h: 0.03, at: [0, 0.505, 0], sides: 10, color: "#ff7a1f", glow: 0.9 });
         for (let i = 0; i < 3; i++) c.box({ size: [0.05, 0.07, 0.05], at: [Math.cos(i * 2.1) * 0.15, 0.565, Math.sin(i * 2.1) * 0.15], color: "#8a4527" });
         S.put(c.done(), x, 0, z, 0.4); S.put(G.pot(0.18, "#33262f"), x, 0.59, z); S.round(x, z, 0.28); S.smoke(x, 0.95, z, 0.35); S.light(x, 0.7, z + 0.3, 2.2, 1.0, 0.42, 0.14, true); }

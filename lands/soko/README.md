@@ -21,12 +21,11 @@ Then open http://127.0.0.1:8090. Any static file server will do.
 | `js/story.js`, `js/story/` | the story engine, and one file for each character |
 | `js/ink.js`, `js/ink-sky.js`, `js/kit.js`, `js/math.js` | the ink renderer, the sky, the geometry kit and the maths |
 | `js/world*.js`, `js/people*.js` | the market and everyone in it |
-| `js/world-ours.js`, `js/world-models.js`, `js/world-art.js`, `art/walls.webp` | what stands where, the stalls, shops and things themselves, and the painted walls (made in the 3D studio, never edited here) |
-| `js/world-land.js` | the hills, the mountain and the town |
-| `js/people-move.js` | how the crowd walks, stands, rides and talks; its springs are in `js/people-arms.js` |
+| `js/world-rail.js` | the railway behind the north wall: the line, the crossing and the station |
+| `js/world-train.js` | the train that comes and goes, the crossing's poles and the passengers |
 | `js/ui.js`, `style.css` | conversations, the inventory, the journal, the phone, the video screens |
 | `js/videos.js`, `js/clips.js` | PoWBoT's public clips by country |
-| `js/audio.js` | the market song and every sound, all synthesised |
+| `js/audio.js` | the market song and every sound, all synthesised; `js/soundscape.js` places the market round you: recordings in `recordings/` and the sounds of `js/trades.js` |
 | `js/main.js` | the frame loop, walking, the camera, the save |
 
 ## Tools
@@ -37,4 +36,4 @@ Then open http://127.0.0.1:8090. Any static file server will do.
 | `node tools/clips.mjs` | refreshes the clip snapshot from powbot.africa |
 | `node tools/pack.mjs out.html` | packs everything into one page |
 
-`?debug=1` puts the running game on `window.__soko`.
+`?debug=1` puts the running game on `window.__soko`. `?look=1`, or typing `god` on the title, skips the story and flies about freely, T changing the time of day; nothing is saved. Zoomed all the way in is first person.

@@ -238,6 +238,8 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 [data-shape="tall"] .bal { position: relative; left: auto; top: auto; bottom: auto; max-width: 92%; align-self: flex-start; }
 [data-shape="tall"] .minded .said:not(:has(.speech)) .caption { left: auto; max-width: 92%; }
 [data-shape="tall"] .speech { align-self: flex-end; padding: 10px 19px 13px; font-size: 1.05em; }
+[data-shape="tall"] .leftward .speech { align-self: flex-start; }
+[data-shape="tall"] .leftward .mine { align-self: flex-end; }
 [data-shape="tall"] .inhead { max-height: 60%; }
 [data-shape="tall"] .headline { padding: 32px 18px 0; }
 [data-shape="tall"] .lane, [data-shape="tall"] .asking .lane { grid-template-columns: minmax(0, 1fr); padding: 10px 16px calc(var(--b) + 18px) 14px; }
@@ -475,7 +477,6 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 .chosen.good { background: #c6efcf; }
 .chosen .icon { width: 76px; height: 76px; stroke-width: 1.8; stroke: var(--ink); fill: var(--white); }
 .badge-round { flex: 0 1 150px; min-height: 84px; width: 100%; }
-.face.other .bot { filter: sepia(.45) saturate(.75) brightness(.92); }
 .chest { width: 100%; max-height: 230px; min-height: 150px; flex: 1 1 200px; overflow: visible; }
 .chest * { stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 .chest .wood { fill: #b5682f; }
@@ -497,16 +498,7 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 .keybtn span { font-size: .85rem; }
 .keybtn[aria-pressed="true"] { background: var(--key); transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .keybtn:disabled { opacity: .55; box-shadow: none; }
-.sig { padding: 12px 14px; border: var(--line) solid var(--ink); background: var(--white); box-shadow: 5px 5px 0 var(--ink); }
-.sig b { font-weight: 900; }
-.sig .msg { font-size: 1.1em; font-weight: 700; margin: 3px 0; line-height: 1.35; }
-.sig .code { margin: 9px 0; padding: 7px 9px; background: var(--ink); color: #9fe6b8; font: 700 .98rem/1.45 ui-monospace, "DejaVu Sans Mono", Consolas, monospace; }
-.sig.poor .code { color: #ff9d8a; }
 .verdict { display: flex; align-items: center; gap: .5em; font-weight: 900; line-height: 1.2; color: #0b7a4b; }
-.sig.poor .verdict { color: #a3200f; }
-.hold { position: relative; min-height: 64px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; font-size: 1.15rem; }
-.hold > * { position: relative; }
-.hold > i { position: absolute; inset: 0; background: #2fbf71; transform: scaleX(0); transform-origin: 0 0; }
 
 /* Settings and credits */
 .settings, .credits { width: 540px; }

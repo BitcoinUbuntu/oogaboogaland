@@ -412,12 +412,12 @@
   };
 
   // ---------- The Other One ----------
-  // The same mould, run by somebody in a hurry: dull green paint that missed the corners, a flat coin, a box where the wheels go,
+  // The same mould, run by somebody in a hurry: orange paint that missed the corners, a flat coin, a box where the wheels go,
   // a tape deck in the chest, and one arm that waves whether or not anybody is there.
   const createOther = place => {
-    const GREEN = hex("#5da84c"), DARK = hex("#4a8f42"), BARE = hex("#eae5da"), TIN = hex("#8b8f8c"), BRASS = hex("#d9a441"), DULL = hex("#e2ac45"), MUD = hex("#5a4a40");
+    const ORANGE = hex("#ee7a1c"), DARK = hex("#b8521a"), BARE = hex("#eae5da"), TIN = hex("#8b8f8c"), BRASS = hex("#d9a441"), DULL = hex("#e2ac45"), MUD = hex("#5a4a40");
     const missed = (x, y, z) => Math.sin(x * 2.7 + 1.3) * Math.sin(y * 2.3 + z * 1.1) + Math.sin(z * 2.9 + x * 1.7 + 0.6) * 0.7 > 1.12;
-    const COAT = { "Shell": (x, y, z) => missed(x, y, z) ? BARE : GREEN, "Blue metal": () => TIN, "Pale blue": () => TIN, "Ear metal": () => TIN, "Ear glare": () => TIN, "Ear centre": () => MUD, "Coin": () => DULL, "Coin glare": () => DULL, "Coin rim": () => BRASS, "Symbol": () => BARE, "Palm": () => DARK, "Hose metal": () => DARK };
+    const COAT = { "Shell": (x, y, z) => missed(x, y, z) ? BARE : ORANGE, "Blue metal": () => TIN, "Pale blue": () => TIN, "Ear metal": () => TIN, "Ear glare": () => TIN, "Ear centre": () => MUD, "Coin": () => DULL, "Coin glare": () => DULL, "Coin rim": () => BRASS, "Symbol": () => BARE, "Palm": () => DARK, "Hose metal": () => DARK };
     const R = rig("standing", (tone, x, y, z) => COAT[tone]?.(x, y, z), m => m.joint === "Wheel" || m.name === "Frame"), { root, at, joints: J, geometry: G } = R, size = 0.98;
     Object.assign(root.position, { x: place.x, y: place.y || 0, z: place.z }); root.rotation.y = place.yaw || 0; Object.assign(root.scale, { x: size, y: size, z: size }); root.visible = false;
     // The box he stands on, and the deck.
@@ -426,7 +426,7 @@
     c.tube({ path: [[0.14, 0.14, -0.15], [0.20, 0.10, -0.24], [0.14, 0.02, -0.34], [0.26, 0.02, -0.55]], r: 0.009, sides: 5, color: "#2a2430", id: 218 });
     add(root, node({ geometry: c.done(), scale: { x: FIT, y: FIT, z: FIT } }));
     const d = SK.clay.clay();
-    d.box({ size: [0.235, 0.165, 0.03], at: [0, 0, 0], color: "#4a8f42", id: 207 }).box({ size: [0.165, 0.070, 0.012], at: [0, 0.022, 0.016], color: "#2a2430", id: 208 });
+    d.box({ size: [0.235, 0.165, 0.03], at: [0, 0, 0], color: "#b8521a", id: 207 }).box({ size: [0.165, 0.070, 0.012], at: [0, 0.022, 0.016], color: "#2a2430", id: 208 });
     for (const m of [-1, 1]) d.cyl({ r: 0.022, h: 0.010, sides: 10, at: [m * 0.042, 0.022, 0.024], rot: [PI / 2, 0, 0], color: "#d8cfb8", id: 209 }).cyl({ r: 0.008, h: 0.013, sides: 6, at: [m * 0.042, 0.022, 0.025], rot: [PI / 2, 0, 0], color: "#5a4a40", id: 210 });
     for (let i = 0; i < 5; i++) d.box({ size: [0.026, 0.016, 0.018], at: [-0.070 + i * 0.035, -0.052, 0.020], color: i === 1 ? "#b3202f" : "#8b8f8c", id: 211 + i % 2 });
     const deck = node({ position: { x: 0, y: -1.94, z: 1.65 }, rotation: { x: PI / 2, y: 0, z: 0 }, scale: { x: FIT / SIZE, y: FIT / SIZE, z: FIT / SIZE } }), chest = node({ matrix: at.Torso }); add(deck, node({ geometry: d.done() })); add(chest, deck); add(R.frame, chest);

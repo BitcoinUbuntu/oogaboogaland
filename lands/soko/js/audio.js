@@ -1,4 +1,4 @@
-// Sound, all synthesised: the market's hum, speech blips, small cues, and one song that grows. The song starts as a lone
+// Sound: speech blips, small cues and one song that grows, all synthesised here; the market round them is soundscape.js. The song starts as a lone
 // thumb piano; every trader who starts taking bitcoin brings an instrument, so with all seven the whole band is playing.
 // Voices are built once and reused: a cue only schedules changes on one of them. Nothing is created until the visitor's
 // first press, and `update` keeps the song scheduled a little way ahead of the clock.
@@ -6,7 +6,7 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const STEP = 60 / 104 / 3, AHEAD = 0.28, BARS = 4, STEPS = 12;
-  const SET = 4, REST = 100; // the song goes round this many times, then leaves the market to itself for this many seconds
+  const SET = 4, REST = 100, MARKET = 0.9; // the song goes round this many times, then leaves the market to itself for this many seconds
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   // Four bars of twelve pulses in F: chords as roots, the scale they are played from.
   const ROOTS = [53, 58, 60, 53], SCALE = [0, 2, 4, 7, 9];
@@ -22,12 +22,14 @@
     mulenga: { kind: "bell", gain: 0.055, pan: -0.25, steps: [1, null, 1, null, 1, 1, null, 1, null, 1, null, 1] },
     speciose: { kind: "drum", gain: 0.36, pan: 0, steps: [1, null, null, 0, null, null, 1, null, 0, 0, null, null] }
   };
-  const VOICE = { ziada: 176, chiso: 330, kito: 118, njeri: 232, vusi: 142, adjoa: 196, sunday: 128, graca: 208, mulenga: 134, speciose: 172, professor: 112, you: 290 };
+  const PRAYER = [0.03, 0.46, 0.62, 0.88, 1]; // the hours of the day in main.js at which the mosque calls
+  const VOICE = { ziada: 176, chiso: 330, kito: 118, njeri: 232, vusi: 142, adjoa: 196, sunday: 128, graca: 208, mulenga: 134, speciose: 172, professor: 112 };
 
   const create = () => {
-    let ctx = null, master, musicBus, soundBus, ambientBus, noise, plucks = [], hits = [], next = 0, nextHit = 0, motor, murmur, crickets, rain, water, road, hum, dream = null, humAt = 0, hushed = 0;
-    let step = 0, when = 0, talking = 0, volume = { music: 0.7, sound: 0.8, on: true }, dead = false;
-    const on = new Set(["base"]);
+    let ctx = null, master, musicBus, soundBus, ambientBus, noise, plucks = [], hits = [], next = 0, nextHit = 0, motor, grit, market, scape, train, rain, water, road, hum, dream = null, humAt = 0, hushed = 0;
+    let mouth = null, step = 0, when = 0, talking = 0, volume = { music: 0, sound: 0.8, on: true }, dead = false;
+    const on = new Set(["base"]), around = { night: 0, dawn: 0, prayer: 0, hush: 0, height: 0 };
+    SK.soundscape.warm("js/trades.js");
     const open = () => {
       if (ctx || dead) return ctx;
       const Context = window.AudioContext || window.webkitAudioContext;
@@ -35,8 +37,11 @@
       ctx = new Context();
       const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
       const squash = ctx.createDynamicsCompressor();
-      squash.threshold.value = -16; squash.ratio.value = 3.5; squash.connect(ctx.destination);
-      master = gain(volume.on ? 1 : 0, squash); musicBus = gain(volume.music, master); soundBus = gain(volume.sound, master); ambientBus = gain(volume.sound * 0.5, master);
+      squash.threshold.value = -16; squash.ratio.value = 3.5;
+      // Nothing gets past full loudness, however many things sound at once; `trim` takes back what this one adds by itself.
+      const stop = ctx.createDynamicsCompressor(), trim = gain(0.75, ctx.destination);
+      stop.threshold.value = -6; stop.knee.value = 0; stop.ratio.value = 20; stop.attack.value = 0.001; stop.release.value = 0.08; squash.connect(stop); stop.connect(trim);
+      master = gain(volume.on ? 1 : 0, squash); musicBus = gain(volume.music, master); soundBus = gain(volume.sound, master); ambientBus = gain(volume.sound * MARKET, master);
       // A short room, so nothing sounds pasted on.
       const room = ctx.createDelay(0.5), back = gain(0.26, room), damp = ctx.createBiquadFilter();
       room.delayTime.value = 0.115; damp.type = "lowpass"; damp.frequency.value = 2400;
@@ -55,19 +60,12 @@
         s.buffer = noise; s.loop = true; s.connect(f); f.connect(g); f.type = "bandpass"; s.start(0, i * 0.2);
         hits.push({ f, g });
       }
-      // The crowd: noise through three slow, wandering vowels. Crickets take over after dark.
-      murmur = gain(0, ambientBus);
-      for (const [freq, q, speed] of [[310, 3, 0.31], [620, 4, 0.47], [1150, 5, 0.23]]) {
-        const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = gain(0.5, murmur), lfo = ctx.createOscillator(), depth = gain(0.35, g.gain), drift = gain(freq * 0.22, f.frequency);
-        s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; lfo.frequency.value = speed; lfo.connect(depth); lfo.connect(drift);
-        s.connect(f); f.connect(g); s.start(0, speed); lfo.start();
-      }
-      crickets = gain(0, ambientBus);
-      const c = ctx.createOscillator(), chop = gain(0, crickets), pulse = ctx.createOscillator(), amount = gain(0.03, chop.gain);
-      c.frequency.value = 4300; pulse.type = "square"; pulse.frequency.value = 17; pulse.connect(amount); c.connect(chop); c.start(); pulse.start();
+      market = gain(0, ambientBus); scape = SK.soundscape.create(ctx, market, SK.math.PHONE ? { channels: 8, hrtf: false } : {}); mine = SK.soundscape.hands(ctx, soundBus, scape); train = SK.trainSound.create(scape); mouth = SK.robotVoice.create(ctx, soundBus);
       const m = ctx.createOscillator(), mf = ctx.createBiquadFilter();
       motor = { osc: m, g: gain(0, soundBus) };
       m.type = "sawtooth"; m.frequency.value = 50; mf.type = "lowpass"; mf.frequency.value = 240; m.connect(mf); mf.connect(motor.g); m.start();
+      // Sand under his wheels, or planks.
+      const gs = ctx.createBufferSource(), gf = ctx.createBiquadFilter(); grit = { f: gf, g: gain(0, soundBus) }; gs.buffer = noise; gs.loop = true; gf.type = "bandpass"; gf.frequency.value = 900; gf.Q.value = 0.5; gs.connect(gf); gf.connect(grit.g); gs.start(0, 0.7);
       // The dream: rain on a wooden lid, and somebody humming on the other side of it.
       rain = gain(0, soundBus);
       for (const [freq, q, level] of [[420, 0.6, 0.55], [1900, 0.8, 0.16]]) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(); s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; s.connect(f); f.connect(gain(level, rain)); s.start(0, q); }
@@ -107,10 +105,15 @@
       else { pluck(t, value ? 66 : 98, { gain: g * (value ? 1 : 0.6), long: value ? 0.42 : 0.2, mix: 0.05, ratio: 1.5, bright: 420, pan, bend: 0.6 }); hit(t, value ? 190 : 420, g * 0.35, 0.05); }
     };
     const chord = (notes, gap, { at = 0, ...o } = {}) => { if (!open()) return; const t = ctx.currentTime + 0.02 + at; notes.forEach((n, i) => pluck(t + i * gap, hz(n), { gain: 0.16, long: 1.1, mix: 0.25, ratio: 3, sound: true, ...o })); };
+    // PoWBoT's own sounds go past the market's volume, which a talk turns down.
+    let mine = null; const own = (name, loud, rate, wait) => mine?.once(name, loud, rate, wait);
     const SAYS = {
       UBUNTU: [[65, 69, 72], 0.15, { long: 1.6 }], HYPE: [[72, 77, 81, 84, 89], 0.06, { long: 0.5, wave: "square", bright: 3600, gain: 0.07 }], LEDGER: [[84, 84, 77], 0.12, { long: 0.3, mix: 0.4 }], HAGGLE: [[72, 67, 74, 69], 0.12, { long: 0.6 }],
       FUD: [[66, 65, 60, 59], 0.1, { long: 0.9, wave: "triangle", bright: 900 }], LOCK: [[53, 53, 60], 0.13, { long: 0.35, wave: "triangle", bright: 1500 }], STATIC: [[89, 78, 83], 0.21, { long: 1.8, ratio: 2.01, gain: 0.08 }]
     };
+    // What a thing sounds like when it lands in his hands, and what a page or a bag does.
+    const THINGS = { screw: "small-metal", wallet: "coins", greens: "soft", pie: "soft", bowl: "pan", cloth: "cloth", satchel: "bag-open", washer: "small-metal", coffee: "soft" };
+    const PAGES = { notebook: ["book-open", "book-close"], bag: ["bag-open", "bag-close"], script: ["page", "page"] };
     const CUES = {
       note: () => chord([77, 81, 84], 0.09),
       trustUp: () => chord([72, 77], 0.08, { long: 0.5 }),
@@ -119,8 +122,8 @@
       cleared: () => chord([65, 72, 77, 81], 0.08),
       sticker: () => chord([65, 69, 72, 77, 81, 84], 0.11, { long: 1.8 }),
       // On the beats of the screen in style.css ("Something changes hands"): who, the thing lands, its name, the words, the button.
-      item: () => { if (!open()) return; const t = ctx.currentTime; hit(t, 1700, 0.06, 0.05, 0.6, true); hit(t + 0.22, 150, 0.55, 0.26, 0.8, true); chord([53, 60, 65], 0, { at: 0.2, long: 0.6, wave: "triangle" }); chord([72, 77, 84], 0.14, { at: 0.38, long: 1.5 }); },
-      handover: () => chord([77, 72, 69, 65], 0.2, { at: 0.04, long: 1.7, gain: 0.12, mix: 0.16 }),
+      item: id => { if (!open()) return; const t = ctx.currentTime; hit(t, 1700, 0.06, 0.05, 0.6, true); hit(t + 0.22, 150, 0.55, 0.26, 0.8, true); chord([53, 60, 65], 0, { at: 0.2, long: 0.6, wave: "triangle" }); chord([72, 77, 84], 0.14, { at: 0.38, long: 1.5 }); if (THINGS[id]) own(THINGS[id], 0.9, 1, 0.24); },
+      handover: id => { if (THINGS[id]) own(THINGS[id], 0.6); chord([77, 72, 69, 65], 0.2, { at: 0.04, long: 1.7, gain: 0.12, mix: 0.16 }); },
 // On the beats of ".nv" in style.css: the song dips and there is a hush, the eyes open, then the voice in its own few notes.
       voice: who => { if (!open()) return; const [notes, gap, how] = SAYS[who]; hushed = ctx.currentTime + 1.8; chord([41, 48], 0.02, { long: 1.9, wave: "triangle", bright: 500, gain: 0.14 }); chord([79, 84], 0.09, { at: 0.5, long: 0.7, gain: 0.05 }); chord(notes, gap, { at: 0.74, gain: 0.12, ...how }); },
       zap: () => { if (!open()) return; const t = ctx.currentTime; pluck(t, 1500, { gain: 0.12, long: 0.3, wave: "square", bright: 5000, sound: true, bend: 1.2 }); hit(t, 5200, 0.12, 0.14, 0.7, true); chord([84, 89], 0.1); },
@@ -165,12 +168,21 @@
       },
       open: () => { if (open() && ctx.state === "suspended") ctx.resume(); },
       cue: (name, who) => { if (ctx) CUES[name]?.(who); },
+      // Something heard at its place in the market (name, loudness, x, z), a foot that comes down, his landing, a book or bag that opens or shuts.
+      once: (...v) => { if (ctx) scape.once(...v); },
+      steps(list) { if (ctx) for (let i = 0; i < list.length; i += 2) scape.once("step", 1, list[i], list[i + 1], 2, 10, 0.85 + Math.random() * 0.25); list.length = 0; },
+      land() { if (ctx) own("land", 1.2, 0.95 + Math.random() * 0.1); },
+      page(kind, open) { if (ctx && PAGES[kind]) own(PAGES[kind][open ? 0 : 1], 1.4); },
+      flip() { if (ctx) own("page", 1.4); },
+      // PoWBoT says something (robot-voice.js). Returns how many seconds it takes; `quick` when the other one replies at once.
+      say(text, quick) { const notes = SK.robotVoice.vary(SK.robotVoice.plan(text, quick)); if (ctx && ctx.state === "running") mouth.say(notes); return SK.robotVoice.lasts(notes); },
+      quiet() { mouth?.hush(0.15); },
       // A syllable of speech: a soft reed near the speaker's own pitch.
       blip(who, letter) {
         if (!ctx) return;
         const base = VOICE[who] || 0, t = ctx.currentTime;
         if (!base) { pluck(t, 520 + (letter % 5) * 40, { gain: 0.022, long: 0.06, sound: true }); return; }
-        pluck(t, base * (0.92 + (letter % 7) * 0.035), { gain: 0.07, long: 0.095, wave: "triangle", mix: 0.5, ratio: 2 + (letter % 3), bright: 700 + (letter % 5) * 260, sound: true });
+        pluck(t, base * (0.92 + (letter % 7) * 0.035), { gain: 0.1, long: 0.095, wave: "triangle", mix: 0.5, ratio: 2 + (letter % 3), bright: 700 + (letter % 5) * 260, sound: true });
       },
       // A new player in the band is always heard: the song starts up again for it.
       layer(id, active) {
@@ -184,14 +196,18 @@
         if (!ctx) return;
         const t = ctx.currentTime;
         master.gain.setTargetAtTime(volume.on ? 1 : 0, t, 0.05); musicBus.gain.setTargetAtTime(volume.music, t, 0.05);
-        soundBus.gain.setTargetAtTime(volume.sound, t, 0.05); ambientBus.gain.setTargetAtTime(volume.sound * 0.5, t, 0.05);
+        soundBus.gain.setTargetAtTime(volume.sound, t, 0.05); ambientBus.gain.setTargetAtTime(volume.sound * MARKET, t, 0.05);
       },
-      // speed 0..1 of the wheels, night 0..1, crowd 0..1
-      update(speed, night, crowd) {
+      // speed 0..1 of the wheels, day 0..1 (first light to night), crowd 0..1, and where the ears are: x, z, height over the ground, and yaw, 0 looking south
+      update(dt, speed, day, crowd, x, z, height, yaw, sand = true) {
         if (!ctx || ctx.state !== "running") return;
         const t = ctx.currentTime;
         motor.g.gain.setTargetAtTime(speed * 0.045, t, 0.08); motor.osc.frequency.setTargetAtTime(46 + speed * 38, t, 0.1);
-        murmur.gain.setTargetAtTime(dream ? 0 : 0.10 * crowd * (talking ? 0.55 : 1), t, 0.4); crickets.gain.setTargetAtTime(night, t, 1);
+        grit.g.gain.setTargetAtTime(speed * (sand ? 0.05 : 0.07), t, 0.1); grit.f.frequency.setTargetAtTime((sand ? 700 : 260) + speed * 350, t, 0.1);
+        market.gain.setTargetAtTime(dream ? 0 : crowd * (talking ? 0.22 : 1), t, 0.4);
+        around.night = SK.math.smooth(0.85, 1, day); around.dawn = 1 - SK.math.smooth(0.12, 0.3, day); around.prayer = PRAYER.some(p => Math.abs(day - p) < 0.05) ? 1 : 0; around.hush = talking || dream || !crowd ? 1 : 0; around.height = height;
+        train.update(SK.train.now, SK.train.gate);
+        scape.update(dt, x, z, yaw, around);
         musicBus.gain.setTargetAtTime(dream ? 0 : volume.music * (t < hushed ? 0.05 : talking ? 0.45 : 1), t, dream || t < hushed ? 0.15 : 0.9);
         if (dream === "rain" && Math.random() < 0.10) hit(t, 700 + Math.random() * 1500, 0.05 + Math.random() * 0.10, 0.05, 5, true);
         if (dream === "hum" && t > humAt) humAt = sing(t + (humAt ? 0 : 0.9));

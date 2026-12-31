@@ -1,449 +1,473 @@
-// Spéciose, coffee co-op treasurer. A box that needs all three keys, a wallet that needs any two, and the difference between
-// them found on her own table. Teaches `keys`, `backup` and `multisig`; puts right bb.allin, bb.bank and bb.company;
-// her Saturday is what happened to the third key.
+// Spéciose, treasurer of the coffee cooperative, Burundi. She speaks like the minutes of a meeting: it is proposed, it is noted, the
+// members vote. Her box needs all three keys. On a Wednesday the Professor asked for the whole box, and her padlock was the one that came off.
+// The sticker goes up in "stuck", after she has proposed it and two hands have gone up.
+// While a wrong claim told at her table stands, the cooperative will not sell: the buy answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("speciose", {
   start: [
-    { if: "onboard.speciose && count.onboard >= 7", go: "after_full" },
-    { if: "onboard.speciose && count.onboard >= 4", go: "after_mid" },
+    { if: "story.done && end.secret", go: "after_secret" },
+    { if: "story.done", go: "after_end" },
+    { if: "onboard.speciose && count.onboard >= 7 && !seen.speciose.after_full", go: "after_full" },
+    { if: "onboard.speciose && count.onboard >= 4 && seen.speciose.after && !seen.speciose.after_mid", go: "after_mid" },
+    { if: "onboard.speciose && seen.speciose.after", go: "after_again" },
     { if: "onboard.speciose", go: "after" },
     { if: "met.speciose", go: "again" },
     { go: "first" }
   ],
   nodes: {
     first: {
+      cam: "wide",
       say: [
-        ["*", "She takes a spoonful of coffee with the noise of a bicycle going through a puddle, considers it, and spits into a tin."],
-        ["speciose", "It's meant to sound like that. Sit. I've heard all about you, and I'd rather see for myself.", "neutral"],
-        ["speciose", "Spéciose, treasurer. It means forty-one families sleep at night, and I lie awake for them."],
-        ["UBUNTU", "There is a green iron box under the table. She has her heel against it."]
+        ["you", "Good day. My name is PoWBoT."],
+        ["speciose", "Amahoro. That is the greeting of my country. It means peace.", "neutral"]
       ],
       ask: [
-        { t: "What did you taste?", trust: 1, go: "taste" },
-        { t: "What's in the box?", go: "nosy" }
+        { t: "Amahoro.", trust: 1, go: "welcome" },
+        { t: "What is in the box with three padlocks?", go: "nosy" }
       ]
     },
-    taste: {
+    nosy: {
       say: [
-        ["speciose", "Blackcurrant. Black tea. And in the third cup, a potato.", "thinking"],
-        ["you", "Who put a potato in it?"],
-        ["speciose", "An insect bites the cherry on the tree, and one bean in thousands comes out tasting of raw potato. You can't see it. It ruins the cup.", "laugh"],
-        ["speciose", "I think of it when people ask me what a treasurer is for."]
+        ["speciose", "The box holds money. You did not answer my greeting. We shall begin again. Amahoro.", "wary"],
+        ["you", "Amahoro."]
       ],
       go: "welcome"
     },
-    nosy: { say: [["speciose", "Your manners, possibly. We'll look for them later.", "wary"]], go: "welcome" },
     welcome: {
       set: ["met.speciose"],
       say: [
-        ["speciose", "Amahoro. It means peace. Where I come from we've learnt not to assume it, so we say it to everyone."],
-        ["you", "Amahoro."],
-        ["*", "She puts a cup in front of you. You both look at your lack of a mouth. She leaves it there, because you are a guest."]
+        ["speciose", "I am Spéciose, the treasurer of the coffee cooperative. Forty-one families grow coffee and sell it together, and I keep their money. Those families sleep at night, and I lie awake for them.", "neutral"],
+        ["speciose", "So I was awake on the night the Professor left. From these steps I saw two men lay his robot in a long box behind the stage. Its arm was still waving when they shut the lid.", "thinking"],
+        ["you", "Could the Professor's robot not walk?"],
+        ["speciose", "It could not move one step. Two men carried it everywhere. You have just climbed my steps by yourself. That is noted. Nothing else is decided. Sit down.", "neutral"],
+        ["HAGGLE", "Spéciose tastes the coffee from every sack. One bad bean makes a cup taste of raw potato, and then the buyer pays less for the whole sack."]
       ],
-      go: "again"
+      go: "crypto"
     },
-    // ---- Crypto got here first: what makes this any different from his coin? ----------------------------------------
-    crypto: {
-      say: [
-        ["speciose", "Four of them. The last had a coin 'backed by coffee'. I asked which coffee. He said it was more of an idea.", "laugh"],
-        ["speciose", "A co-operative down the valley bought the idea. They'd meant to buy a washing station.", "sad"]
-      ],
-      go: "crypto_q"
-    },
-    crypto_q: {
-      say: [["speciose", "He promised them twelve in the hundred, every month. What does yours promise my growers?", "thinking"]],
-      ask: [
-        { t: "Twelve? We can beat TWELVE!", as: "HYPE", once: true, trust: -1, go: "crypto_hype" },
-        { t: "Nothing. It pays no interest, and the price can fall hard. Anyone who promises you a profit from it is selling something else.", trust: 1, go: "crypto_yes" },
-        { t: "Steady growth, if they're patient.", once: true, trust: -1, go: "crypto_no" },
-        { t: "Nothing! The government will switch it all off tomorrow, and you'll have beans.", as: "FUD", if: "!bad.bb.ban && !cleared.bb.ban", bad: "bb.ban", once: true, trust: -1, go: "crypto_fud" }
-      ]
-    },
-    crypto_no: { say: [
-        ["speciose", "Patient. My growers wait four years for a tree. They know what patience is, and they know when someone's borrowing the word.", "wary"]
-      ], go: "crypto_q" },
-    crypto_hype: { say: [
-        ["UBUNTU", "Forty-one families. She has their names on the page under her hand."],
-        ["speciose", "Then you're worse than he was. Drink your coffee.", "wary"]
-      ], go: "crypto_q" },
-    crypto_fud: { say: [
-        ["speciose", "I already have beans.", "laugh"],
-        ["speciose", "Governments I know something about. Do they own the switch? You don't seem sure. Come back when you are.", "thinking"]
-      ], go: "crypto_q" },
-    crypto_yes: {
-      set: ["speciose.crypto"],
-      say: [
-        ["*", "She writes one word in the margin of her ledger and turns the book so you can see. The word is 'nothing'. She has underlined it."],
-        ["speciose", "You're the first visitor to give me a number I believe.", "happy"]
-      ],
-      go: "again"
+    again: {
+      say: [["speciose", "Amahoro, PoWBoT. Sit down. What is your business today?", "busy"]],
+      go: "hub"
     },
 
-    again: {
+    // ---- Crypto got here first: what does bitcoin promise? ------------------------------------------------------------
+    crypto: {
       say: [
-        ["*", "Green beans tick across a tray: good to the left, bad to the right."],
-        ["speciose", "I'm listening. I'm also counting.", "busy"]
+        ["speciose", "Four men have climbed these steps to sell us crypto. The last man said that every one of his coins stood for a bag of coffee. I asked him which coffee. He said that the coffee was more of an idea.", "laugh"],
+        ["speciose", "He promised my growers twelve francs on every hundred francs, each month. What does your bitcoin promise them?", "thinking"]
       ],
       ask: [
-        { t: "They've been up here too, haven't they? The crypto people.", if: "!speciose.crypto", go: "crypto" },
-        { t: "Tell me about the box.", if: "speciose.crypto && !speciose.box", trust: 1, go: "box" },
-        { t: "Would the co-op keep some sats?", if: "speciose.box && !speciose.keys", go: "river" },
-        { t: "You asked me about the treasurer.", if: "speciose.keys && !speciose.locks", go: "treasurer" },
-        { t: "Did the Professor ever climb up here?", if: "speciose.box && !clue.speciose", minTrust: 3, go: "wednesday" },
-        { t: "What you owe the growers in June shouldn't sit in something that swings.", if: "speciose.box", need: "volatility", once: true, trust: 2, go: "swings" },
-        { t: "Shall we begin with one sack?", if: "speciose.locks && clue.speciose && !onboard.speciose", minTrust: 4, go: "sale" },
-        { t: "I told you to photograph the twelve words. Please never do that.", if: "fixed.bb.screenshot", go: "own_screenshot", trust: 2, clear: "bb.screenshot" },
-        { t: "I said support would help if you lost the words. There is no support.", if: "fixed.bb.lost", go: "own_lost", trust: 2, clear: "bb.lost" },
-        { t: "I said the government could switch it all off tomorrow. It can't. It can make it difficult.", if: "fixed.bb.ban", go: "own_ban", trust: 2, clear: "bb.ban" },
-        { t: "I told Adjoa to put all her savings in.", if: "bad.bb.allin && !fixed.bb.allin", go: "allin" },
-        { t: "I told Graça we're just a better bank.", if: "bad.bb.bank && !fixed.bb.bank", go: "bank" },
-        { t: "I told Mulenga that Bitcoin HQ handles it.", if: "bad.bb.company && !fixed.bb.company", go: "company" },
-        { t: "Does Vusi like the coffee?", if: "onboard.speciose && onboard.vusi", go: "vusi" },
-        { t: "Does Njeri like the coffee?", if: "onboard.speciose && onboard.njeri", go: "njeri" },
-        { t: "New sacks?", if: "onboard.speciose && onboard.graca", go: "sacks" },
-        { t: "[Sort beans with her]", if: "trust.speciose < 4 && !onboard.speciose", once: true, trust: 1, go: "beans" },
+        { t: "Bitcoin promises that there will never be more than twenty-one million bitcoin. So its price must rise.", trust: -1, go: "crypto_hype" },
+        { t: "Bitcoin promises your growers nothing. It pays no interest, and its price can fall hard. Anybody who promises them a profit is selling something else.", trust: 1, go: "crypto_yes" },
+        { t: "Bitcoin promises steady growth, if your growers are patient.", trust: -1, go: "crypto_no" },
+        { t: "Bitcoin promises nothing. The government will switch it off, and your growers will lose every sat.", if: "!bad.bb.ban && !cleared.bb.ban", bad: "bb.ban", trust: -1, go: "crypto_fud" }
+      ]
+    },
+    crypto_yes: {
+      say: [
+        ["*", "Spéciose writes one word in her account book, and turns the book so that you can read it. The word is \"nothing\". She has underlined it."],
+        ["speciose", "That is the first promise about money that I have ever believed.", "happy"]
+      ],
+      go: "crypto_done"
+    },
+    crypto_no: {
+      say: [["speciose", "Patient. My growers wait four years for a coffee tree to give fruit. They know what patience is. They also know when a salesman says \"patient\" to keep their money a little longer.", "wary"]],
+      go: "crypto_done"
+    },
+    crypto_hype: {
+      say: [["speciose", "The number of bitcoin is a fact, and I shall note it. \"The price must rise\" is a promise. The man with the coffee coin also began with a fact.", "wary"]],
+      go: "crypto_done"
+    },
+    crypto_fud: {
+      say: [["speciose", "I know something about governments. Does a government hold a switch for bitcoin? You don't look sure. Mulenga, at the radio stall, knows about switches. Ask him, and come back when you are sure.", "thinking"]],
+      go: "crypto_done"
+    },
+    crypto_done: {
+      set: ["speciose.crypto"],
+      go: "hub"
+    },
+    hub: {
+      ask: [
+        { t: "Tell me about the box with three padlocks.", if: "!speciose.box", go: "box" },
+        { t: "Ask me again about the telephone in the river.", if: "speciose.box && !speciose.river", go: "river_q" },
+        { t: "Ask me again where you should keep the twelve words.", if: "speciose.river && !speciose.keys", go: "words_q" },
+        { t: "Ask me again who stops the treasurer.", if: "speciose.keys && !speciose.locks", go: "locks_q" },
+        { t: "Did the Professor ever come up these steps?", if: "speciose.box && !clue.speciose", minTrust: 3, go: "wednesday" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && !bad.bb.screenshot && !bad.bb.lost && !bad.bb.ban", minTrust: 4, go: "sale" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && (fixed.bb.screenshot || fixed.bb.lost || fixed.bb.ban)", go: "wait_own" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && !(fixed.bb.screenshot || fixed.bb.lost || fixed.bb.ban) && bad.bb.screenshot", go: "wait_screenshot" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && !(fixed.bb.screenshot || fixed.bb.lost || fixed.bb.ban) && !bad.bb.screenshot && bad.bb.lost", go: "wait_lost" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && !(fixed.bb.screenshot || fixed.bb.lost || fixed.bb.ban) && !bad.bb.screenshot && !bad.bb.lost && bad.bb.ban", go: "wait_ban" },
+        { t: "Spéciose, I was the robot that two men shut in the box. Please note it in your book.", if: "story.knows && clue.speciose && !told.speciose && !story.done", go: "told" },
+        { t: "Who buys your coffee with sats?", if: "onboard.speciose && onboard.njeri", once: true, go: "njeri" },
+        { t: "Does Vusi buy your coffee?", if: "onboard.speciose && onboard.vusi", once: true, go: "vusi" },
+        { t: "I told Adjoa that a woman should put all her savings into bitcoin.", if: "bad.bb.allin && !fixed.bb.allin", go: "allin" },
+        { t: "I told Graça to think of bitcoin as a better bank.", if: "bad.bb.bank && !fixed.bb.bank", go: "bank" },
+        { t: "I told Mulenga that a bitcoin company keeps bitcoin's switch at its head office.", if: "bad.bb.company && !fixed.bb.company", go: "company" },
+        { t: "I told you to take a photograph of your twelve words. That was wrong.", clear: "bb.screenshot", trust: 2, go: "own_screenshot" },
+        { t: "I told you that Support would give back your twelve words if you lost them. That was wrong.", clear: "bb.lost", trust: 2, go: "own_lost" },
+        { t: "I told you that the government would switch bitcoin off. That was wrong.", clear: "bb.ban", trust: 2, go: "own_ban" },
+        { t: "[Sort coffee beans with Spéciose]", if: "trust.speciose < 4 && !onboard.speciose", once: true, trust: 1, go: "beans" },
         { t: "[Sort some more beans]", if: "trust.speciose < 4 && !onboard.speciose && seen.speciose.beans", trust: 1, go: "more_beans" },
-        { t: "[Leave]", go: "end" }
+        { t: "[Leave Spéciose's coffee stall]", go: "end" }
       ]
     },
     beans: {
       say: [
-        ["*", "Good. Good. Chipped. Good. After some time you hold one up to her in triumph."],
+        ["*", "You sort beans into two bowls, the good beans and the bad beans. After a long time you hold up one bad bean to Spéciose, proudly."],
         ["speciose", "That is a stone.", "neutral"],
-        ["*", "She puts it in her pocket all the same."]
+        ["*", "Spéciose puts the stone in her pocket anyway."]
       ],
-      go: "again"
+      go: "hub"
     },
     more_beans: {
       say: [
-        ["*", "You find eleven bad beans. She reaches over and takes four more out of your good pile, still looking at the road."],
-        ["speciose", "Better. Last time it was nine.", "happy"]
+        ["*", "You find nine bad beans. Spéciose takes four more bad beans out of your bowl of good beans, without looking down."],
+        ["speciose", "Better. Last time you found a stone.", "happy"]
       ],
-      go: "again"
+      go: "hub"
+    },
+    wait_own: {
+      say: [["speciose", "Not today. You have asked, and the question is still open in my book. Tell me the answer, and I shall close it. Then the cooperative can sell to you.", "wary"]],
+      go: "hub"
+    },
+    wait_screenshot: {
+      say: [["speciose", "Not today. The cooperative has one question open. Is a photograph of the twelve words safe? Ask Mulenga, at the radio stall. Until that question is closed, we sell nothing to you. That is our rule, and I wrote it myself.", "wary"]],
+      go: "hub"
+    },
+    wait_lost: {
+      say: [["speciose", "Not today. The cooperative has one question open. Who gives back twelve words that are lost? Ask Graça, the tailor. Until that question is closed, we sell nothing to you. That is our rule, and I wrote it myself.", "wary"]],
+      go: "hub"
+    },
+    wait_ban: {
+      say: [["speciose", "Not today. The cooperative has one question open. Can a government switch bitcoin off? Ask Mulenga, at the radio stall. Until that question is closed, we sell nothing to you. That is our rule, and I wrote it myself.", "wary"]],
+      go: "hub"
     },
 
+    // ---- The box, the telephone in the river, and the twelve words ---------------------------------------------------
     box: {
-      set: ["speciose.box"],
+      set: ["speciose.box"], cam: "close",
       say: [
-        ["speciose", "Three padlocks. The brass one is mine, the blue is Consolate's, the rusty one is Déo's. Every Friday the members sit in a circle and watch it opened, and we count aloud.", "proud"],
-        ["speciose", "One of us can't open it. Two of us can't open it. No two of us are cousins, and that took some arranging."],
-        ["LOCK", "She has planned for conspiracy among cousins. I would like to be adopted."],
-        ["STATIC", "There is dust on the padlocks. Friday was three days ago."]
-      ],
-      go: "again"
-    },
-
-    river: {
-      say: [
-        ["speciose", "'The co-op' means Immaculée's roof, and a boy's spectacles, and eleven people who can't stand each other. Say it slowly when you say it.", "wary"],
-        ["speciose", "Now. Your money is in a telephone, and the telephone has gone in the river."]
+        ["speciose", "This box has three padlocks. The brass padlock is mine, the blue padlock is Consolate's, and the iron padlock is Immaculée's. No two of us are cousins. In our hills, that was not easy to arrange.", "proud"],
+        ["LOCK", "Spéciose has even planned for cousins who steal together. I want her to adopt me."],
+        ["speciose", "Every Friday the members sit in a circle. The three of us open the box, and we count the money aloud."],
+        ["speciose", "Now your kind of money. Your sats are in a telephone, and the telephone has fallen into the river.", "thinking"]
       ],
       go: "river_q"
     },
     river_q: {
-      say: [["speciose", "Where is the money?", "thinking"]],
+      say: [["speciose", "Where are the sats now?", "thinking"]],
       ask: [
-        { t: "Not in the river. The phone only held the key, and twelve words can make that key again in another phone.", trust: 1, go: "keys" },
-        { t: "The company behind the app gives you your account back.", go: "custodian" },
-        { t: "Gone, I'm afraid.", go: "gone" },
-        { t: "Then support will help! We have SUCH a team!", as: "HYPE", once: true, trust: -1, bad: "bb.lost", go: "support" }
+        { t: "The sats are gone, with the telephone.", once: true, go: "gone" },
+        { t: "The sats are not in the river. The phone held only a key to the sats, and twelve secret words can make the same key in a new phone.", trust: 1, go: "keys" },
+        { t: "The company that made the wallet gives you your sats back.", once: true, go: "custodian" }
       ]
-    },
-    custodian: {
-      say: [
-        ["speciose", "Then it was in the company's hand the whole time, and what fell in the river was a picture of it."],
-        ["LEDGER", "Exactly so, for that kind of app. The company holds the coins and owes them to you. It can let you back in. It can also lock you out, or go under."],
-        ["speciose", "I have met companies. What is the other kind?"]
-      ],
-      go: "river_q"
     },
     gone: {
       say: [
-        ["speciose", "Then my box is better. My box floats."],
-        ["LEDGER", "It's gone only if she kept nothing else. You've left out the twelve words."]
+        ["speciose", "Then my box is better than your telephone. My box floats.", "laugh"],
+        ["speciose", "But I don't believe you. Ziada is no fool, and she keeps her sats in a telephone. Think again."]
       ],
       go: "river_q"
     },
-    support: {
+    custodian: {
       say: [
-        ["speciose", "Who is Support? What's his surname?", "wary"],
-        ["HYPE", "Helpdesk! Mister Helpdesk! Lovely man. Three children."],
-        ["LOCK", "There's no such person. Graça has been arguing with counters for thirty years. Ask her which one you'd stand at for this.", "keep"]
+        ["speciose", "Then the company held the sats all the time, and my telephone held only a picture of the sats. I have met companies like that.", "wary"],
+        ["you", "Some wallets do work in that way, and the company can also refuse to pay you. I mean the other kind of wallet, where you hold the key yourself."]
       ],
       go: "river_q"
+    },
+    vusi: {
+      say: [["speciose", "Vusi buys a sack of my coffee every week, and he serves the coffee with the milk already in it. I have asked him to stop. He has asked me to stop asking.", "wary"]],
+      go: "hub"
     },
     keys: {
-      learn: ["keys"],
+      learn: ["keys"], set: ["speciose.river"],
       say: [
-        ["speciose", "So the telephone is only the hook the key hangs on.", "thinking"],
-        ["you", "Yes. The coins are in the record, on thousands of computers. Whoever holds the key can move them."],
-        ["speciose", "Whoever. You said that as if it was the good news."]
+        ["speciose", "So anybody who holds the key can move the money. \"Anybody\" is not a word that a treasurer likes.", "wary"],
+        ["speciose", "And if a thief takes the telephone out of my bag? Then the key is in his hand.", "thinking"],
+        ["you", "Then you make the key again in a new phone, with the twelve words, and you move the sats to a new wallet before the thief can open the old phone."],
+        ["speciose", "A race against a thief. I would run. Who holds the twelve words for the telephone in your hand?", "wary"],
+        ["you", "Ziada. She wrote the words down before she lent me the phone."],
+        ["speciose", "Then Ziada can take back her sats on any day, with you or without you. She is a careful woman.", "neutral"]
       ],
       go: "words_q"
     },
     words_q: {
-      say: [["speciose", "And the twelve words will cut a new key for anyone who reads them. Where do they live?"]],
+      say: [["speciose", "And anybody who reads the twelve words can make the key. Where do I keep the twelve words?", "wary"]],
       ask: [
-        { t: "In pencil, on paper, somewhere dry. Never on the phone.", trust: 1, go: "words" },
-        { t: "Take a photo of the twelve words. Then they can't get lost.", once: true, trust: -1, bad: "bb.screenshot", go: "photo" },
-        { t: "On paper, in two different houses. There's no office that can issue you another set.", need: "permission", trust: 2, go: "words" }
+        { t: "Write the twelve words on paper, with a pencil, and keep the paper somewhere dry. Never keep the words in the phone.", trust: 1, go: "words" },
+        { t: "Take a photograph of the twelve words. Then the words can't get lost.", if: "!bad.bb.screenshot && !cleared.bb.screenshot", bad: "bb.screenshot", trust: -1, go: "photo" },
+        { t: "Keep the twelve words anywhere. If you lose them, Support will give them back.", if: "!bad.bb.lost && !cleared.bb.lost", bad: "bb.lost", trust: -1, go: "support" }
       ]
     },
     photo: {
       say: [
-        ["speciose", "Chisomo took a photograph of my foot last week. By evening the whole market had an opinion about my shoe.", "wary"],
-        ["LOCK", "Your idea, that one. Not even HYPE's. Mulenga mends phones for a living. Ask him what's in them.", "keep"]
+        ["speciose", "Last week the boy Chisomo took a photograph of my foot. By the evening, everybody in the market had seen my shoe, and had something to say about it.", "wary"],
+        ["speciose", "Mulenga mends telephones. Go and ask him what he finds inside them. Until then, I shall use a pencil."]
       ],
-      go: "words_q"
+      go: "words"
+    },
+    support: {
+      say: [
+        ["speciose", "Who is Support? What is his surname?", "wary"],
+        ["speciose", "Graça, the tailor, has argued with every office in this country. Go and ask her which office gives back lost words. Until then, I shall use a pencil."]
+      ],
+      go: "words"
     },
     words: {
-      say: [["*", "She sharpens a pencil with a kitchen knife. The wallet shows her twelve ordinary words, and she writes them one to a line behind her hand, though there's nobody here but you."]],
+      say: [["*", "You show Spéciose how to make a wallet on her own telephone. The telephone shows twelve ordinary words. Spéciose turns the screen away from you. She sharpens a pencil with a kitchen knife, and she copies the words onto paper, one word on each line."]],
       go: "words_phone"
     },
-    words_phone: { phone: { kind: "words", good: "words_good", poor: "words_poor" } },
+    words_phone: {
+      phone: { kind: "words", good: "words_good", poor: "words_poor" }
+    },
     words_poor: {
       say: [
-        ["speciose", "Would you put forty-one families there?", "wary"],
-        ["LOCK", "On a screen, it gets copied. In a single place, it burns or a goat eats it. There is a goat. I've been watching it.", "keep"]
+        ["speciose", "Would you keep the savings of forty-one families in that place?", "wary"],
+        ["LOCK", "A copy on a screen can be copied again. A single paper can burn, or a goat can eat it.", "keep"]
       ],
       go: "words_phone"
     },
     words_good: {
       learn: ["backup"], set: ["speciose.keys"],
       say: [
-        ["speciose", "All this electricity, and at the bottom of it is a pencil.", "laugh"],
-        ["*", "She folds the paper in four. Then she stops, with it in her hand, and the laugh goes."]
+        ["speciose", "Bitcoin has thousands of computers, and in the end I keep its secret with a pencil.", "laugh"],
+        ["*", "Spéciose folds the paper in four. Then she stops, with the paper in her hand, and she is not laughing."]
       ],
       go: "treasurer"
     },
+
+    // ---- Her own question: who stops the treasurer? -------------------------------------------------------------------
     treasurer: {
       say: [
-        ["speciose", "So on some bad night I could put this in my sleeve and be over the border by morning, with every family's year.", "sad"],
-        ["speciose", "You've told me very well how to keep out thieves. I'm asking about the treasurer."]
+        ["speciose", "On a bad night I could put this paper in my sleeve, and be across the border by morning, with a year of every family's money.", "sad"],
+        ["FUD", "Spéciose has planned that bad night very carefully. She even knows which sleeve."],
+        ["speciose", "You have told me how to keep thieves out. I am asking you about the treasurer."]
       ],
       go: "locks_q"
     },
     locks_q: {
-      say: [["speciose", "Who stops me?"]],
+      say: [["speciose", "Who stops me?", "wary"]],
       ask: [
-        { t: "I'm sure you would never do that.", go: "flatter" },
-        { t: "Cut up the words. Four for you, four for Consolate, four for Déo.", go: "split" },
-        { t: "Make three separate keys, one each, and a wallet that opens for any two.", trust: 1, go: "locks" },
-        { t: "There's no headquarters to stop you, so the rule goes into the lock. Three keys, and every node refuses to move a coin without two.", need: "node", trust: 2, go: "locks" }
+        { t: "I am sure that you would never do such a thing.", once: true, go: "flatter" },
+        { t: "Make three keys, one for each key-holder, and a wallet that opens for any two of the three keys.", trust: 1, go: "locks" },
+        { t: "No office can stop you, so the rule must be part of the wallet. Make a wallet with three keys. Every node will refuse to move one sat unless two of the three keys agree.", need: "node", trust: 2, go: "locks" }
       ]
     },
     flatter: {
-      say: [
-        ["speciose", "You have known me for one cup of coffee, and you couldn't drink it.", "wary"],
-        ["speciose", "Don't tell me about my character. Tell me about the lock."]
-      ],
-      go: "locks_q"
-    },
-    split: {
-      say: [
-        ["speciose", "All three pieces or nothing. Like my box."],
-        ["LEDGER", "Worse than your box. Lose one piece and everything is lost. And anyone holding two pieces has only four words left to find, which is a job a computer can do. Never cut up a set of words."]
-      ],
+      say: [["speciose", "You have known me for one cup of coffee, and you could not even drink the coffee. Don't tell me what kind of woman I am. Tell me about the lock.", "wary"]],
       go: "locks_q"
     },
     locks: {
-      say: [["*", "She clears the cups away to make room. She fetches three real keys from somewhere in her dress and lays them out so she can think."]],
+      say: [["*", "Spéciose pushes the cups aside. She lays three keys on the table: the key of the stall, the key of the store, and the key of her own house."]],
       go: "locks_phone"
     },
-    locks_phone: { phone: { kind: "locks", done: "two" } },
+    locks_phone: {
+      phone: { kind: "locks", done: "two" }
+    },
     two: {
       learn: ["multisig"], set: ["speciose.locks"],
       say: [
-        ["*", "She does it again without you. This time she puts one of the keys behind her back first."],
-        ["speciose", "It opened."],
-        ["you", "Any two. If one is lost, the other two can move everything to a new set."],
-        ["LEDGER", "Each keyholder also keeps a copy of the wallet's plan: which three keys, any two. Without the plan, two good keys can't find their own door."],
-        ["speciose", "Mine needs all three.", "thinking"],
-        ["*", "Down in the market somebody drops a tray. She doesn't turn her head."]
+        ["*", "Spéciose opens the wallet again without your help. This time she hides one key behind her back first."],
+        ["speciose", "The wallet opened with two keys.", "thinking"],
+        ["you", "Any two of the three keys open it. If one key is lost, the other two keys can move the money to a new wallet. Each key-holder must also keep a paper with the wallet's plan, which lists all three keys."],
+        ["speciose", "My box needs all three keys. Immaculée has been in hospital for two weeks, with her key on a string round her neck. The rule says that she gives the key to nobody, and she has never broken a rule.", "sad"],
+        ["speciose", "So for two Fridays the box has stayed shut. I told the members that the hinge was stuck."],
+        ["you", "A wallet that needs two keys has a fault as well. Two of the key-holders can agree to steal."],
+        ["speciose", "That is noted. To steal, I would have to persuade Consolate or Immaculée. I should like to see anybody try.", "happy"]
       ],
-      ask: [
-        { t: "When did you last open the box?", trust: 1, go: "deo" },
-        { t: "Isn't needing three safer than needing two?", go: "safer" }
-      ]
-    },
-    safer: { say: [["LEDGER", "Safer against two crooks. Useless against a fever."], ["speciose", "Yes. Lungs, in this case."]], go: "deo" },
-    deo: {
-      cam: "close",
-      say: [
-        ["speciose", "Déo is in the hospital in town with his key round his neck. The rule says he hands it to nobody. He has never broken a rule, that's why we chose him.", "sad"],
-        ["speciose", "Two Fridays now. I told the members the hinge was stuck."],
-        ["HAGGLE", "School fees fall due at the end of the month. Someone is going to arrive with oil for that hinge."],
-        ["you", "Two of three has a weakness as well. Two people can agree to do something bad. And if two keys are lost, it never opens again."],
-        ["speciose", "Good, a fault. I was starting to think you were selling something.", "happy"]
-      ],
-      go: "again"
-    },
-    swings: {
-      say: [
-        ["speciose", "Adjoa taught you that. I can hear her counting it twice.", "laugh"],
-        ["speciose", "What is owed stays in francs, and stays in the box. Yours can have the part we could watch shrink and still be on speaking terms."]
-      ],
-      go: "again"
+      go: "hub"
     },
 
+    // ---- The Wednesday ---------------------------------------------------------------------------------------------------
     wednesday: {
+      cam: "close",
       say: [
-        ["speciose", "On the Wednesday. He drank two cups and held the saucer correctly. He wanted to borrow the box. For one night, he said."],
-        ["speciose", "Two of the three keyholders said no, and that's why there is still a co-op. Everybody here knows that story. I tell it at weddings.", "proud"],
-        ["UBUNTU", "She didn't look at you once while she told it."]
+        ["speciose", "The Professor came up these steps on a Wednesday. He drank two cups of coffee, and he held his saucer correctly. He proposed that the cooperative should put all the money in the box into Profcoin for thirty days.", "neutral"],
+        ["speciose", "Two of the three key-holders voted no, and that is why the cooperative still has its money. Everybody in this market knows that story. I tell it at weddings.", "proud"],
+        ["UBUNTU", "Spéciose did not look at you once while she told that story."]
       ],
       ask: [
-        { t: "Two said no. There are three keys.", go: "third" },
-        { t: "That's a good story.", go: "good_story" }
+        { t: "Two key-holders voted no. How did the third key-holder vote?", go: "third" },
+        { t: "That is a good story.", go: "good_story" }
       ]
     },
-    good_story: { say: [["speciose", "Yes. It's very popular."], ["*", "She puts a good bean in the bad pile, and leaves it there."]], go: "again" },
-    third: {
-      cam: "close", set: ["clue.speciose"],
+    good_story: {
       say: [
-        ["*", "Nine beans go across the tray."],
-        ["speciose", "When Consolate came in, my padlock was already off. It was lying on the table, there, by your cup.", "sad"],
-        ["speciose", "The washing station needed a roof. I had a column of figures. I'm good at figures."],
-        ["speciose", "Consolate looked at the padlock, and she looked at me, and she said, 'I'll put some water on.' She said no to him with the kettle in her hand. She has never spoken of it."]
+        ["speciose", "Yes. People like it very much.", "neutral"],
+        ["*", "Spéciose drops a good bean into the bowl of bad beans, and she leaves it there."]
+      ],
+      go: "hub"
+    },
+    third: {
+      set: ["clue.speciose"],
+      say: [
+        ["speciose", "I am the third key-holder. When Consolate came in, my padlock was already off the box. It was lying on this table, where your cup is now.", "sad"],
+        ["speciose", "The shed where we wash the coffee needed a new roof. I had worked out how soon Profcoin would pay for the roof. I am good with figures."],
+        ["speciose", "Consolate looked at my padlock, and then at me. She said, \"I will boil some water.\" She voted no with the kettle in her hand. She has never spoken of my padlock since."],
+        ["speciose", "I taste every cup for one bad bean. On that Wednesday, the bad bean was the treasurer."]
       ],
       ask: [
-        { t: "Your padlocks worked.", trust: 1, go: "worked" },
+        { t: "The three padlocks worked.", trust: 1, go: "worked" },
         { t: "The members would forgive you.", go: "forgive" },
-        { t: "He fooled everyone.", go: "everyone" }
+        { t: "The Professor fooled everybody.", go: "everyone" }
       ]
     },
     forgive: {
-      say: [
-        ["speciose", "Oh, at once. In church, at the front, with singing. And on Monday there would be no school fees.", "angry"],
-        ["speciose", "Being forgiven wouldn't have paid one of those fees."]
-      ],
+      say: [["speciose", "The members would forgive me at once, in church, with singing. But if the money had gone, their forgiveness would not have paid one school fee.", "angry"]],
       go: "worked"
     },
-    everyone: { say: [["speciose", "He didn't fool Consolate. She can't add up, and he didn't fool her.", "laugh"]], go: "worked" },
+    everyone: {
+      say: [["speciose", "The Professor did not fool Consolate. Consolate can't add up, and he did not fool her.", "laugh"]],
+      go: "worked"
+    },
     worked: {
       say: [
-        ["speciose", "People see three padlocks and think of robbers. Those locks stopped me, on a Wednesday, in my good blouse.", "thinking"],
-        ["speciose", "So I don't need your coin to be clever. It has to be able to tell me no."]
+        ["speciose", "People see three padlocks, and they think of robbers. On that Wednesday the other two padlocks stopped the treasurer herself, in her good blouse.", "thinking"],
+        ["speciose", "So I don't need your bitcoin to be clever. I need it to be able to tell me no."]
       ],
-      go: "again"
+      go: "hub"
     },
 
+    // ---- One sack ------------------------------------------------------------------------------------------------------
     sale: {
+      cam: "two",
       say: [
-        ["speciose", "One sack. We'll see how we feel about one sack."],
-        ["*", "It's a sample sack, the size of your hand, with the same stripe as the big ones. Graça sews them out of the ends."],
-        ["speciose", "Two thousand one hundred sats. Consolate! Come and be a witness.", "busy"],
-        ["*", "Consolate wipes her hands and reads the screen aloud, name and purpose and every digit, to Spéciose, to you, and to the goat."]
+        ["speciose", "I propose that the cooperative sells one small sack of coffee to a robot, for sats. Consolate! Come and vote.", "busy"],
+        ["*", "Consolate comes out, drying her hands. She raises one hand. Spéciose raises one hand as well."],
+        ["speciose", "Two of the three key-holders agree. One small sack costs two thousand one hundred sats. The bill will come from the Café des Trois Clés. That is the name of this stall, and it means the café of the three keys.", "neutral"]
       ],
       go: "bill"
     },
-    bill: { phone: { kind: "invoice", to: "Terrace Coffee Co-op", for: "Coffee, 1 sample sack", sats: 2100, ok: true, paid: "lantern", refused: "unsold" } },
-    unsold: { say: [["speciose", "Then nobody has lost anything. Drink your coffee. Well. Sit near it.", "neutral"]], end: true },
+    bill: {
+      phone: { kind: "invoice", to: "Café des Trois Clés", for: "Coffee, 1 small sack", sats: 2100, ok: true, paid: "lantern", refused: "unsold" }
+    },
+    unsold: {
+      say: [["speciose", "Then nobody has lost anything. The sack will wait for you.", "neutral"]],
+      end: true
+    },
     lantern: {
-      onboard: true,
       say: [
-        ["*", "The phone chimes. The goat leaves."],
+        ["speciose", "Two thousand one hundred sats. I have written them in the book. This telephone is our small cash box. When there is enough in it, we shall move the sats to a wallet with three keys.", "thinking"],
         ["+", "coffee"],
-        ["speciose", "This telephone is the till, and the till can be small. When there's enough in it to be worth the network's fee, it goes up to the wallet with three keys.", "thinking"],
-        ["LEDGER", "I was about to say that. I had a diagram."],
-        ["*", "She and Consolate hang the lantern together, each with a hand on the wire."],
-        ["speciose", "Tomorrow I'm going to tell the members about the hinge.", "proud"],
-        ["*", "Her heel has come away from the box."]
+        ["speciose", "I propose that this stall takes an orange sticker. Who is in favour?", "happy"]
+      ],
+      go: "stuck"
+    },
+    stuck: {
+      onboard: true, cam: "wide",
+      say: [
+        ["*", "Two hands go up."],
+        ["speciose", "At the next meeting I shall tell the members the truth about the hinge.", "proud"]
       ],
       end: true
     },
 
+    // ---- Afterwards ----------------------------------------------------------------------------------------------------
     after: {
       say: [
-        ["speciose", "I told them about the hinge. Nobody sang. Someone had brought oil."],
-        ["speciose", "Consolate took the bus to the hospital, and Déo undid the key from his neck himself, as if she'd asked him for his trousers.", "laugh"],
-        ["speciose", "We've voted. Each keyholder has a deputy now, sworn in, no cousins. The old box has learnt something from your telephone."]
+        ["speciose", "I told the members that the hinge was never stuck. Nobody was angry. One member had already brought oil for the hinge.", "neutral"],
+        ["speciose", "The members have voted. Each key-holder now has a deputy, who keeps the key when she is ill. No deputy is a cousin. And I have apologised to Ziada. She made that hinge.", "happy"],
+        ["speciose", "Consolate and I have tested my twelve words on her old telephone. The same sats showed there. Then we took the wallet off her telephone again."]
       ],
-      go: "again"
+      go: "hub"
+    },
+    after_again: {
+      say: [["speciose", "Amahoro, PoWBoT. Sit down. What is your business today?", "busy"]],
+      go: "hub"
     },
     after_mid: {
       say: [
-        ["speciose", "Déo is home, thin and full of questions. We showed him his key to the new wallet. He asked where he should put the oil.", "happy"],
-        ["speciose", "Most of our money is still francs, in the green box, before you congratulate yourself."]
+        ["speciose", "Immaculée is home from the hospital, thin and full of questions. We gave her a telephone with her own key in it. She has tied the telephone to a string round her neck.", "happy"],
+        ["speciose", "Most of our money is still in francs, in the box. Don't be too pleased with yourself."]
       ],
-      go: "again"
+      go: "hub"
     },
     after_full: {
       say: [
-        ["speciose", "From here you can watch a sack go down the hill and count the lanterns it passes. This morning the same twenty-one hundred came back up. I knew it by its size.", "happy"],
-        ["*", "Consolate is putting some water on."],
-        ["speciose", "I told her. After a year. She said, 'Told me what?' and gave me the good cup.", "laugh"]
+        ["speciose", "Vusi has paid me in sats for a sack of coffee. He says that he will never again sell a cup of coffee that he has not got. I have paid Graça for new sacks with the same sats.", "happy"],
+        ["speciose", "After a whole year, I have spoken to Consolate about my padlock on that Wednesday. She said, \"What padlock?\" Then she gave me the best cup.", "laugh"],
+        ["speciose", "Tonight I shall take the cooperative's book to the stage, and I shall write down every promise that this Dr Goodwill makes. I have also written down the telephone number of the police.", "neutral"]
       ],
-      go: "again"
+      go: "hub"
     },
-    vusi: {
-      say: [
-        ["speciose", "He takes a sack every week, pays before it's off my shoulder, and serves it with the milk already in.", "wary"],
-        ["speciose", "I've asked him to stop. He has asked me to stop asking."]
-      ],
-      go: "again"
-    },
-    njeri: { say: [["speciose", "She drinks it standing, in two swallows, says 'lovely', and pays me with the other hand. How would she know?", "laugh"]], go: "again" },
-    sacks: {
-      say: [
-        ["speciose", "Fifty, from Graça. We paid from the three-key wallet. Consolate and I pressed at the same moment. Graça said she ought to have brought rice to throw.", "laugh"]
-      ],
-      go: "again"
+    njeri: {
+      say: [["speciose", "Njeri. She drinks my coffee standing up, in two swallows. She says \"lovely\", and she pays me with her other hand.", "laugh"]],
+      go: "hub"
     },
 
+    // ---- After the last evening -----------------------------------------------------------------------------------------
+    after_end: {
+      say: [["speciose", "The money from the Professor's van has been shared out. I counted it, and then two members counted it after me, because I asked them to. It is written in the book.", "happy"]],
+      go: "hub"
+    },
+    after_secret: {
+      say: [["speciose", "Amahoro. It is noted that you came back. Nothing else is decided.", "neutral"]],
+      end: true
+    },
+
+    // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
+    told: {
+      set: ["told.speciose"], trust: 1, cam: "two",
+      say: [
+        ["*", "Spéciose looks at you for a long time. Then she stands up."],
+        ["speciose", "I will boil some water.", "neutral"],
+        ["*", "Spéciose makes two cups of coffee, and she puts one cup in front of you. She knows that you can't drink coffee."],
+        ["speciose", "It is noted that the Professor's robot climbed these steps, and said so himself. Nothing else is decided. Sit down.", "thinking"]
+      ],
+      go: "hub"
+    },
+
+    // ---- Putting other wrong claims right, and owning up ---------------------------------------------------------------
     allin: {
       fix: "bb.allin",
       say: [
-        ["*", "She puts the spoon down."],
-        ["speciose", "Our harvest goes to the port on three lorries. It would fit in two. One year a lorry went into a ravine, and that year we were poor. We weren't finished.", "angry"],
-        ["LEDGER", "Bitcoin has fallen by three quarters or more several times. Coming back took years, and nothing obliges it to come back next time."],
-        ["speciose", "What you owe, what you'll eat, what the school will ask for: never those. A small part, that you could lose and still sleep. Go down and say 'small part' to Adjoa. Go now, the coffee will wait."]
+        ["speciose", "Our coffee goes to the port on three lorries. All the coffee would fit on two lorries. One year a lorry fell off the mountain road. That year we were poor, but we were not finished.", "angry"],
+        ["LEDGER", "The price of bitcoin has fallen by about three quarters more than once. Each time, so far, the price took years to come back."],
+        ["speciose", "Money that she owes, money for food, money for school fees: never. A person should put into bitcoin only money that she could lose and still eat. Go down and tell Adjoa."]
       ],
-      go: "again"
+      go: "hub"
     },
     bank: {
       fix: "bb.bank",
       say: [
-        ["speciose", "What does a bank do with your money?"],
-        ["you", "It keeps it safe."],
-        ["speciose", "It lends it to a man with a lorry, and writes in a book that it owes you. My box owes me nothing. It's a box.", "laugh"],
-        ["LEDGER", "Hold your own keys and nobody owes you, nobody can refuse you, and nobody can rescue you. Let a company hold them and you're nearer to a bank, usually without the bank's guarantees."],
-        ["speciose", "So go and tell Graça there's no manager. She'll be sorry. She enjoys a manager."]
+        ["speciose", "What does a bank do with your money?", "thinking"],
+        ["you", "A bank keeps my money safe."],
+        ["speciose", "A bank lends your money to a man with a lorry, and writes in a book that it owes you. My box owes me nothing. It is a box.", "laugh"],
+        ["speciose", "Bitcoin that you hold yourself is like the box. Nobody keeps your bitcoin for you, and nobody owes it to you. Go and tell Graça that bitcoin has no manager. She will be sorry. Graça likes to have a manager to shout at."]
       ],
-      go: "again"
+      go: "hub"
     },
     company: {
       fix: "bb.company",
       say: [
-        ["speciose", "And which of us is the headquarters of this box?"],
+        ["speciose", "Where is the head office of this box?", "wary"],
         ["you", "You are the treasurer."],
-        ["speciose", "I have one key and a pencil. Rob me, and you've got one key and a pencil."],
-        ["LEDGER", "Bitcoin has no master key and no head office. Each person holds their own keys, and anyone who cares to can run the rules and check."],
-        ["speciose", "He'll have asked you for a street. Tell him there isn't one. It'll make his week.", "happy"]
+        ["speciose", "I hold one key and a pencil. A thief who robs me gets one key and a pencil. The cooperative has no head office. It has forty-one families and a book of rules.", "proud"],
+        ["you", "Bitcoin is the same. It has no company, and no switch in any office. It has rules, and thousands of computers keep the same rules."],
+        ["speciose", "Mulenga will ask you for a street. Tell him that there is no street.", "happy"]
       ],
-      go: "again"
+      go: "hub"
     },
     own_screenshot: {
       say: [
-        ["speciose", "I never did. I remembered my shoe.", "laugh"],
-        ["speciose", "But it's a steep hill, and you came back up it to tell me. The other one never climbed it twice."]
+        ["you", "Mulenga corrected me. A phone copies its photographs to other computers, and anybody who reads the twelve words can take the money."],
+        ["speciose", "I never took the photograph. I remembered my shoe. But it is noted that you climbed my steps a second time to say so.", "laugh"]
       ],
-      go: "again"
-    },
-    own_ban: {
-      say: [
-        ["speciose", "Difficult. Yes. That I recognise.", "laugh"],
-        ["you", "They can stop shops taking it, or close the places that change it. So we should know the rules here before we start."],
-        ["speciose", "I'll ask at the office on Thursday. It'll take until Friday week. Difficult, I can plan for. It was 'tomorrow' that worried me.", "happy"]
-      ],
-      go: "again"
+      go: "hub"
     },
     own_lost: {
       say: [
-        ["speciose", "No surname, then.", "neutral"],
-        ["you", "No surname. If the words are gone and the phone is gone, nobody can bring it back."],
-        ["speciose", "Then I'll stop looking for him and sharpen the pencil. A second copy, at Consolate's sister's.", "happy"]
+        ["you", "Graça corrected me. The twelve words were made inside your phone, and no office has a copy. So no office can give them back. Graça says that you should keep a second copy of the words in another house."],
+        ["speciose", "Support has no surname, then. I propose a second copy of the twelve words, at my own sister's house. I am the only member voting. It is agreed.", "happy"]
       ],
-      go: "again"
+      go: "hub"
+    },
+    own_ban: {
+      say: [
+        ["you", "Mulenga corrected me. A government can make bitcoin difficult to use. It can forbid shops to take bitcoin, and it can close the places that change bitcoin into notes. It can't switch bitcoin off."],
+        ["speciose", "I can plan for difficult. I shall ask at the office about the rules of this country. The office will answer me in two weeks, if I am lucky.", "laugh"]
+      ],
+      go: "hub"
     }
   }
 });

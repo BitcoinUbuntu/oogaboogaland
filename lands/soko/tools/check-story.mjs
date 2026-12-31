@@ -46,7 +46,7 @@ for (const id in story.files) {
       if (l[2] && !MOODS.has(l[2]) && !(l[2] === "keep" && story.VOICES.includes(l[0]))) say(`${at} line ${i}: unknown mood "${l[2]}"`);
     }
     if (n.phone) {
-      const p = n.phone, outs = { invoice: ["paid", "refused"], words: ["good", "poor"], locks: ["done"], sign: ["done"] }[p.kind];
+      const p = n.phone, outs = { invoice: ["paid", "refused"], words: ["good", "poor"], locks: ["done"] }[p.kind];
       if (!outs) say(`${at}: unknown phone kind "${p.kind}"`); else outs.forEach(o => p[o] ? go(p[o], at) : say(`${at}: phone needs "${o}"`));
       if (p.kind === "invoice" && (!p.to || !p.for || !(p.sats > 0) || typeof p.ok !== "boolean" || (!p.ok && !p.odd))) say(`${at}: invoice needs to, for, sats, ok (and odd when not ok)`);
     }
