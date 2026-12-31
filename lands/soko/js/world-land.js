@@ -10,7 +10,7 @@
   PEAK.x = Math.cos(PEAK.a) * PEAK.r; PEAK.z = Math.sin(PEAK.a) * PEAK.r;
 
   // The town, and the road to it from the gap in the north wall.
-  const TOWN = { x: 80, z: -146 }, ROAD = [[27, -50], [27.5, -58], [33, -72], [47, -86], [50, -101], [63, -112], [84, -119], [88, -130], [72, -140], [66, -152], [80, -162], [100, -167]];
+  const TOWN = { x: 80, z: -146 }, ROAD = [[27, -50], [27, -58], [27.2, -65], [32.4, -75], [47, -86], [50, -101], [63, -112], [84, -119], [88, -130], [72, -140], [66, -152], [80, -162], [100, -167]];
 
   const cells = new Map(), corner = (i, j) => { const k = (i + 500) * 1009 + j + 500; let v = cells.get(k); if (v === undefined) cells.set(k, v = random(k * 17 + 3)()); return v; };
   const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(corner(i, j), corner(i + 1, j), a), lerp(corner(i, j + 1), corner(i + 1, j + 1), a), b); };
@@ -20,7 +20,8 @@
     const r = Math.hypot(x, z), near = smooth(84, 150, r), far = smooth(150, 255, r);
     return near * (3 + 17 * Math.pow(noise(x / 46 + 9, z / 46 + 4), 1.3) + 5 * noise(x / 17, z / 17)) + far * (6 + 40 * Math.pow(noise(x / 74 + 31, z / 74 + 17), 1.5)) - (1 - near) * 0.4;
   };
-  const ground = (x, z) => {
+  const ground = (x, z) => SK.rail.cut(x, z, hills(x, z));
+  const hills = (x, z) => {
     const d = Math.hypot(x - TOWN.x, z - TOWN.z), k = smooth(96, 50, d); if (!k) return wild(x, z);
     const r = Math.hypot(x, z); return lerp(wild(x, z), 5 + 36 * smooth(104, 196, r) + 3 * noise(x / 19 + 5, z / 19 + 5), k * smooth(84, 112, r));
   };
@@ -79,7 +80,7 @@
     let n = 0;
     for (let r = 114; r < 222; r += 9.4) for (let a = -1.52; a < -0.66; a += (9.6 + rnd() * 2.2) / r) {
       const q = r + (rnd() - 0.5) * 2.6, x = Math.cos(a) * q, z = Math.sin(a) * q, d = Math.hypot(x - TOWN.x, z - TOWN.z);
-      if (rnd() > smooth(74, 30, d) * 1.15 || nearRoad(x, z, 6) || marks.some(m => Math.hypot(m[0] - x, m[1] - z) < m[2])) continue;
+      if (rnd() > smooth(74, 30, d) * 1.15 || nearRoad(x, z, 6) || SK.rail.near(x, z, 6) || marks.some(m => Math.hypot(m[0] - x, m[1] - z) < m[2])) continue;
       put(homes[(n * 7 + 3) % 24], x, height(x, z) + 0.3, z, Math.atan2(-x, -z) + (rnd() - 0.5) * 0.35, 1, null, K); n++;
       if (rnd() < 0.2) { const u = x + 5, v = z + 2; if (!nearRoad(u, v, 4)) put(G.clump(1.8, 0.8, "#5da447", "#2f6d43", 1 + n % 3, 9), u, height(u, v) + 1.8, v, a, 1, null, K); }
     }
@@ -89,10 +90,10 @@
     { const k = kit.mesh(); for (const x of [-1.6, 1.6]) for (const z of [-1.6, 1.6]) k.box({ size: [0.3, 13, 0.3], at: [x, 4.5, z], color: "#8a5a4a" }); k.cyl({ r: 2.8, h: 3.6, at: [0, 12.6, 0], sides: 14, color: "#3aa7d8" }).lathe({ points: [[3.1, 0], [0.05, 1.5]], at: [0, 14.4, 0], sides: 14, color: "#a8523a" }); put(k.done(), 104, height(104, -158), -158, 0, 1, null, K); }
     // Lamps along the road, so at night it still leads there.
     const post = kit.mesh().cyl({ r: 0.09, h: 5, at: [0, 2.5, 0], sides: 5, color: "#4a3560" }).box({ size: [0.9, 0.1, 0.1], at: [0.4, 5, 0], color: "#4a3560" }).ball({ r: 0.3, at: [0.8, 4.85, 0], sides: 7, rings: 5, color: "#fff0b8", glow: 2 }).done();
-    for (let i = 8; i < road.length - 2; i += 8) { const [x, z] = road[i], [u, v] = road[i + 1], l = Math.hypot(u - x, v - z), px = x - (v - z) / l * 3.3, pz = z + (u - x) / l * 3.3; put(post, px, height(px, pz), pz, Math.atan2(-(z - pz), x - px), 1, null, K); }
-    // Where the market ends: a pole across the road, and a sign.
-    { const k = kit.mesh(), y = 1.05; for (const x of [-4.9, 4.9]) k.box({ size: [0.9, 1.5, 0.5], at: [x, 0.75, 0], color: "#d98a5a" }).box({ size: [1.1, 0.16, 0.7], at: [x, 1.56, 0], color: "#fff1d6" }); for (const x of [-3.3, 3.3]) k.box({ size: [0.2, 1.25, 0.2], at: [x, 0.62, 0], color: "#4a3560" });
-      for (let i = 0; i < 9; i++) k.box({ size: [0.8, 0.13, 0.13], at: [-3.2 + i * 0.8, y, 0.17], color: i % 2 ? "#fff1d6" : "#d8432e" }); k.box({ size: [0.5, 0.5, 0.4], at: [-3.75, y, 0.17], color: "#5a5564" }); put(k.done(), 27, 0, -43.2, 0, 1, null, "gateTown");
+    for (let i = 8; i < road.length - 2; i += 8) { const [x, z] = road[i], [u, v] = road[i + 1], l = Math.hypot(u - x, v - z), px = x - (v - z) / l * 3.3, pz = z + (u - x) / l * 3.3; if (!SK.rail.near(px, pz, 1)) put(post, px, height(px, pz), pz, Math.atan2(-(z - pz), x - px), 1, null, K); }
+    // Where the market ends: two pillars, and a sign.
+    { const k = kit.mesh(); for (const x of [-4.9, 4.9]) k.box({ size: [0.9, 1.5, 0.5], at: [x, 0.75, 0], color: "#d98a5a" }).box({ size: [1.1, 0.16, 0.7], at: [x, 1.56, 0], color: "#fff1d6" });
+      put(k.done(), 27, 0, -43.2, 0, 1, null, "gateTown");
       const s = kit.mesh(); for (const x of [-1, 1]) s.box({ size: [0.12, 2.9, 0.12], at: [x, 1.45, -0.08], color: "#6a4632" }); s.box({ size: [2.5, 1.12, 0.08], at: [0, 2.3, 0], color: "#1d1026" }).picture({ patch: P.town, w: 2.4, at: [0, 2.3, 0.05] }); put(s.done(), 32.6, 0, -41.4, -0.3, 1, { glow: 0.2 }, "gateTown"); lamp(31.8, 2.9, -40, 5.5, 1, 0.7, 0.4); }
     return { road, nearRoad };
   };
@@ -120,9 +121,9 @@
     for (let i = 0; i < 150; i++) {
       const a = rnd() * TAU, r = 90 + Math.pow(rnd(), 0.8) * 105, x = Math.cos(a) * r, z = Math.sin(a) * r, tree = i % 5 < 3;
       if (nearRoad(x, z, 7) || Math.hypot(x - TOWN.x, z - TOWN.z) < 66) continue;
-      (SK.ours.inFlats(x, z, 6) ? () => {} : put)(tree ? kinds[i % 4] : bush[i % 2], x, height(x, z) - (tree ? 0.15 : -0.5), z, a, (tree ? 1.0 : 1.2) + rnd() * 0.9, null, "far" + Math.floor(a / TAU * 6));
+      (SK.ours.inFlats(x, z, 6) || SK.rail.near(x, z, 7) ? () => {} : put)(tree ? kinds[i % 4] : bush[i % 2], x, height(x, z) - (tree ? 0.15 : -0.5), z, a, (tree ? 1.0 : 1.2) + rnd() * 0.9, null, "far" + Math.floor(a / TAU * 6));
     }
   };
 
-  SK.land = { build, ground };
+  SK.land = { build, ground, height };
 })();

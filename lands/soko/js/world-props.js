@@ -271,8 +271,8 @@
 
   // ---- growing things -----------------------------------------------------------------------------------------------
   // A cut-paper clump of leaves: a bumpy cushion with a darker belly.
-  const clump = once(function clump(r, squash, c, under, seed = 1, sides = 13, sway = 0.18) {
-    const rnd = random(seed * 71), ph = [rnd() * 6, rnd() * 6, rnd() * 6], shape = (q, k, top) => sheet({ nu: sides, nv: Math.ceil((squash > 0.55 && sides > 9 ? 7 : 4) * top), both: false, flip: true, ink: q, color: q === 1 ? c : under, sway, f: (u, w0) => { const v = w0 * top, a = u * TAU, e = (v - 0.5) * PI * 0.998, w = Math.cos(e), soft = squash > 0.55 ? 0.62 : 1, R = r * k * (1 + soft * (0.13 * Math.sin(a * 3 + ph[0]) + 0.09 * Math.sin(a * 5 + ph[1]) + 0.07 * Math.sin(a * 2 + v * 7 + ph[2]))); return [Math.cos(a) * w * R, Math.sin(e) * R * squash, Math.sin(a) * w * R]; } });
+  const clump = once(function clump(r, squash, c, under, seed = 1, sides = 13) {
+    const rnd = random(seed * 71), ph = [rnd() * 6, rnd() * 6, rnd() * 6], shape = (q, k, top) => sheet({ nu: sides, nv: Math.ceil((squash > 0.55 && sides > 9 ? 7 : 4) * top), both: false, flip: true, ink: q, color: q === 1 ? c : under, sway: 0.18, f: (u, w0) => { const v = w0 * top, a = u * TAU, e = (v - 0.5) * PI * 0.998, w = Math.cos(e), soft = squash > 0.55 ? 0.62 : 1, R = r * k * (1 + soft * (0.13 * Math.sin(a * 3 + ph[0]) + 0.09 * Math.sin(a * 5 + ph[1]) + 0.07 * Math.sin(a * 2 + v * 7 + ph[2]))); return [Math.cos(a) * w * R, Math.sin(e) * R * squash, Math.sin(a) * w * R]; } });
     return M().add(shape(1, 1, 1)).add(shape(2, 0.97, 0.6), { at: [0, -r * squash * 0.33, 0] }).done();
   });
   const acacia = once(function acacia(h = 6, c = "#6fae45", under = "#3c7a3f", seed = 1) {

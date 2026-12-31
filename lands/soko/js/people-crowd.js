@@ -113,6 +113,12 @@
     { const c = clay(); c.lathe({ points: [[0, 0], [0.15, 0.01], [0.235, 0.14], [0.12, 0.23], [0, 0.26]], sides: 9, color: "#2f7fd0", id: 171 }); c.lathe({ points: [[0.215, 0.146], [0.12, 0.235], [0, 0.265]], sides: 9, color: "#f0a02e", id: 172 }); g.basinFar = c.done(); }
     { const c = clay(); c.box({ size: [0.44, 0.20, 0.32], at: [0, 0.10, 0], color: "#c98a4a", id: 171 }).box({ size: [0.38, 0.08, 0.27], at: [0, 0.23, 0], color: "#7cb342", id: 172 }); g.crateFar = c.done(); }
     { const c = clay(); c.lathe({ points: [[0, -0.30], [0.105, -0.30], [0.135, -0.20], [0.125, -0.11], [0.118, -0.11], [0.12, -0.19], [0, -0.20]], sides: 14, color: "#ffffff", id: 177 }); c.tube({ path: [[0, -0.12, 0.12], [0, -0.02, 0.07], [0, 0.0, 0], [0, -0.02, -0.07], [0, -0.12, -0.12]], r: 0.010, sides: 5, color: "#b9a68a", id: 178 }); c.stroke({ at: (a, y, out) => { out[0] = Math.sin(a) * 0.137; out[1] = y; out[2] = Math.cos(a) * 0.137; return out; }, pts: steps(-PI, PI, 12).map(a => [a, -0.20]), w: 0.028, w0: 1, w1: 1, color: "#e8432e", steps: 1, id: 179 }); g.basket = c.done(); }
+    // Bosco's onion, half of it peeled, with the peel hanging down; and his knife, held in a fist.
+    { const c = clay(), O = (a, v, out) => { const f = (v - 0.5) * PI, q = Math.cos(f) * (1 + 0.012 * Math.cos(a * 9)); out[0] = Math.sin(a) * q * 0.047; out[1] = Math.sin(f) * 0.041 + Math.max(0, v - 0.86) * 0.10; out[2] = Math.cos(a) * q * 0.047; return out; };
+      c.surf({ at: O, us: steps(-PI, 0.35, 10), vs: steps(0, 1, 9), color: "#b4563a", id: 190 }); c.surf({ at: O, us: steps(0.35, PI, 6), vs: steps(0, 1, 9), color: "#f6e8cf", id: 191 });
+      c.tube({ path: [[0, 0.050, 0], [0.003, 0.066, 0.002], [0.008, 0.078, 0]], r: [0.007, 0.005, 0.003], color: "#d9a05c", id: 192 }); g.onion = c.done(); }
+    { const c = clay(), path = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * 5.2; path.push([Math.sin(a) * 0.016, -i * 0.0105, Math.cos(a) * 0.016]); } c.tube({ path, r: path.map((q, i) => 0.0075 - i * 0.0004), sides: 4, color: "#c96a48", id: 193 }); g.peel = c.done(); }
+    { const c = clay(); c.box({ size: [0.017, 0.022, 0.110], at: [0, 0, 0], color: "#6b3f2a", id: 194 }); c.plate({ outline: [[0.050, -0.010], [0.150, -0.008], [0.172, 0.006], [0.140, 0.013], [0.050, 0.013]], depth: 0.004, at: [0, 0, 0], rot: [0, -PI / 2, 0], color: "#d3dde2", id: 195 }); g.knife = c.done(); }
     /* In the right palm. The screen shows on one side only and is nowhere level with the case, or the two flash. */ { const c = clay(); c.box({ size: [0.011, 0.136, 0.068], at: [0.0255, -0.345, 0], color: "#1d1a28", id: 182 }).box({ size: [0.005, 0.114, 0.054], at: [0.0312, -0.345, 0], color: "#9fe0ff", glow: 0.8, id: 183 }); g.phone = c.done(); }
     const wheel = (r, tube, spokes, c, k = "#2a2733") => { c.ring({ r, tube, sides: 22, around: 6, rot: [0, PI / 2, 0], color: k, id: 190 }); c.ring({ r: r - tube * 1.3, tube: tube * 0.35, sides: 22, around: 4, rot: [0, PI / 2, 0], color: "#c3ccd6", id: 191 }); for (let i = 0; i < spokes; i++) { const a = i / spokes * PI; c.tube({ path: [[0, Math.cos(a) * r * 0.93, Math.sin(a) * r * 0.93], [0, -Math.cos(a) * r * 0.93, -Math.sin(a) * r * 0.93]], r: 0.0042, sides: 3, color: "#c3ccd6", id: 192 }); } c.cyl({ r: 0.026, h: 0.07, sides: 8, rot: [0, 0, PI / 2], color: "#5b6372", id: 193 }); };
     { const c = clay(); wheel(0.315, 0.020, 6, c); g.wheel = c.done(); }
@@ -147,8 +153,8 @@
   const CLOTHS = ["#e8432e", "#f0a02e", "#1fa0a0", "#2f63ad", "#e0628f", "#5fae4a", "#f4e8d2", "#7a3f9a", "#f6c23a", "#d9622b", "#39b0c8", "#a8324a"], LEGS = ["#2f3a5e", "#4a4458", "#6b5a48", "#8a7a5e", "#22315e", "#3a3440"], DARKS = ["#2b1c25", "#241820", "#33222a", "#3a2630"], GREY = "#b9b2bb", SHOES = ["#8a7f86", "#a5826a", "#6f6a7c", "#c9a07c", "#77706c", "#d8cfca"];
 
   const create = ({ world, bot, crowd = 100 }) => {
-    const count = Math.round(64 * crowd / 100);
-    const G = shapes ||= build(), root = node(), rand = random(20260), people = [], pick = l => l[Math.floor(rand() * l.length)];
+    const count = Math.round(64 * crowd / 100); let rand = random(20260);
+    const G = shapes ||= build(), root = node(), people = [], pick = l => l[Math.floor(rand() * l.length)];
     const spot = { x: 0, z: 0 }, tints = new Map(), tint = c => { let v = tints.get(c); if (!v) tints.set(c, v = hex(c)); return v; };
     const mk = (geometry, o) => node({ geometry, ...o });
     const person = o => {
@@ -176,22 +182,29 @@
         p.far = T.far({ fem, sit: o.sit, legs: !under, ink, wide, skin: css(skin), hair: css(worn), top, front: o.apron || top, lower: p.skirt ? dye(p.skirt.tint, 1) : css(legTint), shoe: "#4a3a44" });
       }
       add(n, body, p.far.node); add(root, n); people.push(p);
-      Object.assign(p, { seen: 1, x: 0, z: 0, yaw: 0, px: 0, pz: 0, speed: 0, go: 0, phase: rand() * 6, act: "stand", talk: 0, ox: 0, oz: 0, look: 0, lookAt: 0, order: rand(), away: 0, slow: 0, wait: 0, tick: Math.floor(rand() * 8), rate: 1 });
+      Object.assign(p, { land: o.land || world, seen: 1, x: 0, z: 0, yaw: 0, px: 0, pz: 0, speed: 0, go: 0, phase: rand() * 6, act: "stand", talk: 0, ox: 0, oz: 0, look: 0, lookAt: 0, order: rand(), away: 0, slow: 0, wait: 0, tick: Math.floor(rand() * 8), rate: 1 });
       SK.move.make(p, { fem, kid, old, sit: o.sit });
       return p;
     };
 
     // ---- Where they go ----
-    const walks = (world.walkways || []).map(pts => { const n = pts.length, at = new Float32Array(n + 1); for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; at[i + 1] = at[i] + Math.hypot(b[0] - a[0], b[1] - a[1]); } return { pts, at, len: at[n], n, share: at[n] }; }).filter(w => w.len > 4);
+    const track = pts => { const n = pts.length, at = new Float32Array(n + 1); for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; at[i + 1] = at[i] + Math.hypot(b[0] - a[0], b[1] - a[1]); } return { pts, at, len: at[n], n, share: at[n] }; }, walks = (world.walkways || []).map(track).filter(w => w.len > 4);
     // The avenue and the plaza (the first four loops) are the busy ones.
     walks.forEach((w, i) => { w.share = w.len * (i < 4 ? 1.9 : 0.7); });
     const total = walks.reduce((a, w) => a + w.share, 0);
     const where = { x: 0, z: 0, dx: 0, dz: 1 };
     const along = (w, s, out) => { s = ((s % w.len) + w.len) % w.len; let i = 0; while (i < w.n - 1 && w.at[i + 1] < s) i++; const a = w.pts[i], b = w.pts[(i + 1) % w.n], k = (s - w.at[i]) / (w.at[i + 1] - w.at[i] || 1); out.x = lerp(a[0], b[0], k); out.z = lerp(a[1], b[1], k); const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; out.dx = (b[0] - a[0]) / l; out.dz = (b[1] - a[1]) / l; return out; };
-    const place = (p, x, z, yaw, keep) => { if (!keep && world.resolve) { world.resolve(x, z, 0.32, spot); x = spot.x; z = spot.z; } p.x = p.px = x; p.z = p.pz = z; p.yaw = yaw; p.node.position.x = x; p.node.position.z = z; p.node.position.y = world.groundAt(x, z); p.node.rotation.y = yaw; };
+    const place = (p, x, z, yaw, keep) => { if (!keep && p.land.resolve) { p.land.resolve(x, z, 0.32, spot); x = spot.x; z = spot.z; } p.x = p.px = x; p.z = p.pz = z; p.yaw = yaw; p.node.position.x = x; p.node.position.z = z; p.node.position.y = p.land.groundAt(x, z); p.node.rotation.y = yaw; };
     const walkers = [], grip = (p, kind, i) => { for (const j of i === undefined ? [0, 1] : [i]) p.arm[j].fore.geometry = G.fore[kind][j]; };
     const basket = (p, i, colour) => { grip(p, "fist", i); add(p.arm[i].fore, p.basket = mk(G.basket, { castShadow: false, ink: p.ink, tint: tint(colour), position: { x: i ? 0.022 : -0.022, y: -0.328, z: 0 } })); p.bag = i; };
-    const onWalk = (p, i, m) => { if (!walks.length) return; let s = (i + 0.35 * rand()) / m * total, w = walks[0]; for (w of walks) { if (s < w.share) break; s -= w.share; } p.walk = w; p.s = s / w.share * w.len; p.dir = rand() < 0.5 ? 1 : -1; p.lane = 0.35 + rand() * 0.55; p.act = "walk"; p.veer = 0; p.go = p.pace = p.kid ? 1.0 + rand() * 0.35 : (p.skirt ? 0.80 : 0.95) + rand() * (p.skirt ? 0.25 : 0.40); along(w, p.s, where); place(p, where.x + where.dz * p.lane * p.dir, where.z - where.dx * p.lane * p.dir, Math.atan2(where.dx * p.dir, where.dz * p.dir)); walkers.push(p); };
+    const peeler = p => {
+      p.peels = 1; p.peeling = 0; grip(p, "fist"); const L = p.arm[0].fore, R = p.arm[1].fore;
+      p.onion = mk(G.onion, { castShadow: false, position: { x: -0.040, y: -0.352, z: 0.012 } }); p.peel = mk(G.peel, { castShadow: false, position: { x: 0.030, y: -0.020, z: 0.030 } }); p.knife = mk(G.knife, { castShadow: false, position: { x: 0.022, y: -0.330, z: 0.020 } });
+      add(p.onion, p.peel); add(L, p.onion); add(R, p.knife);
+    };
+    const carry = (p, load) => { p.load = load; add(p.head, mk(G[load], { ink: p.ink, castShadow: false, position: { x: 0, y: 0.305, z: -0.012 }, scale: { x: 0.92, y: 0.92, z: 0.92 } })); add(p.far.body, mk(G[load + "Far"], { ink: p.ink, position: { x: 0, y: 0.80, z: 0 } })); };
+    const onWalk = (p, i, m) => { if (!walks.length) return; let s = (i + 0.35 * rand()) / m * total, w = walks[0]; for (w of walks) { if (s < w.share) break; s -= w.share; } setOff(p, w, s / w.share * w.len, 0.35, 0.55); };
+    const setOff = (p, w, s, side, more) => { p.walk = w; p.s = s; p.dir = rand() < 0.5 ? 1 : -1; p.lane = side + rand() * more; p.act = "walk"; p.veer = 0; p.go = p.pace = p.kid ? 1.0 + rand() * 0.35 : (p.skirt ? 0.80 : 0.95) + rand() * (p.skirt ? 0.25 : 0.40); along(w, p.s, where); place(p, where.x + where.dz * p.lane * p.dir, where.z - where.dx * p.lane * p.dir, Math.atan2(where.dx * p.dir, where.dz * p.dir)); walkers.push(p); };
     let left = count;
     const elder = world.stalls?.kito, seats = (world.seats || []).filter(s => !elder || Math.hypot(s.x - elder.x, s.z - elder.z) > 1.9).slice(0, Math.round(9 * Math.min(1, crowd / 80))); // nobody sits in front of Mzee Kito
     seats.forEach((s, i) => { const p = person({ fem: i % 2 === 0, sit: true }); p.act = "sit"; p.home = s; left--; place(p, s.x, s.z, s.yaw || 0, true); p.node.position.y = world.groundAt(s.x, s.z); p.seat = s.h ?? 0.45; if (i % 3 === 1) grip(p, "phone", 1), add(p.arm[1].fore, mk(G.phone, { castShadow: false })), p.reads = true; const a = s.yaw || 0, tx = s.x + Math.sin(a) * 0.65, tz = s.z + Math.cos(a) * 0.65; world.resolve(tx, tz, 0.05, spot); p.table = Math.hypot(spot.x - tx, spot.z - tz) > 0.01; });
@@ -199,7 +212,7 @@
     for (let i = 0; i < nWalk; i++) {
       const load = i % 5 === 1 ? "basin" : i % 5 === 3 ? "crate" : null, p = person({ fem: load === "basin" || i % 2 === 0, kid: !load && i % 7 === 2, wear: load === "basin" ? "scarf" : undefined });
       onWalk(p, i, nWalk); left--;
-      if (load) { p.load = load; add(p.head, mk(G[load], { ink: p.ink, castShadow: false, position: { x: 0, y: 0.305, z: -0.012 }, scale: { x: 0.92, y: 0.92, z: 0.92 } })); add(p.far.body, mk(G[load + "Far"], { ink: p.ink, position: { x: 0, y: 0.80, z: 0 } })); }
+      if (load) carry(p, load);
       else if (i % 5 === 0 || i % 5 === 4) { basket(p, i & 1, pick(["#e6bf73", "#f4e8d2", "#d9a35a", "#7ec4b0"])); }
     }
     // One pushes a handcart, one rides a bicycle, one waits on a motorbike.
@@ -223,20 +236,63 @@
       place(p, x + Math.sin(a) * d, z + Math.cos(a) * d, a + PI); place(q, x - Math.sin(a) * d, z - Math.cos(a) * d, a);
       p.act = q.act = "chat"; p.other = q; q.other = p; p.turnOf = 0; q.turnOf = 1;
     }
-    const n = people.length, ranked = people.slice().sort((a, b) => a.order - b.order);
+    // Outside the walls, for whoever looks through a fence. They draw their looks from a hat of their own, so that nobody inside changes. A phone has a third.
+    { const out = SK.ours?.outside, inside = rand, few = SK.math.PHONE ? 1 / 3 : 1; rand = random(4711);
+      for (const { many, side, road, pts, yard } of [...(out?.walks || []), ...SK.station.walks.map(w => ({ ...w, yard: true }))]) {
+        const w = track(pts), m = Math.ceil(many * few); w.cross = road;
+        for (let i = 0; i < m; i++) {
+          const load = i % 5 === 1 ? "basin" : i % 5 === 3 ? "crate" : null, p = person({ land: yard ? SK.station.land : road ? out.road : out.flat, fem: load === "basin" || i % 2 === 0, kid: !load && i % 7 === 2, wear: load === "basin" ? "scarf" : undefined }); setOff(p, w, (i + rand() * 0.6) / m * w.len, ...side);
+          if (load) carry(p, load); else if (i % 5 === 0) basket(p, i & 1, pick(["#e6bf73", "#f4e8d2", "#d9a35a", "#7ec4b0"]));
+        }
+      }
+      (out?.pairs || []).forEach(([x, z, u, v], i) => { const p = person({ land: out.flat, fem: i % 2 === 0 }), q = person({ land: out.flat, fem: i % 3 !== 0 }), a = Math.atan2(u - x, v - z); place(p, x, z, a); place(q, u, v, a + PI); p.act = q.act = "chat"; p.other = q; q.other = p; p.turnOf = 0; q.turnOf = 1; });
+      (out?.stand || []).forEach(([x, z, yaw, kid], i) => { const p = person({ land: out.flat, fem: i % 2 === 1, kid }); place(p, x, z, yaw); });
+      for (let i = 0; i < SK.train.COUNT; i++) { const p = person({ land: SK.train.LAND, fem: i % 2 === (i >> 2) }), [x, z, yaw] = SK.train.start(i); place(p, x, z, yaw); SK.train.passenger(p, i, track); walkers.push(p); if (i % 4 === 1 || i === 6) basket(p, i & 1, pick(["#e6bf73", "#7ec4b0", "#d9a35a"])); }
+      (out?.platform || []).forEach(([x, z, yaw, kid], i) => { const p = person({ land: out.raised, fem: i % 2 === 0, kid }); place(p, x, z, yaw); });
+      rand = inside; }
+    // The last evening's crowd (js/evening.js): out of sight till then, and never thinned out for a talk. They have a hat of their own as well.
+    const evening = [];
+    { const inside = rand; rand = random(1907);
+      for (const s of SK.evening?.FOLK || []) { const p = person(s); place(p, s.x, s.z, s.yaw, true); p.act = s.act; if (s.sit) { p.seat = s.seat; p.node.position.y = s.up || 0; } p.step = s.step; if (s.peels) peeler(p); p.out = !!s.out; p.first = s.first; p.late = s.late; p.from = [s.x, s.z, s.yaw]; p.evening = true; p.node.visible = false; evening.push(p); }
+      rand = inside; }
+    // Whoever walks round by the stage at other times is one of them then.
+    const passers = walkers.filter(p => p.walk === walks[6] || p.walk === walks[7]);
+    const ranked = people.filter(p => !p.evening).sort((a, b) => a.order - b.order), n = ranked.length;
     // Their shadows are cast by a plank on wheels.
     const plank = (y, z, w, h, l) => mk(G.plank, { castShadow: "only", position: { x: 0, y, z }, scale: { x: w, y: h, z: l } });
     add(cart, plank(0.62, 1.1, 0.8, 0.2, 1.1), plank(0.32, 1.12, 0.9, 0.5, 0.5)); add(bike, plank(0.33, -0.52, 0.05, 0.6, 0.6), plank(0.33, 0.56, 0.05, 0.6, 0.6), plank(0.80, 0, 0.12, 0.2, 0.9)); add(moto, plank(0.3, -0.62, 0.12, 0.6, 0.6), plank(0.3, 0.66, 0.12, 0.6, 0.6), plank(0.68, 0, 0.24, 0.45, 1.3));
     for (const n of [cart, bike, moto, ...spin]) n.castShadow = false;
     const things = [{ thing: cart, owner: pusher }, { thing: bike, owner: rider }, { thing: moto, owner: boda }];
-    let busy = 1;
+    let busy = 1, stands = false, joined = null;
     const lane = { on: false, x: 0, z: 0 };
-    const setBusy = k => { busy = clamp(k); const show = Math.ceil(busy * n); for (let i = 0; i < n; i++) ranked[i].node.visible = i < show; for (const p of people) if (p.other && !p.other.node.visible) p.node.visible = false; };
+    const setBusy = k => { busy = clamp(k); const show = Math.ceil(busy * n); for (let i = 0; i < n; i++) ranked[i].node.visible = i < show || !!ranked[i].trip; if (stands) for (const p of joined || passers) p.node.visible = false; for (const p of people) if (p.other && !p.other.node.visible) p.node.visible = false; };
+    const setEvening = on => { stands = on; for (const p of evening) p.node.visible = on && !p.out && (!p.late || !!joined); setBusy(busy); };
+    const hide = (p, out) => { p.out = out; p.node.visible = stands && !out && (!p.late || !!joined); };
+    // The longest queue has taken up everybody who was walking about, and nobody else stands where it goes.
+    const setLong = places => { joined = places && new Set(ranked.filter(p => !p.trip && p.land === world && (p.walk || places.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 1)))); if (stands) setEvening(true); };
 
     // ---- One person's frame ----
-    const mind = { moved: 0, turned: 0, look: 0, nod: 0, talk: 0, hears: 0, reach: 0, lift: 0, sells: false };
+    const mind = { moved: 0, turned: 0, look: 0, nod: 0, talk: 0, hears: 0, reach: 0, lift: 0, high: 0, sells: false };
+    // From one place to another and no further: into the queue, and back.
+    const trek = (p, dt) => {
+      const k = p.trek; if ((k.wait -= dt) > 0) return;
+      while (k.by.length && Math.hypot(k.by[0][0] - p.x, k.by[0][1] - p.z) < 0.4) k.by.shift();
+      const [x, z, yaw = 0] = k.by[0] || k.to;
+      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), off = turn((d > 0.2 ? Math.atan2(dx, dz) : yaw) - p.yaw), on = k.by.length > 0, want = d > 0.03 ? Math.min(1.05, on ? 9 : 0.12 + d * 1.6) * clamp(Math.cos(off), on ? 0.3 : 0) * (k.room ?? 1) : 0;
+      p.speed += ((d > 0.2 ? want : Math.min(want, 0.3)) - p.speed) * damp(5, dt); p.yaw = turn(p.yaw + clamp(off * 4, -2.4, 2.4) * dt);
+      if (d > 1e-3) {
+        const go = Math.min(d, p.speed * dt); k.room = 1; let ax = dx / d, az = dz / d, aside = 0;
+        // Round whoever stands in the way, on the side that is nearer, and round the stalls.
+        if (d > 0.9 || on) for (const q of evening) { if (q === p || !q.node.visible) continue; const u = q.x - p.x, v = q.z - p.z, f = u * ax + v * az, l = u * az - v * ax; if (q.trek && q.trek.wait <= 0 && q.trek.turn < k.turn && f > 0 && f < 1.1 && Math.abs(l) < 0.6) k.room = Math.min(k.room, clamp((f - 0.5) / 0.6, 0.1)); // whoever set off later stays off the other's heels
+          else if (f > -0.2 && f < 1.3 && Math.abs(l) < 0.75) aside += (l > 0 ? -1 : 1) * (0.75 - Math.abs(l)) * 2.2; }
+        aside = clamp(aside, -1.4, 1.4); const bx = ax + az * aside, bz = az - ax * aside, m = Math.hypot(bx, bz); p.x += bx / m * go; p.z += bz / m * go;
+        if (d > 0.9) { world.resolve(p.x, p.z, 0.3, spot); const e = damp(8, dt); p.x += (spot.x - p.x) * e; p.z += (spot.z - p.z) * e; }
+      }
+      p.node.position.x = p.x; p.node.position.z = p.z; p.node.rotation.y = p.yaw;
+      if (d < 0.03 && Math.abs(off) < 0.02) { p.trek = null; p.speed = 0; }
+    };
     const step = (p, dt, t, px, pz) => {
-      const pos = p.node.position, wx = p.x, wz = p.z, wy = p.yaw;
+      if (p.trip) SK.train.plan(p, dt); if (p.trek) trek(p, dt); const pos = p.node.position, wx = p.x, wz = p.z, wy = p.yaw;
       if (p.walk) {
         // Slow for whoever is in the way; stop now and then to look at something.
         let want = p.go;
@@ -245,29 +301,31 @@
         let ax = 0, az = 0;
         if (d < reach && ahead > -0.4) { const side = dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw) > 0 ? -1 : 1, push = (1 - d / reach) * 1.5; ax += Math.cos(p.yaw) * side * push; az -= Math.sin(p.yaw) * side * push; if (d < reach * 0.55 && Math.abs(dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw)) < 0.7) want *= p.act === "walk" ? 0.35 : 0; }
         if (p.block) { ax += p.bx; az += p.bz; want *= p.block; }
+        if (p.walk.cross) want = SK.train.pace(p, want);
         p.ox += (ax - p.ox) * damp(3, dt); p.oz += (az - p.oz) * damp(3, dt);
         p.speed += (want - p.speed) * damp(4, dt);
         // They walk where they face and turn no faster than people do, slowing into a bend. Their mark on the path keeps a step ahead of them.
         const [ahead2, quick] = p.act === "ride" ? [2.0, 1.5] : p.act === "push" ? [1.2, 1.3] : [0.85, 3.0];
         along(p.walk, p.s + p.dir * ahead2, where);
         let x = where.x + where.dz * p.lane * p.dir + p.ox, z = where.z - where.dx * p.lane * p.dir + p.oz;
-        if (Math.abs(p.ox) + Math.abs(p.oz) > 0.15) { world.resolve(x, z, 0.30, spot); x = spot.x; z = spot.z; }
+        if (Math.abs(p.ox) + Math.abs(p.oz) > 0.15) { p.land.resolve(x, z, 0.30, spot); x = spot.x; z = spot.z; }
         const mx = x - p.x, mz = z - p.z, l = Math.hypot(mx, mz) || 1e-3, off = turn(Math.atan2(mx, mz) - p.yaw), go = p.speed * lerp(1, 0.4, smooth(0.35, 1.5, Math.abs(off))) * dt;
         p.veer += (clamp(off * 3.4, -quick, quick) * clamp(p.speed * 2.5) - p.veer) * damp(9, dt); p.yaw = turn(p.yaw + p.veer * dt);
         const hx = Math.sin(p.yaw) + mx / l * 0.6, hz = Math.cos(p.yaw) + mz / l * 0.6, hl = Math.hypot(hx, hz) || 1; p.x += hx / hl * go; p.z += hz / hl * go;
         p.s += go * p.dir * clamp(1 + (ahead2 - l) * 1.6, 0.35, 2);
-        world.resolve(p.x, p.z, 0.28, spot); p.x += (spot.x - p.x) * damp(8, dt); p.z += (spot.z - p.z) * damp(8, dt);
-        pos.x = p.x; pos.z = p.z; pos.y += (world.groundAt(p.x, p.z) - pos.y) * damp(10, dt); p.node.rotation.y = p.yaw;
+        p.land.resolve(p.x, p.z, 0.28, spot); p.x += (spot.x - p.x) * damp(8, dt); p.z += (spot.z - p.z) * damp(8, dt);
+        pos.x = p.x; pos.z = p.z; pos.y += (p.land.groundAt(p.x, p.z) - pos.y) * damp(10, dt); p.node.rotation.y = p.yaw;
       }
       // Where they look: a glance, a while, another glance; at a friend, at the goods, at a robot rolling by.
       const E = p.eye, M = mind, q = p.style.r, go = Math.hypot(p.x - wx, p.z - wz), stops = p.speed < 0.3; E.t -= dt;
       if (E.t <= 0) {
         const far = q(), side = q() < 0.5 ? -1 : 1; E.t = 1.1 + q() * (stops ? 3.6 : 2.6);
         if (p.act === "browse") { E.x = (q() - 0.5) * 0.8; E.y = 0.22 + q() * 0.20; if (far > 0.8) { E.x = side * 0.7; E.y = 0.02; } }
+        else if (p.act === "watch") { E.x = far > 0.78 ? side * (0.35 + q() * 0.45) : (q() - 0.5) * 0.24; E.y = far > 0.78 ? 0.02 : -0.09; } // the stage is higher than they are
         else if (p.act === "chat") { E.x = far > 0.72 ? side * (0.3 + q() * 0.4) : (q() - 0.5) * 0.1; E.y = far > 0.72 ? q() * 0.18 : 0.01; }
         else { E.x = stops ? side * far * 0.95 : far > 0.6 ? side * (0.25 + q() * 0.6) : (q() - 0.5) * 0.12; E.y = (q() - 0.35) * 0.16; }
       }
-      M.moved = go < 0.5 ? go : 0; M.turned = turn(p.yaw - wy); M.look = E.x; M.nod = E.y; M.talk = M.hears = M.reach = M.lift = 0; M.sells = !!p.sells;
+      M.moved = go < 0.5 ? go : 0; M.turned = turn(p.yaw - wy); M.look = E.x; M.nod = E.y; M.talk = M.hears = M.reach = M.lift = M.high = 0; M.sells = !!p.sells;
       if (p.act === "chat" && p.other) {
         // They take turns, for as long as it takes, and sometimes nobody says anything.
         const pair = Math.min(p.seed, p.other.seed), now = SK.move.drift(t * 0.55, pair) * (p.turnOf ? -1 : 1); M.talk = smooth(0.04, 0.24, now); M.hears = smooth(0.04, 0.24, -now);
@@ -278,6 +336,9 @@
       }
       const dx = px - p.x, dz = pz - p.z, d = Math.hypot(dx, dz);
       if (d < 4.2 && d > 0.3 && p.act !== "browse") { const off = turn(Math.atan2(dx, dz) - p.node.rotation.y); if (Math.abs(off) < 1.35) { M.look = clamp(off, -0.95, 0.95); M.nod = p.kid ? 0 : 0.08; } }
+      if (p.peels && !p.eyes && M.nod !== 0.08) { const up = smooth(0.35, 0.6, SK.move.drift(t * 0.3, p.seed)) * (p.peeling); M.look *= up; M.nod = lerp(0.50, 0, up); } // his eyes are on the knife, and up from it now and then
+      if (p.touches) { M.reach = M.high = 1; M.look = -0.25; M.nod = 0.12; } // her own name, on the blackboard
+      if (p.eyes) { M.look = clamp(turn(Math.atan2(p.eyes[0] - p.x, p.eyes[1] - p.z) - p.node.rotation.y), -1.1, 1.1); M.nod = 0.03; }
       if (p.load) { M.look *= 0.4; M.nod = 0; }
       SK.move.pose(p, dt, t, M);
     };
@@ -341,8 +402,8 @@
       for (const p of people) {
         if (!p.node.visible) continue;
         // Nobody walks between the camera and two people talking.
-        if (lane.on) { const vx = eye.x - lane.x, vz = eye.z - lane.z, k = ((p.x - lane.x) * vx + (p.z - lane.z) * vz) / (vx * vx + vz * vz || 1); p.aside = k > -0.1 && k < 1.5 && Math.hypot(p.x - lane.x - vx * k, p.z - lane.z - vz * k) < 1.3; } else p.aside = false;
-        const d = Math.hypot(p.x - eye.x, p.z - eye.z), every = !SK.math.PHONE ? 1 : d > 60 ? 6 : d > 34 ? 3 : 1;
+        if (lane.on && !p.peels && !p.touches) { const vx = eye.x - lane.x, vz = eye.z - lane.z, k = ((p.x - lane.x) * vx + (p.z - lane.z) * vz) / (vx * vx + vz * vz || 1); p.aside = k > -0.1 && k < 1.5 && Math.hypot(p.x - lane.x - vx * k, p.z - lane.z - vz * k) < 1.3; } else p.aside = false;
+        const d = Math.hypot(p.x - eye.x, p.z - eye.z), every = !SK.math.PHONE ? 1 : d > 60 ? 6 : d > 34 ? 3 : 1, rest = p.node.away ? 4 : every; // nobody sees them: every fourth picture is enough
         p.slow += dt;
         // Near: every part, and a plain figure for the shadow. Further off: the plain figure alone. Past that, nobody.
         const near = d < (p.near ? NEAR + 0.8 : NEAR - 0.8); p.near = near;
@@ -351,16 +412,18 @@
         const want = p.aside ? 0 : SK.math.PHONE ? +(d > 1.7) : own ? smooth(0.35, 0.75, d) : smooth(1.2, 2.3, d);
         p.seen = cut || SK.math.PHONE ? want : Math.min(p.seen + clamp(want - p.seen, -dt * 6, dt * 4), own ? 1 : smooth(0.5, 1.4, d));
         p.body.fade = p.seen;
-        p.body.visible = near && p.seen > 0; p.far.show(p.seen < 0.3 && p.aside ? 0 : near ? 2 : d < GONE ? 1 : 0, d < SHADE);
-        if ((frame + p.tick) % every) continue;
-        if (d > GONE && !p.walk) { p.slow = 0; continue; }
+        const hid = p.trip && SK.train.gone(p) || (p.land === SK.station.land || p.trip) && !SK.station.seen(eye, p.x - 0.6, p.x + 0.6, p.z - 0.6, p.z + 0.6); // behind the north shops
+        p.body.visible = near && p.seen > 0 && !hid; p.far.show(hid ? 0 : p.seen < 0.3 && p.aside ? 0 : near ? 2 : d < GONE ? 1 : 0, d < SHADE);
+        if ((frame + p.tick) % rest && !p.trip) continue;
+        if (d > GONE && !p.walk && !p.trip) { p.slow = 0; continue; }
         step(p, Math.min(p.slow, 0.12), t, px, pz); stand(p); p.slow = 0;
       }
       for (const { thing, owner } of things) { const d = Math.hypot(owner.x - eye.x, owner.z - eye.z); thing.fade = owner.seen; thing.visible = owner.node.visible && d < THINGS && owner.seen > 0; }
       animals(dt, t, px, pz, eye);
     };
     for (const p of people) { p.slow = 0; for (let i = 0; i < 12; i++) step(p, 0.05, i * 0.05, 1e4, 1e4); stand(p); }
-    return { root, people, update, setBusy, lane, birds, beasts };
+    SK.train.crowd(people);
+    return { root, people, update, setBusy, setEvening, setLong, hide, shapes: G, evening, place, lane, birds, beasts };
   };
   SK.crowd = { create };
 })();

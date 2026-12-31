@@ -12,6 +12,7 @@
       if (i >= 0 && k >= 0 && j >= 0 && i < N && k < N && j < L) cells[(k * N + i) * L + j] = 1;
     };
     const walk = n => {
+      if (n.moves) return; // the train and the poles are asked where they are (world-train.js)
       const g = n.geometry;
       if (g && n.visible) {
         const v = g.data, F = SK.kit.FLOATS, ix = g.index, m = n.world;
@@ -35,7 +36,7 @@
     walk(root);
     const full = (x, y, z) => {
       const i = Math.floor((x + HALF) / CELL), k = Math.floor((z + HALF) / CELL), j = Math.floor(y / CELL);
-      return i >= 0 && k >= 0 && j >= 0 && i < N && k < N && j < L && cells[(k * N + i) * L + j] === 1;
+      return i >= 0 && k >= 0 && j >= 0 && i < N && k < N && j < L && cells[(k * N + i) * L + j] === 1 || SK.train.full(x, y, z);
     };
     return {
       full,

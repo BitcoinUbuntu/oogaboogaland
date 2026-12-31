@@ -311,7 +311,7 @@
     ["s9", 320, 96, plain("SEW & SO TAILORS", "#17a69b", "#fff1d6", "#5a2f86", "#ff5d8f")], ["s10", 300, 96, plain("PAINT & NAILS", "#e8432e", "#fff1d6", "#6e1410", "#17a69b")],
     ["k1", 200, 84, plain("AIRTIME", "#ffd23f", "#d8281f", "#fff1d6", "#d8281f", { pad: 24 })], ["k2", 220, 84, plain("CHARGE HERE", "#17a69b", "#fff1d6", "#0a4a52", "#2b1a33", { pad: 24 })],
     ["k3", 220, 84, plain("COLD SODA", "#2457c5", "#fff1d6", "#12296b", "#ffd23f", { pad: 24, slant: 0.12 })],
-    ["town", 300, 130, board("MJINI", "THE TOWN, 2 KM", { bg: "#0f7f78", trim: "#ffd23f", fg: "#fff1d6", drop: "#0a4a52", pad: 30 })], ["water", 300, 84, plain("BOREHOLE", "#3aa7d8", "#fff1d6", "#12507b", "#fff1d6")]
+    ["town", 300, 130, board("MJINI", "THE TOWN, 2 KM", { bg: "#0f7f78", trim: "#ffd23f", fg: "#fff1d6", drop: "#0a4a52", pad: 30 })], ["station", 300, 130, board("STESHENI", "THE STATION", { bg: "#b23a2c", trim: "#ffd23f", fg: "#fff1d6", drop: "#5c1712", pad: 30 })], ["water", 300, 84, plain("BOREHOLE", "#3aa7d8", "#fff1d6", "#12507b", "#fff1d6")]
   ];
   let done = null;
   SK.marketPaint = () => {

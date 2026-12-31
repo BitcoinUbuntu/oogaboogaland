@@ -143,20 +143,11 @@
 
     // Mozambique. Walls, roof and flags of printed cloth; the treadle machine by the light.
     graca(S) {
-      const k = S.k, n = S.i, H = 3.5;
+      // The stall itself, its counter, cloth and flags are ours: world-ours.js.
+      for (const [x, z] of [[-3, -0.9], [3, -0.9], [-3, -4.2], [0, -4.2], [3, -4.2]]) S.round(x, z, 0.14); for (const s of [-1, 1]) S.round(s * 3.76, -0.6, 0.2); S.solid(0.9, -2.55, 1.3, 0.4);
       // Folded lengths of cloth, with room on top for the piece in her hand, and a saucer of chalk.
       bench(S, "#9a5230", C.ink, 0.92, null, (k, h) => { ["#17a398", "#ffc233", "#7b2f6b", "#f1ebe2", "#e2612b"].forEach((c, i) => k.box({ size: [0.17 - i % 2 * 0.008, 0.028, 0.13 - i % 2 * 0.004], at: [0.145 + i % 3 * 0.003, h + 0.014 + i * 0.028, 0.075], color: c })); k.cyl({ r: 0.045, top: 0.055, h: 0.016, at: [-0.235, h + 0.008, 0.10], sides: 10, color: C.cream }).box({ size: [0.03, 0.007, 0.026], at: [-0.24, h + 0.019, 0.095], rot: [0, 0.5, 0], color: "#ffd0e0" }); });
-      for (const [x, z] of [[-3, -0.9], [3, -0.9], [-3, -4.2], [0, -4.2], [3, -4.2]]) { post(k, x, z, H, "#7a3b52", 0.085); S.round(x, z, 0.14); }
-      for (const z of [-0.9, -4.2]) k.box({ size: [6.3, 0.11, 0.11], at: [0, H, z], color: "#7a3b52" }); for (const x of [-3, 0, 3]) k.box({ size: [0.09, 0.09, 3.3], at: [x, H + 0.08, -2.55], color: C.bark });
-      const back = ["suns", "leaves", "discs", "blocks", "fans"]; back.forEach((n, i) => S.put(G.drape(n, 1.2, 3.0, 3, 0.25), -2.42 + i * 1.21, H - 0.1, -4.1, 0, 1, { glow: 0.3 }));
-      ["lattice", "chevron"].forEach((n, i) => S.put(G.drape(n, 1.5, 2.9, 2, 0.25), -2.95, H - 0.1, -3.3 + i * 1.6, PI / 2, 1, { glow: 0.25 })); ["discs", "suns"].forEach((n, i) => S.put(G.drape(n, 1.5, 2.9, 2, 0.25), 2.95, H - 0.1, -3.3 + i * 1.6, -PI / 2, 1, { glow: 0.25 }));
-      // Roof of long cloths, sagging between the beams.
-      for (let i = 0; i < 5; i++) { const n = ["blocks", "suns", "lattice", "leaves", "chevron"][i]; S.put(G.sheet({ nu: 4, nv: 12, patch: SK.marketPaint()[n], tile: [1, 3], flip: true, sway: (u, v) => 0.4 * Math.sin(v * PI), ink: i * 9 + 1, f: (u, v) => [(u - 0.5) * 1.22, H + 0.2 - 0.38 * Math.sin(((v * 2) % 1) * PI) * 0.7 - v * 0.05, -4.3 + v * 4.1] }), -2.44 + i * 1.22, 0, 0); }
       sign(S, "graca", 5.0, 0, 4.3, -0.75, { frame: C.teal, legs: 0.5 });
-      for (const s of [-1, 1]) { post(k, s * 3.6, -0.6, 6.2, C.cream, 0.05); S.put(G.sheet({ nu: 4, nv: 12, patch: SK.marketPaint()[s < 0 ? "suns" : "lattice"], tile: [1, 4], sway: (u, v) => 0.7 * u, f: (u, v) => [u * 0.85, 2.7 + v * 3.3, Math.sin(v * 7) * 0.05 * u] }), s * 3.6 + 0.03, 0, -0.6, s < 0 ? 0 : 0.25); S.round(s * 3.6, -0.6, 0.12); }
-      // Counter of folded stock, bolts behind it. The machine, the dress and the cloth to buy are ours.
-      n.box({ size: [2.4, 0.9, 0.62], at: [0.9, 0.45, -2.55], color: C.teal }).box({ size: [2.55, 0.08, 0.76], at: [0.9, 0.93, -2.55], color: C.plank }); S.solid(0.9, -2.55, 1.3, 0.4);
-      n.box({ size: [2.4, 0.05, 0.4], at: [0.9, 1.75, -3.8], color: C.plank }).box({ size: [2.4, 0.05, 0.4], at: [0.9, 1.25, -3.8], color: C.plank }); ["leaves", "suns", "fans", "blocks", "lattice", "discs"].forEach((n, i) => S.put(G.bolt(n, 1.05, 0.11), 0.35 + (i % 2) * 1.1, i < 2 ? 1.28 : i < 4 ? 1.78 : 1.98, -3.75, 0, 1, { glow: 0.3 }));
       screen(S, "scrMZ", -4.9, 0.2, 0.65, 0);
       S.box(2.72, 4.95, -0.67, 0.9, 0.18); S.stick(0.1, 0.48, -2.22, 0.56, 0.14); S.sats(-1.9, 2.98, -0.8, 0);
       S.light(0, 2.7, -2, 6.5, 1.0, 0.6, 0.36); S.light(-2, 2.0, -0.6, 4.2, 1.0, 0.74, 0.4); S.light(4.2, 2.2, 0, 4.5, 0.95, 0.4, 0.6);

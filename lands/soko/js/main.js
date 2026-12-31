@@ -461,7 +461,7 @@
     } else if (near) { near = null; ui.prompt(null); }
     cam.fade += (fade - cam.fade) * damp(1.6, dt);
   };
-  const showDream = dt => { dream.update(dt, canvas.clientHeight > canvas.clientWidth); ink.render(dream.root, dream.cam, dream.env); };
+  const showDream = dt => { dream.update(dt, canvas.clientHeight > canvas.clientWidth); SK.station.look(dream.cam.position); ink.render(dream.root, dream.cam, dream.env); };
   const frame = now => {
     requestAnimationFrame(frame);
     // Sixty pictures a second at most, whatever the screen can show.
@@ -472,7 +472,7 @@
     if (DEBUG && __soko.frozen) return;
     update(dt);
     // Nothing is drawn behind the dream: it covers the market.
-    if (!ui.mind.on) { ink.render(root, cam, env); aim(); }
+    if (!ui.mind.on) { SK.station.look(cam.position); ink.render(root, cam, env); aim(); }
     else if (dream?.on) showDream(dt);
   };
 
@@ -506,7 +506,7 @@
   if (DEBUG) window.__soko = {
     frozen: false, cover, hooks, state: () => state, me, orbit, cam, env, world, people, ui, ink, audio, start, talk, find, update,
     setDay(v) { day = v; DAYS.fill(v); }, at(...v) { over = v.length ? v : null; }, go(x, z, yaw = me.yaw) { me.x = x; me.z = z; me.yaw = yaw; orbit.yaw = turn(yaw + Math.PI); cut = true; },
-    onboard(...ids) { for (const id of ids) state.setFlag("onboard." + id); settle(true); }, dream, showDream, draw() { ink.render(root, cam, env); aim(); }
+    onboard(...ids) { for (const id of ids) state.setFlag("onboard." + id); settle(true); }, dream, showDream, draw() { SK.station.look(cam.position); ink.render(root, cam, env); aim(); }
   };
   requestAnimationFrame(frame);
 })();

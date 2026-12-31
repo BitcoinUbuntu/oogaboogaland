@@ -86,8 +86,9 @@
     tint: null, glow: 0, fade: 1, uvShift: null, castShadow: true, world: mat4.create(), local: mat4.create(), ...o
   });
   const add = (parent, ...kids) => { for (const k of kids) { k.parent = parent; parent.children.push(k); } return parent; };
+  // `away`: out of the picture, and its shadow too, so nothing of it is worked out (js/ink.js decides, for the market's people).
   const updateWorld = (n, parent) => {
-    if (!n.visible) return;
+    if (!n.visible || n.away) return;
     if (!n.fixed || !n.placed) {
       if (n.matrix) n.local.set(n.matrix); else mat4.compose(n.local, n.position, n.rotation, n.scale);
       if (parent) mat4.mul(n.world, parent, n.local); else n.world.set(n.local);

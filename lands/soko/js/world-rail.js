@@ -1,0 +1,55 @@
+// The railway behind the north wall: the crossing on the road to the town, a small station, and the line, which runs out of one tunnel in
+// the west and into another in the east, the same on both sides. The shapes are in world-models.js; here is where they stand and which way the line goes. The train and the
+// crossing's poles are in world-train.js. Load before world-land.js.
+(() => {
+  "use strict";
+  const SK = window.SK = window.SK || {};
+  const { hex, node, add, clamp, lerp, smooth } = SK.math;
+  const G = SK.marketProps, F = SK.kit.FLOATS, PI = Math.PI;
+  // The line runs along z = Z. Its rails lie TOP above the ground. Where the road crosses, and where the station and the train stand, along x:
+  const Z = -60, TOP = 0.34, CROSS = 27, STATION = 3;
+  // Beyond BEND, east and west, the line turns south on a wide curve and climbs a little, up to a tunnel's mouth.
+  const BEND = 60, R = 130, ARC = 44, CLIMB = 1.2;
+  const LONG = BEND + ARC;
+  // A place on the line: s is x where it runs straight, and from there on along it; a tunnel's mouth is at LONG and at -LONG.
+  // Gives x, z, height of the ground under it, heading for whoever goes east.
+  const at = s => { const u = Math.abs(s) - BEND, w = s < 0 ? -1 : 1, a = Math.max(0, u) / R; return u <= 0 ? [s, Z, 0, 0] : [w * (BEND + Math.sin(a) * R), Z + (1 - Math.cos(a)) * R, CLIMB * smooth(4, ARC, u), w * a]; };
+  // How far a place lies from the line: [beside it, along it from the middle, either way].
+  const beside = (x, z) => { x = Math.abs(x); if (x <= BEND) return [Math.abs(z - Z), x]; const dx = x - BEND, dz = z - (Z + R), a = Math.atan2(dx, -dz); return [Math.abs(Math.hypot(dx, dz) - R), BEND + a * R]; };
+  // Does something so wide here stand on the line, the platform or the crossing?
+  const near = (x, z, r) => { const [d, s] = beside(x, z); return s < LONG + 6 && d < 3 + r || Math.abs(x - STATION - 3) < 11.5 + r && z > Z && z < Z + 8.4 + r || Math.abs(x - CROSS) < 5.2 + r && Math.abs(z - Z) < 5.4 + r; };
+  // The hills give way to the line and rise over the tunnels.
+  const cut = (x, z, y) => {
+    if (Math.abs(x) < 70 || Math.abs(x) > 150 || z < -90 || z > -15) return y;
+    const [d, s] = beside(x, z), h = at(clamp(s, 0, LONG))[2];
+    if (s < LONG + 1.5) return d > 10 ? y : lerp(Math.min(y, h - 0.25), y, smooth(4.6, 10, d));
+    return Math.max(y, h + 9.5 * smooth(17, 5, Math.hypot(d, Math.max(0, s - LONG - 9))) * smooth(1.5, 5, s - LONG));
+  };
+  // The crossing's ramps, for whoever walks over it.
+  const ramp = (x, z) => Math.abs(x - CROSS) < 3.2 ? 0.33 * smooth(5.2, 1.3, Math.abs(z - Z)) : 0;
+
+  // Eight metres of straight track bent along the line.
+  const bent = (g, s, from) => {
+    const d = g.data.slice();
+    for (let i = 0; i < d.length; i += F) { const [x, z, y, a] = at(s + (d[i] - from)), c = Math.cos(a), e = Math.sin(a), out = d[i + 2], nx = d[i + 3], nz = d[i + 5]; d[i] = x - e * out; d[i + 1] += y; d[i + 2] = z + c * out; d[i + 3] = nx * c - nz * e; d[i + 5] = nx * e + nz * c; }
+    return G.bounds(d, g.index);
+  };
+  const THINGS = [
+    ["crossing", CROSS, 0, 0], ["train-sign", CROSS + 4.6, 9, 0], ["platform", STATION, 0, 0], ["platform-ramp-right", STATION + 7, 0, 0], ["platform-rail", STATION - 6.9, 0, 1.44],
+    ["flat-sacks", STATION - 5.6, 3.6, 1.44], ["drinks-crates", STATION - 4.2, 3.8, 1.44]
+  ];
+  const build = ({ put, lamp }) => {
+    const one = name => SK.ours.shape(name).find(s => !s.name).g;
+    for (const [name, x, dz, y] of THINGS) put(one(name), x, y, Z + dz, 0, 1, { glow: 0.2 }, "rail");
+    const track = one("track");
+    for (let s = CROSS - 4 - 17 * 8; s < LONG; s += 8) if (Math.abs(s + 4 - CROSS) > 4) put(bent(track, s, 0), 0, 0, 0, 0, 1, { glow: 0.2 }, s > 62 ? "farRail" : s < -62 ? "westRail" : s < -10 ? "rail2" : "rail");
+    // A tunnel's mouth: two pillars, a beam and the dark behind them.
+    const k = SK.kit.mesh(), stone = "#b98a72", edge = "#e8cfae";
+    for (const x of [-3.6, 3.6]) k.box({ size: [2.2, 7, 1.4], at: [x, 3, 0], color: stone }).box({ size: [2.5, 0.35, 1.7], at: [x, 6.6, 0], color: edge });
+    for (const x of [-6.2, 6.2]) k.box({ size: [3.2, 5, 0.9], at: [x, 1.6, 0.1], color: stone }).box({ size: [3.3, 0.3, 1.1], at: [x, 4.2, 0.1], color: edge });
+    k.box({ size: [5.2, 1.6, 1.3], at: [0, 5.75, 0], color: stone }).box({ size: [9.8, 0.4, 1.8], at: [0, 6.95, 0], color: edge }).box({ size: [5.1, 6, 0.2], at: [0, 2.4, 0.5], color: "#241a30" });
+    const stones = k.done(); for (const w of [1, -1]) { const [x, z, y, a] = at(w * LONG); put(stones, x, y, z, -w * PI / 2 - a, 1, null, w > 0 ? "farRail" : "westRail"); }
+    lamp(STATION, 3.6, Z + 3.6, 7, 1, 0.7, 0.4);
+  };
+  SK.rail = { build, at, LONG, near, cut, ramp, Z, TOP, CROSS, STATION, FLOOR: 1.44 };
+})();
