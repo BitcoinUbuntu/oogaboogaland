@@ -114,6 +114,7 @@ SK.story.add("professor", {
         ["*", "\"Trust the rain!\" says the orange robot, and it waves."],
         ["FUD", "The orange robot has your face. Everybody in this crowd is looking from the orange robot to you."],
         ["HYPE", "All your money back, for one small fee! I like that. Why do I like that?"],
+        ["kito", "The orange robot smells of fresh paint. A year ago the robot with the P smelled of fresh paint too.", "neutral"],
         ["*", "A queue forms at the table. The third person in the queue is Adjoa, with her blue tin under one arm and a roll of banknotes in her hand."],
         ["*", "Ziada comes through the crowd, and she stands beside you. She carries a tin that is tied shut with wire."],
         ["ziada", "Don't make a speech, PoWBoT. Nobody talks better than the Professor. Each time he says a thing, ask a trader who can check it. Sunday knows how the Professor pays. Vusi knows a salesman's tricks.", "wary"]
@@ -165,7 +166,7 @@ SK.story.add("professor", {
       cam: "two", set: ["fin.card"],
       say: [
         ["professor", "Sunday is angry, and he has every right to be. A year ago nobody in this market asked me a question that I could not answer. Somebody has been teaching you.", "happy"],
-        ["professor", "And here is the teacher. PoWBoT, the robot of the orange stickers! Come up here beside me.", "happy"],
+        ["professor", "And here is the teacher. PoWBoT, the robot of the orange stickers! Come up here beside me, and meet my new robot.", "happy"],
         ["*", "You go up onto the stage. The Professor puts his hand over the microphone, and he bends down to you."],
         ["professor", "Did the polish help with the rust, old friend?", "neutral"],
         ["professor", "You look well. The mender has given you wheels. I gave you only a box, and I am sorry for it."],
