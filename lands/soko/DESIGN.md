@@ -417,6 +417,7 @@ Names: Njeri, Achieng, Bosco, Vusi, Gift, Mrs Dlamini, Adjoa, Esi, Kofi, Mr Owus
 2. Read the chapter printed as a script, in at least three visiting orders, because the stalls can be visited in any order.
 3. Give the script to fresh readers who have seen nothing else. One reads as a twelve-year-old and as a second-language reader, and lists every line read twice. One keeps a ledger of facts, and lists contradictions and repeats. One checks every bitcoin fact. One is shown lines with the names covered, and says who is speaking.
 4. Fix what they find, and read again.
+5. The owner reads the whole script on one private reading page, and marks changes there. After any change to the story, rebuild the page's data with `node tools/script-page.mjs . <a folder outside the repository> "Text as of commit <id>"`, and put the new `story.json` on the page. The script only reads the game.
 
 ### Length
 
