@@ -671,6 +671,8 @@
       setTalking(on) { if (on && !talking) { beat = 0; said = null; } talking = !!on; },
       lookAt(x, y, z) { if (x === null || x === undefined) look = null; else { seen.x = x; seen.y = y; seen.z = z; look = seen; } },
       gesture(name) { if (name === "talk" || !POSES[name]) { const list = SAYS[mood]; name = list[Math.floor(rand() * list.length)]; } gesture = name; gestureT = 1.9; },
+      // Where the middle of a sole is in the market: 0 is the left one.
+      foot: legs && !s.seated ? (i, out) => { const m = legs[i].sh.world; for (let q = 0; q < 3; q++) out[q] = m[4 + q] * -0.43 + m[8 + q] * 0.04 + m[12 + q]; } : null,
       setWalk(v) { walk = v; },
       // eyeD: metres to PoWBoT, whose eye is `bot`; d: metres to the camera.
       update(dt, t, eyeD, bot, d = 0) {

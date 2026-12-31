@@ -5,7 +5,7 @@
   const SK = window.SK;
   const { clamp, lerp, damp, smooth, turn, vec, node, add } = SK.math;
   const SAVE_KEY = "soko.save.1", HOME = "https://oogabooga.land/";
-  const TOP = 5.4, REACH = 3.0, FOV = 0.82, EYE_LOW = 0.35;
+  const TOP = 5.4, RUN = 1.45, GATHER = 9.5, HALT = 11, REACH = 3.0, FOV = 0.82, EYE_LOW = 0.35;
   // Where the sun stands with 0 to 7 stalls taking bitcoin.
   const DAYS = [0.03, 0.16, 0.30, 0.46, 0.62, 0.76, 0.88, 1];
   const NAMES = { ziada: "Ziada", chiso: "Chisomo", kito: "Mzee Kito", njeri: "Njeri", vusi: "Vusi", adjoa: "Adjoa", sunday: "Sunday", graca: "Graça", mulenga: "Mulenga", speciose: "Spéciose", professor: "the man in the white suit" };
@@ -36,6 +36,7 @@
   const cam = { position: vec(), target: vec(), fov: FOV, near: 0.12, far: 420, fade: 0 };
   const orbit = { yaw: world.spawn.yaw + Math.PI, pitch: 0.24, dist: 4.9 };
   const eye = vec(), look = vec(), wantEye = vec(), wantLook = vec(), spot = vec(), held = new Set();
+  const way = { x: 0, v: 0, stuck: 0 };   // his speed as a weight on a spring, and how much something is in the way
   let talkTo = null, mood = 0, near = null, day = DAYS[0], fade = 1, place = "", video = false, moving = 0, last = 0, elapsed = 0, cut = true;
 
   // ---- The gathering: for the finale the whole cast stands at the stage, and the picture cuts to whoever is speaking ----
@@ -140,7 +141,7 @@
   const approach = (id, instant) => {
     const f = frontOf(id), p = placeOf(id);
     if (f && instant) { me.x = f.x; me.z = f.z; }
-    me.yaw = Math.atan2(p.x - me.x, p.z - me.z); me.speed = 0;
+    me.yaw = Math.atan2(p.x - me.x, p.z - me.z); me.speed = way.x = way.v = 0;
   };
   const talk = async id => {
     const first = state.begin(id);
@@ -194,9 +195,13 @@
 
   // ---- Input ----
   const KEYS = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", ShiftLeft: "fast", ShiftRight: "fast" };
+  // Not straight after a talk or a menu: whoever taps through the last line would send him up.
+  let spoke = -9; const hop = () => { if (elapsed - spoke > 0.45) bot.hop(); };
   addEventListener("keydown", e => {
     audio.open();
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || ui.busy || !playing) return;
+    // Space goes on with a talk (ui.js), and anywhere else he hops. A button somebody has tabbed to still gets its press.
+    if (e.code === "Space" && !e.defaultPrevented && !document.activeElement?.matches("button:focus-visible, a:focus-visible, input")) { hop(); e.preventDefault(); return; }
     const k = KEYS[e.code];
     if (!k) return;
     held.add(k); e.preventDefault();
@@ -231,10 +236,10 @@
     pad.was = now;
     if (!down) return;
     audio.open();
-    // The usual places: A does it, B goes back, Y is the inventory, X reads a talk back, View the journal, Menu the settings, and a click of the left stick hurries.
+    // The usual places: A does it, or hops with nobody near, B goes back, Y is the inventory, X reads a talk back, View the journal, Menu the settings, and a click of the left stick hurries.
     if (ui.busy || playing) { if (down & 8) ui.press("bag"); if (down & 1 << 8) ui.press("notebook"); if (down & 4 && ui.busy) ui.press("script"); }
     if (ui.busy) { if (down & 1 << 9) ui.press("back"); if (down & 1) ui.press("act"); if (down & 2) ui.press("back"); if (down & 1 << 12) ui.press("up"); if (down & 1 << 13) ui.press("down"); }
-    else if (playing) { if (down & 1 && near) act(near); if (down & 1 << 9) ui.settings(); }
+    else if (playing) { if (down & 1) { if (near) act(near); else hop(); } if (down & 1 << 9) ui.settings(); }
   };
 
   // ---- Moving ----
@@ -246,29 +251,33 @@
       orbit.yaw = turn(orbit.yaw - pad.lx * 2.4 * dt);
       orbit.pitch = clamp(orbit.pitch + pad.ly * 1.4 * dt, -0.08, 1.15);
     }
-    const size = Math.min(1, Math.hypot(x, y));
+    const size = Math.min(1, Math.hypot(x, y)); let aim = 0;
     if (size > 0.05) {
       // Up is away from the camera, whichever way it looks.
       const want = Math.atan2(-Math.sin(orbit.yaw) * y + Math.cos(orbit.yaw) * x, -Math.cos(orbit.yaw) * y - Math.sin(orbit.yaw) * x);
       const off = turn(want - me.yaw);
       me.yaw = turn(me.yaw + off * damp(9, dt));
-      me.speed += (size * TOP * (held.has("fast") || pad.was & 1 << 10 ? 1.45 : 1) * Math.max(0.15, Math.cos(off)) - me.speed) * damp(6, dt);
+      aim = size * TOP * (held.has("fast") || pad.was & 1 << 10 ? RUN : 1) * Math.max(0.15, Math.cos(off));
       // The view drifts round behind him only while he is steered sideways, and only gently.
       if (!fingers.size) orbit.yaw = turn(orbit.yaw + turn(me.yaw + Math.PI - orbit.yaw) * damp(0.75 * Math.abs(x), dt));
-    } else me.speed += -me.speed * damp(8, dt);
+    }
+    // He has weight: he gathers way softly, having leaned into it first (people-bot.js), and the same when he stops.
+    SK.arms.spring(way, aim, aim > way.x ? GATHER : HALT, 1, dt); me.speed = way.x;
     if (Math.abs(me.speed) > 0.01) {
       const px = me.x, pz = me.z;
       world.resolve(me.x + Math.sin(me.yaw) * me.speed * dt, me.z + Math.cos(me.yaw) * me.speed * dt, 0.38, spot);
       me.x = spot.x; me.z = spot.z;
       const gone = Math.hypot(me.x - px, me.z - pz) / Math.max(dt, 1e-4);
-      if (gone < me.speed) me.speed = lerp(me.speed, gone, 0.3);
-    }
-    if (talkTo && mark.on) { const k = damp(9, dt); me.x += (mark.x - me.x) * k; me.z += (mark.z - me.z) * k; me.yaw = turn(me.yaw + turn(mark.yaw - me.yaw) * k); me.speed = 0; }
+      if (gone < me.speed) { const k = damp(20, dt); way.x = me.speed = lerp(me.speed, gone, k); way.v *= 1 - k; }
+      // Up against something he stops pushing: he doesn't stand there leaning into it.
+      way.stuck += (clamp(1 - gone / Math.max(me.speed, 0.4)) - way.stuck) * damp(12, dt);
+    } else way.stuck += -way.stuck * damp(12, dt);
+    if (talkTo && mark.on) { const k = damp(9, dt); me.x += (mark.x - me.x) * k; me.z += (mark.z - me.z) * k; me.yaw = turn(me.yaw + turn(mark.yaw - me.yaw) * k); me.speed = way.x = way.v = 0; }
     me.y += (world.groundAt(me.x, me.z) - me.y) * damp(14, dt);
     moving = clamp(me.speed / TOP);
     const b = bot.node;
     b.position.x = me.x; b.position.y = me.y; b.position.z = me.z; b.rotation.y = me.yaw;
-    bot.setMove(clamp(me.speed / TOP, 0, 1.4));
+    bot.setMove(clamp(me.speed / TOP, 0, RUN), (aim - me.speed) / TOP * (1 - way.stuck * 0.8));
   };
 
   // ---- Camera ----
@@ -420,7 +429,7 @@
     const target = DAYS[state.count];
     if (day !== target) day += clamp(target - day, -dt * 0.022, dt * 0.022);
     SK.ink.daylight(day, env);
-    env.time = elapsed; env.shadowX = talkTo || playing ? me.x : 0; env.shadowZ = talkTo || playing ? me.z : 26;
+    env.time = elapsed; if (ui.busy) spoke = elapsed; env.shadowX = talkTo || playing ? me.x : 0; env.shadowZ = talkTo || playing ? me.z : 26;
     env.shadowHalf = talkTo ? 16 : 34;
     world.setNight(smooth(0.6, 1, day));
     if (talkTo) {
@@ -428,12 +437,12 @@
       if (inside) c.lookAt(eye.x, eye.y, eye.z);
       else c.lookAt(eye.x * 0.45 + me.x * 0.55, me.y + bot.headY, eye.z * 0.45 + me.z * 0.55);
       // PoWBoT looks halfway between them and us, so we see his face; with his phone out he reads it.
-      bot.stand(ui.paying || !base.on ? "phone" : "standing");
       if (ui.paying) bot.look(null); else if (base.on) bot.look((c.node.position.x + eye.x) / 2, (c.node.position.y + c.headY + eye.y) / 2, (c.node.position.z + eye.z) / 2);
       else bot.look(c.node.position.x, c.node.position.y + c.headY, c.node.position.z);
       if (letters > 0 && elapsed > blipAt) { audio.blip(speaking, Math.floor(Math.random() * 97)); letters--; blipAt = elapsed + 0.062 + Math.random() * 0.03; if (!letters) { cast[speaking]?.setTalking(false); bot.setTalking(false); } }
-    } else bot.stand("phone");
+    }
     view(dt); hang();
+    bot.phone(ui.reading, eye); bot.calm = ui.calm; env.flash = bot.flash; env.wheels = bot.wheels; env.feet = people.feet;
     world.update(dt, env);
     people.update(dt, elapsed, eye);
     bot.shine(eye, env.coinShine, env.earShine);

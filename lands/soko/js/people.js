@@ -40,9 +40,23 @@
     };
     const late = {}, botEye = { x: 0, y: 0, z: 0 };
     for (const id in cast) late[id] = 0;
+    // A soft dark patch under every foot, or in the shade nothing holds people to the ground: for the nearest few, paler with distance, so
+    // that none comes or goes at once, and paler as a foot is lifted. Whoever sits or rides needs none.
+    const MOST = SK.math.PHONE ? 4 : SK.ink.FEET / 2, SIGHT = 13, feet = { spots: new Float32Array(SK.ink.FEET * 4), count: 0 }, near = [], sole = [0, 0, 0];
+    const crowdFoot = (p, i) => { const m = p.leg[i].ft.world; for (let k = 0; k < 3; k++) sole[k] = m[4 + k] * -0.063 + m[8 + k] * 0.04 + m[12 + k]; };
+    const stands = [...Object.values(cast).filter(c => c.foot).map(who => ({ who, d: 0, at: i => who.foot(i, sole) })), ...crowd.people.filter(p => !/^(sit|boda|ride)$/.test(p.act || "")).map(who => ({ who, d: 0, at: i => crowdFoot(who, i) }))];
+    // The renderer asks, once everybody is where this picture has them.
+    const from = { x: 0, z: 0 }; feet.place = () => {
+      const eye = from;
+      near.length = 0;
+      for (const s of stands) { const n = s.who.node, p = n.position; if (!n.visible) continue; s.d = Math.hypot(p.x - eye.x, p.z - eye.z); if (s.d < SIGHT) near.push(s); }
+      near.sort((a, b) => a.d - b.d);
+      const far = near.length > MOST ? near[MOST].d : SIGHT, n = Math.min(near.length, MOST); feet.count = n * 2;
+      for (let i = 0; i < n * 2; i++) { const { who, d, at } = near[i >> 1], y = who.node.position.y; at(i & 1); feet.spots.set([sole[0], y, sole[2], 0.9 * (who.seen ?? 1) * SK.math.clamp((far - d) / 3) * (1 - SK.math.smooth(0.02, 0.20, sole[1] - y))], i * 4); }
+    };
     let frame = 0;
     return {
-      root, bot, cast, crowd,
+      root, bot, cast, crowd, feet,
       setBusy: crowd.setBusy,
       // Chisomo stops where he is, and nobody passes in front of whoever is speaking at `p`; without one, all go on.
       holdStill(p) { still = !!p; crowd.lane.on = !!p; if (p) { crowd.lane.x = p.x; crowd.lane.z = p.z; run.speed = 0; } },
@@ -58,7 +72,7 @@
           if (SK.math.PHONE && d > 20 && (frame + id.length) % 4) continue;
           c.update(Math.min(late[id], 0.12), elapsed, Math.hypot(p.x - b.x, p.z - b.z), botEye, d); late[id] = 0;
         }
-        crowd.update(dt, elapsed, eye);
+        crowd.update(dt, elapsed, eye); from.x = eye.x; from.z = eye.z;
       }
     };
   };

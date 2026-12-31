@@ -274,7 +274,20 @@ Not a Borderlands lookalike. That look is hatched shadows, black scratchy outlin
 - **Faces** are big eyes, bold brows and a clear mouth in flat colour. Age is one line each side of the mouth and one under the eye.
 - **Ziada's spectacles** are her own work: two odd lenses, one round brass and one eight-sided blue, the bridge bound in red wire. A pencil through the wrap.
 
-- **PoWBoT** is always his real Blender model, never redrawn: `js/bot-model.js` in the market, `art/bot/head.webp` on the pages, both taken from the original (`tools/mascot.mjs`). Nothing is added to him, and he holds his phone in both hands. The Other One comes from the same mould.
+- **PoWBoT** is always his real Blender model, never redrawn: `js/bot-model.js` in the market, `art/bot/head.webp` on the pages, both taken from the original (`tools/mascot.mjs`). Nothing is added to him. The Other One comes from the same mould.
+
+How PoWBoT moves (`js/people-bot.js`, and `js/people-arms.js` for the arms):
+
+- **His hands are empty as he goes about** (Glenn, 31 Dec 2026). The phone comes up only for the inventory, the journal and paying (`reading` in `js/ui.js`), and now and then when he stands idle, and he looks at it while it is up.
+- **He leans before he rolls, and leans back to stop.** One small lean each way, once past upright, then still. Nothing wobbles on.
+- **Arms are weights on springs**, moved by what he really does: they stay behind at a start, run on at a stop, fly out in a bend. Left and right never keep time. Every number is in `MOVES`.
+- **The phone never appears or goes in view.** It lives inside him and comes out on the side turned away from us: past his belly when we are behind him, past his hip when we see his face. It can turn back at any moment.
+- **His wheels' own shadow is worked out, not looked up** (`stands` in `js/ink.js`, fed by `env.wheels`): the sun's map starts up to 20 cm away from whatever casts it, as tall as his wheels, so he seemed to float. A dark patch under each wheel grounds him in shade and at night, and fades as he hops.
+- **Space makes him hop** (Glenn, 31 Dec 2026), standing or rolling, 18 cm; in a talk Space goes on with it instead, and for half a second after one it does nothing. On a pad, A hops when nobody is near to talk to. `HOP` in `js/people-bot.js`.
+- **Everything on the ground meets its shadow**: the ground casts none, so there a shadow needs no slack (`vBare` in `js/ink.js`; a fixed node with `castShadow: false` counts as ground). The nearest feet, and his wheels, get a soft dark patch only where something else keeps the sun off them (`feet` in `js/people.js`, `inShade` in `js/ink.js`). Never in the sun as well: Glenn saw that as two shadows (31 Dec 2026).
+- **Left standing, he amuses himself** (Glenn, 31 Dec 2026): his web page's own movements, `ACTS` in `js/people-bot.js`. An antenna twitches, he dances, hops, twirls, dozes after 40 seconds, giggles at his phone, photographs the view with a flash (his web page's own star, drawn last in `js/ink.js` from `env.flash`; it also lights the ground before him). Never one that plays to the visitor (no wink, no greeting). A step, a talk or a menu ends it at once and smoothly. `bot.play("dance")` shows one.
+- After any change here, measure: hands must stay out of his body, his wheels and whatever stands beside him at a stall.
+
 
 How bodies behave (`people-tailor.js`, `people-cast.js`):
 
@@ -286,7 +299,7 @@ How bodies behave (`people-tailor.js`, `people-cast.js`):
 ## The dream, and things
 
 - **The dream is the one place that is not inked.** Four short films in `art/dream/` (rain, days, the lid opening, somebody leaning over), each in a wide and a tall shape, with a still behind each. `tools/dream.mjs` works them out offline; `js/mind.js` only plays them, with rain and humming in `js/audio.js`. It never explains itself: a few words, and what can be seen and heard. Photographic films may replace them under the same names.
-- **Standard controls, always**: W A S D or arrows, Shift to hurry, E to talk and continue, I inventory, J journal, Esc leaves a talk (it then starts again from the beginning next time), goes back, or opens settings. On a pad: A, B, Y inventory, View journal, Menu settings. Never invent a key where players already have one.
+- **Standard controls, always**: W A S D or arrows, Shift to hurry, E to talk and continue, Space to hop and continue, I inventory, J journal, Esc leaves a talk (it then starts again from the beginning next time), goes back, or opens settings. On a pad: A, B, Y inventory, View journal, Menu settings. Never invent a key where players already have one.
 - **Waking**: light and focus share one measure (`seen` in `js/main.js`), so the picture comes up from black as it sharpens.
 - **Go easy on the graphics card**: one 3D picture on the page, never two; nothing drawn where it can't be seen; at most sixty pictures a second; no CSS blur over the whole page.
 - **Show, never tell.** A narration line gives what a sensor would pick up, never what it means.

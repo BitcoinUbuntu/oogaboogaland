@@ -985,7 +985,7 @@
     // ---- Settings ----
     const controls = () => h("dl.controls", null, coarse.matches
       ? [["Left thumb", "Walk"], ["Drag the view", "Look around"], ["Tap a name", "Talk"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v)))
-      : [["W A S D", "Walk"], ["Shift", "Hurry"], ["Drag", "Look around"], ["E", "Talk, continue"], ["I", "Inventory"], ["J", "Journal"], ["M", "Music on or off"], ["1 to 9", "Choose"], ["Esc", "Leave a talk, back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
+      : [["W A S D", "Walk"], ["Shift", "Hurry"], ["Space", "Hop, continue"], ["Drag", "Look around"], ["E", "Talk, continue"], ["I", "Inventory"], ["J", "Journal"], ["M", "Music on or off"], ["1 to 9", "Choose"], ["Esc", "Leave a talk, back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
     const settings = () => {
       const size = h("div.seg", { role: "group", "aria-label": "Text size" }, ["Small", "Medium", "Large"].map((t, i) => h("button", { "aria-pressed": prefs.text === i, onclick: () => { prefs.text = i; applyPrefs(); savePrefs(); [...size.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i)); } }, t)));
       const move = h("button.switch", { role: "switch", "aria-checked": calm(), "aria-label": "Reduced motion", onclick: () => { prefs.calm = !calm(); move.setAttribute("aria-checked", prefs.calm); applyPrefs(); savePrefs(); call("onMotion", prefs.calm); } }, h("i"));
@@ -1142,6 +1142,8 @@
       get shape() { return root.dataset.shape; },
       get dark() { return !!T && !T.dream && !T.head.hidden; },
       get paying() { return !!T?.paying; },
+      // What he reads on his phone: the inventory, the journal, and whatever he pays.
+      get reading() { return !!T?.paying || modal?.kind === "bag" || modal?.kind === "notebook"; },
       dispose() {
         gone = true;
         off?.();
