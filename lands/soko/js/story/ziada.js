@@ -1,5 +1,12 @@
 // Ziada, the Mender. PoWBoT wakes on her bench. She has known since the day she opened his box that he was the
-// Professor's robot, and she tells him "I don't know". After three stickers she teaches signatures, and he finds the tin.
+// Professor's robot, and she tells him "I don't know". When three stickers are up she has him sign for his mending,
+// and then he finds the tin. On the last evening, her bench is where the player hears what is still undone.
+{
+  const TRADERS = ["njeri", "vusi", "adjoa", "sunday", "graca", "mulenga", "speciose"];
+  const TOLD = TRADERS.map(t => "told." + t).join(" && ");
+  // Keep in step with PEACE in professor.js: the four traders who send PoWBoT away, and have taken him back.
+  const PEACE = "seen.njeri.back && seen.vusi.back && seen.adjoa.back && seen.sunday.after_told";
+  const WRONG = ["free", "anon", "late", "refund", "offline", "up", "allin", "zero", "trustme", "double", "bank", "legal", "crime", "company", "waste", "screenshot", "lost", "ban"].map(b => "bad.bb." + b).join(" || ");
 SK.story.add("ziada", {
   start: [
     { if: "story.done", go: "after" },
@@ -7,8 +14,10 @@ SK.story.add("ziada", {
     { if: "sats < 3000 && count.onboard < 7", go: "float" },
     { if: "count.onboard >= 3 && !knows.signature", go: "sig" },
     { if: "count.onboard == 7 && !story.knows", go: "eve_tell" },
+    { if: "count.onboard == 7 && seen.ziada.eve", go: "eve_again" },
     { if: "count.onboard == 7", go: "eve" },
-    { if: "count.onboard >= 1 && !seen.ziada.one", go: "one" },
+    { if: "story.knows && !seen.ziada.now", go: "now" },
+    { if: "count.onboard == 1 && !seen.ziada.one", go: "one" },
     { go: "again" }
   ],
   nodes: {
@@ -17,7 +26,7 @@ SK.story.add("ziada", {
       cam: "close",
       say: [
         ["*", "It is dark. Rain falls on the lid of a box. You are inside the box."],
-        ["*", "Light comes through the cracks in the box, and goes away again. Many days go by. One night the box moves."],
+        ["*", "Light comes through the cracks in the box, and goes away again. Many days go by. One night the box moves. The next night it moves again."],
         ["*", "Something scrapes on the wood. The lid comes off. After that you see nothing and hear nothing, for a long time."],
         ["*", "Now it is light. A woman is looking down at you. She is humming a tune."]
       ],
@@ -56,7 +65,7 @@ SK.story.add("ziada", {
         ["ziada", "I am Ziada. I mend things. You have been on this bench for four months, and I have talked to you the whole time. It is strange to get an answer.", "happy"],
         ["ziada", "I finished you this morning, except for one screw. I have tried it in every hole you have, and it fits none of them.", "thinking"],
         ["+", "screw"],
-        ["ziada", "You keep the screw. If a piece of you falls off, we will know which screw was missing."],
+        ["ziada", "You keep the screw. A mender never throws a screw away before she knows where it goes."],
         ["ziada", "Now I must test you. Do you know your name?"]
       ],
       ask: [
@@ -66,15 +75,15 @@ SK.story.add("ziada", {
       ]
     },
     name_yes: {
-      say: [["ziada", "It is! Your name is stamped under your left arm, with a long number after it. I wanted to hear you say it without looking.", "happy"]],
+      say: [["ziada", "It is! Your name is stamped under your left arm. I wanted to hear you say it without looking.", "happy"]],
       go: "memory"
     },
     name_no: {
-      say: [["ziada", "Lift your left arm and look underneath. Your name is stamped there. PoWBoT, and a long number after it.", "neutral"]],
+      say: [["ziada", "Lift your left arm and look underneath. Your name is stamped there. PoWBoT.", "neutral"]],
       go: "memory"
     },
     name_p: {
-      say: [["ziada", "It does! PoWBoT. The name is stamped under your left arm, with a long number after it.", "laugh"]],
+      say: [["ziada", "It does! PoWBoT. The name is stamped under your left arm.", "laugh"]],
       go: "memory"
     },
     memory: {
@@ -89,18 +98,15 @@ SK.story.add("ziada", {
       ]
     },
     mem_why: {
-      say: [
-        ["ziada", "Answer first, and then I will tell you why. I don't want to put the answer into your head.", "neutral"],
-        ["you", "I don't know. I remember rain on a box. After the rain, I remember you."]
-      ],
-      go: "mem_true"
+      say: [["ziada", "Answer first, and then I will tell you why. I don't want to put the answer into your head.", "neutral"]],
+      ask: [
+        { t: "I don't know. I remember rain on a box. After the rain, I remember you.", go: "mem_true" },
+        { t: "Everything is working. I feel fine.", go: "mem_fine" }
+      ]
     },
     mem_fine: {
-      say: [
-        ["ziada", "If you can't tell me where you were, you are not fine. Where were you?", "wary"],
-        ["you", "I don't know. I remember rain on a box. After the rain, I remember you."]
-      ],
-      go: "mem_true"
+      say: [["ziada", "If you can't tell me where you were, you are not fine. Where were you?", "wary"]],
+      ask: [{ t: "I don't know. I remember rain on a box. After the rain, I remember you.", go: "mem_true" }]
     },
     mem_true: {
       say: [
@@ -145,23 +151,25 @@ SK.story.add("ziada", {
         ["ziada", "On the Professor's third Saturday, half the people in this market carried their savings up to him. The next morning he was gone, and their savings were gone with him.", "angry"],
         ["ziada", "The B on your face is the sign for bitcoin. Bitcoin is money that people send from phone to phone. The Professor stood a robot with that B beside him, so that Golden Block would look like bitcoin. Now people here call both by one name, crypto, and they refuse both."]
       ],
+      go: "mirror_ask"
+    },
+    mirror_ask: {
       ask: [
-        { t: "What did the Professor take from you?", go: "lost" },
+        { t: "What did the Professor take from you?", once: true, go: "lost" },
         { t: "Was I the robot on the stage?", go: "wasitme" }
       ]
     },
     lost: {
       say: [
         ["ziada", "Nothing, and only because I had nothing. I had spent all my money that month on a water pump. The pump doesn't pump. I am still working on it.", "laugh"],
-        ["ziada", "On the Professor's last Saturday I stood in the crowd, and I listened to him as hard as anybody."],
-        ["you", "Was I the robot on the stage?"]
+        ["ziada", "On the Professor's last Saturday I stood in the crowd, and I listened to him as hard as anybody."]
       ],
-      go: "wasitme"
+      go: "mirror_ask"
     },
     wasitme: {
       say: [
         ["ziada", "I don't know.", "thinking"],
-        ["UBUNTU", "She says it to the screw in your hand, not to your face."],
+        ["*", "Ziada picks up a screwdriver, and she puts it down again."],
         ["ziada", "Four months ago somebody left a box at my gate in the night. You were in the box, under a heap of scrap, with one small light on under your arm."]
       ],
       go: "test"
@@ -205,7 +213,8 @@ SK.story.add("ziada", {
     loan: {
       learn: ["sat"],
       say: [
-        ["ziada", "This phone is yours now. It has a wallet on it, an app that holds sats, and there are twenty-one thousand sats in the wallet. Today those sats buy about five hundred tomatoes. Next month they may buy more tomatoes, or fewer, and nobody can tell you which.", "neutral"],
+        ["ziada", "This phone is yours now. It has a wallet on it. A wallet is an app for paying people in sats, and for being paid. There are twenty-one thousand sats in the wallet.", "neutral"],
+        ["ziada", "Today those sats buy about five hundred tomatoes. Next month they may buy more tomatoes, or fewer, and nobody can tell you which."],
         ["+", "wallet"],
         ["ziada", "The sats are a loan, and the loan is written in my book."],
         ["you", "If I was the Professor's robot, you are lending money to a thief."],
@@ -218,7 +227,7 @@ SK.story.add("ziada", {
       say: [
         ["*", "Ziada holds up an orange sticker. It has the same B on it as your face."],
         ["ziada", "Lorry drivers pay me in sats, because the phone money of their own countries does not work on this side of the border. But nobody in this market takes sats. I can't spend my sats here, even on a loaf.", "sad"],
-        ["ziada", "One driver left me a roll of these stickers. In his town, a shop that takes bitcoin puts this sticker on its door. Chisomo, the boy who sells airtime, keeps the roll. On the day seven stalls have a sticker, I will hold out my phone to the bread man again."],
+        ["ziada", "One driver left me a roll of these stickers. In his town, a shop that takes bitcoin puts this sticker on its door. Chisomo keeps the roll. He is the boy who sells airtime for people's phones. On the day seven stalls have a sticker, I will hold out my phone to the bread man again."],
         ["*", "Ziada undoes a clamp. Your wheels touch the ground. One wheel goes left, and the other wheel goes right."],
         ["ziada", "Your wheels are new. They will learn. Go to Njeri first. She sells vegetables, and her stall is the nearest. Greet her before anything else. \"Greet first, then business\" is painted on a wall of this market, and people here keep that rule.", "happy"],
         ["*", "Ziada goes back to her work, humming."]
@@ -253,7 +262,7 @@ SK.story.add("ziada", {
         { t: "[Ask Ziada about the tape player again]", if: "story.knows", go: "truth_ask" },
         { t: "Graça made the Professor's suit. She still has his measurements.", if: "clue.graca", once: true, go: "c_graca" },
         { t: "Mulenga says the robot on the stage was a tape player.", if: "clue.mulenga && !story.knows", once: true, go: "c_mulenga" },
-        { t: "The speakers on the stage were Vusi's.", if: "clue.vusi", once: true, go: "c_vusi" },
+        { t: "The loudspeakers on the stage were Vusi's.", if: "clue.vusi", once: true, go: "c_vusi" },
         { t: "Sunday brought eleven friends to the Professor.", if: "clue.sunday", once: true, go: "c_sunday" },
         { t: "The Professor wanted the coffee women to put their whole box into Golden Block.", if: "clue.speciose", once: true, go: "c_speciose" },
         { t: "Njeri knew that the Professor was a cheat before anybody else did. She told nobody.", if: "clue.njeri", once: true, go: "c_njeri" },
@@ -302,7 +311,8 @@ SK.story.add("ziada", {
     fix_trustme: {
       fix: "bb.trustme",
       say: [
-        ["ziada", "What did the robot on the stage say, all day long?", "sad"],
+        ["*", "Ziada puts down her screwdriver."],
+        ["ziada", "You can't remember where you were a year ago. So you told Sunday a thing that you can't check. And what did the robot on the stage say, all day long?", "sad"],
         ["you", "Trust the block."],
         ["ziada", "You used the same word, trust. Anybody can say \"trust me\"."],
         ["ziada", "Go back and tell Sunday that you had no right to ask for his trust. Then give him something that he can check when you are not in the room.", "thinking"]
@@ -326,52 +336,64 @@ SK.story.add("ziada", {
       ],
       go: "hub"
     },
-    c_vusi: { say: [["ziada", "I mended one of those speakers for Vusi, the week before the Professor came. So I also helped to make the Professor loud.", "sad"]], go: "hub" },
+    c_vusi: { say: [["ziada", "I mended one of those loudspeakers for Vusi, the week before the Professor came. So I also helped to make the Professor loud.", "sad"]], go: "hub" },
     c_sunday: { say: [["ziada", "Nine of those friends have not walked past his door for a year. The other two come for haircuts that they don't need.", "sad"]], go: "hub" },
     c_speciose: { say: [["ziada", "I made the hinges for that box, and everybody praised the hinges. But the money stayed in the box because three women each hold a key.", "proud"]], go: "hub" },
     c_njeri: { say: [["ziada", "So that is why Njeri has been unfriendly to everybody. All year I thought that she was angry with me.", "thinking"]], go: "hub" },
-    c_adjoa: {
-      say: [
-        ["ziada", "Then don't tell anybody Adjoa's secret. Don't even tell me.", "neutral"],
-        ["ziada", "Sit down for a minute. Take the good stool, and I'll keep the chair.", "happy"]
-      ],
-      go: "hub"
-    },
+    c_adjoa: { say: [["ziada", "Then don't tell anybody Adjoa's secret. Don't even tell me. Keeping a secret is hard work, and I know it.", "neutral"]], go: "hub" },
 
-    // ---- After three stickers: the key, and then the tin -------------------------------------------------------------
+    // ---- When three stickers are up: PoWBoT signs for his mending, and then he finds the tin -------------------------
+    // If the signing screen on the phone is ever reworded for this story, it belongs at the choice "[Press the button...]".
     sig: {
       cam: "two",
       say: [
-        ["ziada", "Three stickers are up. Sit down. I want to show you something.", "proud"],
-        ["ziada", "Lift your left arm. That long number after your name is called a public key. Anybody may read it. I copied it into my book on the day I found you."],
-        ["ziada", "The public key has a partner. It is a secret number inside you, called a private key. You made the private key the first time you were ever switched on, and it has never come out of you."]
+        ["ziada", "The stickers are going up. Sit down. Your page in my book has waited long enough.", "proud"],
+        ["*", "Ziada opens her book. One page has your name at the top. Under your name is written: \"1 robot, mended. Not yet paid.\""],
+        ["ziada", "When people owe me money, they sign their page. Sunday's signature takes up half the page. Njeri signs with one letter, because she has a queue. You will sign with your phone."]
       ],
       ask: [
-        { t: "So I show people my secret number, and they know it is me.", go: "sig_no" },
-        { t: "What can I do with a secret number?", go: "sig_yes" }
+        { t: "How can a phone sign a page?", go: "sig_key" },
+        { t: "I can't pay for my mending. All my sats are a loan from you.", go: "sig_poor" }
+      ]
+    },
+    sig_poor: {
+      say: [["ziada", "I know what you have. I am not asking you to pay today. I am asking you to sign.", "laugh"]],
+      go: "sig_key"
+    },
+    sig_key: {
+      say: [
+        ["ziada", "Your phone holds a key. The key is a very long secret number. Each time you paid a trader, the key signed the payment, and that is why nobody else can spend your sats.", "neutral"],
+        ["ziada", "The same key can sign a sentence."],
+        ["*", "Ziada types on her own phone: \"PoWBoT owes Ziada for one mending.\" The sentence appears on your phone, with a button under it."]
+      ],
+      ask: [
+        { t: "[Press the button, and sign the sentence]", go: "sig_yes" },
+        { t: "Shall I show you my key, so that you know the signature is mine?", go: "sig_no" }
       ]
     },
     sig_no: {
       say: [
-        ["LOCK", "No! Never show the secret number! Not to Ziada, not to anybody!"],
-        ["ziada", "Never show the secret number. Anybody who sees it can pretend to be you. You keep it, and you use it.", "wary"]
+        ["LOCK", "No! Never show the key! Not to Ziada, not to anybody!"],
+        ["ziada", "Never show the key. Anybody who sees your key can sign in your name, and can spend your sats. The key stays in the phone. Only the signature comes out.", "wary"]
       ],
-      go: "sig_yes"
+      ask: [{ t: "[Press the button, and sign the sentence]", go: "sig_yes" }]
     },
     sig_yes: {
       learn: ["signature"],
       say: [
-        ["ziada", "Somebody gives you a sentence. You do a sum with the sentence and your secret number, and the answer to the sum is called a signature. Anybody can check the signature against the number under your arm.", "neutral"],
-        ["ziada", "If the signature fits, you signed the sentence. Change one letter of the sentence, and the signature stops fitting. Sats are spent in the same way. Sats move for a signature, and never for a face."],
-        ["STATIC", "You made the secret number before you ever lay in the box. The secret number is the oldest thing that you have."],
-        ["ziada", "Be careful what a signature proves. It proves who signed a sentence. It can't prove that the sentence is true.", "thinking"]
+        ["*", "A line of letters and numbers appears under the sentence. That line is your signature. Ziada's phone shows a green tick."],
+        ["ziada", "My phone has checked your signature, and it fits. My phone never saw your key.", "happy"],
+        ["*", "Ziada changes one word on her phone. Now the sentence says: \"PoWBoT owes Ziada for ten mendings.\" Her phone shows a red cross."],
+        ["ziada", "You see? I changed one word, and your signature stopped fitting. So I can't cheat you. And nobody can show a sentence and say that you signed it, unless you did.", "laugh"],
+        ["ziada", "A voice can be copied. I have heard it done. A signature can't be moved onto other words.", "thinking"],
+        ["ziada", "But be careful what a signature shows. It shows whose key signed the sentence. It can't show that the sentence is true."]
       ],
       go: "spanner"
     },
     spanner: {
       cam: "wide",
       say: [
-        ["*", "Ziada lies down under the water pump. Only her feet show."],
+        ["*", "Ziada shuts her book, and she lies down under the water pump. Only her feet show."],
         ["ziada", "Pass me the spanner. It is in the tin under the bench.", "busy"],
         ["*", "There are two tins under the bench. One tin is red. The other tin is tied shut with wire."]
       ],
@@ -395,8 +417,7 @@ SK.story.add("ziada", {
       cam: "close",
       say: [
         ["*", "Under the pump, Ziada is hammering. You untie the wire and lift the lid of the tin."],
-        ["*", "In the tin lie a small tape player, a round socket on a cable, and a metal plate. Three screws sit in the plate, and each screw has a head with three sides. The plate has a fourth hole. The fourth hole is empty."],
-        ["LEDGER", "The loose screw in your hand has a head with three sides.", "keep"]
+        ["*", "In the tin lie a small tape player, a round socket on a cable, and a metal plate. Three screws sit in the plate, and each screw has a head with three sides. The plate has a fourth hole. The fourth hole is empty."]
       ],
       ask: [
         { t: "[Try your loose screw in the empty hole]", go: "fits" },
@@ -430,20 +451,38 @@ SK.story.add("ziada", {
       say: [
         ["*", "Ziada comes out from under the pump. She sits down on her chair, and the chair rattles."],
         ["ziada", "Four months ago I took the lid off your box. You had no wheels. There was a socket in your back for a cable. That tape player was screwed into your chest, behind that plate.", "sad"],
-        ["ziada", "I knew what you were before I had lifted you out of the box."],
-        ["you", "I was the robot on the stage."],
-        ["ziada", "Yes."]
+        ["ziada", "I knew what you were before I had lifted you out of the box."]
       ],
+      ask: [
+        { t: "I was the robot on the stage.", go: "truth_yes" },
+        { t: "[Say nothing. Your right arm is still up]", go: "truth_arm" },
+        { t: "Then take your phone back. You lent your sats to the Professor's robot.", go: "truth_phone" }
+      ]
+    },
+    truth_yes: {
+      say: [["ziada", "Yes.", "sad"]],
+      go: "truth_ask"
+    },
+    truth_arm: {
+      say: [
+        ["*", "Your right arm is still waving. You take hold of it with your left hand, and you pull it down."],
+        ["ziada", "Yes. You were the robot on the stage.", "sad"]
+      ],
+      go: "truth_ask"
+    },
+    truth_phone: {
+      say: [["ziada", "I knew whose robot you were when I lent you the sats. Keep the phone. Yes, you were the robot on the stage.", "sad"]],
       go: "truth_ask"
     },
     truth_ask: {
       ask: [
         { t: "You told me that you did not know.", once: true, go: "t_lie" },
+        { t: "You sent me to seven people that I had robbed, and you did not tell me.", once: true, go: "t_angry" },
         { t: "Why did you mend the Professor's robot?", once: true, go: "t_why" },
         { t: "Did I say \"Trust the block\"?", once: true, go: "t_said" },
         { t: "Why did you give me the fourth screw?", once: true, go: "t_screw" },
         { t: "Who left my box at your gate?", once: true, go: "t_gate" },
-        { t: "[Put the tape player back in the tin]", go: "now" }
+        { t: "[Put the tape player back in the tin]", go: "away" }
       ]
     },
     t_lie: {
@@ -453,9 +492,16 @@ SK.story.add("ziada", {
       ],
       go: "truth_ask"
     },
+    t_angry: {
+      say: [
+        ["ziada", "I did. Be angry with me. You have the right, and I have waited four months for it.", "sad"],
+        ["ziada", "But you did not rob those seven people. The Professor robbed them, and he used you to do it. Ask me why I mended you."]
+      ],
+      go: "truth_ask"
+    },
     t_why: {
       say: [
-        ["ziada", "I looked inside your head. One cable had been pulled out and tied in a knot. Somebody had stopped you from thinking, on purpose.", "thinking"],
+        ["ziada", "I looked inside your head. One cable had been pulled out and tied in a knot. With that knot in your cable, you could not speak, and you could not move one finger by yourself.", "thinking"],
         ["ziada", "Nobody ties a knot in a robot that agrees with him."],
         ["ziada", "So I untied the cable and put it back. I did nothing else inside your head. Everything in your head is yours."],
         ["ziada", "Then I took out the tape player, and I closed the hole in your back. I gave you the wheels from the water pump. The pump was not going anywhere.", "neutral"]
@@ -483,17 +529,26 @@ SK.story.add("ziada", {
       ],
       go: "truth_ask"
     },
+    away: {
+      say: [["*", "You put the tape player back in the tin. You keep the loose screw in your hand."]],
+      ask: [
+        { t: "What do I do now?", if: "count.onboard < 7 && !seen.ziada.now", go: "now" },
+        { t: "What do I do now?", if: "count.onboard == 7", go: "eve" },
+        { t: "[Leave Ziada's bench]", go: "end" }
+      ]
+    },
     now: {
       say: [
-        ["*", "You take your screw out of the plate, and you put the tape player back in the tin."],
-        ["ziada", "The traders remember three things about the Professor's robot. Two men carried it, it had a cable in its back, and it spoke from a tape. I changed all three on this bench.", "sad"],
+        ["ziada", "One more thing, PoWBoT. The traders remember three things about the Professor's robot. Two men carried it, it had a cable in its back, and it spoke from a tape. I changed all three on this bench.", "sad"],
         ["ziada", "So no trader will know you by looking. You can tell the traders what you were, or you can wait. Four months ago I chose to wait, and I have not slept well since."],
-        ["ziada", "If you tell a trader, choose one who has already told you something hard. That trader has stood where you are standing now."]
+        ["ziada", "If you tell a trader, choose one who has already told you something hard. That trader has stood where you are standing now."],
+        ["HAGGLE", "Telling will cost you trust today. If a trader finds out from somebody else, it will cost you more."],
+        ["FUD", "Or you could say nothing. Nobody can tell by looking at you."]
       ],
       end: true
     },
 
-    // ---- All seven stickers ----------------------------------------------------------------------------------------
+    // ---- All seven stickers: the last evening. Ziada says what is still undone ----------------------------------------
     eve_tell: {
       cam: "two", set: ["story.knows"],
       say: [
@@ -507,17 +562,51 @@ SK.story.add("ziada", {
       go: "truth_ask"
     },
     eve: {
+      cam: "two",
       say: [
-        ["ziada", "Seven stickers, and now listen. A man has hired Vusi's speakers for tonight. He gave his name as Dr Goodwill. Vusi heard the man's voice on the telephone, and Vusi says that it is the Professor's voice.", "wary"],
-        ["ziada", "The Professor knows what you were. If you have not told the market by tonight, he will tell the market for you."]
+        ["ziada", "Seven stickers, and now listen. A man has hired the stage for tonight, and Vusi's loudspeakers. He gave his name as Dr Goodwill. Vusi heard the man's voice on the telephone, and Vusi says that it is the Professor's voice.", "wary"],
+        ["ziada", "Two parcels have come for you on the bus, from a friend who gives no name. I think that your friend is coming tonight, and that he is coming for you."],
+        ["ziada", "The Professor knows what you were. Whatever this market has not heard from you by tonight, it will hear from him."]
       ],
+      go: "eve_ask"
+    },
+    eve_again: {
+      say: [["ziada", "The chairs are out in front of the stage, and people are sitting down already. Is there anything you still want to do first?", "wary"]],
+      go: "eve_ask"
+    },
+    eve_ask: {
       ask: [
-        { t: "I'm going up to the stage.", go: "eve_go" },
-        { t: "Not yet. I want to go round the market first.", go: "hub" }
+        { t: "All seven traders have heard from me what I was.", if: `${TOLD} && ${PEACE}`, once: true, go: "eve_all" },
+        { t: "All seven traders have heard from me what I was.", if: `${TOLD} && !(${PEACE})`, go: "eve_peace" },
+        { t: "Some of the traders have not heard from me what I was.", if: `!(${TOLD})`, go: "eve_some" },
+        { t: "Did anybody else see the Professor's robot from close by?", if: "!kito.sentence || !chiso.heard", go: "eve_witness" },
+        { t: "I have said wrong things about bitcoin, and I have not put all of them right.", if: WRONG, go: "eve_wrong" },
+        { t: "I am going up to the stage.", go: "eve_go" },
+        { t: "[Go round the market first]", go: "end" }
       ]
     },
+    eve_all: {
+      say: [["ziada", "All seven, and they still sell to you? Then the Professor's secret is worth nothing in this market. I should like to see his face when he finds out.", "proud"]],
+      go: "eve_ask"
+    },
+    eve_peace: {
+      say: [["ziada", "And some of them sent you away. Go back to those stalls before tonight. A trader who sends you away in the morning has often thought again by the afternoon.", "thinking"]],
+      go: "eve_ask"
+    },
+    eve_some: {
+      say: [["ziada", "Then you still have this evening. I am not telling you to do it. I waited four months myself, and you know how that ended.", "sad"]],
+      go: "eve_ask"
+    },
+    eve_witness: {
+      say: [["ziada", "Seven traders, and two more. Mzee Kito sat in the front row on all three Saturdays, and Chisomo sat on the ground beside his chair. Nobody asks an old man and a boy what they saw.", "thinking"]],
+      go: "eve_ask"
+    },
+    eve_wrong: {
+      say: [["ziada", "Then put them right before tonight. Your notebook says who can correct you. Tonight the Professor will say false things about money from the stage. You can't answer him while a false thing of your own is still uncorrected at a stall.", "wary"]],
+      go: "eve_ask"
+    },
     eve_go: {
-      say: [["ziada", "I'll lock up my tools and follow you. Don't try to talk better than the Professor. Nobody can. Ask the traders. Each trader knows one thing better than he does.", "thinking"]],
+      say: [["ziada", "I'll lock up my tools and follow you. I shall stand where you can see me.", "thinking"]],
       end: true
     },
     after: {
@@ -529,3 +618,4 @@ SK.story.add("ziada", {
     }
   }
 });
+}
