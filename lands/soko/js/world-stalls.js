@@ -26,6 +26,7 @@
       k.ball({ r: 0.07, at: [0, y + h / 2 + 0.17, -0.2], sides: 7, rings: 4, color: C.ink });
     }
     k.picture({ patch: p, w, at: [0, y, kind ? 0.115 : 0.02], glow: 0.35 });
+    const flag = SK.marketPaint()[name.replace("scr", "back")]; k.picture({ patch: flag, w: Math.min(w, h * flag.aspect), at: [0, y, kind ? -0.417 : -0.022], rot: [0, PI, 0], glow: 0.2 }); // the country's flag on the back
     S.put(k.done(), x, 0, z, yaw); S.screen(x, z, yaw, y, w); S.solid(x, z, 1.05, 0.3, yaw); S.light(x + Math.sin(yaw) * 0.9, y, z + Math.cos(yaw) * 0.9, 3.6, 0.42, 0.55, 0.7);
   };
   const post = (k, x, z, h, c = C.wood, r = 0.07) => k.cyl({ r, top: r * 0.85, h, at: [x, h / 2, z], sides: 7, color: c });
