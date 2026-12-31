@@ -190,6 +190,7 @@
     for (const n of [cart, bike, moto, ...spin]) n.castShadow = false;
     const things = [{ thing: cart, owner: pusher }, { thing: bike, owner: rider }, { thing: moto, owner: boda }];
     let busy = 1;
+    const lane = { on: false, x: 0, z: 0 };
     const setBusy = k => { busy = clamp(k); const show = Math.ceil(busy * n); for (let i = 0; i < n; i++) ranked[i].node.visible = i < show; for (const p of people) if (p.other && !p.other.node.visible) p.node.visible = false; };
 
     // ---- One person's frame ----
@@ -312,22 +313,24 @@
       }
       for (const p of people) {
         if (!p.node.visible) continue;
+        // Nobody walks between the camera and two people talking.
+        if (lane.on) { const vx = eye.x - lane.x, vz = eye.z - lane.z, k = ((p.x - lane.x) * vx + (p.z - lane.z) * vz) / (vx * vx + vz * vz || 1); p.aside = k > -0.1 && k < 1.5 && Math.hypot(p.x - lane.x - vx * k, p.z - lane.z - vz * k) < 1.3; } else p.aside = false;
         const d = Math.hypot(p.x - eye.x, p.z - eye.z), every = d > 60 ? 6 : d > 34 ? 3 : 1;
         p.slow += dt;
         // Near: every part, and a plain figure for the shadow. Further off: the plain figure alone. Past that, nobody.
         const near = d < (p.near ? NEAR + 0.8 : NEAR - 0.8); p.near = near;
         // Somebody right in front of the lens would fill the picture: they are left out of it until they have passed.
-        const inLens = d < 1.7;
-        p.body.visible = near && !inLens; p.far.show(near ? 2 : d < GONE ? 1 : 0, d < 36);
+        const inLens = d < 1.7 || p.aside;
+        p.body.visible = near && !inLens; p.far.show(p.aside ? 0 : near ? 2 : d < GONE ? 1 : 0, d < 36);
         if ((frame + p.tick) % every) continue;
         if (d > GONE && !p.walk) { p.slow = 0; continue; }
         step(p, Math.min(p.slow, 0.12), t, px, pz); stand(p); p.slow = 0;
       }
-      for (const { thing, owner } of things) { const d = Math.hypot(owner.x - eye.x, owner.z - eye.z); thing.visible = owner.node.visible && d < 45 && d > 1.7; }
+      for (const { thing, owner } of things) { const d = Math.hypot(owner.x - eye.x, owner.z - eye.z); thing.visible = owner.node.visible && !owner.aside && d < 45 && d > 1.7; }
       animals(dt, t, px, pz, eye);
     };
     for (const p of people) { p.slow = 0; for (let i = 0; i < 12; i++) step(p, 0.05, i * 0.05, 1e4, 1e4); stand(p); }
-    return { root, people, update, setBusy, birds, beasts };
+    return { root, people, update, setBusy, lane, birds, beasts };
   };
   SK.crowd = { create };
 })();

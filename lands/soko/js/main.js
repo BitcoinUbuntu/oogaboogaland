@@ -89,14 +89,18 @@
       for (const id in cast) cast[id].setTalking(id === who);
       if (cast[who] && how) cast[who].setMood(how);
       if (cast[who]?.gesture && text.length > 60) cast[who].gesture("talk");
-      if (who === "you") bot.nod?.();
-      if (cast[who]?.node.visible && (homes.size || who === talkTo) && subject !== who) { subject = who; cut = homes.size > 0; }
+      if (who === "you") bot.nod();
+      bot.setTalking(who === "you");
+      if (who === talkTo) bot.feel(how === "laugh" ? "Laugh" : how === "angry" ? "Surprised" : "Smile");
+      if (cast[who]?.node.visible && (homes.size || who === talkTo) && subject !== who) { subject = who; cut = homes.size > 0; people.holdStill(cast[who].node.position); }
       speaking = who; letters = Math.min(26, Math.ceil(text.length / 5)); mood = 0;
     },
     onTalk(who) {
       if (talkTo && !who) for (const id in cast) { cast[id].setTalking(false); cast[id].lookAt(null); cast[id].setMood("neutral"); }
+      if (!who) { bot.setTalking(false); bot.feel(null); people.holdStill(null); if (mark.on) { me.x = came.x; me.z = came.z; me.yaw = came.yaw; } mark.on = base.on = false; }
       gather(who === "professor" && cast.professor.node.visible);
       talkTo = subject = who; letters = 0;
+      if (who) { settleIn(who); if (!poster()) people.holdStill(cast[who].node.position); }
       audio.setTalking(!!who);
       if (!who) { orbit.yaw = turn(me.yaw + Math.PI); orbit.pitch = 0.22; settle(false); write(); }
     },
@@ -227,8 +231,8 @@
     pad.was = now;
     if (!down) return;
     audio.open();
-    // The usual places: A does it, B goes back, Y is the inventory, View the journal, Menu the settings, and a click of the left stick hurries.
-    if (ui.busy || playing) { if (down & 8) ui.press("bag"); if (down & 1 << 8) ui.press("notebook"); }
+    // The usual places: A does it, B goes back, Y is the inventory, X reads a talk back, View the journal, Menu the settings, and a click of the left stick hurries.
+    if (ui.busy || playing) { if (down & 8) ui.press("bag"); if (down & 1 << 8) ui.press("notebook"); if (down & 4 && ui.busy) ui.press("script"); }
     if (ui.busy) { if (down & 1 << 9) ui.press("back"); if (down & 1) ui.press("act"); if (down & 2) ui.press("back"); if (down & 1 << 12) ui.press("up"); if (down & 1 << 13) ui.press("down"); }
     else if (playing) { if (down & 1 && near) act(near); if (down & 1 << 9) ui.settings(); }
   };
@@ -259,6 +263,7 @@
       const gone = Math.hypot(me.x - px, me.z - pz) / Math.max(dt, 1e-4);
       if (gone < me.speed) me.speed = lerp(me.speed, gone, 0.3);
     }
+    if (talkTo && mark.on) { const k = damp(9, dt); me.x += (mark.x - me.x) * k; me.z += (mark.z - me.z) * k; me.yaw = turn(me.yaw + turn(mark.yaw - me.yaw) * k); me.speed = 0; }
     me.y += (world.groundAt(me.x, me.z) - me.y) * damp(14, dt);
     moving = clamp(me.speed / TOP);
     const b = bot.node;
@@ -268,23 +273,63 @@
 
   // ---- Camera ----
   const tangent = Math.tan(FOV / 2);
+  // How a talk is framed, by the shape of the window. d: metres from the face; yaw: round from the way they face; px, py:
+  // where the face lands, as shares of the window (up: with the panel open); bot: PoWBoT's place to their side and out from
+  // them; turn: his body away from facing them; pay: the same with his phone out.
+  const SHOTS = {
+    wide: { d: 1.85, yaw: 0.26, px: 0.53, py: 0.29, up: 0.16, bot: [-0.62, 0.62], turn: -1.0, pay: [-0.72, 0.5, -1.75] },
+    tall: { d: 3.1, yaw: 0.22, px: 0.74, py: 0.29, up: 0.165, bot: [-0.64, 0.2], turn: -1.6, pay: [-0.64, 0.2, -2.2] },
+    side: { d: 1.95, yaw: 0.24, px: 0.38, py: 0.30, up: 0.30, bot: [-0.52, 0.35], turn: -1.0, pay: [-0.52, 0.35, -1.75] }
+  };
+  // Mzee Kito's bench fills the usual shot, and Adjoa's headwrap is tall.
+  const OWN = {
+    kito: { wide: { d: 2.0, yaw: 0.55, px: 0.55, bot: [-0.85, 0.2], turn: -0.7 }, tall: { d: 3.0, yaw: 0.55, px: 0.72, py: 0.31, up: 0.22, bot: [-0.66, 0.1], turn: -1.2 }, side: { d: 2.1, yaw: 0.55, px: 0.40, bot: [-0.9, 0.1], turn: -0.7 } },
+    adjoa: { wide: { up: 0.21 } }
+  };
+  const recipes = new Map();
+  const recipe = (id, shape) => { const k = id + shape; if (!recipes.has(k)) recipes.set(k, { ...SHOTS[shape], ...OWN[id]?.[shape] }); return recipes.get(k); };
+  // Whose ground the talk is on, and where PoWBoT stands for it; he goes back to where he came from afterwards.
+  const base = { on: false, x: 0, z: 0, yaw: 0 }, mark = { on: false, x: 0, z: 0, yaw: 0 }, came = { x: 0, z: 0, yaw: 0 };
+  const poster = () => talkTo === "professor" && !cast.professor.node.visible;
+  const settleIn = id => {
+    came.x = me.x; came.z = me.z; came.yaw = me.yaw;
+    base.on = !homes.size && !poster(); mark.on = false;
+    if (!base.on) return;
+    const s = world.stalls[id], n = cast[id].node;
+    base.x = s ? s.x : n.position.x; base.z = s ? s.z : n.position.z; base.yaw = s ? s.yaw : Math.atan2(me.x - n.position.x, me.z - n.position.z);
+    if (!s) n.rotation.y = base.yaw;
+  };
+  // The face goes up out of the way of whatever is open below it. In calm mode a wide picture keeps still.
+  const raised = () => ui.shape === "tall" ? ui.dark || ui.paying : ui.dark && !ui.calm;
+  let ang = 0;
   const frameTalk = () => {
-    const poster = talkTo === "professor" && !cast.professor.node.visible, c = cast[subject], n = c.node.position, stand = homes.size ? null : world.stalls[subject];
-    const W = canvas.clientWidth, H = canvas.clientHeight, inset = ui.inset;
-    const freeW = clamp((W - inset.right) / W, 0.3, 1), freeH = clamp((H - inset.bottom) / H, 0.3, 1);
-    const seen = shot === "wide" ? 2.5 : shot === "two" ? 1.95 : 1.35;
-    let d = seen * lerp(0.80, 1, freeH) / freeH * lerp(freeH, 1, 0.25) / (2 * tangent);
-    d = Math.max(d, 1.25);
-    const yaw = (poster ? 0 : homes.size ? c.node.rotation.y : stand ? stand.yaw : Math.atan2(me.x - n.x, me.z - n.z)) + (shot === "two" ? 0.75 : 0.42);
-    const hx = poster ? STAGE.x : n.x, hz = poster ? STAGE.z : n.z, hy = poster ? 2.6 : n.y + c.headY;
-    const ey = hy + 0.02;
-    wantEye.x = hx + Math.sin(yaw) * d; wantEye.z = hz + Math.cos(yaw) * d; wantEye.y = Math.max(ey, world.groundAt(wantEye.x, wantEye.z) + 0.5);
-    env.key.x = hx + Math.sin(yaw + 0.35) * 1.25; env.key.z = hz + Math.cos(yaw + 0.35) * 1.25; env.key.y = hy + 0.45; env.key.reach = 2.5;
-    // Slide the whole view so the face sits in the part of the window the words leave free.
-    const right = ((1 - freeW)) * tangent * d * (W / H), down = (1 - freeH + (freeH < 0.9 ? 0.02 : 0.20) * freeH) * tangent * d;
-    const rx = Math.cos(yaw), rz = -Math.sin(yaw);
-    wantEye.x += rx * right; wantEye.z += rz * right; wantEye.y -= down;
-    wantLook.x = hx + rx * right; wantLook.z = hz + rz * right; wantLook.y = wantEye.y;
+    const wall = poster(), c = cast[subject], n = c.node.position, W = canvas.clientWidth, H = canvas.clientHeight, R = recipe(homes.size ? "" : subject, ui.shape), pay = ui.paying && base.on;
+    const d = wall ? R.d * 1.5 : pay && ui.shape === "tall" ? R.d * 1.12 : R.d * (shot === "wide" ? 1.85 : shot === "two" ? 1.45 : 1);
+    ang = (wall ? 0 : homes.size ? c.node.rotation.y : base.yaw) + R.yaw;
+    const hx = wall ? STAGE.x : n.x, hz = wall ? STAGE.z : n.z, hy = wall ? 2.6 : n.y + c.headY, sin = Math.sin(ang), cos = Math.cos(ang);
+    const sx = -(R.px * 2 - 1) * tangent * d * W / H, sy = ((pay && ui.shape === "tall" ? 0.115 : raised() ? R.up : R.py) * 2 - 1) * tangent * d;
+    wantLook.x = hx + cos * sx; wantLook.y = hy + sy; wantLook.z = hz - sin * sx;
+    wantEye.x = wantLook.x + sin * d; wantEye.z = wantLook.z + cos * d; wantEye.y = Math.max(wantLook.y, world.groundAt(wantEye.x, wantEye.z) + 0.3);
+    if (base.on) {
+      const bx = pay ? R.pay[0] : R.bot[0], bz = pay ? R.pay[1] : R.bot[1];
+      mark.x = base.x + Math.cos(base.yaw) * bx + Math.sin(base.yaw) * bz; mark.z = base.z - Math.sin(base.yaw) * bx + Math.cos(base.yaw) * bz;
+      mark.yaw = Math.atan2(base.x - mark.x, base.z - mark.z) + (pay ? R.pay[2] : R.turn);
+      if (!mark.on) { mark.on = true; if (cut || Math.hypot(me.x - mark.x, me.z - mark.z) > 3.5) { me.x = mark.x; me.z = mark.z; me.yaw = mark.yaw; } }
+    }
+    // The light for the faces comes from past the speaker, so that it reaches PoWBoT's too.
+    const kx = base.on ? hx + (hx - mark.x) * 0.35 : hx, kz = base.on ? hz + (hz - mark.z) * 0.35 : hz;
+    env.key.x = kx + Math.sin(ang + 0.35) * 1.25; env.key.z = kz + Math.cos(ang + 0.35) * 1.25; env.key.y = hy + 0.45; env.key.reach = 2.2;
+  };
+  // Where the mouths are in the window, for the tails of the balloons.
+  const point = () => ({ x: 0, y: 0, on: false }), aims = { who: null, mouth: point(), his: point() };
+  const put = (p, x, y, z) => { p.on = ink.project(x, y, z, p); };
+  const aim = () => {
+    if (!talkTo || ui.mind.on) return;
+    const c = cast[subject], n = c.node.position, wall = poster(), sin = Math.sin(ang), cos = Math.cos(ang), b = bot.node.position;
+    aims.who = wall ? null : subject;
+    if (!wall) put(aims.mouth, n.x + sin * 0.08, n.y + c.headY - 0.07, n.z + cos * 0.08);
+    put(aims.his, b.x + sin * 0.25, b.y + bot.headY - (ui.shape === "tall" ? 0.16 : 0.02), b.z + cos * 0.25);
+    ui.aim(aims);
   };
   let room = orbit.dist;
   const frameWalk = dt => {
@@ -302,29 +347,35 @@
     wantEye.x = world.spawn.x + 3.5 + Math.sin(t) * 2.5; wantEye.y = 3.4 + Math.sin(t * 0.7) * 0.4; wantEye.z = world.spawn.z - (tall ? 1 : 5);
     wantLook.x = -1; wantLook.y = tall ? 2 : 4.2; wantLook.z = 0;
   };
-  const WAKE = 2.8; // seconds
-  let woke = -1;
+  const WAKE = 2.8, GLIDE = 0.42; // seconds
+  let woke = false, wokeAt = 0, framed = "", glide = 0;
+  const fromEye = vec(), fromLook = vec();
   const view = dt => {
     env.key.reach = 0;
     if (over) { wantEye.x = over[0]; wantEye.y = over[1]; wantEye.z = over[2]; wantLook.x = over[3]; wantLook.y = over[4]; wantLook.z = over[5]; }
     else if (talkTo) frameTalk(); else if (playing) frameWalk(dt); else frameTitle();
-    const k = cut || over ? 1 : damp(talkTo ? 4.5 : 11, dt);
+    // Walking, the camera trails; in a talk every change of shot is one short move that arrives and stops.
+    const shotNow = talkTo && !over ? `${subject} ${shot} ${ui.shape} ${raised()} ${ui.paying}` : "";
+    if (shotNow && shotNow !== framed) { glide = cut || ui.calm ? GLIDE : 0; Object.assign(fromEye, eye); Object.assign(fromLook, look); }
+    framed = shotNow;
+    if (shotNow) glide += dt;
+    const g = clamp(glide / GLIDE), k = cut || over ? 1 : shotNow ? 1 - (1 - g) ** 3 : damp(11, dt), e0 = shotNow ? fromEye : eye, l0 = shotNow ? fromLook : look;
     cut = false;
-    eye.x += (wantEye.x - eye.x) * k; eye.y += (wantEye.y - eye.y) * k; eye.z += (wantEye.z - eye.z) * k;
-    look.x += (wantLook.x - look.x) * k; look.y += (wantLook.y - look.y) * k; look.z += (wantLook.z - look.z) * k;
+    eye.x = lerp(e0.x, wantEye.x, k); eye.y = lerp(e0.y, wantEye.y, k); eye.z = lerp(e0.z, wantEye.z, k);
+    look.x = lerp(l0.x, wantLook.x, k); look.y = lerp(l0.y, wantLook.y, k); look.z = lerp(l0.z, wantLook.z, k);
     // Coming out of the dream: PoWBoT shakes its head, and the world comes up out of the dark as it sharpens.
-    if (ui.mind.waking && woke < 0) { woke = 0; cut = true; }
-    if (woke >= 0) {
-      woke += dt;
-      const t = woke - 0.45, gone = woke > WAKE || !talkTo;
-      if (!ui.calm && t > 0) {
+    // Timed by the clock, so a slow machine isn't left squinting; a press ends it (mind.finish).
+    if (ui.mind.waking && !woke) { woke = true; wokeAt = performance.now(); cut = true; }
+    if (woke) {
+      const now = (performance.now() - wokeAt) / 1000, t = now - 0.45, gone = now > WAKE || !talkTo || !ui.mind.waking;
+      if (!ui.calm && !gone && t > 0) {
         const a = Math.sin(t * 10.5) * 0.2 * smooth(0, 0.25, t) * (1 - smooth(0.9, 2.1, t)), x = wantLook.x - eye.x, z = wantLook.z - eye.z;
         look.x = eye.x + x * Math.cos(a) + z * Math.sin(a); look.z = eye.z + z * Math.cos(a) - x * Math.sin(a);
       }
       // One measure for both, so the light and the focus arrive together.
-      const seen = gone ? 1 : smooth(-0.6, WAKE, woke);
-      cam.blur = 34 * (1 - seen); cam.fade = seen;
-      if (gone) woke = ui.mind.waking ? WAKE : -1;
+      const seen = gone ? 1 : smooth(-0.6, WAKE, now);
+      cam.blur = ui.calm ? 0 : 8 * (1 - seen); cam.fade = seen;
+      if (gone && !ui.mind.waking) woke = false;
     }
     cam.position.x = eye.x; cam.position.y = eye.y; cam.position.z = eye.z; cam.target.x = look.x; cam.target.y = look.y; cam.target.z = look.z;
   };
@@ -351,10 +402,13 @@
     world.setNight(smooth(0.6, 1, day));
     if (talkTo) {
       const c = cast[subject];
-      c.lookAt(eye.x * 0.65 + me.x * 0.35, me.y + 1.3, eye.z * 0.65 + me.z * 0.35);
-      bot.look?.(c.node.position.x, c.node.position.y + c.headY, c.node.position.z);
-      if (letters > 0 && elapsed > blipAt) { audio.blip(speaking, Math.floor(Math.random() * 97)); letters--; blipAt = elapsed + 0.062 + Math.random() * 0.03; if (!letters) cast[speaking]?.setTalking(false); }
-    }
+      c.lookAt(eye.x * 0.45 + me.x * 0.55, me.y + 1.25, eye.z * 0.45 + me.z * 0.55);
+      // PoWBoT looks halfway between them and us, so we see his face; with his phone out he reads it.
+      bot.stand(ui.paying || !base.on ? "phone" : "standing");
+      if (ui.paying) bot.look(null); else if (base.on) bot.look((c.node.position.x + eye.x) / 2, (c.node.position.y + c.headY + eye.y) / 2, (c.node.position.z + eye.z) / 2);
+      else bot.look(c.node.position.x, c.node.position.y + c.headY, c.node.position.z);
+      if (letters > 0 && elapsed > blipAt) { audio.blip(speaking, Math.floor(Math.random() * 97)); letters--; blipAt = elapsed + 0.062 + Math.random() * 0.03; if (!letters) { cast[speaking]?.setTalking(false); bot.setTalking(false); } }
+    } else bot.stand("phone");
     view(dt); hang();
     world.update(dt, env);
     people.update(dt, elapsed, eye);
@@ -380,7 +434,7 @@
     if (DEBUG && __soko.frozen) return;
     update(dt);
     // Nothing is drawn behind the dream: it covers the market.
-    if (!ui.mind.on) ink.render(root, cam, env);
+    if (!ui.mind.on) { ink.render(root, cam, env); aim(); }
   };
 
   // ---- Starting ----
@@ -413,7 +467,7 @@
   if (DEBUG) window.__soko = {
     frozen: false, cover, hooks, state: () => state, me, orbit, cam, env, world, people, ui, ink, audio, start, talk, find, update,
     setDay(v) { day = v; DAYS.fill(v); }, at(...v) { over = v.length ? v : null; }, go(x, z, yaw = me.yaw) { me.x = x; me.z = z; me.yaw = yaw; orbit.yaw = turn(yaw + Math.PI); cut = true; },
-    onboard(...ids) { for (const id of ids) state.setFlag("onboard." + id); settle(true); }, draw() { ink.render(root, cam, env); }
+    onboard(...ids) { for (const id of ids) state.setFlag("onboard." + id); settle(true); }, draw() { ink.render(root, cam, env); aim(); }
   };
   requestAnimationFrame(frame);
 })();

@@ -108,6 +108,7 @@
     // Two flat steps, and little of it where the sun already is, so colours keep their colour.
     col += base * vec3(1.0, 0.95, 0.86) * (smoothstep(0.14, 0.17, key) + smoothstep(0.46, 0.49, key)) * mix(0.26, 0.05, lit);
     float g = vGlow > 1.5 ? uLamp : vGlow;
+    if (vGlow < 0.5) g *= 1.0 - lit; // a faint glow only fills in shade: in the sun it would turn a gold coin yellow
     // A light box sits a little deeper than its paint, because the glow round it adds light back.
     col = mix(col, vGlow > 2.5 ? base * vec3(1.06, 0.84, 0.72) : base * 1.12, g);
     // Glow 2 burns like a bulb; glow 3 is a light box, lit from behind and soft enough to keep its colours.

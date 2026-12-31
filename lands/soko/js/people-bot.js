@@ -81,15 +81,16 @@
   const ARM = ["Shoulder joint", "Forearm", "Hand"], PATHS = 48, POINTS = 17;   // an arm in one row: three joints, then the two hoses
   const rig = (stance, paint, skip) => {
     const S = M.stances[stance], at = Object.fromEntries(JOINTS.map(j => [j, mat4.create()])), root = node(), frame = node({ rotation: { x: -PI / 2, y: 0, z: 0 }, scale: { x: SIZE, y: SIZE, z: SIZE } }), geometry = {}, wheel = [mat4.create(), mat4.create()];
+    const held = [];
     add(root, frame);
     for (const m of M.meshes) {
       if (skip && skip(m) || m.joint === "Phone" && !S.phone) continue;
       const matrix = m.joint === "hose" ? at.Torso : m.name.startsWith("Eye") ? at.Eyes : m.joint === "Wheel" ? wheel[m.name === "Wheel left" ? 0 : 1] : at[m.joint];
-      add(frame, node({ geometry: geometry[m.name] = build(m, paint), matrix, castShadow: m.joint !== "Phone" }));   // as on his own page, the phone never darkens his face
+      const part = node({ geometry: geometry[m.name] = build(m, paint), matrix, castShadow: m.joint !== "Phone" }); add(frame, part); if (m.joint === "Phone") held.push(part);   // as on his own page, the phone never darkens his face
     }
-    const W = M.waves[stance], frames = view(Int16Array, W.at, W.rows * W.wide), arm = { left: Float32Array.from(S.arms.left), right: Float32Array.from(S.arms.right) }, shown = { left: -1, right: -1 }, open = { Open: 0 };
+    let W, frames, phone;
+    const arm = { left: new Float32Array(S.arms.left.length), right: new Float32Array(S.arms.right.length) }, shown = { left: -1, right: -1 }, open = { Open: 0 };
     const hoses = side => { bend(geometry[`Upper arm ${side}`], arm[side], PATHS, POINTS); bend(geometry[`Wrist ${side}`], arm[side], PATHS + POINTS * 3, POINTS); };
-    hoses("left"); hoses("right");
     const fingers = ["Finger left 1", "Finger left 2", "Finger left 3", "Thumb left"].map(n => geometry[n]);
     // The left arm at any moment of the wave made in Blender; before it and after it, he has hold of his phone.
     const wave = t => {
@@ -102,16 +103,30 @@
       hoses("left"); for (const g of fingers) reshape(g, open);
     };
     // Everything that rides on the torso, once the torso and head are placed.
-    const ride = () => { for (const side of ["left", "right"]) for (let j = 0; j < 3; j++) times(at[`${ARM[j]} ${side}`], at.Torso, arm[side].subarray(j * 16, j * 16 + 16)); if (S.phone) times(at.Phone, at.Torso, S.phone); };
-    return { root, frame, at, wheel, geometry, joints: S.joints, wave, seconds: (W.rows - 1) / W.fps, up: W.up / W.fps, down: W.down / W.fps, ride };
+    const ride = () => { for (const side of ["left", "right"]) for (let j = 0; j < 3; j++) times(at[`${ARM[j]} ${side}`], at.Torso, arm[side].subarray(j * 16, j * 16 + 16)); if (phone) times(at.Phone, at.Torso, phone); };
+    const R = { root, frame, at, wheel, geometry, wave, ride, joints: null, seconds: 0, up: 0, down: 0,
+      // The same body in another of the stances Blender gave him: how his arms hang, and whether his phone is in them.
+      take(name) {
+        const T = M.stances[name];
+        W = M.waves[name]; frames = view(Int16Array, W.at, W.rows * W.wide); phone = T.phone; shown.left = -1;
+        arm.left.set(T.arms.left); arm.right.set(T.arms.right); hoses("left"); hoses("right");
+        R.joints = T.joints; R.seconds = (W.rows - 1) / W.fps; R.up = W.up / W.fps; R.down = W.down / W.fps;
+        for (const n of held) n.visible = !!phone;
+      } };
+    R.take(stance);
+    return R;
   };
   const SQUARE = mat4.create(), NO_TURN = m => { const r = Float32Array.from(m); r[12] = r[13] = r[14] = 0; return r; };
 
   const create = () => {
-    const R = rig("phone"), { root, at, joints: J, geometry: G } = R, rand = random(77);
+    const R = rig("phone"), { root, at, geometry: G } = R, rand = random(77);
     // Where his nose points at rest, which way the phone's camera looks, both in degrees round from straight ahead.
-    const heading = m => Math.atan2(-m[4], m[5]) * 180 / PI, rest = mat4.create(); times(rest, J.Torso, J.Head); const HEAD = heading(rest); times(rest, J.Torso, M.stances.phone.phone); const LENS = heading(rest);
-    const neck = [-Math.asin(J.Neck[9]) * 180 / PI, Math.asin(J.Neck[8]) * 180 / PI], masts = ["left", "right"].map(s => ({ m: J[`Antenna ${s}`], turn: NO_TURN(J[`Antenna ${s}`]), at: at[`Antenna ${s}`] }));
+    const heading = m => Math.atan2(-m[4], m[5]) * 180 / PI, rest = mat4.create(), LIMITS = { phone: [-24, 34], standing: [-30, 42] };
+    const stances = Object.fromEntries(Object.keys(LIMITS).map(name => {
+      const S = M.stances[name], J = S.joints; times(rest, J.Torso, J.Head); const HEAD = heading(rest); let LENS = 0; if (S.phone) { times(rest, J.Torso, S.phone); LENS = heading(rest); }
+      return [name, { J, HEAD, LENS, LO: LIMITS[name][0], HI: LIMITS[name][1], neck: [-Math.asin(J.Neck[9]) * 180 / PI, Math.asin(J.Neck[8]) * 180 / PI], masts: ["left", "right"].map(s => ({ m: J[`Antenna ${s}`], turn: NO_TURN(J[`Antenna ${s}`]), at: at[`Antenna ${s}`] })) }];
+    }));
+    let stance = "phone", { J, HEAD, LENS, LO, HI, neck, masts } = stances.phone, humour = null;
     const eyes = [["Eye left", "Eye shine left"], ["Eye right", "Eye shine right"]].map(p => ({ parts: p.map(n => G[n]), Happy: 0, Wide: 0, Shut: 0 })), mouth = { parts: [G.Mouth, G.Tongue], Smile: 0, Laugh: 0, Surprised: 0, Talk: 0 };
     let speed = 0, want = 0, waveT = 9, nodT = 0, scanT = 0, happy = 0, idleT = 4, fidget = 0, fidgetT = 0, blinkAt = 2, talking = false, syl = 0, lips = "Smile", hold = 0, pitch = 0, pitchV = 0, roll = 0, last = 0, spinning = 0, rolled = [0, 0];
     let yaw = 0, nod = 0, tilt = 0, twist = 0, pivot = 0, eyeX = 0, eyeZ = 0, scan = 0;
@@ -121,6 +136,10 @@
       setMove(s) { want = s || 0; },
       wave() { if (waveT > R.down) waveT = 0; }, nod() { nodT = 0.9; }, scan(on = true) { scanT = on === true ? 3.2 : on || 0; }, cheer() { happy = 2.2; },
       setTalking(on) { talking = !!on; },
+      // "phone" is how he goes about; "standing" puts it away, for a talk.
+      stand(name) { if (name === stance) return; stance = name; ({ J, HEAD, LENS, LO, HI, neck, masts } = stances[name]); waveT = 9; scanT = 0; fidgetT = 0; R.take(name); },
+      // The face he keeps when he isn't speaking: "Smile", "Laugh" or "Surprised"; nothing is his own business again.
+      feel(name) { humour = name || null; },
       look(x, y, z) { if (x === null || x === undefined) { look = null; return; } spot.x = x; spot.y = y; spot.z = z; look = spot; hold = 0.4; },
       update(dt, t) {
         const was = speed; speed += (want - speed) * damp(9, dt);
@@ -133,7 +152,7 @@
         // What he is about.
         waveT += dt; nodT -= dt; scanT -= dt; happy -= dt; fidgetT -= dt; hold -= dt;
         const still = speed < 0.06, waving = waveT < R.seconds;
-        if (still && !waving && scanT <= 0) { idleT -= dt; if (idleT <= 0) { fidget = Math.floor(rand() * 4); fidgetT = 2.6; idleT = 6 + rand() * 6; } } else if (!still) idleT = 3.5;
+        if (still && !waving && scanT <= 0) { idleT -= dt; if (idleT <= 0) { fidget = stance === "phone" ? Math.floor(rand() * 4) : 1 + Math.floor(rand() * 3); fidgetT = 2.6; idleT = 6 + rand() * 6; } } else if (!still) idleT = 3.5;
         const idle = still && fidgetT > 0 && !(look && hold > 0) && scanT <= 0, F = 2.6 - fidgetT, on = idle ? between(F, 0.1, 0.6, 1.9, 2.5) : 0;
         scan += ((scanT > 0 ? 1 : 0) - scan) * damp(6, dt);
         // Where he looks: at whom he was told, else where he is going. His head goes first, then his waist makes up the rest.
@@ -141,11 +160,11 @@
         if (look && hold > 0) { const dx = look.x - root.position.x, dz = look.z - root.position.z, dy = look.y - root.position.y - bot.headY; face = clamp(turn(Math.atan2(dx, dz) - root.rotation.y) * 180 / PI, -70, 70); dip = clamp(-Math.atan2(dy, Math.hypot(dx, dz)) * 180 / PI, -12, 12); lean = 4; }
         else if (idle && fidget === 0) { dip = 6 * on; face -= 5 * on; wantZ = 0.05 * on * ((t * 1.4 % 1) * -2 + 0.6); }   // reads his phone
         else if (idle) { const way = fidget === 1 ? 1 : -1; if (fidget < 3) { face += 22 * way * on; wantX = 0.09 * way * on; dip = -4 * on; } else lean = 8 * on; }
-        const turnTo = clamp(face - HEAD, -24, 34), more = clamp(face - HEAD - turnTo, -30, 30);
+        const turnTo = clamp(face - HEAD, LO, HI), more = clamp(face - HEAD - turnTo, -30, 30);
         yaw += (turnTo - yaw) * damp(7, dt); twist += (more - twist) * damp(5, dt); pivot += (-LENS * scan - pivot) * damp(9, dt);
         nod += (dip - pitch * 40 - nod) * damp(9, dt); tilt += (lean + (waving ? 3 : 0) - tilt) * damp(5, dt); eyeX += (wantX - eyeX) * damp(14, dt); eyeZ += (wantZ - eyeZ) * damp(14, dt);
         const breathe = 1 - Math.min(1, speed), w = t * PI / 2, giggle = happy > 0 ? Math.sin(t * 30) : 0, hop = happy > 1.6 ? Math.sin((2.2 - happy) / 0.6 * PI) * 0.75 : 0;
-        const Y = clamp(yaw, -24, 34), D = clamp(nod + 1.2 * breathe * Math.sin(2 * w) + (nodT > 0 ? Math.sin((0.9 - nodT) / 0.9 * PI * 4) * 9 : 0) + giggle * 1.1, -12, 12), L = clamp(tilt + 2.5 * breathe * Math.sin(w - 0.5) + (talking ? Math.sin(t * 2.6) * 2.5 : 0), -8, 8);
+        const Y = clamp(yaw, LO, HI), D = clamp(nod + 1.2 * breathe * Math.sin(2 * w) + (nodT > 0 ? Math.sin((0.9 - nodT) / 0.9 * PI * 4) * 9 : 0) + giggle * 1.1, -12, 12), L = clamp(tilt + 2.5 * breathe * Math.sin(w - 0.5) + (talking ? Math.sin(t * 2.6) * 2.5 : 0), -8, 8);
         // Placed in the order Blender hangs them.
         const all = at.Robot; all.set(SQUARE); shift(all, 0, 0, HUB + hop); spin(all, 1, roll * 180 / PI);
         for (let i = 0; i < 2; i++) { const m = R.wheel[i]; m.set(all); spin(m, 0, rolled[i]); shift(m, 0, 0, -HUB); }
@@ -165,7 +184,7 @@
         if (t > blinkAt + 0.3) blinkAt = t + 2.2 + rand() * 3.3;
         const laugh = happy > 0 || waving && waveT > 0.5 && waveT < R.down + 0.2, shut = between(t - blinkAt, 0, 0.08, 0.12, 0.25), k = damp(18, dt);
         for (const e of eyes) { e.Happy += ((laugh ? 1 : 0) - e.Happy) * k; const h = e.Happy; e.Shut = shut * (1 - h); for (const g of e.parts) reshape(g, e); }
-        if (talking) { syl -= dt; if (syl <= 0) { syl = 0.08 + rand() * 0.09; const c = rand(); lips = c < 0.45 ? "Talk" : c < 0.7 ? "Laugh" : c < 0.85 ? "" : "Smile"; } } else lips = laugh ? "Laugh" : still ? "" : "Smile";
+        if (talking) { syl -= dt; if (syl <= 0) { syl = 0.08 + rand() * 0.09; const c = rand(); lips = c < 0.45 ? "Talk" : c < 0.7 ? "Laugh" : c < 0.85 ? "" : "Smile"; } } else lips = laugh ? "Laugh" : humour || (still ? "" : "Smile");
         for (const n of ["Smile", "Laugh", "Surprised", "Talk"]) mouth[n] += ((lips === n ? 1 : 0) - mouth[n]) * k;
         for (const g of mouth.parts) reshape(g, mouth);
       }

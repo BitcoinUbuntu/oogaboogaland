@@ -1,4 +1,4 @@
-// Everything on the page in front of the market: the conversation column, the phone, the notebook, the stall screens,
+// Everything on the page in front of the market: the conversation, the phone, the notebook, the stall screens,
 // the title cover, the settings and the small HUD. It drives a story state (story.js) and reports to main.js through
 // `hooks`; it never touches the 3D view. All words from data go in as text nodes. Headings are drawn letters (LETTERS),
 // so the page looks the same on every machine without shipping a font.
@@ -6,7 +6,7 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const SVG = "http://www.w3.org/2000/svg", HOME = "https://oogabooga.land/", PREFS_KEY = "soko.settings";
-  const TYPE_CPS = 62, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 700, STOW_MS = 520, MEET_MS = 1100, SEAT_MS = 540, TRANSCRIPT_MAX = 140, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
+  const TYPE_CPS = 62, WAKE_MS = 2850, BEAT_MS = 480, PICK_MS = 340, SLIP_MS = 3600, TRUST_MS = 1900, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 700, STOW_MS = 520, MEET_MS = 1100, SEAT_MS = 540, TRANSCRIPT_MAX = 400, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
   const BURST = [90, 103, 82, 96, 86, 104, 84, 92, 101, 83, 98, 87, 104, 81, 94, 88, 100]; // how far each point of the burst reaches
 
   // Who can speak: the name, the line under it, and an ink that reads on the paper.
@@ -39,6 +39,8 @@
     STATIC: { job: "Notices odd things", text: "What’s left of your memory. It picks up small sounds." }
   };
 
+  const FALSE_FRIENDS = ["HYPE", "FUD"];   // the two that mislead
+
   // Drawn letters: centre lines on a 3 by 5 grid, struck with a square pen. [path, width].
   const O = "M.9 0H2.1L3 1V4L2.1 5H.9L0 4V1Z", E = "M2.8 0H0V5H2.8M0 2.5H2.3", C = "M3 1.3V1L2.1 0H.9L0 1V4L.9 5H2.1L3 4V3.7";
   const LETTERS = {
@@ -51,12 +53,12 @@
     Y: ["M0 0V1.2L1.5 2.8L3 1.2V0M1.5 2.8V5", 3], Z: ["M0 0H3L0 5H3", 3], "É": [E + "M1 -1.3L2.2 -1.9", 2.8], "Ç": [C + "M1.6 5V6.3H1", 3],
     0: [O, 3], 1: ["M0 .9L1.1 0V5", 1.1], 2: ["M0 1L.9 0H2.1L3 .9V1.8L0 5H3", 3], 3: ["M0 0H3L1.5 2.1H2.1L3 3V4L2.1 5H.9L0 4.1", 3], 4: ["M2.3 5V0L0 3.6H3.1", 3], 5: ["M3 0H0V2.2H2.1L3 3.1V4L2.1 5H0", 3],
     6: ["M2.7 0H.9L0 1V4L.9 5H2.1L3 4V3L2.1 2.2H0", 3], 7: ["M0 0H3L1.2 5", 3], 8: ["M.8 0H2.2L2.9 .7V1.7L2.2 2.4H.8L0 3.2V4.2L.8 5H2.2L3 4.2V3.2L2.2 2.4H.8L.1 1.7V.7Z", 3], 9: ["M.3 5H2.1L3 4V1L2.1 0H.9L0 1V2L.9 2.8H3", 3],
-    ".": ["M0 4.6V5.4", 0], ",": ["M.3 4.6V5.4L-.2 6.2", .3], ":": ["M0 1.2V2M0 3.8V4.6", 0], "!": ["M0 -.2V3.2M0 4.5V5.3", 0], "?": ["M0 1L.9 0H2.1L3 .9V1.8L1.5 2.8V3.4M1.5 4.5V5.3", 3], "'": ["M.2 -.3V1.1", .4], "’": ["M.4 -.4V.4L0 1.2", .4], "-": ["M0 2.6H1.4", 1.4]
+    ".": ["M0 4.6V5.4", 0], ",": ["M.3 4.6V5.4L-.2 6.2", .3], ":": ["M0 1.2V2M0 3.8V4.6", 0], "!": ["M0 -.2V3.2M0 4.5V5.3", 0], "?": ["M0 1L.9 0H2.1L3 .9V1.8L1.5 2.8V3.4M1.5 4.5V5.3", 3], "'": ["M.2 -.3V1.1", .4], "’": ["M.4 -.4V.4L0 1.2", .4], "-": ["M0 2.6H1.4", 1.4], "+": ["M0 2.6H3.4M1.7 .9V4.3", 3.4]
   };
 
   // Icons on a 24 grid: ink line, one flat fill.
   const ICON = {
-    song: "M9 18V5l11-2v13M9 9l11-2M6 15a3 3 0 1 0 .01 0zM17 13a3 3 0 1 0 .01 0z", horn: "M3 9h5l9-5v16l-9-5H3zM8 15l1.500 6h3L11 15.800M20 9v6", storm: "M6 14a4.500 4.500 0 0 1 .5-9 6 6 0 0 1 11 1.500A4 4 0 0 1 18 14M12 11l-3 5h5l-3 6", wave: "M2 12h4l2-7 4 14 3-10 2 3h5",
+    script: "M3 4h18v12h-9l-5 5v-5H3zM7 8.500h10M7 12h6", song: "M9 18V5l11-2v13M9 9l11-2M6 15a3 3 0 1 0 .01 0zM17 13a3 3 0 1 0 .01 0z", horn: "M3 9h5l9-5v16l-9-5H3zM8 15l1.500 6h3L11 15.800M20 9v6", storm: "M6 14a4.500 4.500 0 0 1 .5-9 6 6 0 0 1 11 1.500A4 4 0 0 1 18 14M12 11l-3 5h5l-3 6", wave: "M2 12h4l2-7 4 14 3-10 2 3h5",
     bag: "M5 9h14l1 12H4zM8 12V7a4 4 0 0 1 8 0v5", book: "M4 4h11a3 3 0 0 1 3 3v14H7a3 3 0 0 1-3-3zM18 7h2v14M8 9h6M8 13h6", gear: "M10 2h4l.6 3 2.6 1.4L20 5.200l2 3.500-2.300 2.100v2.500L22 15.300l-2 3.500-2.800-1.200L14.600 19l-.6 3h-4l-.6-3-2.600-1.400L4 18.800l-2-3.500 2.300-2V10.800L2 8.700l2-3.500 2.800 1.200L9.400 5zM12 8.500a3.500 3.500 0 1 0 .01 0z",
     lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.500", unlock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.800-1.200M12 15v2.500", close: "M5 5l14 14M19 5L5 19", tick: "M4 13l5.500 5.500L20 6", play: "M7 4l13 8-13 8z",
     out: "M10 5H4v15h15v-6M14 3h7v7M21 3L11 13", bolt: "M14 2L4 14h7l-2 8L20 9h-7z", key: "M8 7a5 5 0 1 0 .01 0zM13 12h9v5M18 12v4M8 11v2", paper: "M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 15h8", photo: "M3 7h5l2-3h4l2 3h5v13H3zM12 9.500a4 4 0 1 0 .01 0z",
@@ -130,11 +132,12 @@
   const button = (label, onclick, cls = "", ic = null) => h("button.btn" + cls, { onclick }, ic && icon(ic), h("span", null, label));
 
   const readPrefs = () => {
-    const p = { text: 1, calm: null, sound: .8, music: .4 };
+    const p = { text: 1, calm: null, sound: .8, music: .4, tips: [] };
     try {
       const q = JSON.parse(localStorage.getItem(PREFS_KEY));
       if ([0, 1, 2].includes(q?.text)) p.text = q.text;
       if (typeof q?.calm === "boolean") p.calm = q.calm;
+      if (Array.isArray(q?.tips)) p.tips = q.tips.filter(t => t === "tap" || t === "ask");
       for (const k of ["sound", "music"]) if (q?.[k] >= 0 && q[k] <= 1) p[k] = q[k];
     } catch { /* A blocked or damaged store means the defaults. */ }
     return p;
@@ -154,9 +157,9 @@
     const placeBox = h("div.place", { hidden: true });
     const knob = h("i"), pad = h("div.stick", { "aria-hidden": "true" }, knob);
     const hud = h("div.hud", null, stickerRow,
-      h("div.hud-buttons", null, bagButton(), h("button.tool", { onclick: () => notebook(), "aria-label": "Journal", title: "Journal (J)" }, icon("book")), h("button.tool", { onclick: () => settings(), "aria-label": "Settings", title: "Settings (Esc)" }, icon("gear"))),
+      h("div.hud-buttons", null, bagButton(), h("button.tool.journal", { onclick: () => notebook(), "aria-label": "Journal", title: "Journal (J)" }, icon("book")), h("button.tool", { onclick: () => settings(), "aria-label": "Settings", title: "Settings (Esc)" }, icon("gear"))),
       placeBox, promptBox, pad);
-    const talkBox = h("section.talk", { hidden: true }), layer = h("div.layer", { hidden: true }), toasts = h("div.toasts", { role: "status" }), coverBox = h("div.cover", { hidden: true });
+    const talkBox = h("section.talk", { hidden: true, onclick: e => { if (T && T.mode !== "ask" && !e.target.closest("button")) advance(); } }), layer = h("div.layer", { hidden: true }), toasts = h("div.toasts", { role: "status" }), coverBox = h("div.cover", { hidden: true });
     root.classList.add("soko-ui");
     const mind = SK.mind.create({ onSound: name => call("onDream", name), onTap: () => { if (T?.mode !== "ask") advance(); }, calm });
     root.append(mind.root, hud, talkBox, coverBox, layer, toasts, live);
@@ -164,9 +167,9 @@
     const applyPrefs = () => {
       document.documentElement.dataset.text = prefs.text;
       root.classList.toggle("calm", calm());
+      layout();
     };
     const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* Settings last for this visit only. */ } };
-    applyPrefs();
     slow.addEventListener("change", applyPrefs);
 
     // What may take input: the top layer only.
@@ -245,34 +248,138 @@
     };
 
     // ---- Conversation ----
+    // The market is the page. What is said aloud is in balloons over it, with a tail to whoever is saying it; PoWBoT's own
+    // head is the dark panel, where the voices speak and the answers wait. Everything said is also kept in `log`, to read back.
+    const shapeOf = () => innerHeight > innerWidth * 1.05 ? "tall" : innerHeight <= 520 ? "side" : "wide";
+    const log = h("div.log"), aims = { who: null, mouth: { x: 0, y: 0, on: false }, his: { x: 0, y: 0, on: false } };
+    let unread = 0;
+    const bookButton = () => { const b = h("button.tool.journal", { onclick: () => notebook(), title: "Journal (J)" }, icon("book")); counted(b); return b; };
+    const counted = b => { b.querySelector(".new")?.remove(); if (unread) b.append(h("span.new", { "aria-hidden": "true" }, String(unread))); b.setAttribute("aria-label", unread ? `Journal, ${unread} new` : "Journal"); };
+    const count = n => { unread = n; for (const b of root.querySelectorAll(".journal")) counted(b); };
     const pips = n => h("span.pips", { role: "img", "aria-label": `Trust ${n} of 5` }, Array.from({ length: 5 }, (_, i) => h("i" + (i < n ? ".on" : ""))));
     const showTrust = change => {
-      const box = pips(state.trust(T.who));
-      box.classList.add(change > 0 ? "up" : "down");
-      box.append(h("b.change", null, change > 0 ? `+${change}` : `−${-change}`));
+      const n = state.trust(T.who), box = pips(n), up = change > 0, f = aims.mouth, tall = root.dataset.shape === "tall", side = root.dataset.shape === "side";
+      box.classList.add(up ? "up" : "down");
       T.pips.replaceWith(box);
       T.pips = box;
+      const stamp = h("div.stamped-trust" + (up ? "" : ".down"), { "aria-hidden": "true" }, letters(`Trust ${up ? "+" : "-"}${Math.abs(change)}`));
+      stamp.style.setProperty("--x", `${Math.max(12, Math.min(innerWidth - 190, f.x + (tall ? -90 : side ? -34 : 64)))}px`); stamp.style.setProperty("--y", `${f.y + (tall ? 34 : side ? 46 : 22)}px`);
+      talkBox.append(stamp);
+      setTimeout(() => stamp.remove(), TRUST_MS);
+      live.textContent += ` Trust ${up ? "up" : "down"}: ${n} of 5.`;
+      entry("news", icon("person"), h("p", null, `Trust ${up ? "up" : "down"}: ${n} of 5.`)).dataset.kind = up ? "cleared" : "bad";
     };
     const entry = (cls, ...kids) => {
       const n = h("div.say." + cls, null, kids);
-      T.log.append(n);
-      while (T.log.childElementCount > TRANSCRIPT_MAX) T.log.firstChild.remove();
+      log.append(n);
+      while (log.childElementCount > TRANSCRIPT_MAX) log.firstChild.remove();
       return n;
     };
-    // Keeps the newest line in sight. The Continue bar and the choices come and go under it, so it is done again whenever
-    // the panel or what is in it changes size.
-    const follow = node => {
-      T.goal = node || null;
-      const box = T.scroll, end = box.scrollHeight - box.clientHeight, top = node ? node.offsetTop - 14 : end;
-      box.scrollTo({ top: Math.max(0, Math.min(end, top)), behavior: calm() ? "auto" : "smooth" });
+    const inkOf = who => VOICE[who]?.ink || WHO[who]?.ink || "#1d1026";
+    const keep = (who, text) => {
+      const body = h("p", null, text), voice = VOICE[who];
+      const n = who === "*" ? entry("narration", body) : voice ? entry("voice", h("b.who", null, voice.name), body) : entry(who === "you" ? "you" : "person", h("b.who", null, nameOf(who)), body);
+      n.style.setProperty("--who", inkOf(who));
     };
-    const more = () => { if (T) T.more.hidden = T.mode !== "ask" || T.scroll.scrollHeight - T.scroll.clientHeight - T.scroll.scrollTop < 12; };
+
+    // ---- Drawing the balloons ----
+    // Each is measured once, standing still; after that only its tail follows the speaker.
+    const drawn = new Map();
+    const trace = (el, b) => {
+      const p = b.to && !T.dream && (b.to === "his" || aims.who === b.who) && aims[b.to], on = p && p.on;
+      b.tx = on ? p.x : NaN; b.ty = on ? p.y : NaN;
+      const d = SK.balloon.path(b.w, b.h, b.kind, hash(b.text), b.face ? { x: b.w + 36, y: b.h * .5 + 5, max: 30, gap: 5 } : on ? { x: p.x - b.x, y: p.y - b.y, max: { wide: 150, tall: 64, side: talkBox.classList.contains("minded") ? 50 : 130 }[root.dataset.shape] } : null);
+      b.fall.setAttribute("d", d); b.body.setAttribute("d", d);
+      if (on) { el.style.setProperty("--ox", `${p.x - b.x}px`); el.style.setProperty("--oy", `${p.y - b.y}px`); }
+    };
+    const measure = (el, b) => {
+      el.style.animation = "none";
+      const r = el.getBoundingClientRect(), face = b.face && b.face.getBoundingClientRect();
+      if (!r.width) return;
+      b.x = r.left; b.y = r.top; b.h = el.offsetHeight; b.w = face ? face.left - r.left - 34 : el.offsetWidth;
+      trace(el, b);
+      el.style.animation = "";
+    };
+    const balloon = (el, kind, text, { to = null, who = null, face = null } = {}) => {
+      const fall = s("path", { class: "fall", transform: "translate(5 5)" }), body = s("path", { class: "body" }), b = { kind, text, to, who, face, fall, body };
+      el.prepend(s("svg", { class: "shape", "aria-hidden": "true" }, fall, body));
+      drawn.set(el, b);
+      measure(el, b);
+    };
+    const aim = p => {
+      aims.who = p.who;
+      for (const k of ["mouth", "his"]) { aims[k].x = p[k].x; aims[k].y = p[k].y; aims[k].on = p[k].on; }
+      if (!T || T.dream) return;
+      for (const [el, b] of drawn) {
+        if (!b.to) continue;
+        const to = aims[b.to], on = to.on && (b.to === "his" || aims.who === b.who);
+        if (on !== !Number.isNaN(b.tx) || on && Math.hypot(to.x - b.tx, to.y - b.ty) > 3) trace(el, b);
+      }
+    };
+    // Where the words may go. On an upright phone they rest on whatever is below them.
+    const layout = () => {
+      root.dataset.shape = shapeOf();
+      if (!T) return;
+      const paper = modal?.kind === "phone" ? modal.box : null, tall = root.dataset.shape === "tall";
+      if (paper) paper.style.animation = "none";
+      talkBox.style.setProperty("--room", `${!tall ? 0 : paper ? innerHeight - paper.getBoundingClientRect().top + 16 : T.head.hidden ? innerHeight * .27 : Math.max(innerHeight * .42, T.head.offsetHeight + 14)}px`);
+      if (paper) paper.style.animation = "";
+      const note = T.said.querySelector(".caption");
+      talkBox.style.setProperty("--slips", root.dataset.shape === "wide" && note && T.head.hidden ? `${note.offsetTop + note.offsetHeight + 14}px` : "");
+      // With the panel open there is a face where narration usually goes: it moves under their balloon, if that leaves room.
+      const words = T.said.querySelector(".speech"), under = note && words && !T.head.hidden && root.dataset.shape === "wide" ? words.offsetTop + words.offsetHeight + 16 : 0, fits = under && under + note.offsetHeight < innerHeight - T.head.offsetHeight + 6;
+      note?.classList.toggle("under", !!fits); note?.style.setProperty("--under", `${under}px`);
+      for (const [el, b] of drawn) if (el.isConnected) measure(el, b); else drawn.delete(el);
+      more();
+    };
+    addEventListener("resize", layout);
+    const drop = (box, sel) => { for (const n of box.querySelectorAll(sel)) { drawn.delete(n); n.remove(); } };
+
+    // ---- PoWBoT's head ----
+    const more = () => { if (T) T.more.hidden = T.mode !== "ask" || T.lane.scrollHeight - T.lane.clientHeight - T.lane.scrollTop < 12; };
+    const openHead = title => {
+      const was = T.head.hidden;
+      if (T.title !== title) { T.title = title; T.headline.replaceChildren(letters(title)); }
+      T.head.hidden = false; talkBox.classList.add("minded");
+      if (was) { drop(T.said, ".mine"); T.head.classList.remove("rise"); void T.head.offsetWidth; T.head.classList.add("rise"); }
+    };
+    const shutHead = () => { T.head.hidden = true; T.more.hidden = true; T.title = ""; talkBox.classList.remove("minded", "asking"); for (const n of T.lane.querySelectorAll(".choice")) drawn.delete(n); T.heads.replaceChildren(); T.choices.replaceChildren(); };
+
+    // ---- One line at a time ----
     const lineNode = (who, text) => {
       const shown = h("span"), rest = h("span.rest"), voice = VOICE[who], body = h("p", null, shown, rest);
-      rest.textContent = text;
-      const n = who === "*" ? entry("narration", body) : voice ? entry("voice", h("b.who", null, voice.name), body) : entry(who === "you" ? "you" : "person", h("b.who", null, nameOf(who)), body);
-      n.style.setProperty("--who", voice ? voice.ink : WHO[who]?.ink || "#1d1026");
-      return { n, shown, rest, text, at: 0 };
+      let n, kind = null, to = null, cls = "", bits = [text];
+      if (voice && !T.dream) {
+        if (root.dataset.shape === "wide" && T.head.hidden) drop(T.said, ".caption");
+        openHead("In your head"); talkBox.classList.remove("asking");
+        n = h("div.thought" + (FALSE_FRIENDS.includes(who) ? ".off" : ""), null, SK.faces.art(who, voice.ink), h("b.who", null, voice.name), body);
+        T.heads.append(n);
+      } else {
+        shutHead();
+        if (T.dream) { drop(T.said, "*"); cls = "dreamt"; }
+        else if (who === "*") { drop(T.said, ".caption, .mine"); T.said.querySelector(".speech")?.classList.add("past"); cls = "caption"; kind = "slip"; }
+        else if (who === "you") { drop(T.said, ".mine, .caption"); T.said.querySelector(".speech")?.classList.add("past"); cls = "mine"; kind = "round"; to = "his"; }
+        else { const old = T.said.querySelector(".mine"); drop(T.said, root.dataset.shape !== "wide" || old?.dataset.heard ? ".speech, .mine, .caption" : ".speech, .caption"); if (old) old.dataset.heard = 1; cls = "speech"; kind = "round"; to = "mouth"; }
+        n = h("div.bal." + cls, null, cls === "speech" && h("b.who", null, nameOf(who)), body);
+        T.said.append(n);
+      }
+      n.style.setProperty("--who", inkOf(who));
+      if (kind) {
+        bits = bitsOf(n, body, rest, text);
+        rest.textContent = bits[0];
+        balloon(n, kind, text, { to, who });
+      } else rest.textContent = text;
+      layout();
+      if (voice && !T.dream) T.lane.scrollTop = T.lane.scrollHeight;
+      return { n, shown, rest, bits, bit: 0, text: bits[0], at: 0 };
+    };
+    // Where the picture is small a long line comes in parts, broken only where a sentence ends.
+    const bitsOf = (n, body, rest, text) => {
+      const most = { tall: 5, side: 6, wide: 9 }[root.dataset.shape], fits = t => { rest.textContent = t; return body.offsetHeight / parseFloat(getComputedStyle(body).lineHeight) < most + .5; };
+      if (fits(text)) return [text];
+      const out = [];
+      for (const one of text.match(/[^.!?…]+[.!?…]+[”’"')]*\s*|[^.!?…]+$/g) || [text]) { const last = out.at(-1); if (last !== undefined && fits(last + one)) out[out.length - 1] += one; else out.push(one); }
+      return out.map(t => t.trim());
     };
     const typeTick = now => {
       raf = 0;
@@ -285,18 +392,26 @@
       L.rest.textContent = L.text.slice(k);
       if (k >= L.text.length) typed(); else raf = requestAnimationFrame(typeTick);
     };
+    const type = () => { T.typing.last = performance.now(); if (calm()) typed(); else { cancelAnimationFrame(raf); raf = requestAnimationFrame(typeTick); } };
     const typed = () => {
       const L = T.typing;
       T.typing = null;
       cancelAnimationFrame(raf); raf = 0;
       L.shown.textContent = L.text; L.rest.textContent = "";
-      if (T.i >= T.lines.length) spoken();
+      T.part = L.bit < L.bits.length - 1 ? L : null;
+      if (!T.part && T.i >= T.lines.length) spoken();
       else setFoot(null);
+    };
+    const nextPart = () => {
+      const L = T.part;
+      T.part = null; T.typing = L;
+      L.text = L.bits[++L.bit]; L.at = 0; L.shown.textContent = ""; L.rest.textContent = L.text;
+      layout(); type();
     };
     // A voice nobody has heard before stops the screen too, but this one was in here all along: the inside of PoWBoT's own
     // head, where every voice has a seat of its own, always the same one. The new one wakes and comes to the middle; "Listen"
     // sends it back to its seat. Whoever has been met can be called to the middle again. Sizes are shares of the head's width.
-    const STAGE = 0.44, ROUND = 0.38, FALSE_FRIENDS = ["HYPE", "FUD"];
+    const STAGE = 0.44, ROUND = 0.38;
     const skull = () => s("svg", { class: "skull", viewBox: "-100 -100 200 200", "aria-hidden": "true" }, s("path", { d: "M-46-86L-62-116M46-86L62-116" }), s("circle", { cx: -63, cy: -118, r: 8 }), s("circle", { cx: 63, cy: -118, r: 8 }),
       s("path", { d: "M-94-26Q-110-26-110 0T-94 26ZM94-26Q110-26 110 0T94 26Z" }), s("circle", { r: 98 }), s("circle", { class: "round", r: ROUND * 200 }));
     const meet = (who, then) => {
@@ -333,7 +448,6 @@
         if (!T) return;
         const row = entry("news", SK.faces.art(who, v.ink), h("p", null, h("b", null, `${v.name}.`), ` ${MEET[who].job}.`));
         row.dataset.kind = "voice"; row.style.setProperty("--who", v.ink);
-        T.last = row;
         then();
       } });
       show(who, true);
@@ -359,8 +473,8 @@
         if (timer || performance.now() - at < GAIN_MS) return;
         if (calm()) return closeModal();
         const from = thing.getBoundingClientRect(), look = getComputedStyle(thing.querySelector(".bang")), x = from.left + from.width / 2, y = from.top + from.height / 2;
-        const bag = T.bag.getBoundingClientRect(), page = talkBox.getBoundingClientRect(), side = page.top < innerHeight * .2;
-        const [tx, ty] = given ? [bag.left + bag.width / 2, bag.top + bag.height / 2] : side ? [page.left / 2, innerHeight * .72] : [innerWidth / 2, page.top];
+        const bag = T.bag.getBoundingClientRect();
+        const [tx, ty] = given ? [bag.left + bag.width / 2, bag.top + bag.height / 2] : aims.mouth.on ? [aims.mouth.x, Math.min(innerHeight - 40, aims.mouth.y + 130)] : [innerWidth / 2, innerHeight * .72];
         const vars = { "--x": x, "--y": y, "--tx": tx, "--ty": ty, "--dx": tx - x, "--dy": ty - y, "--disc": Math.min(parseFloat(look.width), parseFloat(look.height)) * 108 / 220 };
         for (const v in vars) box.style.setProperty(v, `${vars[v].toFixed(1)}px`);
         box.classList.add("leaving");
@@ -377,7 +491,6 @@
         if (!T) return;
         const row = entry("news", SK.items.art(id), h("p", null, h("b", null, item.name + "."), given ? "" : " Handed back."));
         row.dataset.kind = "item";
-        T.last = row;
         if (given && !calm()) { T.bag.addEventListener("animationend", () => T?.bag.classList.remove("got"), { once: true }); T.bag.classList.add("got"); }
         if (T.i < T.lines.length) nextLine(); else spoken();
       } });
@@ -389,53 +502,91 @@
     const nextLine = () => {
       if (T.lines[T.i][0] === "+" || T.lines[T.i][0] === "-") return hand(...T.lines[T.i++]);
       if (T.meet && T.meet === T.lines[T.i][0]) return meet(T.meet, nextLine);
+      const dreamt = mind.on;
+      mind.show(T.who === "ziada" ? state.node : null, T.i + 1);
+      // The eyes open on her face, with nothing in front of it until it is sharp, or until somebody presses on.
+      if (dreamt && !mind.on && !calm()) return pause(nextLine, WAKE_MS);
       const [who, text, mood] = T.lines[T.i++];
-      mind.show(T.who === "ziada" ? state.node : null, T.i);
       if (mood) T.moods[who] = mood;
+      keep(who, text);
       const L = T.typing = lineNode(who, text);
-      L.quick = who === "*"; L.last = performance.now();
-      T.last = L.n;
+      L.quick = who === "*";
       live.textContent = who === "*" ? text : `${VOICE[who]?.name || nameOf(who)}: ${text}`;
       call("onLine", who, text, T.moods[who] || "neutral");
       setFoot(null);
-      follow(L.n);
-      if (calm()) typed(); else { cancelAnimationFrame(raf); raf = requestAnimationFrame(typeTick); }
+      if (!T.dream) tip("tap", coarse.matches ? "Tap anywhere to hear what comes next." : "Click anywhere, or press Space, to hear what comes next.");
+      type();
     };
-    // The bar under the transcript: one button that always does the next thing.
+    // A beat before what comes next. A press skips it.
+    const pause = (then, ms) => { T.mode = "beat"; T.after = then; T.beat = setTimeout(resume, ms); };
+    const resume = () => { clearTimeout(T.beat); mind.finish(); T.mode = "line"; T.after(); };
+    // The one button that always does the next thing.
     const setFoot = label => {
-      T.foot.hidden = label === false;
+      T.next.hidden = label === false;
       if (label !== false) T.next.replaceChildren(h("span", null, label || "Continue"), icon("next"));
     };
+    // Said once ever, by whoever is new to this.
+    const tip = (key, text) => {
+      if (prefs.tips.includes(key)) return;
+      prefs.tips.push(key); savePrefs();
+      talkBox.append(T.tip = h("p.tip", { role: "note", "data-for": key }, text));
+    };
+    const untip = () => { T.tip?.remove(); T.tip = null; };
+    // What has just been written down: a slip of paper by the name, which folds itself into the journal.
+    const slip = ([kind, title, text]) => {
+      entry("news", icon(TOAST_ICON[kind]), h("p", null, h("b", null, title), " ", text)).dataset.kind = kind;
+      live.textContent += ` ${title}. ${text}`;
+      const n = h("div.noted", { "data-kind": kind, "aria-hidden": "true" }, kind === "onboard" ? sticker(true) : icon(TOAST_ICON[kind]), h("p", null, h("b", null, title), text && ` ${text}`)), t = T;
+      T.slips.append(n);
+      setTimeout(() => {
+        if (kind !== "onboard") count(unread + 1);
+        if (T !== t || calm()) return n.remove();
+        const a = n.getBoundingClientRect(), b = T.book.getBoundingClientRect();
+        n.style.setProperty("--dx", `${b.left + b.width / 2 - a.left - a.width / 2}px`); n.style.setProperty("--dy", `${b.top + b.height / 2 - a.top - a.height / 2}px`);
+        n.classList.add(kind === "onboard" ? "fade" : "fold");
+        setTimeout(() => n.remove(), 360);
+      }, SLIP_MS);
+    };
     const spoken = () => {
-      for (const [kind, title, text] of T.news.splice(0)) { entry("news", icon(TOAST_ICON[kind]), h("p", null, h("b", null, title), " ", text)).dataset.kind = kind; live.textContent += ` ${title}.`; }
+      for (const row of T.news.splice(0)) slip(row);
       const node = T.node;
-      if (node.ask && T.meet) return meet(T.meet, () => { T.last = null; ask(); });
+      if (node.ask && T.meet) return meet(T.meet, ask);
       if (node.ask) return ask();
       T.mode = "wait";
       setFoot(node.phone ? "Look at the phone" : node.go && node.go !== "end" ? "Continue" : "Leave the conversation");
-      follow();
     };
     const goesTo = i => SK.story.files[T.who]?.nodes[state.node]?.ask?.[i]?.go;
+    const isAct = text => /^\[.*\]$/.test(text);
     const ask = () => {
       const rows = state.options();
       T.mode = "ask";
       T.sel = -1;
-      setFoot(false);
+      setFoot(false); untip();
       if (!rows.length) rows.push({ i: -1, text: "[Leave]", voice: null, seen: false, need: null, locked: null });
       T.rows = rows.map((r, k) => {
-        const v = r.voice && VOICE[r.voice], act = /^\[.*\]$/.test(r.text);
+        const v = r.voice && VOICE[r.voice], act = isAct(r.text), face = v && SK.faces.art(r.voice, v.ink);
         const need = r.locked ? (r.locked.note ? `Needs: ${noteTitle(r.locked.note)}` : `Needs more trust: ${r.locked.trust} of 5`) : null;
         const hint = r.locked?.note && SK.story.notes[r.locked.note]?.hint;
         const b = h("button.choice" + (r.locked ? ".locked" : "") + (r.seen ? ".seen" : "") + (v ? ".voiced" : "") + (act ? ".act" : ""), { onclick: () => pick(k), "aria-disabled": r.locked ? "true" : null, vars: v ? { "--who": v.ink } : null },
-          h("span.num", { "aria-hidden": "true" }, r.locked ? icon("lock") : String(k + 1)),
-          h("span.txt", null, v && h("b.who", null, v.name), act ? r.text.slice(1, -1) : r.text,
-            need && h("small", null, need, hint && h("span", null, ` ${hint}`)), !r.locked && r.need && h("small.known", null, icon("book"), `You know this: ${noteTitle(r.need)}`), r.seen && say(" (asked before)")));
-        return { ...r, b };
+          h("span.num", { "aria-hidden": "true" }, r.locked ? icon("lock") : r.seen ? icon("tick") : String(k + 1)),
+          h("span.txt", null, v && h("b.who", null, `${v.name} wants to say`), act ? r.text.slice(1, -1) : r.text,
+            need && h("small", null, need, hint && h("span", null, ` ${hint}`)), !r.locked && r.need && h("small.known", null, icon("book"), `You know this: ${noteTitle(r.need)}`), r.seen && say(" (asked before)")), face);
+        return { ...r, b, face };
       });
-      T.choices = h("div.choices", { role: "group", "aria-label": "What you can say", tabindex: "-1" }, T.rows.map(r => r.b));
-      T.log.append(T.choices);
+      openHead("What do you say?");
+      talkBox.classList.add("asking");
+      T.lane.classList.toggle("alone", !T.heads.childElementCount);
+      T.choices.classList.toggle("many", T.rows.length > 5);
+      T.choices.replaceChildren(...T.rows.map(r => r.b));
+      if (!T.dream) {
+        for (const r of T.rows) if (r.face) balloon(r.b, "round", r.text, { face: r.face });
+        tip("ask", "Pick one. A wrong answer costs trust, and you can always come back and put it right.");
+        if (T.tip) T.choices.prepend(T.tip);
+      }
+      layout();
+      // The last thing a voice said stays in sight above the first answers.
+      T.lane.scrollTop = T.lane.scrollHeight - T.lane.clientHeight > 0 && T.choices.offsetTop > T.lane.clientHeight * .5 ? T.choices.offsetTop - T.lane.clientHeight * .4 : 0;
       T.choices.focus({ preventScroll: true });
-      follow(T.last || T.choices);
       more();
     };
     const choose = k => {
@@ -452,30 +603,53 @@
         live.textContent = r.locked.note ? `Locked. Needs ${noteTitle(r.locked.note)}` : `Locked. Needs trust ${r.locked.trust}`;
         return;
       }
-      T.choices.remove();
-      if (r.i < 0) { state.leave(); return finish(); }
-      const next = () => state.choose(r.i);
-      if (!/^\[.*\]$/.test(r.text)) { const L = lineNode("you", r.text); L.shown.textContent = r.text; L.rest.textContent = ""; T.last = L.n; T.said = r.text; }
-      play(next());
+      const dream = T.dream, act = isAct(r.text), then = () => {
+        const last = r.i < 0 || goesTo(r.i) === "end", text = act ? r.text.slice(1, -1) : r.text;
+        untip(); shutHead();
+        if (!dream && !last) {
+          drop(T.said, ".mine, .caption, .speech");
+          const n = h("div.bal." + (act ? "caption.did" : "mine"), null, h("p", null, text));
+          T.said.append(n);
+          if (act) entry("narration", h("p", null, text)); else { keep("you", text); T.echo = r.text; }
+          balloon(n, act ? "slip" : "round", text, act ? {} : { to: "his" });
+          layout();
+        }
+        if (r.i < 0) { state.leave(); return finish(); }
+        play(state.choose(r.i), !dream && !last && !calm());
+      };
+      if (dream || calm()) return then();
+      // The answer goes to his mouth, and the rest of them go.
+      T.mode = "said";
+      const a = r.b.getBoundingClientRect(), to = aims.his.on ? aims.his : { x: innerWidth * .25, y: innerHeight * .5 };
+      r.b.style.setProperty("--dx", `${(to.x - a.left - a.width / 2) * .6}px`); r.b.style.setProperty("--dy", `${Math.min(-40, (to.y - a.top) * .7)}px`);
+      T.head.classList.add("chosen-one"); r.b.classList.add("off-he-goes");
+      const t = T;
+      setTimeout(() => { if (T === t) { T.head.classList.remove("chosen-one"); then(); } }, PICK_MS);
     };
-    const play = node => {
+    const play = (node, beat = false) => {
+      if (T.paying) { T.paying = false; root.classList.remove("paying"); }
       if (!node) return finish();
       T.node = node;
       T.mode = "line";
       T.i = 0;
       T.lines = node.say || [];
-      T.meet = node.meet;
+      T.meet = node.meet; T.part = null;
       heading();
       // A node that opens by repeating the choice just taken has already been said.
-      if (T.said && T.lines[0]?.[0] === "you" && T.lines[0][1] === T.said) T.lines = T.lines.slice(1);
-      T.said = null;
+      if (T.echo && T.lines[0]?.[0] === "you" && T.lines[0][1] === T.echo) T.lines = T.lines.slice(1);
+      T.echo = null;
       if (node.cam) call("onCam", node.cam);
+      setFoot(null);
       T.next.focus({ preventScroll: true });
-      if (T.lines.length) nextLine(); else spoken();
+      const go = T.lines.length ? nextLine : spoken;
+      if (beat) pause(go, BEAT_MS); else go();
     };
     const advance = () => {
       if (!T || modal) return;
+      if (T.mode === "beat") return resume();
       if (T.typing) return typed();
+      untip();
+      if (T.part) return nextPart();
       if (T.mode === "line" && T.i < T.lines.length) return nextLine();
       if (T.mode !== "wait") return;
       const node = T.node;
@@ -485,11 +659,12 @@
     const finish = () => {
       if (!T) return;
       const t = T;
-      cancelAnimationFrame(raf); raf = 0;
+      cancelAnimationFrame(raf); raf = 0; clearTimeout(t.beat);
       T = null;
-      t.fit.disconnect();
+      drawn.clear();
       mind.show(null);
-      talkBox.hidden = true;
+      root.classList.remove("paying", "talking");
+      talkBox.hidden = true; talkBox.classList.remove("minded", "asking", "dreaming");
       talkBox.replaceChildren();
       guard();
       for (const row of t.news) toast(...row);
@@ -500,33 +675,37 @@
     const DREAM = { name: "PoWBoT", role: "", ink: "#120c10" };
     const heading = () => {
       const p = T.who === "ziada" && SK.mind.dreams(state.node) ? DREAM : WHO[T.who] || { name: T.who, role: "" };
-      if (T.head === p) return;
-      T.head = p;
-      talkBox.classList.toggle("dreaming", p === DREAM);
-      T.header.style.setProperty("--who", p.ink);
-      T.id.replaceChildren(h("h2", null, letters(p.name)), h("p", null, p !== DREAM && pennant(T.who), h("span", null, p.role)));
-      talkBox.setAttribute("aria-label", p === DREAM ? "PoWBoT is dreaming" : `Talking to ${p.name}`);
+      if (T.whose === p) return;
+      if (T.dream && p !== DREAM) T.said.replaceChildren();
+      T.whose = p; T.dream = p === DREAM;
+      talkBox.classList.toggle("dreaming", T.dream);
+      T.name.style.setProperty("--who", p.ink);
+      T.id.replaceChildren(h("h2", null, letters(p.name)), h("p", null, !T.dream && pennant(T.who), h("span", null, p.role)));
+      talkBox.setAttribute("aria-label", T.dream ? "PoWBoT is dreaming" : `Talking to ${p.name}`);
+      if (!T.dream) log.append(h("h3.with", null, `With ${p.name}`));
     };
     const talk = (who, node) => new Promise(done => {
       if (!node) return done();
       if (T) finish();
       const trader = SK.story.TRADERS.includes(who);
-      T = { who, done, news: [], moods: {}, rows: [], typing: null, mode: "line", last: null, said: null };
+      T = { who, done, news: [], moods: {}, rows: [], lines: [], typing: null, part: null, mode: "line", echo: null, dream: false, title: "", tip: null };
       T.pips = trader ? pips(state.trust(who)) : h("span");
-      T.log = h("div.log");
-      T.more = h("button.more", { hidden: true, "aria-label": "More choices below", onclick: () => follow() }, icon("down"));
-      T.scroll = h("div.scroll", { onscroll: more, onclick: () => { if (T?.mode !== "ask" && !getSelection().toString()) advance(); } }, T.log);
-      T.fit = new ResizeObserver(() => { if (T?.goal !== undefined && T.scroll.isConnected) follow(T.goal); });
-      T.fit.observe(T.scroll); T.fit.observe(T.log);
-      T.next = h("button.next", { onclick: advance });
-      T.foot = h("div.foot", null, T.next);
       T.id = h("div.id");
-      T.book = h("button.tool", { onclick: () => notebook(), "aria-label": "Journal", title: "Journal (J)" }, icon("book"));
+      T.name = h("div.nameplate", null, T.id, trader && h("div.trust", null, h("span", { "aria-hidden": "true" }, "Trust"), T.pips));
+      T.said = h("div.said", { "aria-hidden": "true" });
+      T.heads = h("div.heads", { "aria-hidden": "true" });
+      T.choices = h("div.choices", { role: "group", "aria-label": "What you can say", tabindex: "-1" });
+      T.lane = h("div.lane", { onscroll: more }, T.heads, T.choices);
+      T.more = h("button.more", { hidden: true, onclick: () => T.lane.scrollBy({ top: T.lane.clientHeight * .7, behavior: calm() ? "auto" : "smooth" }) }, h("span", null, "More below"), icon("down"));
+      T.headline = h("h3.headline");
+      T.head = h("div.inhead", { hidden: true }, T.headline, T.lane, T.more);
+      T.next = h("button.next", { onclick: advance });
+      T.book = bookButton();
       T.bag = bagButton();
-      T.header = h("header", null, T.id, h("div.side", null, T.pips, musicButton(), T.bag, T.book));
-      talkBox.replaceChildren(T.header, h("div.body", null, T.scroll, T.more), T.foot);
-      talkBox.hidden = false;
-      guard();
+      T.slips = h("div.slips");
+      talkBox.replaceChildren(T.name, T.said, T.slips, T.head, T.next, h("div.tools", null, h("button.tool", { onclick: () => script(), "aria-label": "Read back what’s been said", title: "Read back (R)" }, icon("script")), musicButton(), T.bag, T.book));
+      talkBox.hidden = false; root.classList.add("talking");
+      layout(); guard();
       placeBox.hidden = true; call("onTalk", who);
       play(node);
     });
@@ -555,14 +734,25 @@
     };
     layer.addEventListener("pointerdown", e => { if (e.target === layer && modal?.closable) closeModal(); });
 
+    // ---- Reading back ----
+    const script = () => {
+      const page = h("div.sheet", { tabindex: "0" }, log);
+      openModal("script", "What’s been said", [h("header", null, h("h2", null, letters("What’s been said"))), page]);
+      page.scrollTop = page.scrollHeight;
+      page.focus({ preventScroll: true });
+    };
+
     // ---- The phone ----
     const finger = cls => s("svg", { class: "finger " + cls, viewBox: "0 0 46 150", "aria-hidden": "true" }, [0, 1, 2, 3].map(i => s("g", { transform: `translate(${i === 0 || i === 3 ? 5 : 0} ${i * 37})` }, s("path", { d: "M46 3H20Q4 3 4 18T20 33H46Z" }), s("path", { d: "M22 4V32M35 4V32" }))));
     const screen = {};
     const phone = p => {
       T.mode = "phone";
       const face = h("div.screen"), out = name => { closeModal(); play(state.go(p[name] || p.done || p.good || p.paid || "end")); };
+      untip(); shutHead();
       openModal("phone", "Your phone", [finger("left"), finger("right"), h("div.device", null, h("i.ear"), face, h("i.home"))], { closable: false });
+      T.paying = true; root.classList.add("paying");
       screen[p.kind](p, face, out);
+      layout();
     };
     const swap = (face, ...kids) => { face.replaceChildren(); add(face, kids); face.scrollTop = 0; modal.box.focus({ preventScroll: true }); };
     const sats = n => n.toLocaleString("en-GB");
@@ -706,6 +896,7 @@
     const notebook = (which = page) => {
       if (cover) return;
       page = PAGES[which] ? which : "notes";
+      count(0);
       const sheet = h("div.sheet", { tabindex: "0", role: "tabpanel" });
       const tabs = Object.keys(PAGES).map(id => h("button.tab", { role: "tab", onclick: () => show(id) }, PAGES[id].name, id === "blocks" && (() => { const n = state.blocks().filter(b => b.state !== "cleared").length; return n > 0 && h("i", null, String(n)); })()));
       const show = id => { page = id; tabs.forEach((t, i) => t.setAttribute("aria-selected", Object.keys(PAGES)[i] === id)); sheet.replaceChildren(); add(sheet, PAGES[id].make()); sheet.scrollTop = 0; };
@@ -852,6 +1043,7 @@
     const press = verb => {
       if (verb === "up" || verb === "down") return step(verb === "up" ? -1 : 1);
       if (verb === "notebook") return modal?.kind === "notebook" ? closeModal() : (!modal || modal.closable) && notebook();
+      if (verb === "script") return modal?.kind === "script" ? closeModal() : T && !T.dream && (!modal || modal.closable) && script();
       if (verb === "bag") return modal?.kind === "bag" ? closeModal() : (!modal || modal.closable) && bag();
       if (verb === "back") return modal ? modal.closable && closeModal() : T ? leaveTalk() : cover ? undefined : settings();
       if (verb !== "act") return;
@@ -866,6 +1058,7 @@
       if (k === "Escape") return take("back");
       if (k === "j" || k === "J") return take("notebook");
       if (k === "i" || k === "I") return take("bag");
+      if ((k === "r" || k === "R") && (T || modal?.kind === "script")) return take("script");
       if ((k === "m" || k === "M") && !e.repeat && !modal && !cover) return setMusic(prefs.music > 0 ? 0 : loud);
       if (T && !modal) {
         if (/^(Arrow(Up|Down)|[wWsS])$/.test(k)) return take(/^(ArrowUp|w)$/i.test(k) ? "up" : "down");
@@ -876,7 +1069,8 @@
           if (T.mode === "ask" && at >= 0) T.sel = at;
           return take("act");
         }
-        if (k === "PageDown" || k === "PageUp") { e.preventDefault(); T.scroll.scrollBy(0, (k === "PageUp" ? -.8 : .8) * T.scroll.clientHeight); }
+        if (k === "PageUp") return take("script");
+        if (k === "PageDown") { e.preventDefault(); T.lane.scrollBy(0, .8 * T.lane.clientHeight); }
         return;
       }
       if (modal || cover) {
@@ -923,6 +1117,7 @@
 
     listen();
     guard();
+    applyPrefs();
 
     return {
       talk, notebook: which => modal?.kind === "notebook" && !which ? closeModal() : notebook(which), bag, videos, title, prompt, toast, stickers, place, settings, stick, press,
@@ -931,13 +1126,12 @@
       setState(next) { if (T) finish(); state = next; listen(); },
       get busy() { return !!(T || modal || cover); },
       get calm() { return calm(); },
-      mind,
+      mind, aim,
       get prefs() { return { ...prefs, calm: calm() }; },
-      // How much of the window a conversation covers, in pixels, for the camera to frame around.
-      get inset() {
-        const r = T && talkBox.getBoundingClientRect(), side = r && r.top < innerHeight * .2;
-        return { right: side ? innerWidth - r.left : 0, bottom: r && !side ? innerHeight - r.top : 0 };
-      },
+      // For the camera: the shape of the window, whether the panel is open, and whether the phone is out.
+      get shape() { return root.dataset.shape; },
+      get dark() { return !!T && !T.dream && !T.head.hidden; },
+      get paying() { return !!T?.paying; },
       dispose() {
         gone = true;
         off?.();
@@ -945,7 +1139,7 @@
         closeModal();
         cancelAnimationFrame(raf);
         clearTimeout(placeTimer);
-        removeEventListener("keydown", onKey);
+        removeEventListener("keydown", onKey); removeEventListener("resize", layout);
         slow.removeEventListener("change", applyPrefs);
         root.replaceChildren();
       }

@@ -1,9 +1,12 @@
-# Conversation screen: build plan for "Out loud"
+# Conversation screen: "Out loud"
 
-Status: adapted to today's game and waiting for approval. Nothing here is built.
+Status: built. `js/balloon.js` draws the balloons, the conversation part of `js/ui.js` runs the talk, `frameTalk` in `js/main.js` holds the camera.
+
+The design first came in the look of the PoWBoT dashboard: green glass, pixel steps, three fonts. The owner chose SOKO's own look instead: cream
+paper, cut lettering and smooth inked balloons, one style for everything. Don't bring the green or the pixels back.
 
 The Design Lab's design, checked against the game with the light box stickers in it. The direction is unchanged: people speak in
-balloons in the scene, PoWBoT's thoughts are a dark green panel, and the phone comes out only to pay, sign, write down the
+balloons in the scene, PoWBoT's thoughts are a dark plum panel cut from paper, and the phone comes out only to pay, sign, write down the
 twelve words and open the locks.
 
 ## What was changed to fit today's game
@@ -44,50 +47,31 @@ On a wide window every line fits as it is.
 - The seven voices keep their drawn faces from `voices.js`. the owner asked for this by name: each has its own character.
 - The rules in the repository's `AGENTS.md`, including: never run git commands, the maintainer commits.
 
-## The fonts
-
-The owner approved shipping these fonts inside SOKO. Four files, 62 KB together. They never load from another site.
-
-**Embed the fonts the way Valhodl does.** Put the four files as base64 in a script of our own, for example `js/font-data.js` (about 81 KB), and hand the bytes to `new FontFace(name, bytes, { weight })`, then `document.fonts.add`. Tested on 30 December in Chromium under SOKO's own content policy, unchanged: all four load with no console message. So `index.html`'s policy, `tools/pack.mjs` and `tools/serve.mjs` need no font changes, only the new script tag in `index.html`.
-
-- Source files, from the Design Lab handoff: (VT323, Share Tech Mono, Atkinson Hyperlegible 400 and 700). Use them as they are. Put each font's copyright line and licence in the script's opening comment, and ship the three `OFL-*.txt` texts too.
-- `PROPOSAL.md` line 35 says "No fonts" under Rights. Name the three fonts and their licence there: the original project asks for that in a proposal.
-- `ui.js` says at the top that headings are drawn letters so that no font has to ship. Update that comment. The drawn letters stay for the SOKO logo; headings in the new look use VT323.
-- Fallbacks while they load, or if they fail: `ui-monospace, Consolas, monospace` for VT323 and Share Tech Mono, today's `--font` for sentences. Redraw every balloon once the fonts have loaded, because balloons measure their own words.
-
 ## The look
 
-PoWBoT's own identity, taken from the live powbot.africa. The market keeps its full comic colour.
+The look of the rest of SOKO. No fonts ship: headings are the drawn letters (`LETTERS` in `ui.js`), sentences use `--font`.
 
-| Token | Value | Used for |
-|---|---|---|
-| `--glass` / `--glass-hi` | `#CFE5BE` / `#D9EDC9` | narration, nameplate, buttons, phone screen |
-| `--panel` | `#C0D9B0` | quiet buttons, tabs |
-| `--olive` | `#37442F` | the dark panel, headings, main buttons |
-| `--night` | `#2F3B29` | fill of a reply |
-| `--text` / `--muted` | `#283222` / `#43553B` | words on light |
-| `--pale` / `--dim` | `#E4F1D8` / `#B3CCA3` | words on dark |
-| `--ink` | `#1F2719` | 3 px outlines and hard shadows |
-| `--coin` | `#F8B23C` | only what PoWBoT says or picks, and the focus ring |
-| trader's balloon | `#F8FCF2` | with `--text` |
-| bad news | `#FFB3A1` | wrong note, trust lost (words `#5D170C`) |
+| Thing | Drawn as |
+|---|---|
+| Somebody speaking | White balloon, one smooth inked line 3.5 px wide, a tail that bends to their mouth, a hard shadow. The name is in the trader's own colour |
+| PoWBoT speaking | The same balloon in gold |
+| Narration, and what PoWBoT did | A slip of cream (or gold) paper, cut a little off square, no tail |
+| Inside his head | Dark plum paper with purple dots and a torn cream edge. Voices are their drawn faces, name and words, no balloon |
+| Replies | Cream paper cards with a gold number |
+| Name and trust | A flat label in the trader's colour with a cream tag |
+| Written down | A pale teal slip that folds itself into the journal button |
 
-- Square corners, or corners cut in 5 px steps. Hard shadows, 4 to 5 px, no blur.
-- VT323 for names, headings, numbers and buttons. Share Tech Mono in capitals for small labels. Atkinson Hyperlegible for every sentence.
-- The faint 3 px pixel grid on glass is two repeating CSS gradients (`--px`, `--px-dark`), not an image.
-- Icons are pixel icons drawn in code (`lcd.js` in the handoff).
-
-`style.css` already uses `.plate`, `.strip` and `.chosen`. Pick other names.
+`style.css` already uses `.plate` and `.strip` elsewhere. Pick other names.
 
 ## Who is speaking
 
 | Text | Treatment | Announced as |
 |---|---|---|
-| Trader | `#F8FCF2` balloon, stepped corners, tail to their mouth, name on top | "Njeri: …" |
-| Narration `*` | Pale green box, square corners, no tail, no name | the words alone |
+| Trader | White balloon, tail to their mouth, name on top | "Njeri: …" |
+| Narration `*` | Cream paper slip, no tail, no name | the words alone |
 | Inner voice | In the dark panel, headed "In your head": the voice's drawn face, its name, its words. No balloon | "Ubuntu: …" |
-| PoWBoT aloud | Coin orange balloon, tail to his mouth | "PoWBoT: …" |
-| What PoWBoT did (a chosen `[action]`) | Coin orange box, no tail | |
+| PoWBoT aloud | Gold balloon, tail to his mouth | "PoWBoT: …" |
+| What PoWBoT did (a chosen `[action]`) | Gold paper slip, no tail | |
 
 - One line at a time, on one key, as today. Typing stays at `TYPE_CPS` (62 a second, narration 1.6 times faster). A press finishes the line, the next press moves on.
 - **The trader's last line stays on screen while the voices speak and while you choose.** Today it often scrolls away.
@@ -97,7 +81,7 @@ PoWBoT's own identity, taken from the live powbot.africa. The market keeps its f
 
 ### Drawing a balloon
 
-One SVG path round the words, drawn by `outline(w, h, kind, seed, tail)`: `round` (two steps) for people and voices, `chamfer` (one step) for PoWBoT and plain replies, `box` for narration and actions. The tail is a stepped wedge, at most 130 px long, that stops 16 px short of the mouth. If there is no room for two steps, leave the tail out. A second copy of the path, moved 5 px, is the shadow.
+One SVG path round the words, drawn by `SK.balloon.path(w, h, kind, seed, tail)`: `round` for anyone speaking and for replies from a voice, `card` for the same line drawn tighter, `slip` for narration. The tail leaves square to the edge and leans to the mouth; its length is capped, and it is left out when there is no room. A second copy of the path, moved 5 px, is the shadow.
 
 Measure with animation off, then start the entrance. Lay the whole line out at once with the untyped part hidden, so a balloon never grows while it types.
 
@@ -111,13 +95,12 @@ In the dark panel, headed "What do you say?".
 
 | Kind | Look |
 |---|---|
-| To say | Solid 2 px glass outline, night fill, number in a glass square |
-| To do, `[…]` | Dashed outline and dashed number square, label "Do", brackets dropped from the visible text |
+| To say | White card, gold number |
+| To do, `[…]` | Cream card, italic, brackets dropped from the visible text |
 | A voice wants to say it (`as`) | **See below** |
-| Locked | Dotted outline, padlock in place of the number, the reason in coin orange: "Needs a note: …" with its hint, or "Needs more trust: 3 of 5." It can be focused and says why when pressed (`aria-disabled`, not `disabled`) |
-| You know this (`need` met) | Small book icon and "You know this: …" |
-| Asked before | Dimmer outline and words, a tick in place of the number, label "Asked before". It can still be chosen |
-| Hover or focus | Fills with glass, dark words. Focus also gets a 3 px coin orange ring |
+| Locked | Greyed card, padlock in place of the number, the reason underneath. It says why when pressed (`aria-disabled`, not `disabled`) |
+| Asked before | Lighter words, a tick in place of the number. It can still be chosen |
+| Hover or focus | Fills with pale gold. Keyboard focus also gets a teal ring |
 
 Number keys still work on rows whose number is replaced by an icon.
 
@@ -125,9 +108,9 @@ Number keys still work on rows whose number is replaced by an icon.
 
 Changed on 30 December at the owner's request: **the heavy toothed border is gone.** Don't bring it back.
 
-- The words sit in a pale green balloon with two-step corners and a plain 3 px outline. It is the only filled reply.
-- **The voice's drawn face stands outside the balloon, on the right, 68 px,** and a short stepped tail points to it. So the character is saying it, and you decide whether to let it out.
-- The number square is in that voice's own colour from `VOICE[…].ink`: pink for Hype, yellow-green for FUD.
+- The words sit in a smooth cream balloon.
+- **The voice's drawn face stands outside the balloon, on the right, 68 px,** and a short tail points to it. So the character is saying it, and you decide whether to let it out.
+- The number is a circle in that voice's own colour from `VOICE[…].ink`: pink for Hype, yellow-green for FUD.
 - Label "Hype wants to say". Normal weight, like every other reply.
 - The whole row, face included, is one button.
 
@@ -150,7 +133,7 @@ Three shapes, chosen by the window: **upright** (up to 700 px wide, portrait), *
 | Dark panel | across the bottom, at most 58% high; voices left, replies right | across the bottom, at most 61% high; one column | right side, from 43% |
 | Continue | bottom right, 50 px high, on the scene | bottom right | bottom right |
 
-Four buttons in a row leave room for every name at 390 px. At 360 px, or with Large text, "The Professor" runs under them: when name and buttons would touch, put the buttons in two rows of two.
+Four buttons in a row leave room for every name at 390 px. Long names wrap onto a second line, and on narrow windows the name follows the window's width, so they never touch the buttons.
 
 Respect the safe-area insets (`--t`, `--r`, `--b`, `--l`) as today. A tap or click on the scene also continues.
 
@@ -208,7 +191,7 @@ It appears only for `node.phone`. The trader and her last words stay in view bes
 
 - Wide: phone on the right, balloon on the left. Upright: phone in the lower 60%, her balloon above it. Sideways: phone in the right 57%.
 - The dark veil covers only the phone's side of the window and fades out before her face. It never covers her.
-- The phone is grey-blue like the mascot's own, 24 px corners, with a green screen. Contents, wording and order are today's (`screen.invoice`, `words`, `locks`, `sign`; lines 561 to 678).
+- The phone is grey-blue like the mascot's own, 24 px corners, with a cream screen. Contents, wording and order are today's (`screen.invoice`, `words`, `locks`, `sign`; lines 561 to 678).
 - The two payment buttons stay in view at the bottom of the screen while the rest scrolls.
 - PoWBoT is in his `phone` pose while it is out, looking at the screen.
 
@@ -218,7 +201,7 @@ It appears only for `node.phone`. The trader and her last words stay in view bes
 - **Notes, corrections, a stall that takes bitcoin:** a paper slip at the top right for 3.6 s, then it folds into the journal button, which shows a count. Several stack. Announce the text.
 - **Reading back:** a button and the key `R` open everything said so far, styled like the talk. It replaces the scrolling transcript, so nothing is lost. `PageUp` opens it too.
 - **Journal** (`J`), **inventory** (`I`) and **music** (`M`) work as today, restyled. The inventory's bubblegum paper (`art/bag/paper.png`) is the owner's pick: keep it.
-- **A new voice** (`meet`, line 302) and **an item changing hands** (`hand`, line 352) keep their own screens. Recolour them with the tokens and leave the artwork alone. The item still flies to the bag, now at the top right.
+- **A new voice** (`meet`, line 302) and **an item changing hands** (`hand`, line 352) keep their own screens. They keep their look. The item still flies to the bag, now at the top right.
 
 ## First time playing
 
@@ -275,18 +258,18 @@ He is the real mascot since `7e6acf7`. Don't redraw him and don't add anything t
 Each step can be shown to the owner by itself.
 
 1. The waking blur, and the coin's colour. Small, separate, useful today.
-2. Colours, fonts and pixel icons as tokens.
+2. The look, in `style.css`.
 3. The camera, PoWBoT's marks and his standing pose. Compare with `camera-check.webp`.
 4. Balloons, narration, the dark panel, Continue. Take out the old header and transcript.
 5. Replies, all kinds.
 6. Trust, slips, reading back, tips.
-7. The phone beside the trader. Recolour the journal, inventory, voice and item screens.
+7. The phone beside the trader.
 8. The walking view: prompt, buttons and stickers in the same look, so the game reads as one thing.
 
 ## Done when
 
 - [ ] `node tools/check-story.mjs` passes, and `js/story/` is unchanged.
-- [ ] `node tools/pack.mjs` still makes a page that works by itself, fonts included.
+- [ ] `node tools/pack.mjs` still makes a page that works by itself.
 - [ ] The Njeri talk matches the mock-up at 1280 x 720, 390 x 844 and 844 x 390.
 - [ ] All ten people have been talked to at all three sizes: no face covered by a balloon, no phone over PoWBoT's face, no counter in front of the camera, no passer-by in between.
 - [ ] The finale plays through, including the poster and the signing.

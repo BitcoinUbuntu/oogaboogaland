@@ -22,7 +22,9 @@
     // Chisomo runs errands: short legs of a walk round home, with stops to look about. If somebody else has put him down
     // away from home (the finale does) he stays exactly where he was put.
     const kid = cast.chiso, home = { x: kid.x, z: kid.z }, run = { x: kid.x, z: kid.z, wait: 3, speed: 0, n: 0, px: kid.x, pz: kid.z };
+    let still = false;
     const errands = (dt, t) => {
+      if (still) { kid.setWalk(0); return; }
       const p = kid.node.position, b = bot.node.position, near = Math.hypot(p.x - b.x, p.z - b.z) < 3.4;
       if (Math.abs(p.x - run.px) + Math.abs(p.z - run.pz) > 0.5) { run.px = p.x; run.pz = p.z; run.speed = 0; run.x = p.x; run.z = p.z; }
       if (Math.hypot(p.x - home.x, p.z - home.z) > 9) { kid.setWalk(0); return; }
@@ -42,6 +44,8 @@
     return {
       root, bot, cast, crowd,
       setBusy: crowd.setBusy,
+      // Chisomo stops where he is, and nobody passes in front of whoever is speaking at `p`; without one, all go on.
+      holdStill(p) { still = !!p; crowd.lane.on = !!p; if (p) { crowd.lane.x = p.x; crowd.lane.z = p.z; run.speed = 0; } },
       update(dt, elapsed, eye) {
         frame++;
         const b = bot.node.position; botEye.x = b.x; botEye.y = b.y + 1.1; botEye.z = b.z;

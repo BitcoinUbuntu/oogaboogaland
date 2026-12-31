@@ -42,6 +42,8 @@
       root, build,
       get waking() { return !root.hidden && root.classList.contains("waking"); },
       get on() { return !root.hidden && !root.classList.contains("waking"); },
+      // Eyes open now, for somebody who would rather not wait.
+      finish() { if (this.waking) { clearTimeout(timer); root.hidden = true; drop(); } },
       // node: where the prologue is; line: how many of its lines have been said. Anything else wakes PoWBoT up.
       show(node, line) {
         const to = node === "dark" ? LINES[Math.min(LINES.length, Math.max(1, line)) - 1] : AFTER.has(node) ? LINES[3] : null;
