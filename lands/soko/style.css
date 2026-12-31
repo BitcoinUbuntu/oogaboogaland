@@ -701,6 +701,8 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
 .talk.dreaming { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 6vw calc(var(--b) + 5vh); color: #f3ece2; font-family: Georgia, "Iowan Old Style", "Noto Serif", serif; }
 .dreaming .nameplate, .dreaming .tools, .dreaming .headline, .dreaming .heads, .dreaming .more, .dreaming .slips { display: none; }
 .dreaming .said, .dreaming .inhead, .dreaming .lane, .dreaming .next, .dreaming .bal { position: static; }
+.talk.dreaming .said { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.talk.dreaming .dreamt { align-self: center; max-width: min(680px, 100%); }
 .dreaming .inhead { max-height: none; animation: none; }
 .dreaming .inhead::before, .dreaming .inhead::after { content: none; }
 .dreaming .lane { display: block; margin: 0; padding: 0; overflow: visible; }
