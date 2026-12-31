@@ -26,18 +26,19 @@
   // One mesh of his as one drawable. `paint(tone, x, y, z)` says what colour a point is; without it, his own.
   const COLOURS = M.tones.map(t => hex(t[1])), NAMES = M.tones.map(t => t[0]), FACE = /^(Coin|Symbol|Tongue|Screen)/, INKED = /^(Drawn line|Black)$/, GLARE = /glare$/, SHINES = { "Coin": -2, "Ear metal": -3 };   // his lines are drawn already; his reflections come from the light (js/ink.js)
   const build = (m, paint) => {
-    const P = view(Int16Array, m.points, m.n * 3), N = view(Int8Array, m.normals, m.n * 3), T = view(Uint8Array, m.tones, m.n), I = view(Uint16Array, m.index, m.corners), d = new Float32Array(m.n * FLOATS), k = M.scale / 32767;
+    const P = view(Int16Array, m.points, m.n * 3), N = view(Int8Array, m.normals, m.n * 3), T = view(Uint8Array, m.tones, m.n), I = view(Uint16Array, m.index, m.corners), W = m.middles && view(Int16Array, m.middles, m.n * 3), d = new Float32Array(m.n * FLOATS), k = M.scale / 32767;
     const lo = [99, 99, 99], hi = [-99, -99, -99];
     let at = 0;
     const shown = [];
-    for (const [corners] of m.parts) {
+    for (const [corners, line] of m.parts) {
       const base = ink();
       if (GLARE.test(NAMES[T[I[at]]])) { at += corners; continue; }
       for (const end = at + corners; at < end; at++) {
         const v = I[at], o = v * FLOATS, name = NAMES[T[v]], c = paint && paint(NAMES[T[v]], P[v * 3] * k, P[v * 3 + 1] * k, P[v * 3 + 2] * k) || COLOURS[T[v]];
-        for (let a = 0; a < 3; a++) { const p = P[v * 3 + a] * k; d[o + a] = p; d[o + 3 + a] = N[v * 3 + a] / 127; d[o + 6 + a] = c[a]; lo[a] = Math.min(lo[a], p); hi[a] = Math.max(hi[a], p); }
+        for (let a = 0; a < 3; a++) { const p = P[v * 3 + a] * k; d[o + a] = p; d[o + 3 + a] = N[v * 3 + a] / 127; d[o + 6 + a] = line ? W[v * 3 + a] * k : c[a]; lo[a] = Math.min(lo[a], p); hi[a] = Math.max(hi[a], p); }
         if (FACE.test(NAMES[T[v]])) d[o + 9] = 0.35;   // a coin shines a little, in any shade
-        d[o + 10] = INKED.test(name) ? 255 : 1 + (base + T[v] * 7) % 253; d[o + 12] = paint ? -1 : SHINES[name] || -1.2; d[o + 13] = -1; shown.push(v);
+        d[o + 10] = INKED.test(name) ? 255 : 1 + (base + T[v] * 7) % 253; d[o + 12] = line ? -1.4 : paint ? -1 : SHINES[name] || -1.2;   // a line carries the way to its own middle where others have a colour
+        d[o + 13] = -1; shown.push(v);
       }
     }
     const g = { data: d, index: Uint32Array.from(shown), count: shown.length, x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, z: (lo[2] + hi[2]) / 2, r: Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + 0.2, version: 0 };

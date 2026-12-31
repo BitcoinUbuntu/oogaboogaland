@@ -54,13 +54,21 @@
   precision highp float;
   layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec3 aColor; layout(location=3) in vec3 aMark; layout(location=4) in vec2 aUv;
   layout(location=5) in vec4 i0; layout(location=6) in vec4 i1; layout(location=7) in vec4 i2; layout(location=8) in vec4 i3; layout(location=9) in vec4 iTint; layout(location=10) in vec4 iMore;
-  uniform mat4 uViewProj; uniform float uTime, uWind;
+  uniform mat4 uViewProj; uniform float uTime, uWind, uPen; uniform vec3 uFrom;
   out vec3 vWorld, vNormal, vColor; out vec2 vUv; out float vGlow; flat out float vInk; out vec3 vOn; flat out float vShine;
   ${SWAY}
   void main() {
     mat4 m = mat4(i0, i1, i2, i3);
-    vec3 w = swayed((m * vec4(aPos, 1.0)).xyz, aMark.z);
-    vWorld = w; vNormal = mat3(m) * aNormal; vColor = aColor * iTint.rgb;
+    vec3 at = aPos, paint = aColor; float lift = 0.0;
+    // A line PoWBoT brings with him is slimmed, close to, until it is as wide as the market's own: its colour holds the way to
+    // its middle. It is never made wider than his model has it, so from afar he stays fine. Lifted to the eye, it can't sink into him.
+    if (aUv.x < -1.3 && aUv.x > -1.5) {
+      float half_ = max(length(aColor), 1e-4), want = uPen * (uViewProj * m * vec4(aPos, 1.0)).w / length(m[0].xyz);
+      at += aColor * (1.0 - clamp(want / half_, 0.2, 1.0)); lift = 0.05 * length(m[0].xyz); paint = vec3(0.018, 0.008, 0.012);
+    }
+    vec3 w = swayed((m * vec4(at, 1.0)).xyz, aMark.z);
+    w += normalize(uFrom - w) * lift;
+    vWorld = w; vNormal = mat3(m) * aNormal; vColor = paint * iTint.rgb;
     vUv = aUv.x < 0.0 ? aUv : aUv + iMore.xy;
     vGlow = max(aMark.x, iTint.a); vInk = aMark.y < 0.5 ? 0.0 : aMark.y > 254.5 ? 255.0 : 1.0 + mod(aMark.y + iMore.z, 253.0);
     vOn = aPos; vShine = aUv.x < -1.1 ? -aUv.x : 0.0;
@@ -209,7 +217,7 @@
     float fold = (abs(zl + zr - 2.0 * z) + abs(zd + zu - 2.0 * z)) / max(1.0 - zn, 1e-6);
     float outline = smoothstep(0.035, 0.09, fold);
     // Ink number 255 is a line somebody already drew (PoWBoT's own): near by it gets none of ours down its sides.
-    float drawn = step(0.998, max(mark.a, max(max(ml.a, mr.a), max(md.a, mu.a)))) * (1.0 - smoothstep(6.0, 11.0, dn));
+    float drawn = step(0.998, max(mark.a, max(max(ml.a, mr.a), max(md.a, mu.a))));
     float id = step(0.002, abs(ml.a - mark.a)) + step(0.002, abs(mr.a - mark.a)) + step(0.002, abs(md.a - mark.a)) + step(0.002, abs(mu.a - mark.a));
     float parts = min(id, 1.0) * (1.0 - smoothstep(26.0, 75.0, dn));
     vec3 n0 = mark.xyz * 2.0 - 1.0;
@@ -472,6 +480,8 @@
       const n = Math.min(env.lightCount, LIGHTS);
       lightData.set(env.lights.subarray(0, n * 8));
       gl.uniform4fv(u.uLights, lightData); gl.uniform1i(u.uLightCount, n);
+      const pen = Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)));
+      gl.uniform3f(u.uFrom, camera.position.x, camera.position.y, camera.position.z); gl.uniform1f(u.uPen, pen * 2.5 * 2 * Math.tan(camera.fov / 2) / height);
       gl.uniform4fv(u.uCoinShine, env.coinShine); gl.uniform3fv(u.uEarShine, env.earShine);
       unit(0, sheetTexture); gl.uniform1i(u.uSheet, 0); unit(1, shadowMap.t); gl.uniform1i(u.uShadow, 1);
       draw(false);
@@ -492,7 +502,7 @@
       gl.uniform2f(q.uTexel, 1 / width, 1 / height); gl.uniformMatrix4fv(q.uUnproject, false, unproject);
       gl.uniform3f(q.uEye, e.x, e.y, e.z); gl.uniform3f(q.uLight, L.x, L.y, L.z); gl.uniform3fv(q.uTop, env.top); gl.uniform3fv(q.uLow, env.low); gl.uniform3fv(q.uDisc, env.disc); gl.uniform3fv(q.uFog, env.fog);
       gl.uniform1f(q.uNear, camera.near); gl.uniform1f(q.uFar, camera.far); gl.uniform1f(q.uFogNear, env.fogNear); gl.uniform1f(q.uFogFar, env.fogFar);
-      gl.uniform1f(q.uLine, Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)))); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uFade, camera.fade ?? 1); gl.uniform1f(q.uBlur, camera.blur || 0);
+      gl.uniform1f(q.uLine, pen); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uFade, camera.fade ?? 1); gl.uniform1f(q.uBlur, camera.blur || 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       for (let i = 1; i < 4; i++) unit(i, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(tidy.p); unit(0, targets.page); gl.uniform1i(tidy.u.uFrom, 0); gl.uniform2f(tidy.u.uTexel, 1 / width, 1 / height);

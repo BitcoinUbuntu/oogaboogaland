@@ -285,7 +285,7 @@ How bodies behave (`people-tailor.js`, `people-cast.js`):
 ## The dream, and things
 
 - **The dream is the one place that is not inked.** Four short films in `art/dream/` (rain, days, the lid opening, somebody leaning over), each in a wide and a tall shape, with a still behind each. `tools/dream.mjs` works them out offline; `js/mind.js` only plays them, with rain and humming in `js/audio.js`. It never explains itself: a few words, and what can be seen and heard. Photographic films may replace them under the same names.
-- **Standard controls, always**: W A S D or arrows, Shift to hurry, E to talk and continue, I inventory, J journal, Esc back and settings. On a pad: A, B, Y inventory, View journal, Menu settings. Never invent a key where players already have one.
+- **Standard controls, always**: W A S D or arrows, Shift to hurry, E to talk and continue, I inventory, J journal, Esc leaves a talk (it then starts again from the beginning next time), goes back, or opens settings. On a pad: A, B, Y inventory, View journal, Menu settings. Never invent a key where players already have one.
 - **Waking**: light and focus share one measure (`seen` in `js/main.js`), so the picture comes up from black as it sharpens.
 - **Go easy on the graphics card**: one 3D picture on the page, never two; nothing drawn where it can't be seen; at most sixty pictures a second; no CSS blur over the whole page.
 - **Show, never tell.** A narration line gives what a sensor would pick up, never what it means.

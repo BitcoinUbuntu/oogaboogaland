@@ -700,7 +700,7 @@
       T.book = bookButton();
       T.bag = bagButton();
       T.slips = h("div.slips");
-      talkBox.replaceChildren(T.name, T.said, T.slips, T.head, T.next, h("div.tools", null, h("button.tool", { onclick: () => script(), "aria-label": "Read back what’s been said", title: "Read back (R)" }, icon("script")), musicButton(), T.bag, T.book));
+      talkBox.replaceChildren(T.name, T.said, T.slips, T.head, T.next, h("div.tools", null, h("button.tool", { onclick: () => script(), "aria-label": "Read back what’s been said", title: "Read back (R)" }, icon("script")), musicButton(), T.bag, T.book, state.has("story.awake") && h("button.tool.leave", { onclick: () => leaveTalk(), "aria-label": "Leave this conversation", title: "Leave (Esc)" }, icon("close"))));
       talkBox.hidden = false; root.classList.add("talking");
       layout(); guard();
       placeBox.hidden = true; call("onTalk", who);
@@ -985,7 +985,7 @@
     // ---- Settings ----
     const controls = () => h("dl.controls", null, coarse.matches
       ? [["Left thumb", "Walk"], ["Drag the view", "Look around"], ["Tap a name", "Talk"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v)))
-      : [["W A S D", "Walk"], ["Shift", "Hurry"], ["Drag", "Look around"], ["E", "Talk, continue"], ["I", "Inventory"], ["J", "Journal"], ["M", "Music on or off"], ["1 to 9", "Choose"], ["Esc", "Back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
+      : [["W A S D", "Walk"], ["Shift", "Hurry"], ["Drag", "Look around"], ["E", "Talk, continue"], ["I", "Inventory"], ["J", "Journal"], ["M", "Music on or off"], ["1 to 9", "Choose"], ["Esc", "Leave a talk, back, settings"]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
     const settings = () => {
       const size = h("div.seg", { role: "group", "aria-label": "Text size" }, ["Small", "Medium", "Large"].map((t, i) => h("button", { "aria-pressed": prefs.text === i, onclick: () => { prefs.text = i; applyPrefs(); savePrefs(); [...size.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i)); } }, t)));
       const move = h("button.switch", { role: "switch", "aria-checked": calm(), "aria-label": "Reduced motion", onclick: () => { prefs.calm = !calm(); move.setAttribute("aria-checked", prefs.calm); applyPrefs(); savePrefs(); call("onMotion", prefs.calm); } }, h("i"));
@@ -1031,10 +1031,23 @@
       const all = [...box.querySelectorAll("button:not(:disabled), a[href], input, video")].filter(n => n.offsetParent), i = all.indexOf(document.activeElement);
       all[(i < 0 ? (d > 0 ? 0 : -1) : i + d + all.length) % all.length]?.focus();
     };
+    // The way out of any talk, at any moment. A goodbye that is on offer is simply said; anywhere else he walks off, and the
+    // talk starts from the top next time. His phone waits behind the question. Waking up on the bench is no talk to leave.
+    const canLeave = () => T && !T.dream && state.has("story.awake");
     const leaveTalk = () => {
-      if (T?.mode !== "ask") return;
-      const k = T.rows.findIndex(r => !r.locked && (r.i < 0 || r.text.startsWith("[") && goesTo(r.i) === "end"));
-      if (k >= 0) pick(k);
+      if (!canLeave()) return settings();
+      const k = T.mode === "ask" ? T.rows.findIndex(r => !r.locked && (r.i < 0 || r.text.startsWith("[") && goesTo(r.i) === "end")) : -1;
+      if (k >= 0) return pick(k);
+      const held = modal; modal = null;
+      const stay = () => {
+        closeModal();
+        if (!held) return;
+        modal = held; layer.replaceChildren(held.box); layer.hidden = false; guard(); held.box.focus({ preventScroll: true });
+      };
+      const who = nameOf(T.who), box = openModal("leaving", "Leave this conversation", [h("header", null, h("h2", null, letters("Come back later?"))),
+        h("p", null, `When you come back, your talk with ${who} starts again from the beginning. Anything you were given, paid or learned in it is undone.`),
+        h("div.pair", null, button("Stay", stay), button("Leave", () => { closeModal(); state.walkOff(); finish(); }, ".red"))], { closable: false });
+      box.querySelector(".btn").focus({ preventScroll: true });
     };
     // The same few verbs for the keyboard and a game pad: "act", "back", "up", "down", "notebook", "bag".
     const press = verb => {
@@ -1042,7 +1055,7 @@
       if (verb === "notebook") return modal?.kind === "notebook" ? closeModal() : (!modal || modal.closable) && notebook();
       if (verb === "script") return modal?.kind === "script" ? closeModal() : T && !T.dream && (!modal || modal.closable) && script();
       if (verb === "bag") return modal?.kind === "bag" ? closeModal() : (!modal || modal.closable) && bag();
-      if (verb === "back") return modal ? modal.closable && closeModal() : T ? leaveTalk() : cover ? undefined : settings();
+      if (verb === "back") return modal?.kind === "phone" ? leaveTalk() : modal?.kind === "leaving" ? modal.box.querySelector(".btn").click() : modal ? modal.closable && closeModal() : T ? leaveTalk() : cover ? undefined : settings();
       if (verb !== "act") return;
       if (modal || cover) { const a = document.activeElement; if (a && a !== modal?.box && root.contains(a)) a.click(); else step(1); }
       else if (T) T.mode === "ask" ? T.sel >= 0 && pick(T.sel) : advance();

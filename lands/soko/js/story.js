@@ -185,7 +185,7 @@
         const file = files[who];
         const row = file?.start.find(r => test(r.if));
         if (!row) return null;
-        talk = { who, node: null };
+        talk = { who, node: null, from: { flags: new Set(flags), trust: { ...trust }, sats } };
         return enter(row.go);
       },
       options,
@@ -202,6 +202,16 @@
       go: name => enter(name),
       pay(amount) { sats = Math.max(0, sats - amount); emit("sats", "", -amount); },
       leave() { if (talk) enter("end"); },
+      // Walks off in the middle: all is as it was before the first word, so it can start again. Voices already met stay met.
+      walkOff() {
+        if (!talk) return;
+        const { from } = talk, back = from.sats - sats;
+        for (const f of [...flags]) if (!from.flags.has(f) && !f.startsWith("voice.")) flags.delete(f);
+        for (const f of from.flags) flags.add(f);
+        Object.assign(trust, from.trust); sats = from.sats;
+        if (back) emit("sats", "", back);
+        enter("end");
+      },
       save: () => ({ version: SAVE_VERSION, flags: [...flags], trust: { ...trust }, sats }),
       notes: () => Object.values(notes).filter(n => flags.has("knows." + n.id)),
       voices: () => VOICES.filter(v => flags.has("voice." + v)),

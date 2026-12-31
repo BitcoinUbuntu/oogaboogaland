@@ -1,7 +1,7 @@
 // Turns PoWBoT's real model, the Blender original as powbot.africa serves it, into js/bot-model.js. Nothing is redrawn: points
 // the eye cannot miss are dropped, the rest stay where Blender put them, with his own poses, wave and faces. Run it again
 // whenever the mascot changes, and never edit what it writes.
-//   node mascot.mjs <folder with robot-model.js and robot.js> <folder with meshoptimizer in node_modules>
+//   node mascot.mjs <folder with robot-model.js and robot.js> <folder with meshoptimizer in node_modules>, then: node mascot-lines.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
