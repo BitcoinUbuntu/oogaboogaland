@@ -314,6 +314,7 @@ SK.story.add("vusi", {
       set: ["clue.vusi"],
       say: [
         ["vusi", "I set up the loudspeakers for the Professor myself. I stood at the back of the crowd with my thumb in the air, so that he knew people could hear him as far as the gate.", "sad"],
+        ["vusi", "Before the Professor came, the market's choir hired those loudspeakers every Saturday. The women have not sung since he left."],
         ["vusi", "Every day the Professor ate a pie at this counter, and every day he remembered what I had told him the day before. No customer listens like that. Only a salesman does.", "angry"],
         ["vusi", "On the first Saturday the Professor's robot only waved. On the second Saturday it had a voice, and a cable ran from its back into my loudspeakers. I plugged that cable in myself. Turn round.", "thinking"],
         ["*", "You turn round. Vusi looks at your back for some time."],

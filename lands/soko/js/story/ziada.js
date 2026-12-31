@@ -216,6 +216,7 @@ SK.story.add("ziada", {
     loan: {
       learn: ["sat"],
       say: [
+        ["LEDGER", "A hundred million sats in one bitcoin. I have the fact. I have no record of who taught it to me."],
         ["ziada", "This phone is yours now. The wallet is on it. With the wallet you pay people in sats, and people pay you. I have put twenty-one thousand sats into it.", "neutral"],
         ["ziada", "Today those sats would fill a barrow with tomatoes. Next month they may fill a bigger barrow, or a smaller one, and nobody can tell you which."],
         ["+", "wallet"],

@@ -107,6 +107,8 @@ SK.story.add("mulenga", {
         ["you", "Bitcoin has thousands of such books. The computers that keep them are called nodes, and anybody may run one."],
         ["mulenga", "Could an old laptop be a node?"],
         ["you", "Yes, with a big disk and a steady connection. The whole record is bigger than ten phones can hold, and it grows every day. The laptop will need some days to check every page."],
+        ["mulenga", "And what is written on a page?"],
+        ["you", "Payments. Each payment says how much bitcoin went from one address to another. An address is a long row of letters and numbers, and it has no name on it."],
         ["*", "Mulenga takes a broken laptop down from his shelf. Then he writes a new label for an empty drawer: BITCOIN."],
         ["mulenga", "The new drawer is empty. If you have told me the truth, bitcoin is in the wrong drawer. I will look for myself.", "neutral"]
       ],
@@ -425,7 +427,7 @@ SK.story.add("mulenga", {
       fix: "bb.anon",
       say: [
         ["mulenga", "Thousands of computers check every page of bitcoin's record. A computer can't check a page that it can't read. So the record is open, and anybody may read it.", "wary"],
-        ["you", "The record shows addresses, and no names. An address is a long row of letters and numbers."],
+        ["you", "The record shows addresses, and no names."],
         ["mulenga", "And if I learn that one of those addresses is Njeri's?"],
         ["you", "Then you can follow her money from that address. Her small, fast payments are harder to follow. But the company that made her wallet may see every one of those payments."],
         ["mulenga", "Then tell Njeri this. Anybody can follow a payment that is written in bitcoin's record. The hard part is to learn whose address it is. \"Nobody can trace it\" is what a salesman says.", "neutral"]

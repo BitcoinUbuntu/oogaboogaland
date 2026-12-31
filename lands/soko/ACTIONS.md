@@ -89,6 +89,7 @@ Count. Put up a sticker. And two for the crowd: everyone looks at you, everyone 
 58. Bad ending only: he goes on waving, and the queue grows as far as Njeri's stall. Mulenga shuts his laptop, Sunday puts down his broom, Bosco drives his lorry out of the van's way, Chisomo puts a folded banknote back into his pocket, and Ziada goes home with the tin unopened. Next morning the van has gone, the green robot waves at the empty market, and the tin stands open on Ziada's bench. (`lied_wave`, `secret`, `dawn`)
 59. After the ending: the green robot stands on Mulenga's bench with its chest open (`mulenga.after_end`); after the bad ending it stays on its box, with its arm stopped half way up (`epilogue_secret`), and Adjoa pours maize into her blue tin (`adjoa.after_secret`).
 60. Before the last evening, at the stalls: Sunday's best shirt hangs beside his mirror, newly ironed, and his broom stands at the door; Adjoa's blue tin stands on her bench with a roll of banknotes on its lid; an old laptop is running on Mulenga's shelf. (`sunday.eve`, `adjoa.eve`, `mulenga.after_full`)
+61. From five stickers, the stage shows the new poster: "DR GOODWILL IS COMING. GOOD NEWS FOR EVERY FAMILY THAT LOST MONEY TO GOLDEN BLOCK." Under the words, a green robot waves. (`poster_new`)
 
 ## Stays as words
 

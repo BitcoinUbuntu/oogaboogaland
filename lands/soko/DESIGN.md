@@ -244,7 +244,7 @@ allocation-free frame loop, pooled effects, nothing truncated, keyboard, touch a
 
 ## Finale gating
 
-`professor` is the stage. Before seven stalls take bitcoin it shows the Professor's old poster and, from five stalls, the new poster of "Dr Goodwill".
+`professor` is the stage. Before seven stalls take bitcoin it shows the Professor's old poster and, from five stalls, the new poster of "Dr Goodwill", with a green robot waving under the words.
 When `count.onboard == 7` the last evening begins at `arrive`. Ziada sets `story.awake` when the opening ends, and the last scene of each ending sets `story.done`.
 
 | Ending | Flag | How the player gets it |
@@ -272,6 +272,8 @@ Check the whole story with `node tools/check-story.mjs`.
 - **The friend.** Two parcels come on the night bus for PoWBoT "from a friend": a yellow bow tie at Njeri's stall (PoWBoT has no neck, so Chisomo keeps it for him), and a tin of metal polish at Sunday's shop. A banknote for Chisomo is pinned to each parcel, folded as small as a stamp. The friend is the Professor. The bus drivers told him that his robot was awake.
 - **The return.** He hires the stage as "Dr Goodwill", in Graça's white suit dyed yellow, with a black beard, and with a green robot that is only a tape player in an empty head ("Trust the rain!"). The lost money is "safe in Good Rain, built on bitcoin". To open an account, a person pays one note for every ten notes that the Professor owes that person.
 - **Before the evening.** When the seventh stall has its stickers, each stall has one short scene about the evening (`eve`; `after_full` at Mulenga's and Spéciose's). Each plants a thing that pays off on the stage: Njeri has sent a message up to the coffee hills, Vusi took the hire money first and will sit beside the switch, Adjoa counts a roll of banknotes on the lid of her tin, Sunday has ironed his best shirt and his broom stands at the door, Graça is taking her tape measure, Spéciose is taking the cooperative's book and the telephone number of the police, and Mulenga's mended laptop is checking bitcoin's record.
+- **Before the Professor.** PoWBoT knew about bitcoin before the Professor found him. The opening plants it (LEDGER: "I have the fact. I have no record of who taught it to me."), the Professor's offer on the stage uses it ("I shall tell you where I found you"), and only the true ending answers it.
+- **Small plants for the evening.** Mulenga's first lesson gives the word "address" its bitcoin meaning (a long row of letters and numbers, with no name on it). Vusi says that the market's choir hired his loudspeakers every Saturday, and has not sung since the Professor left.
 - **Who is who.** Bosco drives the coffee lorry down from the hills across the border, and he comes on Thursdays. Baba Tunde is Sunday's one faithful customer. Consolate and Immaculée hold the other two keys of the growers' box. Esi is Adjoa's granddaughter. Nelito is Graça's son. The bread man rides a bicycle. A brown goat with one bad ear has been loose in the market for a year; it is Bosco's goat, and that is told only in the true ending. Bosco is also the driver who left Ziada the roll of stickers. The last evening is a Wednesday. The morning after is a Thursday, when the choir practises and Bosco's lorry is due, so Bosco has come "a day early".
 - **Words.** PoWBoT is "he", and so is Chisomo. The story says "tape" and "tape player", never "cassette". The market's country is never named, and its money is "notes" or "banknotes". Nobody in the story says "the Other One" (the code and the models call this year's green robot `other`).
 - PoWBoT speaks in plain, warm, slightly odd sentences. It is curious and sincere, has no idea how to be cool, and is funny by accident. Not caveman talk.
@@ -421,15 +423,15 @@ Counted with one automatic player on the old text and on this one, as words on t
 
 | One play | Old text | This text |
 |---|---|---|
-| The shortest sensible play: every stall until it takes bitcoin, then the last evening | about 23,000 | about 21,300 |
-| The same, with a walk round the whole market before the last evening and after it | about 27,000 | about 23,900 |
-| A player who asks everything and tells every trader | about 28,600 | about 26,300 |
+| The shortest sensible play: every stall until it takes bitcoin, then the last evening | about 23,000 | about 21,500 |
+| The same, with a walk round the whole market before the last evening and after it | about 27,000 | about 24,100 |
+| A player who asks everything and tells every trader | about 28,600 | about 26,500 |
 
-In the old text one visit finished a stall. In this one a stall takes two or three visits, and the figures above are for a player who does not also call at the stalls that are already finished. A player who calls at every finished stall on every round reads 27,500 to 29,000 words, which is as long as the old text.
+In the old text one visit finished a stall. In this one a stall takes two or three visits, and the figures above are for a player who does not also call at the stalls that are already finished. A player who calls at every finished stall on every round reads 27,700 to 29,100 words, which is as long as the old text.
 
-The last evening is about 350 words longer than it was before its last test reading. That reader found some thirty places where a line was read twice or did not match what the player had seen, and most of the fixes say where a person is standing or name a thing that had been "it".
+The last evening is about 400 words longer than it was before its last two test readings. Those readers found some forty places where a line was read twice or did not match what the player had seen, and most of the fixes say where a person is standing or name a thing that had been "it".
 
-All the words on every branch: 30,300 before, 37,100 now. The old text was close to one road. This one has three endings, eighteen wrong claims that each lead somewhere, and a scene at each stall for a robot who tells the truth about himself.
+All the words on every branch: 30,300 before, 37,200 now. The old text was close to one road. This one has three endings, eighteen wrong claims that each lead somewhere, and a scene at each stall for a robot who tells the truth about himself.
 
 A test reader who was asked only to cut called the script "too long by about a fifth, not by half": a quarter costs jokes, a third costs lessons that the game exists to teach, and half costs two or three stalls. About an eighth has gone since that reading. What is left, by what it costs:
 
