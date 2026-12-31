@@ -8,7 +8,7 @@
 
   // zen: overhead; mid: halfway down; hor: at the horizon; glow: round the sun; lit, dim: the sunny and the shady side of a cloud.
   const HOURS = [
-    { at: 0.00, zen: [0.30, 0.48, 0.74], mid: [0.66, 0.77, 0.90], hor: [0.99, 0.83, 0.66], glow: [1.00, 0.78, 0.46], lit: [1.00, 0.88, 0.72], dim: [0.70, 0.68, 0.76], cover: 0.45 },
+    { at: 0.00, zen: [0.17, 0.29, 0.58], mid: [0.90, 0.55, 0.50], hor: [1.00, 0.61, 0.30], glow: [1.00, 0.54, 0.14], lit: [0.98, 0.52, 0.26], dim: [0.52, 0.40, 0.55], cover: 0.51 },
     { at: 0.18, zen: [0.21, 0.44, 0.75], mid: [0.62, 0.78, 0.92], hor: [0.82, 0.89, 0.93], glow: [1.00, 0.94, 0.80], lit: [1.00, 0.98, 0.94], dim: [0.68, 0.75, 0.86], cover: 0.46 },
     { at: 0.45, zen: [0.17, 0.39, 0.73], mid: [0.58, 0.76, 0.93], hor: [0.77, 0.88, 0.95], glow: [1.00, 0.98, 0.90], lit: [1.00, 1.00, 0.98], dim: [0.69, 0.77, 0.88], cover: 0.50 },
     { at: 0.68, zen: [0.22, 0.41, 0.69], mid: [0.68, 0.76, 0.86], hor: [0.97, 0.82, 0.62], glow: [1.00, 0.78, 0.42], lit: [1.00, 0.88, 0.67], dim: [0.62, 0.62, 0.74], cover: 0.49 },
@@ -51,7 +51,8 @@
     float h = (length(p + vec3(0.0, R, 0.0)) - R - LOW) / (HIGH - LOW); if (h < 0.0 || h > 1.0) return 0.0;
     vec3 q = p; q.xz += wind();
     // Where clouds stand at all, and how tall each may grow.
-    float w = texture(uNoise, vec3(q.xz * 0.020, 0.31)).a * 0.62 + texture(uNoise, vec3(q.zx * 0.057 + 0.4, 0.77)).a * 0.38;
+    float open = (1.0 - smoothstep(0.25, 0.6, uSun.y)) * 0.17 * smoothstep(0.90, 0.995, dot(normalize(p), uSun));
+    float w = -open + texture(uNoise, vec3(q.xz * 0.020, 0.31)).a * 0.62 + texture(uNoise, vec3(q.zx * 0.057 + 0.4, 0.77)).a * 0.38;
     float there = smoothstep(1.0 - uCover - 0.045, 1.0 - uCover + 0.15, w); if (there <= 0.0) return 0.0;
     float tall = mix(0.26, 1.0, there * there), k = h / tall; if (k > 1.0) return 0.0;
     float shape = smoothstep(0.0, 0.10, k) * (1.0 - smoothstep(0.35, 1.0, k)), body = texture(uNoise, q * vec3(0.19, 0.22, 0.19)).r;
@@ -99,7 +100,7 @@
     vec3 hor = mix(mix(uHor, mix(uHor, uMid, 0.6), 0.8 * (1.0 - side)), uHor, 0.35);
     vec3 s = mix(mix(uZen, uMid, low), hor, exp(-y * 8.0) * 0.72 + base * 0.28); // by way of a paler blue: straight from blue to gold would be grey
     s += (uZen - s) * 0.10 * smoothstep(0.45, 1.0, y);
-    float near = max(c, 0.0); s = mix(s, uGlow, clamp((0.40 * pow(near, 7.0) * low + 0.36 * pow(near, 46.0) + 0.42 * pow(near, 420.0)) * mix(1.0, 0.30, uNight), 0.0, 1.0));
+    float near = max(c, 0.0); float early = 1.0 - smoothstep(0.25, 0.6, uLight.y); s = mix(s, uGlow, clamp((0.40 * pow(near, 7.0) * low + 0.34 * early * pow(near, 3.5) * low + 0.36 * pow(near, mix(46.0, 22.0, early)) + 0.42 * pow(near, mix(300.0, 160.0, early))) * mix(1.0, 0.30, uNight), 0.0, 1.0));
     return s;
   }
   vec3 heaven(vec3 d) {
@@ -114,9 +115,9 @@
       s += (mix(vec3(0.75, 0.84, 1.0), vec3(1.0, 0.86, 0.70), fract(h.y * 7.0)) * lamp * smoothstep(0.0, 0.16, d.y) + vec3(0.115, 0.120, 0.165) * band * dust * smoothstep(0.02, 0.4, d.y)) * uStars * uStars;
     }
     // The sun is small and too bright to look into; the moon has its seas.
-    float a = acos(clamp(dot(d, uLight), -1.0, 1.0)), size = mix(0.0125, 0.021, uNight), disc = smoothstep(size + pix, size - pix, a) * (1.0 - smoothstep(0.35, 0.8, k.a));
+    float a = acos(clamp(dot(d, uLight), -1.0, 1.0)), size = mix(0.028, 0.026, uNight), disc = smoothstep(size + pix, size - pix, a) * (1.0 - smoothstep(0.35, 0.8, k.a));
     if (disc > 0.0) { vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), uLight)), v = cross(uLight, side); vec2 m = vec2(dot(d, side), dot(d, v)) / size; float seas = noise(m * 1.7 + 4.0) * 0.6 + noise(m * 4.1 + 9.0) * 0.4;
-      s = mix(s, mix(mix(uGlow, vec3(1.0), 0.85) * 1.15, vec3(0.93, 0.93, 0.88) * (0.70 + 0.34 * smoothstep(0.32, 0.66, seas)), uNight), disc); }
+      s = mix(s, mix(mix(uGlow, vec3(1.0), mix(0.36, 0.85, smoothstep(0.25, 0.6, uLight.y)) - 0.25 * smoothstep(0.35, 1.0, a / size)) * 1.3, vec3(0.93, 0.93, 0.88) * (0.70 + 0.34 * smoothstep(0.32, 0.66, seas)), uNight), disc); }
     s = s * (1.0 - k.a) + uLit * k.r * 2.0 + uDim * k.g * 2.0 * 0.80;
     return s;
   }`;
