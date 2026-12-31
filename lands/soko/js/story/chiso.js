@@ -228,7 +228,8 @@ SK.story.add("chiso", {
       say: [
         ["chiso", "I know.", "neutral"],
         ["you", "You know?"],
-        ["chiso", "On the night of the bag, the Professor's two men lifted the robot's box into the van. Then the Professor counted his cash boxes, and the van had no room for all of them. So the two men took the robot's box out again, and they threw it into the ditch behind the stage, where the market throws its rubbish.", "sad"],
+        ["chiso", "On the night of the bag, the Professor's two men lifted the robot's box into the van. Then the Professor counted his cash boxes, and the van had no room for all of them.", "sad"],
+        ["chiso", "So the two men took the robot's box out again, and they threw it into the ditch behind the stage, where the market throws its rubbish."],
         ["chiso", "I knew where the box was, all year. This year, in the rains, the ditch filled with water. I thought of the robot under the water, and I could not sleep."],
         ["chiso", "The box was too heavy to lift. I pulled it along the ground, all one night, and I left it at Ziada's gate, because Ziada mends things."],
         ["you", "You pulled my box."],

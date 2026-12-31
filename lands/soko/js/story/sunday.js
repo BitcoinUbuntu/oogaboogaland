@@ -6,6 +6,7 @@ SK.story.add("sunday", {
     { if: "story.done && end.secret", go: "after_secret" },
     { if: "story.done", go: "after_end" },
     { if: "told.sunday && !seen.sunday.after_told", go: "after_told" },
+    { if: "count.onboard == 7 && !seen.sunday.eve", go: "eve" },
     { if: "onboard.sunday && count.onboard >= 5 && !sunday.chalk", go: "chalk" },
     { if: "onboard.sunday && count.onboard >= 6 && seen.sunday.after && !seen.sunday.after_late", go: "after_late" },
     { if: "onboard.sunday && seen.sunday.after", go: "after_again" },
@@ -302,7 +303,8 @@ SK.story.add("sunday", {
       say: [
         ["*", "Sunday swings the mirror right round. On the back are eleven names. Beside each name is a long row of small boxes. One row has many ticks in it. Ten rows are empty."],
         ["sunday", "We had an esusu, a savings circle. There were twelve of us, for nine years. Every month each of us put money in, and one of us took all of that month's money home. In nine years nobody missed a month.", "proud"],
-        ["sunday", "When my money came back doubled, I bought my wife new shoes, and I took her to the circle's meeting in them. Nobody needed to ask me if Golden Block paid. And on the Professor's last Saturday I was the one holding the microphone. \"Ladies and gentlemen, my good friend the Professor.\" I had ironed my best shirt.", "sad"],
+        ["sunday", "When my money came back doubled, I bought my wife new shoes, and I took her to the circle's meeting in them. Nobody needed to ask me if Golden Block paid.", "sad"],
+        ["sunday", "And on the Professor's last Saturday I was the one holding the microphone. \"Ladies and gentlemen, my good friend the Professor.\" I had ironed my best shirt.", "sad"],
         ["sunday", "My eleven friends trusted me. They had only just met the Professor.", "sad"],
         ["sunday", "So I cut my friends' hair without pay, until I have paid back what they lost. One tick is one free haircut. Ten of the eleven friends have never come. Baba Tunde comes every ten days, and his hair does not grow so fast.", "neutral"]
       ],
@@ -369,6 +371,15 @@ SK.story.add("sunday", {
       say: [
         ["sunday", "My robot! Stand by the door. Customers come in to look at you. Don't stand too close to them. Your head shines in their eyes.", "happy"],
         ["sunday", "Three people have paid me in sats. I made each of them read the bill out loud first, like a child reading in front of the school.", "proud"]
+      ],
+      go: "after_hub"
+    },
+    // The last evening. He hopes to get his friends' money back, and he is ashamed of hoping.
+    eve: {
+      set: ["sunday.later"],
+      say: [
+        ["sunday", "I am shutting the shop at five o'clock! A doctor has come to give this market its money back. Baba Tunde, stop laughing. I only want to hear what the man says.", "wary"],
+        ["*", "Sunday's best shirt hangs beside the mirror, newly ironed. His broom stands at the door."]
       ],
       go: "after_hub"
     },

@@ -364,7 +364,8 @@ SK.story.add("speciose", {
     after_full: {
       say: [
         ["speciose", "Vusi has paid me in sats for a sack of coffee. He says that he will never again sell a cup of coffee that he has not got. I have paid Graça for new sacks with the same sats.", "happy"],
-        ["speciose", "After a whole year, I have spoken to Consolate about my padlock on that Wednesday. She said, \"What padlock?\" Then she gave me the best cup.", "laugh"]
+        ["speciose", "After a whole year, I have spoken to Consolate about my padlock on that Wednesday. She said, \"What padlock?\" Then she gave me the best cup.", "laugh"],
+        ["speciose", "Tonight I shall take the cooperative's book to the stage, and I shall write down every promise that this Dr Goodwill makes. I have also written down the telephone number of the police.", "neutral"]
       ],
       go: "hub"
     },

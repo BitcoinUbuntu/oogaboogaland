@@ -6,6 +6,7 @@ SK.story.add("vusi", {
     { if: "story.done && end.secret", go: "after_secret" },
     { if: "story.done", go: "after_end" },
     { if: "told.vusi && !seen.vusi.back", go: "back" },
+    { if: "count.onboard == 7 && !seen.vusi.eve", go: "eve" },
     { if: "onboard.vusi && count.onboard >= 3 && seen.vusi.after && !seen.vusi.after_mid", go: "after_mid" },
     { if: "onboard.vusi && seen.vusi.after", go: "after_again" },
     { if: "onboard.vusi", go: "after" },
@@ -373,6 +374,14 @@ SK.story.add("vusi", {
     // ---- Afterwards ----------------------------------------------------------------------------------------------------
     after: {
       say: [["vusi", "PoWBoT! Two students paid in sats just now. Then they stood and waited for a printed slip. I told them, \"Look at your phones. Your phones have the record.\"", "happy"]],
+      go: "after_hub"
+    },
+    // The last evening. He has hired out his loudspeakers again, and this time he was paid first.
+    eve: {
+      say: [
+        ["vusi", "PoWBoT! Dr Goodwill has hired my loudspeakers for tonight. This time I took the money first, and he paid for one hour.", "happy"],
+        ["vusi", "I shall sit beside the switch, with my watch on my knee."]
+      ],
       go: "after_hub"
     },
     after_again: {

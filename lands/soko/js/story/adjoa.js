@@ -6,6 +6,7 @@ SK.story.add("adjoa", {
     { if: "story.done && end.secret", go: "after_secret" },
     { if: "story.done", go: "after_end" },
     { if: "told.adjoa && !seen.adjoa.back", go: "back" },
+    { if: "count.onboard == 7 && !seen.adjoa.eve", go: "eve" },
     { if: "onboard.adjoa && count.onboard >= 6 && seen.adjoa.after_mid && !seen.adjoa.after_late", go: "after_late" },
     { if: "onboard.adjoa && count.onboard >= 3 && seen.adjoa.after && !seen.adjoa.after_mid", go: "after_mid" },
     { if: "onboard.adjoa && seen.adjoa.after", go: "after_again" },
@@ -336,6 +337,14 @@ SK.story.add("adjoa", {
     // ---- Afterwards ----------------------------------------------------------------------------------------------------
     after: {
       say: [["adjoa", "PoWBoT. Sit. Mr Owusu is not frightened of you any more, and he has paid for his soup.", "neutral"]],
+      go: "after_hub"
+    },
+    // The last evening. She means to pay Dr Goodwill's fee, and she tells nobody.
+    eve: {
+      say: [
+        ["adjoa", "PoWBoT. Don't sit. I am closing early, because I have something to do at the stage tonight.", "neutral"],
+        ["*", "The blue tin stands on the bench beside her, with a roll of banknotes on its lid. Adjoa counts the banknotes, and then she counts them again."]
+      ],
       go: "after_hub"
     },
     after_again: {

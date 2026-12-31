@@ -6,6 +6,7 @@ SK.story.add("graca", {
   start: [
     { if: "story.done && end.secret", go: "after_secret" },
     { if: "story.done", go: "after_end" },
+    { if: "count.onboard == 7 && !seen.graca.eve", go: "eve" },
     { if: "onboard.graca && count.onboard >= 6 && seen.graca.after_mid && !seen.graca.after_late", go: "after_late" },
     { if: "onboard.graca && count.onboard >= 3 && seen.graca.after && !seen.graca.after_mid", go: "after_mid" },
     { if: "onboard.graca && seen.graca.after", go: "after_again" },
@@ -396,6 +397,14 @@ SK.story.add("graca", {
       say: [
         ["graca", "Every day I write down what Nelito's bread sats are worth. So far the sats have bought a little less bread, and then a little more.", "happy"],
         ["graca", "When I have a full page of numbers, I will tell you what I think of bitcoin."]
+      ],
+      go: "after_hub"
+    },
+    // The last evening. She thinks that she knows Dr Goodwill's shoulders, and she will not say so until she has measured.
+    eve: {
+      say: [
+        ["graca", "I shall close at six today, and I shall take my tape measure to the stage. I want to look at this Dr Goodwill's shoulders.", "thinking"],
+        ["graca", "Don't ask me why. If I am wrong, I want nobody to know."]
       ],
       go: "after_hub"
     },

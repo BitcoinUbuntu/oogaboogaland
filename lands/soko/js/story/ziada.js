@@ -405,7 +405,7 @@ SK.story.add("ziada", {
         ["*", "Women are singing. It is the tune that Ziada hums. The tune goes up, and stops at the same place."],
         ["*", "Then a bright voice says: \"Trust the block!\""],
         ["*", "Your right arm goes up and waves."],
-        ["STATIC", "I have heard that voice before. I heard it from inside."],
+        ["STATIC", "You have heard that voice before. You heard it from inside."],
         ["*", "Under the pump, the hammering has stopped."],
         ["ziada", "That is not the spanner tin.", "sad"]
       ],

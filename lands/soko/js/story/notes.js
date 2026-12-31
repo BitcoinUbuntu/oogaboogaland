@@ -54,7 +54,7 @@ SK.story.addBlocks({
   "bb.anon": { claim: "Nobody can ever trace a bitcoin payment.", to: "njeri", by: "mulenga",
     lead: "Mulenga, at the radio and phone stall, knows what is written in bitcoin's record. Ask him who can read it.",
     fixed: "Mulenga has corrected you. Go back to Njeri, and tell her that you were wrong.",
-    why: "Bitcoin's record is open, and anybody may read it. The record shows numbers called addresses, and no names. But a person who learns which address is yours can follow your money." },
+    why: "Bitcoin's record is open, and anybody may read it. The record shows addresses, which are long rows of letters and numbers, and no names. But a person who learns which address is yours can follow your money." },
   "bb.late": { claim: "It is too late for people like us to get any bitcoin.", to: "njeri", by: "kito",
     lead: "Mzee Kito, under the baobab tree, taught arithmetic for forty years. Ask him how small a piece of bitcoin can be.",
     fixed: "Mzee Kito has corrected you. Go back to Njeri, and tell her that you were wrong.",

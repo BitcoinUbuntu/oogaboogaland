@@ -5,7 +5,7 @@ SK.story.addItems({
   wallet: { name: "A Phone, with a Wallet", from: "ziada", text: "Ziada's old phone. The wallet on it holds your sats, and every one of those sats is a loan.", since: "story.awake" },
   greens: { name: "Tomatoes and Onions", from: "njeri", text: "One bag of tomatoes and onions from Njeri. She weighed it fairly, and then she added one more onion.", since: "onboard.njeri" },
   pie: { name: "Pie", from: "vusi", text: "A hot pie from Vusi's grill, in a paper bag. Robots don't eat pies. Chisomo does.", since: "onboard.vusi" },
-  bowl: { name: "Adjoa’s Bowl", from: "adjoa", text: "Hot soup and fufu, for Sunday the barber. The bowl goes back to Adjoa.", since: "onboard.adjoa" },
+  bowl: { name: "Adjoa's Bowl", from: "adjoa", text: "Hot soup and fufu, for Sunday the barber. The bowl goes back to Adjoa.", since: "onboard.adjoa" },
   cloth: { name: "Polishing Cloth", from: "sunday", text: "Sunday's second-best polishing cloth. He keeps his best cloth on his own shoulder.", since: "onboard.sunday" },
   satchel: { name: "Blue Satchel, with Birds", from: "graca", text: "A blue satchel with yellow birds, sewn by Graça. It is the first pocket that you have owned.", since: "onboard.graca" },
   washer: { name: "Washer", from: "mulenga", text: "A small steel ring from one of Mulenga's drawers. It sits in your left wheel.", since: "onboard.mulenga" },

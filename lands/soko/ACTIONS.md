@@ -65,29 +65,30 @@ Count. Put up a sticker. And two for the crowd: everyone looks at you, everyone 
 
 ## Group 4: the last evening
 
-37. The man in the yellow suit on the stage, the green robot on its box, the table with a cash box and a man in a red shirt, Mzee Kito in the front row beside his blackboard with Chisomo on the ground beside him, and a queue that really grows and shrinks as the evening goes. (`arrive`, `offer`, and every scene after)
+37. The man in the yellow suit on the stage, the green robot on its box, the table with a cash box and a man in a red shirt, Mzee Kito in the front row beside his blackboard with Chisomo on the ground beside him, and a queue that really grows and shrinks as the evening goes. Behind the crowd, Bosco's coffee lorry is parked across the front of a white van. (`arrive`, `offer`, and every scene after)
 38. Graça lays her tape measure across the man's shoulders. Sunday starts towards the stage with his broom, and Baba Tunde holds his arm. (`speech`)
-39. The Professor holds up a thick book. The green robot waves. (`offer`)
+39. The Professor holds up a thick book. The green robot waves. Ziada comes through the crowd and stands beside PoWBoT, with the tin that is tied shut with wire under her arm. (`offer`)
 40. Njeri holds up her phone, and the Professor pays for four mangoes at once. (`c1`)
 41. The Professor puts his hand over the microphone and bends down to PoWBoT. (`card`)
 42. Ziada climbs onto the stage and opens the tin. The tape plays, and PoWBoT's right arm starts to go up. He holds it down with his left hand, or he lets it wave. (`tin`, `arm_down`, `arm_wave`)
-43. Mulenga plays the tape at half speed through the big loudspeaker. (`slow`)
+43. Mulenga plays the tape at half speed through the big loudspeaker. Then the green robot says "Trust the rain!" and waves, and nobody looks at it. (`slow`)
 44. A man at the back picks up his basket to go home. When traders speak for PoWBoT, he puts the basket down; when nobody does, he walks out. (`quiet`, and the `s_` scenes)
 45. Chisomo climbs onto the stage, and PoWBoT goes to stand beside him. Chisomo lays a yellow bow tie and two folded banknotes at the Professor's feet. (`c3_yes`)
 46. Kito writes 1, 2, 4, 8 on the blackboard. (`kito_yes`)
-47. Sunday puts down his broom and polishes the top of PoWBoT's head in front of everybody. (`stood`)
+47. Sunday climbs onto the stage with his broom, and the Professor steps back. Sunday walks past him, puts down the broom, and polishes the top of PoWBoT's head in front of everybody. (`stood`)
 48. Click. Vusi has one finger on the switch, and the Professor's voice goes small. (`last`)
-49. The Professor reads a long number from the last page of his book, and Mulenga types it into his old laptop. (`where`)
-50. Njeri folds her arms and waits. The Professor takes out his telephone, looks at it, and puts it back. Spéciose opens his book: two pages of names, and the rest empty. (`move`)
+49. The Professor reads an address from the last page of his book, and lays the open book on the green robot's box. Mulenga types the address into his old laptop. (`where`)
+50. Njeri folds her arms and waits. The Professor takes out his telephone, looks at it, and puts it back. Spéciose puts her telephone away, climbs onto the stage, picks up his book and reads it to the market: two pages of names, and the rest empty. (`move` or `sign`, then `wait`)
 51. Adjoa puts the blue tin beside the Professor's shoes. Hands go up, one after another, the bread man's last. (`adjoa`)
-52. Bosco's coffee lorry is parked across the van, and Bosco sits on the front of the lorry peeling an onion. Baba Tunde is sitting on the cash box. (`caught`)
+52. The Professor has walked to the door of his white van. Bosco's coffee lorry is still parked across the van, and Bosco sits on the front of the lorry peeling an onion. Baba Tunde is sitting on the cash box. (`caught`)
 53. True ending only: the brown goat walks out from under the lorry and lies down against PoWBoT's left wheel. (`goat`)
-54. The Professor writes the names on the blackboard. Later he washes bowls behind Adjoa's bench, with his yellow sleeves rolled up, and Chisomo counts the bowls. (`chalk`, `sums`)
+54. Bosco walks behind the Professor back to the blackboard, and Mzee Kito puts the chalk into his hand. The Professor writes the names. Adjoa carries a plate of rice across from her chop bar. Later he washes bowls at her chop bar, with his yellow sleeves rolled up, and Chisomo counts the bowls. Njeri puts a bag of onions into PoWBoT's hands. (`chalk`, `sums`, `night`)
 55. The next morning: the bread man puts three loaves on the bench, and lets Ziada pay with her phone. The screw goes into the leg of her chair, and the chair does not rattle. She presses a sticker onto her own bench. (`bench`, `bench_paid`, `sticker`)
 56. The choir begins to sing across the market. (`tune`)
-57. A robot who says the false sentence: his arm starts to go up, and Ziada stands at the back of the crowd with the tin under her arm. If he told any trader the truth before tonight, that trader stops him. (`lied_ask`, `lied_look`, and the `w_` scenes)
-58. Bad ending only: he goes on waving, and the queue grows as far as Njeri's stall. Next morning the van has gone, the green robot waves at the empty market, and the tin stands open on Ziada's bench. (`lied_wave`, `secret`, `dawn`)
+57. A robot who says the false sentence: Mzee Kito puts down his chalk, and Ziada stands in front of the stage with the tin under her arm. When the robot begins to wave, a trader who heard the truth from him before tonight stops him. (`lied_ask`, `lied_look`, and the `w_` scenes)
+58. Bad ending only: he goes on waving, and the queue grows as far as Njeri's stall. Mulenga shuts his laptop, Sunday puts down his broom, Bosco drives his lorry out of the van's way, Chisomo puts a folded banknote back into his pocket, and Ziada goes home with the tin unopened. Next morning the van has gone, the green robot waves at the empty market, and the tin stands open on Ziada's bench. (`lied_wave`, `secret`, `dawn`)
 59. After the ending: the green robot stands on Mulenga's bench with its chest open (`mulenga.after_end`); after the bad ending it stays on its box, with its arm stopped half way up (`epilogue_secret`), and Adjoa pours maize into her blue tin (`adjoa.after_secret`).
+60. Before the last evening, at the stalls: Sunday's best shirt hangs beside his mirror, newly ironed, and his broom stands at the door; Adjoa's blue tin stands on her bench with a roll of banknotes on its lid; an old laptop is running on Mulenga's shelf. (`sunday.eve`, `adjoa.eve`, `mulenga.after_full`)
 
 ## Stays as words
 

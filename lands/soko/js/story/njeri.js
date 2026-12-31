@@ -6,6 +6,7 @@ SK.story.add("njeri", {
     { if: "story.done && end.secret", go: "after_secret" },
     { if: "story.done", go: "after_end" },
     { if: "told.njeri && !seen.njeri.back", go: "back" },
+    { if: "count.onboard == 7 && !seen.njeri.eve", go: "eve" },
     { if: "onboard.njeri && count.onboard >= 6 && seen.njeri.after_mid && !seen.njeri.after_late", go: "after_late" },
     { if: "onboard.njeri && count.onboard >= 3 && seen.njeri.after && !seen.njeri.after_mid", go: "after_mid" },
     { if: "onboard.njeri && seen.njeri.after", go: "after_again" },
@@ -338,6 +339,14 @@ SK.story.add("njeri", {
       say: [
         ["njeri", "Now every customer asks what the orange sticker is for. I have said \"sat\" more often than \"cabbage\".", "busy"],
         ["njeri", "Most customers still pay with phone money. I sell them the same onions as I sell you.", "neutral"]
+      ],
+      go: "after_hub"
+    },
+    // The last evening. She has sent for Bosco's lorry, and she does not say why.
+    eve: {
+      say: [
+        ["njeri", "I am closing early. A man has hired the stage for tonight, and his poster promises good news. When my onions are good, I don't print a poster.", "busy"],
+        ["njeri", "I have sent a message up to the coffee hills. Don't ask me what the message says. Hold this bag."]
       ],
       go: "after_hub"
     },

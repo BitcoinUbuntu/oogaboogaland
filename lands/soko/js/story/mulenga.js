@@ -385,7 +385,8 @@ SK.story.add("mulenga", {
     after_full: {
       say: [
         ["*", "A tape player lies open on Mulenga's bench. The tape player has a new rubber belt in it."],
-        ["mulenga", "Tonight I will play the Professor's tape on this tape player, slowly, and I will listen. Don't lean on the bench.", "thinking"]
+        ["mulenga", "Tonight I will play the Professor's tape on this tape player, slowly, and I will listen. Don't lean on the bench.", "thinking"],
+        ["*", "On Mulenga's shelf, an old laptop is running. It is checking bitcoin's record, one page after another."]
       ],
       go: "hub"
     },
@@ -414,7 +415,7 @@ SK.story.add("mulenga", {
       fix: "bb.anon",
       say: [
         ["mulenga", "Thousands of computers check every page of bitcoin's record. A computer can't check a page that it can't read. So the record is open, and anybody may read it.", "wary"],
-        ["you", "The record shows numbers called addresses, and no names."],
+        ["you", "The record shows addresses, and no names. An address is a long row of letters and numbers."],
         ["mulenga", "And if I learn that one of those addresses is Njeri's?"],
         ["you", "Then you can follow her money from that address. Her small, fast payments are harder to follow. But the company that made her wallet may see every one of those payments."],
         ["mulenga", "Then tell Njeri this. Anybody can follow a payment that is written in bitcoin's record. The hard part is to learn whose address it is. \"Nobody can trace it\" is what a salesman says.", "neutral"]
