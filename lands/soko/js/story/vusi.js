@@ -354,11 +354,18 @@ SK.story.add("vusi", {
       go: "refund"
     },
     refund: {
-      sats: 476, onboard: true, cam: "wide",
+      sats: 476,
       say: [
         ["*", "Four hundred and seventy-six sats come back to your phone."],
         ["*", "On Vusi's wall are the words NO CREDIT TODAY, ASK TOMORROW. Under those words he chalks a new line. BAD PIE, MONEY BACK, ASK VUSI."],
-        ["vusi", "Now, where is that boy with the stickers? I want my sticker up high, where everybody on the road can see it. If I sell a thing, I sell it loudly.", "happy"],
+        ["vusi", "Now, where is that boy with the stickers? I want my sticker up high, where everybody on the road can see it. If I sell a thing, I sell it loudly.", "happy"]
+      ],
+      go: "stuck"
+    },
+    // The sticker goes up here, after he has asked for it.
+    stuck: {
+      onboard: true, cam: "wide",
+      say: [
         ["vusi", "PoWBoT. Is that your name? I call everybody \"my friend\", so that I need not remember names. PoWBoT.", "thinking"]
       ],
       end: true

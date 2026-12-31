@@ -332,12 +332,18 @@ SK.story.add("sunday", {
       go: "chair"
     },
     paid: {
-      onboard: true, cam: "wide",
       say: [
         ["sunday", "Nine hundred sats have come, and I gave you a polish for them. Is that all? The Professor paid me to bring my friends. Must I bring a friend to you?", "thinking"],
         ["you", "No. You need not bring anybody."],
         ["sunday", "Then hear me, all of you. I am not telling anybody to take sats. A year ago I told you what to do with your money, and I was wrong. Today I only show you what is on my phone.", "neutral"],
-        ["sunday", "Where is Chisomo? I want a sticker on this mirror, where every customer in my chair must look at it.", "happy"],
+        ["sunday", "Where is Chisomo? I want a sticker on this mirror, where every customer in my chair must look at it.", "happy"]
+      ],
+      go: "stuck"
+    },
+    // The sticker goes up here, after he has asked for it. The second parcel comes with it.
+    stuck: {
+      onboard: true, cam: "wide",
+      say: [
         ["*", "Chisomo brings the sticker, and a parcel with your name on it. In the parcel are a tin of metal polish and a note: \"For a robot who has slept out in the rain. Rust begins behind the ears. From a friend.\""],
         ["sunday", "This is expensive polish. Who is this friend, Chisomo?", "wary"],
         ["chiso", "The parcel came on the bus. A banknote for me was pinned to it, folded as small as a stamp. I don't know any more.", "sad"],

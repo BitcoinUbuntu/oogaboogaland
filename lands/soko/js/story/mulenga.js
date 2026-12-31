@@ -453,7 +453,7 @@ SK.story.add("mulenga", {
     },
     own_company: {
       say: [
-        ["you", "Spéciose corrected me. Bitcoin has no company and no head office. It has rules, and everybody who runs a node keeps the same rules."],
+        ["you", "Spéciose corrected me. Bitcoin has no company and no head office. It has rules, and thousands of computers keep the same rules."],
         ["mulenga", "I know. I was waiting to see if you would find out.", "neutral"]
       ],
       go: "hub"

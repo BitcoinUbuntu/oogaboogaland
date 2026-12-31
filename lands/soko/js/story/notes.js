@@ -97,7 +97,7 @@ SK.story.addBlocks({
   "bb.company": { claim: "The bitcoin company deals with cheats from its head office.", to: "mulenga", by: "speciose",
     lead: "Spéciose, at the coffee stall up the steps, keeps a money box that no person can open alone. Ask her where the head office is.",
     fixed: "Spéciose has corrected you. Go back to Mulenga, and tell him that you were wrong.",
-    why: "Bitcoin has no company and no head office. It has rules, and everybody who runs a node keeps the same rules." },
+    why: "Bitcoin has no company and no head office. It has rules, and thousands of computers, called nodes, each keep the same rules." },
   "bb.waste": { claim: "Mining bitcoin uses hardly any electricity.", to: "mulenga", by: "ziada",
     lead: "Ziada will not mend a kettle without telling its owner how much power the kettle uses. Ask her about mining.",
     fixed: "Ziada has corrected you. Go back to Mulenga, and tell him that you were wrong.",
