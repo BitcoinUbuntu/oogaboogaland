@@ -74,7 +74,7 @@ SK.story.addBlocks({
     lead: "Sunday, the barber, was once told exactly what would happen in thirty days. Ask him about people who know what next month will bring.",
     fixed: "Sunday has corrected you. Go back to Adjoa, and tell her that you were wrong.",
     why: "The price of bitcoin can fall a long way, and nobody knows when. A person who says that bitcoin will be worth nothing by Christmas is guessing. So is a person who says that it will double." },
-  "bb.trustme": { claim: "I am not the Professor's robot. Trust me.", to: "sunday", by: "ziada",
+  "bb.trustme": { claim: "I am not the Professor's robot. You can trust me.", to: "sunday", by: "ziada",
     lead: "Ziada mended you. Ask her what a stranger could check about you, without having to trust you.",
     fixed: "Ziada has corrected you. Go back to Sunday's shop, and tell him that you were wrong.",
     why: "Anybody can say \"trust me\", and anybody can paint a face on a robot. Give people something that they can check for themselves when you are not in the room." },

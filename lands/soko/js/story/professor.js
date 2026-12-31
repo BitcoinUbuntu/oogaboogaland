@@ -474,7 +474,7 @@ SK.story.add("professor", {
       cam: "close", set: ["fin.stood"],
       say: [
         ["*", "Sunday climbs onto the stage with his broom. He stops in front of you, and he looks at you for a long time."],
-        ["sunday", "A year ago this robot said one true thing on this stage. I was holding the microphone that day, and I was too loud to hear him. After that, a tape talked out of his chest, and I believed every word of the tape.", "sad"],
+        ["sunday", "A year ago this robot said one true thing on this stage. I was in the crowd that day, shouting questions at the Professor, and I was too loud to hear the robot. After that, a tape talked out of his chest, and I believed every word of the tape.", "sad"],
         ["*", "Sunday puts down the broom. He takes the cloth from his shoulder, and he polishes the top of your head in small circles, in front of everybody."],
         ["sunday", "So it was you up here. Stand up straight.", "proud"]
       ],

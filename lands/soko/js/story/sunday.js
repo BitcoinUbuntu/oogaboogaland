@@ -15,28 +15,28 @@ SK.story.add("sunday", {
     first: {
       set: ["met.sunday", "sunday.later"], cam: "wide",
       say: [
-        ["you", "Good morning. My name is PoWBoT."],
+        ["you", "Good day. My name is PoWBoT."],
         ["sunday", "Baba Tunde, keep your head still. I am holding clippers.", "angry"],
         ["sunday", "There is a robot in my mirror, standing behind me in my own shop. If I turn round, I will shout words at it that children should not hear. And there are children on my bench.", "angry"],
         ["HAGGLE", "His board shows nine haircuts, and you have no hair. What can you buy here?"]
       ],
       ask: [
-        { t: "You can trust me. I am not the Professor's robot.", as: "HYPE", if: "!bad.bb.trustme && !cleared.bb.trustme", bad: "bb.trustme", trust: -1, go: "trustme" },
+        { t: "I am not the Professor's robot. You can trust me.", if: "!story.knows && !bad.bb.trustme && !cleared.bb.trustme", bad: "bb.trustme", trust: -1, go: "trustme" },
         { t: "I can't remember the Professor's three Saturdays. I remember nothing before Ziada's bench.", go: "unknown", trust: 1 },
         { t: "Shall I go?", go: "leave_offer" }
       ]
     },
     trustme: {
       say: [
-        ["sunday", "Tunde, did you hear the robot? It said \"trust\". The robot on the stage said \"trust\" all day long, Saturday after Saturday, and it never got tired.", "angry"],
+        ["sunday", "Baba Tunde, did you hear the robot? It said \"trust\". The robot on the stage said \"trust\" all day long, Saturday after Saturday, and it never got tired.", "angry"],
         ["sunday", "Somebody take this robot back to Ziada. She mended it. Let her tell it what the word \"trust\" has cost the people in this shop.", "wary"]
       ],
       go: "mirror"
     },
     unknown: {
       say: [
-        ["sunday", "The robot doesn't know! Tunde, a robot helped to rob us, and now a robot comes back and says that it can't remember.", "angry"],
-        ["sunday", "What? Tunde says that the robot on the stage never once said \"I don't know\". Tunde should keep his head still.", "wary"]
+        ["sunday", "The robot doesn't know! Baba Tunde, a robot helped to rob us, and now a robot comes back and says that it can't remember.", "angry"],
+        ["sunday", "What? Baba Tunde says that the robot on the stage never once said \"I don't know\". Baba Tunde should keep his head still.", "wary"]
       ],
       go: "mirror"
     },
@@ -49,7 +49,7 @@ SK.story.add("sunday", {
     },
     back: {
       set: ["sunday.later"],
-      say: [["sunday", "Tunde. The robot is in my mirror again.", "wary"]],
+      say: [["sunday", "Baba Tunde. The robot is in my mirror again.", "wary"]],
       go: "mirror"
     },
     // He works with his back to PoWBoT. What he has to say, he says to the man in the chair.
@@ -83,7 +83,7 @@ SK.story.add("sunday", {
     tunde: {
       say: [["*", "Baba Tunde leans towards you from the barber's chair. \"Your bitcoin,\" he whispers, loudly enough for the whole shop to hear. \"Does it double, like Golden Block?\""]],
       ask: [
-        { t: "Yes. Bitcoin is guaranteed to double.", as: "HYPE", if: "!bad.bb.double && !cleared.bb.double", bad: "bb.double", trust: -1, go: "double" },
+        { t: "Yes. Bitcoin is guaranteed to double.", if: "!bad.bb.double && !cleared.bb.double", bad: "bb.double", trust: -1, go: "double" },
         { t: "No. The price of bitcoin can go down, and nobody is in charge of making it go up.", go: "tunde_no", trust: 1 },
         { t: "Bitcoin only doubles if you wait long enough.", go: "tunde_wait" }
       ]
@@ -96,11 +96,11 @@ SK.story.add("sunday", {
       go: "mirror"
     },
     tunde_wait: {
-      say: [["sunday", "\"Long enough.\" How long is long enough, Tunde? I will tell you. It is always one day longer than you have waited.", "wary"]],
+      say: [["sunday", "\"Long enough.\" How long is long enough, Baba Tunde? I will tell you. It is always one day longer than you have waited.", "wary"]],
       go: "mirror"
     },
     tunde_no: {
-      say: [["sunday", "Tunde! Why do you look disappointed? You wanted bitcoin to double! That is how the Professor fooled us!", "angry"]],
+      say: [["sunday", "Baba Tunde! Why do you look disappointed? You wanted bitcoin to double! That is how the Professor fooled us!", "angry"]],
       go: "mirror"
     },
 
@@ -108,7 +108,7 @@ SK.story.add("sunday", {
     soup: {
       set: ["sunday.soup"], unset: ["sunday.later"],
       say: [
-        ["sunday", "What is that on my shelf? It is Adjoa's soup, and it is still warm. Tunde, nobody asked you to smell it.", "wary"],
+        ["sunday", "What is that on my shelf? It is Adjoa's soup, and it is still warm. Baba Tunde, nobody asked you to smell it.", "wary"],
         ["you", "The soup is from Adjoa. I paid her for it in sats."],
         ["sunday", "Adjoa took sats? From you? Adjoa trusts nobody. She counts the money twice, even when the priest pays her.", "thinking"],
         ["you", "She says that she has filled your bowl every noon for a year."],
@@ -121,7 +121,7 @@ SK.story.add("sunday", {
       set: ["sunday.bowl"],
       say: [
         ["*", "The bowl is empty. It has been washed."],
-        ["sunday", "Tunde was hungry. Take the bowl back to Adjoa.", "neutral"]
+        ["sunday", "Baba Tunde was hungry. Take the bowl back to Adjoa.", "neutral"]
       ],
       go: "own_back"
     },
@@ -131,7 +131,7 @@ SK.story.add("sunday", {
       set: ["sunday.turned"], cam: "close",
       say: [
         ["*", "Sunday turns round at last. He is smaller than he looked in the mirror."],
-        ["sunday", "Good morning. My mother taught me to answer a greeting, whoever gives it. Tunde, get up, your haircut is finished. You, robot. Sit in the chair.", "wary"],
+        ["sunday", "Good day. My mother taught me to answer a greeting, whoever gives it. Baba Tunde, get up, your haircut is finished. You, robot. Sit in the chair.", "wary"],
         ["sunday", "No hair, no beard, and no opinion about football. You are the quietest customer who has ever sat in this chair.", "neutral"],
         ["sunday", "I can't cut your hair, so I will polish your head. If you are the Professor's robot, the police will want you clean. If you are not, your head is still dirty.", "thinking"]
       ],
@@ -148,7 +148,7 @@ SK.story.add("sunday", {
         { t: "How did the Professor fool you? You see everything in that mirror.", if: "sunday.crypto && !sunday.trap", go: "promise" },
         { t: "What is written on the back of your mirror?", if: "sunday.trap && !clue.sunday", minTrust: 3, go: "list" },
         { t: "I owe you for the polish. I will pay in sats.", if: "clue.sunday", minTrust: 4, go: "pay" },
-        { t: "Sunday, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && clue.sunday && !told.sunday", go: "told" },
+        { t: "[Think about telling Sunday what you were]", if: "story.knows && clue.sunday && !told.sunday", go: "tell" },
         { t: "[Put Adjoa's soup on Sunday's shelf]", if: "onboard.adjoa && !sunday.soup", trust: 1, go: "soup" },
         { t: "[Look at the bowl on Sunday's shelf]", if: "sunday.soup && sunday.later && !sunday.bowl", go: "bowl" },
         { t: "I told Vusi that a bitcoin payment can be reversed.", if: "bad.bb.refund && !fixed.bb.refund", go: "fix_refund" },
@@ -168,28 +168,27 @@ SK.story.add("sunday", {
     crypto: {
       say: [
         ["sunday", "After the Professor ran away, my nephew found out how Golden Block was made. The Professor made every coin of Golden Block himself, in one afternoon. He gave himself nine coins out of every ten. Then he came here and sold us the tenth coin.", "angry"],
-        ["sunday", "So don't tell me about the future. Tell me how many bitcoins the maker of bitcoin gave to himself, before anybody else could have one.", "wary"],
-        ["LEDGER", "The maker of bitcoin gave himself no coins. He told the world about bitcoin first. After that he had to earn his coins by the same rules as everybody else."]
+        ["sunday", "So don't tell me about the future. Tell me how many bitcoins the maker of bitcoin gave to himself, before anybody else could have one.", "wary"]
       ],
       ask: [
         { t: "The maker of bitcoin kept only a fair share for himself, for all his work.", trust: -1, go: "crypto_no" },
         { t: "The maker of bitcoin gave himself no bitcoins. He had to earn them by the same rules as everybody else. The first bitcoins were easier to earn, because very few people were trying.", trust: 1, go: "crypto_yes" },
-        { t: "Who cares who had the first bitcoins? Buy bitcoin now, and you will be one of the early people.", as: "HYPE", trust: -1, go: "crypto_hype" },
-        { t: "The maker of bitcoin kept most of the coins for himself, I am sure. The makers of coins always do.", as: "FUD", trust: -1, go: "crypto_fud" }
+        { t: "Who cares who had the first bitcoins? Buy bitcoin now, and you will be one of the early people.", trust: -1, go: "crypto_hype" },
+        { t: "The maker of bitcoin kept most of the coins for himself, I am sure. The makers of coins always do.", trust: -1, go: "crypto_fud" }
       ]
     },
     crypto_yes: {
       say: [
         ["sunday", "\"The first bitcoins were easier to earn.\" The Professor would never have told me that part. And the maker of bitcoin? Where is he now?", "thinking"],
         ["you", "Nobody knows who he was. He went away years ago, and bitcoin has worked without him ever since."],
-        ["sunday", "He went away! Tunde, do you hear? The Professor also went away.", "angry"],
-        ["you", "The Professor took your money with him. Nobody had given the maker of bitcoin any money to take."],
-        ["sunday", "Hm.", "thinking"]
+        ["sunday", "He went away! Baba Tunde, do you hear? The Professor also went away.", "angry"],
+        ["you", "The Professor took your money with him. The maker of bitcoin earned a great many of the first bitcoins, and as far as anybody can see, he has never spent one of them."],
+        ["sunday", "A man who made money, and never spent it. I don't understand that man, Baba Tunde. But I can't find the lie.", "thinking"]
       ],
       go: "crypto_done"
     },
     crypto_no: {
-      say: [["sunday", "A fair share! Tunde, did the robot say \"fair share\"? The Professor said \"fair share\". He said it with his hand on my shoulder.", "angry"]],
+      say: [["sunday", "A fair share! Baba Tunde, did the robot say \"fair share\"? The Professor said \"fair share\". He said it with his hand on my shoulder.", "angry"]],
       go: "crypto_done"
     },
     crypto_hype: {
@@ -216,12 +215,12 @@ SK.story.add("sunday", {
       ask: [
         { t: "The doubled money proved that Golden Block worked, until the Professor got greedy.", go: "pr_worked" },
         { t: "The doubled money proved that the Professor had somebody else's money to give you.", go: "pr_other", trust: 1 },
-        { t: "The doubled money proved nothing that you could check for yourself, without asking the Professor.", need: "signature", go: "pr_check", trust: 2 },
+        { t: "The doubled money proved nothing that you could check for yourself, without asking the Professor.", need: "node", go: "pr_check", trust: 2 },
         { t: "The doubled money proved that you should have asked forty-one questions.", go: "pr_blame", trust: -1 }
       ]
     },
     pr_other: {
-      say: [["sunday", "It was somebody else's money. I bought my wife shoes with it.", "sad"]],
+      say: [["sunday", "It was somebody else's money. My wife is still wearing the shoes that I bought with it.", "sad"]],
       go: "pr_done"
     },
     pr_worked: {
@@ -231,7 +230,7 @@ SK.story.add("sunday", {
     pr_check: {
       say: [
         ["sunday", "Yes. I looked at the Professor's certificate, his cash and his good shoes. The Professor himself showed me every one of those things.", "thinking"],
-        ["sunday", "You learnt that from Ziada. That woman will not believe that it is raining until she has put a bucket outside and measured the water.", "laugh"]
+        ["sunday", "You learnt that from Mulenga. That man will not believe that it is raining until he has put a bucket outside and measured the water.", "laugh"]
       ],
       go: "pr_done"
     },
@@ -261,11 +260,10 @@ SK.story.add("sunday", {
     fool: {
       set: ["sunday.trap"], learn: ["invoice"],
       say: [
-        ["*", "Next door, a phone makes a sound. \"God bless you!\" a woman calls. \"Do you want sunglasses?\""],
+        ["*", "Next door, a phone makes a sound, and a woman laughs. \"God bless you, robot!\" she calls. \"I told Sunday that you would not read it!\""],
         ["sunday", "The robot paid Blessing! It swept my floor, it sat in my chair, and then it paid the woman next door!", "laugh"],
         ["you", "Can Blessing send the sats back?"],
-        ["sunday", "She can. Ask her if she will. You read the price on the bill, and you didn't read the name. My friend, I did the same with the Professor's paper, and I lost far more than nine hundred sats.", "neutral"],
-        ["LOCK", "You never read the name on the bill."]
+        ["sunday", "She can. Ask her if she will. You read the price on the bill, and you didn't read the name. My friend, I did the same with the Professor's paper, and I lost far more than nine hundred sats.", "neutral"]
       ],
       go: "face"
     },
@@ -273,7 +271,7 @@ SK.story.add("sunday", {
       set: ["sunday.trap"], learn: ["invoice"], trust: 2, cam: "close",
       say: [
         ["you", "The name on this bill is Blessing Sunglasses. I am not paying it."],
-        ["sunday", "HA! The robot read the bill! Tunde, it READ the bill! Blessing bet me that the robot would not read it. Now she owes me a pair of her big sunglasses!", "laugh"],
+        ["sunday", "HA! The robot read the bill! Baba Tunde, it READ the bill! Blessing bet me that the robot would not read it. Now she owes me a pair of her big sunglasses!", "laugh"],
         ["sunday", "A year ago the whole market was looking at me. The Professor put a paper in my hand, and I said yes, yes, fine. Today everybody on this bench was looking at you, and you read the bill.", "thinking"]
       ],
       go: "face"
@@ -282,9 +280,8 @@ SK.story.add("sunday", {
       cam: "close",
       say: [
         ["*", "Sunday pulls the mirror round on its hinge, so that you can see yourself. There is writing on the back of the mirror."],
-        ["sunday", "I have watched faces in this mirror for twenty years. The robot on the stage had only one face, a smile. It smiled when the Professor lied, and it smiled when my friends paid. I waved at it once, like a fool, and it smiled.", "thinking"],
-        ["sunday", "Your face has changed six times since you sat down. You looked afraid, and sorry, and surprised. I don't like any of your faces. But the Professor's robot had only one."],
-        ["sunday", "Don't ask me what that proves. I looked at the Professor for three weeks, and I saw a friend. Nobody should believe my eyes.", "sad"]
+        ["sunday", "I have watched faces in this mirror for twenty years. The robot on the stage had your face, and it had your smile. I waved at it once, like a fool.", "thinking"],
+        ["sunday", "People ask me, \"Sunday, is it the same robot?\" They must not ask me. I looked at the Professor for three weeks, and I saw a friend. Nobody should believe my eyes.", "sad"]
       ],
       go: "chair"
     },
@@ -295,9 +292,9 @@ SK.story.add("sunday", {
       say: [
         ["*", "Sunday swings the mirror right round. On the back are eleven names. Beside each name is a row of small boxes. Two rows are full of ticks. Nine rows are empty."],
         ["sunday", "We had an esusu, a savings circle. There were twelve of us, for nine years. Every month each of us put money in, and one of us took all of that month's money home. In nine years nobody missed a month.", "proud"],
-        ["sunday", "When my money came back doubled, I carried it to the circle and put it on the table. And on the Professor's last Saturday I was the one holding the microphone. \"Ladies and gentlemen, my good friend the Professor.\" I had ironed my best shirt.", "sad"],
+        ["sunday", "When my money came back doubled, I bought my wife new shoes, and I took her to the circle's meeting in them. Nobody needed to ask me if Golden Block paid. And on the Professor's last Saturday I was the one holding the microphone. \"Ladies and gentlemen, my good friend the Professor.\" I had ironed my best shirt.", "sad"],
         ["sunday", "My eleven friends trusted me. They had only just met the Professor.", "sad"],
-        ["sunday", "So I cut my friends' hair without pay, until I have paid back what they lost. One tick is one free haircut. Nine of the eleven friends have never come. Tunde comes every ten days, and his hair does not grow so fast.", "neutral"]
+        ["sunday", "So I cut my friends' hair without pay, until I have paid back what they lost. One tick is one free haircut. Nine of the eleven friends have never come. Baba Tunde comes every ten days, and his hair does not grow so fast.", "neutral"]
       ],
       ask: [
         { t: "Baba Tunde does not come for the haircut.", go: "list_tunde" },
@@ -306,7 +303,7 @@ SK.story.add("sunday", {
       ]
     },
     list_tunde: {
-      say: [["sunday", "I know. Tunde comes to sit with me. If I say more, I will cry in front of my customers.", "sad"]],
+      say: [["sunday", "I know. Baba Tunde comes to sit with me. If I say more, I will cry in front of my customers.", "sad"]],
       go: "chair"
     },
     list_proof: {
@@ -314,7 +311,7 @@ SK.story.add("sunday", {
       go: "chair"
     },
     list_shut: {
-      say: [["sunday", "Hm. Your head is shining nicely now.", "neutral"]],
+      say: [["sunday", "Leave the names where they are. Your head is shining nicely now.", "neutral"]],
       go: "chair"
     },
 
@@ -322,7 +319,7 @@ SK.story.add("sunday", {
     pay: {
       cam: "two",
       say: [
-        ["sunday", "Now read this bill, all of you. Read the name, the price, and what the money is for. Tunde, find your glasses. Nobody in this shop pays a bill that he has not read.", "busy"],
+        ["sunday", "Now read this bill, all of you. Read the name, the price, and what the money is for. Baba Tunde, find your glasses. Nobody in this shop pays a bill that he has not read.", "busy"],
         ["LOCK", "Sunday is right. Read his bill as if he were a stranger."]
       ],
       phone: { kind: "invoice", to: "Sunday Best Barbers", for: "Polish, 1 head", sats: 900, ok: true, paid: "paid", refused: "refused" }
@@ -340,10 +337,10 @@ SK.story.add("sunday", {
         ["sunday", "Nine hundred sats have come, and I gave you a polish for them. Is that all? The Professor paid me to bring my friends. Must I bring a friend to you?", "thinking"],
         ["you", "No. You need not bring anybody."],
         ["sunday", "Then hear me, all of you. I am not telling anybody to take sats. A year ago I told you what to do with your money, and I was wrong. Today I only show you what is on my phone.", "neutral"],
-        ["sunday", "Chisomo! Bring a sticker, and put it where every customer in my chair must look at it.", "happy"],
+        ["sunday", "Where is Chisomo? I want a sticker on this mirror, where every customer in my chair must look at it.", "happy"],
         ["*", "Chisomo brings the sticker, and a parcel with your name on it. In the parcel are a tin of metal polish and a note: \"For a robot who has slept out in the rain. Rust begins behind the ears. From a friend.\""],
         ["sunday", "This is expensive polish. Who is this friend, Chisomo?", "wary"],
-        ["chiso", "The parcel came on the morning bus. A banknote was pinned to it for me, folded eight times. I don't know any more.", "sad"],
+        ["chiso", "The parcel came on the bus. A banknote for me was pinned to it, folded as small as a stamp. I don't know any more.", "sad"],
         ["FUD", "Who knows that you slept out in the rain?"],
         ["sunday", "I still don't like your face. But your head is some of my best work. Take this cloth, and polish your head in small circles."],
         ["+", "cloth"]
@@ -370,7 +367,7 @@ SK.story.add("sunday", {
       say: [
         ["*", "The mirror is turned with its back to the room. All eleven rows are full of ticks now. Nine of the rows are ticked in nine different kinds of handwriting."],
         ["sunday", "I came back from my lunch, and nine men were sitting here. They are the nine friends who never came for their free haircuts. For a year they have crossed the road to keep away from me. They had ticked their own rows, with my pen. I said, you can't tick those boxes, you have not had the haircuts.", "sad"],
-        ["sunday", "Tunde said, \"Sunday. Every box on your mirror is ticked. You have paid us.\""],
+        ["sunday", "Baba Tunde said, \"Sunday. Every box on your mirror is ticked. You have paid us.\""],
         ["sunday", "Now they want to start the savings circle again, and they want me to keep the account book. I said that I would think about it. I have already ironed my best shirt.", "laugh"]
       ],
       go: "after_hub"
@@ -378,10 +375,10 @@ SK.story.add("sunday", {
     chalk: {
       set: ["sunday.chalk", "sunday.later"], cam: "close",
       say: [
-        ["*", "There is a new line at the bottom of Sunday's style board, in fresh chalk. ROBOT POLISH: 900 SATS."],
+        ["*", "There is a new line at the bottom of Sunday's price board, in fresh chalk. ROBOT POLISH: 900 SATS."],
         ["you", "I didn't ask you to write that."],
         ["sunday", "What are you looking at? That is what a robot polish costs. I said nine hundred sats, and you paid nine hundred sats. What else would I write?", "neutral"],
-        ["LEDGER", "People have spent sats in this market all day. Sunday is the first trader to write a price in sats."],
+        ["LEDGER", "The other traders type a price in notes, and the phone turns the price into sats. Sunday is the first trader to write a price in sats."],
         ["you", "If the price of bitcoin moves, nine hundred sats will buy you more bread, or less."],
         ["sunday", "Then I will fetch the chalk and change the number. The price of a haircut stays in notes, because my landlord wants his rent in notes. I am not mad. But a robot polish is a new thing, and it can have a new kind of price.", "laugh"]
       ],
@@ -389,8 +386,8 @@ SK.story.add("sunday", {
     },
     after_hub: {
       ask: [
-        { t: "Sunday, I was the Professor's robot. Ziada found his tape player in my chest.", if: "story.knows && clue.sunday && !told.sunday", go: "told" },
-        { t: "Do you eat at Adjoa's now?", if: "sunday.bowl", go: "web_adjoa" },
+        { t: "[Think about telling Sunday what you were]", if: "story.knows && clue.sunday && !told.sunday", go: "tell" },
+        { t: "Do you eat at Adjoa's now?", if: "sunday.bowl", once: true, go: "web_adjoa" },
         { t: "Is that Mulenga's hair on the floor?", if: "onboard.mulenga", go: "web_mulenga" },
         { t: "Did Blessing keep the sats that I paid her by mistake?", if: "seen.sunday.fool", go: "web_blessing" },
         { t: "Has Blessing given you the sunglasses that she owes you?", if: "seen.sunday.caught", go: "web_bet" },
@@ -404,7 +401,10 @@ SK.story.add("sunday", {
       ]
     },
     web_adjoa: {
-      say: [["sunday", "I eat there every day at noon. I sit on her bench again. I pay her in sats, and I read her name on the bill out loud first, and she pretends that she is not pleased.", "laugh"]],
+      say: [
+        ["sunday", "No. A year ago I held the Professor's microphone, and Adjoa carried her tin up to the stage. I have not sat on her bench since.", "sad"],
+        ["sunday", "Her soup comes across the market now. Baba Tunde eats the soup. I only wash the bowl. Baba Tunde, stop laughing.", "wary"]
+      ],
       go: "after_hub"
     },
     web_mulenga: {
@@ -427,18 +427,29 @@ SK.story.add("sunday", {
     told: {
       set: ["told.sunday"], trust: -1, cam: "two",
       say: [
-        ["sunday", "Tunde. Did you hear the robot? It was the Professor's robot. It says so itself, in my shop, in front of my mirror.", "angry"],
-        ["you", "A tape spoke for me. Somebody had switched off my thinking."],
+        ["sunday", "Baba Tunde. Did you hear the robot? It was the Professor's robot. It says so itself, in my shop, in front of my mirror.", "angry"],
+        ["you", "Yes. I stood beside you, and a tape spoke out of my chest."],
         ["sunday", "Eleven names are written on the back of that mirror! Out! Take your shining head out of my shop!", "angry"],
         ["*", "A towel hits the door behind you."]
       ],
       end: true
     },
+    tell: {
+      say: [
+        ["FUD", "Sunday has a broom, a towel and eleven names on his mirror."],
+        ["LOCK", "The Professor knows what you were. If Sunday must hear it, he should hear it from you first."]
+      ],
+      ask: [
+        { t: "Sunday, I was the robot beside you on the stage.", go: "told" },
+        { t: "[Say nothing today]", if: "!onboard.sunday", go: "chair" },
+        { t: "[Say nothing today]", if: "onboard.sunday", go: "after_hub" }
+      ]
+    },
     after_told: {
       trust: 2, set: ["sunday.later"],
       say: [
-        ["sunday", "Tunde, the robot has come back. Give me my towel.", "wary"],
-        ["sunday", "I stood on that stage as well, robot. I held the microphone, and nobody had switched off my thinking. Sit in the chair. Your head is dull.", "sad"]
+        ["sunday", "Baba Tunde, the robot has come back. Give me my towel.", "wary"],
+        ["sunday", "I stood on that stage as well, robot. I held the microphone, and nobody had put a tape in my chest. I said every word myself. Sit in the chair. Your head is dull.", "sad"]
       ],
       end: true
     },
@@ -464,12 +475,12 @@ SK.story.add("sunday", {
     },
     own_trustme: {
       say: [
-        ["you", "I said \"trust me\" in this shop. I had no right to say it. Anybody can paint this face on a robot."],
+        ["you", "I told this shop to trust me. I had no right to say it. I can't remember one day before Ziada's bench."],
         ["sunday", "Then what can I believe?", "wary"],
-        ["you", "Only something that you can test when I am not in the room. I have nothing like that yet."],
+        ["you", "Only a thing that you can check for yourself, when I am not in the room."],
         ["sunday", "So I should not trust you.", "thinking"],
         ["you", "Please don't."],
-        ["sunday", "That is the best thing anybody has said in this shop for a year. Tunde, write it down.", "happy"]
+        ["sunday", "That is the best thing anybody has said in this shop for a year. Baba Tunde, write it down.", "happy"]
       ],
       go: "own_back"
     },
