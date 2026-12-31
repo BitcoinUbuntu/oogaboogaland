@@ -142,8 +142,8 @@
     };
     const look = env => ({ x: env.light.x, y: env.light.y, z: env.light.z, time: env.time, cover: now.cover });
     // Once a frame, with nothing but an empty shape bound.
-    const update = env => {
-      hour(env.day); const L = env.light;
+    const update = (env, seen = env.day) => {
+      hour(seen); const L = env.light;
       if (!made || made.x * L.x + made.y * L.y + made.z * L.z < 0.93) { made = plan = look(env); paint(0, 0, TILES); a = b = 0; next = 1; tile = 0; mixed = 1; plan = null; return; }
       if (!plan) plan = look(env);
       if (tile < TILES) { paint(next, tile, tile + 1); tile++; mixed = Math.min(1, tile / (TILES - 1)); }

@@ -25,7 +25,7 @@
   const VOICE = { ziada: 176, chiso: 330, kito: 118, njeri: 232, vusi: 142, adjoa: 196, sunday: 128, graca: 208, mulenga: 134, speciose: 172, professor: 112, you: 290 };
 
   const create = () => {
-    let ctx = null, master, musicBus, soundBus, ambientBus, noise, plucks = [], hits = [], next = 0, nextHit = 0, motor, murmur, crickets, rain, hum, dream = null, humAt = 0, hushed = 0;
+    let ctx = null, master, musicBus, soundBus, ambientBus, noise, plucks = [], hits = [], next = 0, nextHit = 0, motor, murmur, crickets, rain, water, road, hum, dream = null, humAt = 0, hushed = 0;
     let step = 0, when = 0, talking = 0, volume = { music: 0.7, sound: 0.8, on: true }, dead = false;
     const on = new Set(["base"]);
     const open = () => {
@@ -71,6 +71,11 @@
       // The dream: rain on a wooden lid, and somebody humming on the other side of it.
       rain = gain(0, soundBus);
       for (const [freq, q, level] of [[420, 0.6, 0.55], [1900, 0.8, 0.16]]) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(); s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; s.connect(f); f.connect(gain(level, rain)); s.start(0, q); }
+      // Water lapping in the box, and the road under it: both breathe, so neither is a hiss.
+      const loop = (bus, freq, q, level, type = "bandpass", slow = 0, deep = 0) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = gain(level, bus); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; s.connect(f); f.connect(g); s.start(0, q % 1); if (slow) { const l = ctx.createOscillator(); l.frequency.value = slow; l.connect(gain(level * deep, g.gain)); l.start(); } };
+      water = gain(0, soundBus); road = gain(0, soundBus);
+      loop(water, 380, 1.1, 0.5, "bandpass", 0.31, 0.7); loop(water, 900, 2.2, 0.16, "bandpass", 0.47, 0.9);
+      loop(road, 95, 0.7, 1.5, "lowpass", 1.3, 0.35); loop(road, 260, 1.4, 0.22, "bandpass", 0.69, 0.6);
       const voice = ctx.createOscillator(), nose = ctx.createBiquadFilter(), shake = ctx.createOscillator();
       hum = { osc: voice, g: gain(0, soundBus) };
       voice.type = "triangle"; voice.frequency.value = 196; nose.type = "lowpass"; nose.frequency.value = 520; shake.frequency.value = 5.1; shake.connect(gain(2.2, voice.frequency));
@@ -123,6 +128,12 @@
       page: () => { if (!open()) return; hit(ctx.currentTime, 1700, 0.09, 0.12, 0.5, true); },
       refuse: () => chord([60, 60], 0.12, { long: 0.18, wave: "triangle" })
     };
+    // Boards that give, and a wheel that finds a stone.
+    let creakAt = 0; const dreamtOf = [0, 0], creak = ride => {
+      const t = ctx.currentTime; if (t < creakAt) return; creakAt = t + 0.5 + Math.random() * 1.1;
+      if (Math.random() < 0.55) hit(t, 105 + Math.random() * 50, 0.5 * ride, 0.16, 1.1, true);
+      else { const f = 210 + Math.random() * 90; pluck(t, f, { gain: 0.035 * ride, long: 0.34, wave: "sawtooth", bright: 620, mix: 0.2, ratio: 1.5, sound: true, bend: -0.22 }); }
+    };
     // An old tune, taken slowly. It climbs, gets to a difficult part, and stops there. [half steps from G, beats]
     const TUNE = [[0, 1], [3, 1], [5, 2], [3, 1], [5, 1], [7, 2], [5, 1], [7, 1], [10, 2], [12, 1], [10, 1], [14, 0.6]], BEAT = 0.62;
     const sing = t => {
@@ -142,8 +153,15 @@
         if (!ctx) return;
         const t = ctx.currentTime;
         rain.gain.setTargetAtTime(name === "rain" ? 0.5 : 0, t, name === "rain" ? 0.3 : 1.1);
-        if (name === "scrape") for (let i = 0; i < 5; i++) hit(t + i * 0.13, 240 + i * 45, 0.22, 0.32, 0.9, true);
+        // Three pulls at the lid, the last one long: the moments are those of the picture (js/dream.js).
+        if (name === "scrape") for (const [at, n, g] of [[0.35, 3, 0.20], [1.25, 3, 0.24], [2.25, 6, 0.26]]) for (let i = 0; i < n; i++) hit(t + at + i * 0.12, 230 + i * 40, g, 0.30, 0.9, true);
         if (name !== "hum") { hum.g.gain.cancelScheduledValues(t); hum.osc.frequency.cancelScheduledValues(t); hum.g.gain.setTargetAtTime(0, t, 0.08); humAt = 0; }
+      },
+      // Inside the box: how much water there is to hear, and how much road, 0 to 1 each.
+      dreamt(wet, ride) {
+        if (!ctx || wet === dreamtOf[0] && ride === dreamtOf[1]) { if (ctx && ride > 0.3) creak(ride); return; }
+        dreamtOf[0] = wet; dreamtOf[1] = ride; const t = ctx.currentTime;
+        water.gain.setTargetAtTime(wet * 0.95, t, 0.25); road.gain.setTargetAtTime(ride * 0.42, t, 0.25); if (ride > 0.3) creak(ride);
       },
       open: () => { if (open() && ctx.state === "suspended") ctx.resume(); },
       cue: (name, who) => { if (ctx) CUES[name]?.(who); },

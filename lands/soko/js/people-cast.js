@@ -602,7 +602,7 @@
       gaze(x, p) { r.gx = x; r.gp = p; r.gazing = true; },
       pose(name, t) { r.at = name; POSES[name](r, t); }
     };
-    let mood = "neutral", talking = false, gesture = null, gestureT = 0, beat = 0, said = null, blinkAt = 1 + rand() * 3, blink = 0, syllable = 0, mouth = "neutral", look = null, wander = 0, wanderAt = 0, glance = 0, walk = 0, pace = 0, still2 = 0;
+    let mends = false, peers = 0, mood = "neutral", talking = false, gesture = null, gestureT = 0, beat = 0, said = null, blinkAt = 1 + rand() * 3, blink = 0, syllable = 0, mouth = "neutral", look = null, wander = 0, wanderAt = 0, glance = 0, walk = 0, pace = 0, still2 = 0;
     const seen = { x: 0, y: 0, z: 0 }, b = new Float32Array(4), h = { yaw: 0, pitch: 0, roll: 0, ex: 0, ey: 0 };
     let hooked = false;
     const lips = s.lips || MOUTH_FOR, face = (n, set, k) => { const v = set[k] || set[first0(set)]; n.uvShift[0] = v[0]; n.uvShift[1] = v[1]; };
@@ -667,6 +667,8 @@
     const me = {
       node: root, id, x: place.x, z: place.z, headY: (HEADY + WAIST + drop + 0.145 * hs) * size, home: place, person: true,
       get mood() { return mood; },
+      // For the dream (js/dream.js): at work where they stand, on whoever is looking; and bent forward to look into something, 0 to 1.
+      mend(on) { mends = !!on; hooked = false; }, peer(v) { peers = v; },
       setMood(m) { if (BEARING[m]) mood = m; },
       setTalking(on) { if (on && !talking) { beat = 0; said = null; } talking = !!on; },
       lookAt(x, y, z) { if (x === null || x === undefined) look = null; else { seen.x = x; seen.y = y; seen.z = z; look = seen; } },
@@ -692,7 +694,7 @@
         } else if (!talking) said = null;
         // Called away from the stall, nobody stirs a pot that is not there.
         const at = s.seated || Math.abs(me.x - place.x) + Math.abs(me.z - place.z) < 6;
-        const busy = at && (!look && !talking && mood === "neutral" || mood === "busy"), stance = gesture || said;
+        const busy = mends || at && (!look && !talking && mood === "neutral" || mood === "busy"), stance = mends ? null : gesture || said;
         if (busy && !stance && walk < 0.05) s.work(r, t + place.x);
         else { r.pose(STAND[mood] || s.rest || "hang", t); if (stance) r.pose(stance, t); }
         for (const a of arm) if (a.tool) { const on = !(stance && a.m > 0 && a.shape !== "grip"); a.tool.visible = on && (busy || a.m > 0 || !FULL.has(r.at)) && (at || id === "professor") && (busy || a.m < 0 || !g.toolR); if (a.tool.visible) a.shape = "grip"; }
@@ -701,7 +703,7 @@
         const w = BEARING[mood], ease = damp(5, dt), breath = Math.sin(t * 1.55 + place.x), sway = Math.sin(t * 0.43 + place.z);
         for (let i = 0; i < 4; i++) b[i] += (w[i] - b[i]) * ease;
         const laugh = mood === "laugh" ? Math.abs(Math.sin(t * 8.5)) * 0.010 : 0;
-        chest.position.y = WAIST + breath * 0.0028 + laugh; chest.rotation.x = (s.lean || 0) + b[2] + breath * 0.007 + (busy ? 0.05 : 0); chest.rotation.y = (busy ? Math.sin(t * 0.6) * 0.06 : sway * 0.03); chest.rotation.z = s.seated ? sway * 0.015 : sway * 0.022;
+        chest.position.y = WAIST + breath * 0.0028 + laugh; chest.rotation.x = (s.lean || 0) + b[2] + breath * 0.007 + (busy ? 0.05 : 0) + 0.45 * peers; chest.rotation.y = (busy ? Math.sin(t * 0.6) * 0.06 : sway * 0.03); chest.rotation.z = s.seated ? sway * 0.015 : sway * 0.022;
         if (!s.seated) { body.position.x = sway * 0.012; body.rotation.z = -sway * 0.010; }
         const lift = b[3] + r.rise + breath * 0.0022;
         for (const a of arm) { a.up.position.y += (SHY + lift - a.up.position.y) * damp(10, dt); solve(a, dt); }

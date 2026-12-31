@@ -1,6 +1,6 @@
-// What PoWBoT sees before its eyes are switched on. No ink here: a dream lit like the real world, seen from the floor of
-// a closed crate. Rain finds the gaps in the lid; days go over; the lid is dragged aside. Then two blinks, and the market.
-// It is film, not drawing: tools/dream.mjs works the pictures out once, and nothing here asks anything of a graphics card.
+// What PoWBoT sees before its eyes are switched on, seen from the floor of a closed crate. Rain finds the gaps in the lid; days
+// go over; the lid is dragged aside. Then two blinks, and the market. The scenes are drawn live in the market's own look by
+// js/dream.js (`stage`); `?dream=film` plays the older films from art/dream/ instead, to compare the two.
 (() => {
   "use strict";
   const SK = window.SK;
@@ -15,9 +15,10 @@
     screen.className = "film"; screen.setAttribute("role", "img"); screen.setAttribute("aria-label", "Looking up from the floor of a wooden crate");
     root.append(screen, ...lids);
     root.addEventListener("click", () => onTap());
-    let timer = 0, sound = null, playing = null, order = 0;
+    let timer = 0, sound = null, playing = null, order = 0, stage = null;
     // Fetched while the title is up. The still behind each clip carries the dream wherever the film will not play.
     const build = () => {
+      if (stage) { stage.build(); return; }
       if (clips.size) return;
       const shape = innerHeight > innerWidth ? "tall" : "wide";
       for (const name of CLIPS) {
@@ -28,8 +29,9 @@
         clips.set(name, v); screen.append(v);
       }
     };
-    const drop = () => { for (const v of clips.values()) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } clips.clear(); playing = null; };
+    const drop = () => { if (stage) { stage.hide(); playing = null; return; } for (const v of clips.values()) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } clips.clear(); playing = null; };
     const play = name => {
+      if (stage) { playing = name; stage.show(name, calm()); return; }
       const old = clips.get(playing), v = clips.get(name);
       if (name === playing || (name === "her" && playing === "lid" && !(old.ended || old.paused || old.error))) return; // the lid finishes opening first
       playing = name;
@@ -39,7 +41,7 @@
     };
     const hear = name => { if (name !== sound) { sound = name; onSound(name); } };
     return {
-      root, build,
+      root, build, get stage() { return stage; }, set stage(s) { stage = s; root.classList.toggle("inked", !!s); },
       get waking() { return !root.hidden && root.classList.contains("waking"); },
       get on() { return !root.hidden && !root.classList.contains("waking"); },
       // Eyes open now, for somebody who would rather not wait.
@@ -53,9 +55,9 @@
           return;
         }
         hear(null);
-        if (!this.on) { if (root.hidden && clips.size) drop(); return; }
+        if (!this.on) { if (root.hidden && (clips.size || playing)) drop(); return; }
         root.classList.add("waking");
-        setTimeout(drop, 350);
+        if (stage) drop(); else setTimeout(drop, 350);
         timer = setTimeout(() => { root.hidden = true; }, WAKE);
       }
     };

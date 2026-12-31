@@ -23,7 +23,9 @@
   const createEnv = () => ({
     day: 0.2, time: 0, sun: new Float32Array(3), shade: new Float32Array(3), top: new Float32Array(3), low: new Float32Array(3), disc: new Float32Array(3), fog: new Float32Array(3),
     light: { x: 0, y: 1, z: 0 }, key: { x: 0, y: 0, z: 0, reach: 0 }, lamp: 0, stars: 0, fogNear: 45, fogFar: 150,
-    lights: new Float32Array(LIGHTS * 8), lightCount: 0, coinShine: new Float32Array([0, 0, 1, 0]), earShine: new Float32Array([0, -0.7, 0.7]), shadowX: 0, shadowZ: 0, shadowHalf: 30, wind: 1
+    lights: new Float32Array(LIGHTS * 8), lightCount: 0, coinShine: new Float32Array([0, 0, 1, 0]), earShine: new Float32Array([0, -0.7, 0.7]), shadowX: 0, shadowZ: 0, shadowHalf: 30, wind: 1,
+    corners: 0.18,  // how much darker the page gets towards its corners
+    fine: 1         // how sharp the sun's shadows are: 1 is outdoors, less is a small place close by (js/dream.js)
   });
   const daylight = (t, env) => {
     t = clamp(t);
@@ -88,7 +90,7 @@
   in vec3 vWorld, vNormal, vColor; in vec2 vUv; in float vGlow; flat in float vInk; in vec3 vOn; flat in float vShine, vLine;
   layout(location=0) out vec4 oColor; layout(location=1) out vec4 oMark;
   ${INKED}
-  uniform vec3 uEye, uLight, uSun, uShade; uniform float uLamp, uShadowTexel, uShadowHalf; uniform highp sampler2D uShadowRaw; uniform vec4 uKey;
+  uniform vec3 uEye, uLight, uSun, uShade; uniform float uLamp, uShadowTexel, uShadowHalf, uFine; uniform highp sampler2D uShadowRaw; uniform vec4 uKey;
   uniform mat4 uLightViewProj; uniform sampler2DShadow uShadow; uniform sampler2D uSheet;
   uniform vec4 uLights[${LIGHTS * 2}]; uniform int uLightCount; uniform vec4 uCoinShine; uniform vec3 uEarShine;
   // PoWBoT's reflections, worked out from the light as on his own page and never painted on: two slanted bands across the coin,
@@ -111,7 +113,7 @@
   // Sunlight's own shadows: sharp where a thing stands, softer the further it falls. First how far off whatever stands in the light
   // is, then as wide a blur as that asks for. The spots are turned from pixel to pixel, so the edge is a slope and not a stair.
   float shadowed(vec3 p, vec3 n) {
-    vec3 s = (uLightViewProj * vec4(p + n * 0.03, 1.0)).xyz * 0.5 + 0.5;
+    vec3 s = (uLightViewProj * vec4(p + n * 0.03 * uFine, 1.0)).xyz * 0.5 + 0.5;
     if (s.x < 0.0 || s.y < 0.0 || s.x > 1.0 || s.y > 1.0 || s.z > 1.0) return 1.0;
     float wide = 0.5 / uShadowHalf, deep = 1.0 / ${SHADOW_DEEP}.0, turn = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832;
     // The ground slopes away from the light, so each spot is held against the ground's own height there.
@@ -119,15 +121,15 @@
     float reach = SEEK * wide, off = 0.0, found = 0.0;
     for (int i = 0; i < LOOKS; i++) {
       float a = float(i) * 2.39996 + turn; vec2 o = vec2(cos(a), sin(a)) * pow((float(i) + 0.5) / float(LOOKS), 2.0) * reach;   // most looks close by, where little things are missed
-      float gap = (s.z + dot(lean, o) - texture(uShadowRaw, s.xy + o).r) / deep; if (gap > 0.05 + steep * 0.012) { off += gap; found += 1.0; }
+      float gap = (s.z + dot(lean, o) - texture(uShadowRaw, s.xy + o).r) / deep; if (gap > (0.05 + steep * 0.012) * uFine) { off += gap; found += 1.0; }
     }
     vec2 e = abs(s.xy - 0.5) * 2.0; float rim = smoothstep(0.86, 1.0, max(e.x, e.y));
     if (found < 0.5) return 1.0;
     if (found > float(LOOKS) - 0.5) return rim; // deep inside a shadow there is no edge to soften
-    float blur = clamp(off / found * 0.024, uShadowTexel / wide * 1.3, SEEK), v = 0.0;
+    float blur = clamp(off / found * 0.024 * uFine, uShadowTexel / wide * 1.3, SEEK), v = 0.0;
     for (int i = 0; i < SPOTS; i++) {
       float a = float(i) * 2.39996 + turn, far = sqrt((float(i) + 0.5) / float(SPOTS)) * blur; vec2 o = vec2(cos(a), sin(a)) * far * wide;   // the further a spot, the more slack: one slack for all would flicker from pixel to pixel
-      v += texture(uShadow, vec3(s.xy + o, s.z + dot(lean, o) - (0.05 + steep * 0.012 + far * 0.10) * deep));
+      v += texture(uShadow, vec3(s.xy + o, s.z + dot(lean, o) - (0.05 + steep * 0.012 + far * 0.10) * uFine * deep));
     }
     return mix(v / float(SPOTS), 1.0, rim);
   }
@@ -169,6 +171,9 @@
     oColor = vec4(col, g * (vGlow > 2.5 ? 0.2 : vGlow > 1.5 ? 1.0 : 0.7));
     oMark = vec4(n * 0.5 + 0.5, vInk / 255.0);
   }`;
+  // Whatever is marked `soft` is drawn last, see-through and fading at its rim, and leaves nothing for the ink to go round. Its glow says how thick it is.
+  const SOFT_FS = SCENE_FS.replace("float lit = smoothstep(0.04, 0.09, facing) * sh;", "float lit = 0.42 + 0.58 * shadowed(vWorld, uLight);").replace("float g = vGlow > 1.5 ? uLamp : vGlow;", "float g = 0.0;")
+    .replace("oColor = vec4(col, g * (vGlow > 2.5 ? 0.2 : vGlow > 1.5 ? 1.0 : 0.7));", "oColor = vec4(col, vGlow * smoothstep(0.05, 0.65, abs(dot(n, normalize(uEye - vWorld)))));");
   // Whoever is fading out: how much of them is there, for the last mixing of the two pictures.
   const VEIL_FS = `#version 300 es
   precision highp float; in vec2 vUv; flat in float vHere; out vec4 o; uniform sampler2D uSheet;
@@ -206,7 +211,7 @@
   precision highp float; precision highp int; precision highp sampler2D;
   in vec2 vUv; out vec4 o;
   uniform sampler2D uColor, uMark, uDepth, uBloom; uniform vec2 uTexel; uniform mat4 uUnproject; uniform vec3 uEye, uLight, uFog;
-  uniform float uNear, uFar, uFogNear, uFogFar, uLine, uTime, uStars, uDay, uFade, uBlur;
+  uniform float uNear, uFar, uFogNear, uFogFar, uLine, uTime, uStars, uDay, uFade, uBlur, uDark;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
   float metres(float z) { return 2.0 * uNear * uFar / (uFar + uNear - (z * 2.0 - 1.0) * (uFar - uNear)); }
@@ -253,7 +258,7 @@
       c = mix(c, z >= 1.0 ? mix(c, soft / 16.0, 0.5) : soft / 16.0, smoothstep(0.0, 6.0, uBlur));
     }
     c += texture(uBloom, vUv).rgb * 0.95;
-    vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * 0.18;
+    vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * uDark;
     float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, 1.10);
     c = mix(vec3(0.043, 0.027, 0.035), c, uFade);
     o = vec4(c + (hash(px + fract(uTime)) - 0.5) / 255.0, 1.0); // a grain finer than the eye, or a smooth sky shows steps
@@ -292,7 +297,7 @@
       for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name.replace("[0]", ""); u[name] = gl.getUniformLocation(p, name); }
       return { p, u };
     };
-    let sky, scene, veiled, lift, shadow, bloom, print, tidy, sheetTexture, sheetSeen = -1, targets = null, shadowMap = null, lost = false;
+    let sky, scene, dust, veiled, lift, shadow, bloom, print, tidy, sheetTexture, sheetSeen = -1, targets = null, shadowMap = null, lost = false;
     let records = new Map(), pool = new Float32Array(STRIDE * 512), stream, empty;
     let width = 0, height = 0, scale = 1, quality = 1;
     const view = mat4.create(), proj = mat4.create(), viewProj = mat4.create(), unproject = mat4.create(), lightView = mat4.create(), lightProj = mat4.create(), lightViewProj = mat4.create();
@@ -300,7 +305,7 @@
     const stats = { draws: 0, triangles: 0, instances: 0 };
 
     const setup = () => {
-      scene = program(SCENE_VS, SCENE_FS); shadow = program(SHADOW_VS, SHADOW_FS); bloom = program(QUAD_VS, BLOOM_FS); print = program(QUAD_VS, PRINT_FS); tidy = program(QUAD_VS, SMOOTH_FS);
+      scene = program(SCENE_VS, SCENE_FS); dust = program(SCENE_VS, SOFT_FS); shadow = program(SHADOW_VS, SHADOW_FS); bloom = program(QUAD_VS, BLOOM_FS); print = program(QUAD_VS, PRINT_FS); tidy = program(QUAD_VS, SMOOTH_FS);
       veiled = program(SCENE_VS, VEIL_FS); lift = program(QUAD_VS, LIFT_FS);
       stream = gl.createBuffer(); empty = gl.createVertexArray(); records = new Map(); targets = null; shadowMap = null; sheetSeen = -1; width = 0;
       sheetTexture = gl.createTexture();
@@ -424,6 +429,7 @@
           if (!forShadow && n.here < 1 !== !!turn) { some++; continue; }
           if ((forShadow ? !n.castShadow : n.castShadow === "only") || !inside(n)) continue; // "only": a stand-in that casts and is never seen
           if ((at + 1) * STRIDE > pool.length) { const bigger = new Float32Array(pool.length * 2); bigger.set(pool); pool = bigger; }
+          if (n.soft) r.soft = true;
           const o = at++ * STRIDE, t = n.tint, u = n.uvShift;
           pool.set(n.world, o);
           pool[o + 16] = t ? t[0] : 1; pool[o + 17] = t ? t[1] : 1; pool[o + 18] = t ? t[2] : 1; pool[o + 19] = n.glow;
@@ -435,10 +441,10 @@
       return at;
     };
     // Part 0 is everybody who is wholly there, part 1 whoever is fading.
-    const draw = (forShadow, part = 0) => {
+    const draw = (forShadow, part = 0, soft = false) => {
       for (const r of live) {
         const n = forShadow ? r.shadowN : part ? r.shown - r.whole : r.whole;
-        if (!n) continue;
+        if (!n || !r.soft === soft) continue;
         const base = (forShadow ? r.shadowStart : r.start + (part ? r.whole : 0)) * STRIDE * 4;
         gl.bindVertexArray(r.vao);
         gl.bindBuffer(gl.ARRAY_BUFFER, stream);
@@ -460,6 +466,7 @@
       collect(root, 1);
       const e = camera.position, t = camera.target, L = env.light;
       mat4.lookAt(view, e.x, e.y, e.z, t.x, t.y, t.z);
+      if (camera.roll) { const c = Math.cos(camera.roll), s = Math.sin(camera.roll); for (let i = 0; i < 16; i += 4) { const x = view[i], y = view[i + 1]; view[i] = x * c - y * s; view[i + 1] = x * s + y * c; } }
       mat4.perspective(proj, camera.fov, width / height, camera.near, camera.far);
       mat4.mul(viewProj, proj, view); mat4.invert(unproject, viewProj);
       // The shadow map moves in whole texels, so its edges do not crawl as the camera follows the player.
@@ -477,7 +484,7 @@
       gl.bufferData(gl.ARRAY_BUFFER, pool.byteLength, gl.STREAM_DRAW);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, pool, 0, at * STRIDE);
 
-      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.bindVertexArray(empty); sky.update(env);
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.bindVertexArray(empty); sky.update(env.sky || env, env.day);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
       gl.bindFramebuffer(gl.FRAMEBUFFER, shadowMap.f);
       gl.viewport(0, 0, shadowMap.size, shadowMap.size); gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -491,20 +498,24 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, targets.main);
       gl.viewport(0, 0, width, height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(scene.p);
-      const u = scene.u;
-      gl.uniformMatrix4fv(u.uViewProj, false, viewProj); gl.uniformMatrix4fv(u.uLightViewProj, false, lightViewProj);
-      gl.uniform1f(u.uTime, env.time); gl.uniform1f(u.uWind, env.wind); gl.uniform1f(u.uLamp, env.lamp); gl.uniform4f(u.uKey, env.key.x, env.key.y, env.key.z, env.key.reach); gl.uniform1f(u.uShadowTexel, 1 / shadowMap.size);
-      gl.uniform3f(u.uEye, e.x, e.y, e.z); gl.uniform3f(u.uLight, L.x, L.y, L.z); gl.uniform3fv(u.uSun, env.sun); gl.uniform3fv(u.uShade, env.shade);
       // Nearest lamps win the slots: env.lights is x y z reach, r g b 0, already in the caller's order.
       const n = Math.min(env.lightCount, LIGHTS);
       lightData.set(env.lights.subarray(0, n * 8));
-      gl.uniform4fv(u.uLights, lightData); gl.uniform1i(u.uLightCount, n);
       const line = Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)));
-      const nib = [line, 2 * Math.tan(camera.fov / 2) / height]; gl.uniform2f(u.uNib, ...nib);
-      gl.uniform4fv(u.uCoinShine, env.coinShine); gl.uniform3fv(u.uEarShine, env.earShine);
-      unit(0, sheetTexture); gl.uniform1i(u.uSheet, 0); unit(1, shadowMap.t); gl.uniform1i(u.uShadow, 1); unit(2, shadowMap.t); gl.bindSampler(2, shadowMap.raw); gl.uniform1i(u.uShadowRaw, 2); gl.uniform1f(u.uShadowHalf, half);
-      draw(false);
+      const nib = [line, 2 * Math.tan(camera.fov / 2) / height];
+      for (const s of live.some(r => r.soft && r.whole) ? [scene, dust] : [scene]) {
+        const u = s.u; gl.useProgram(s.p);
+        gl.uniformMatrix4fv(u.uViewProj, false, viewProj); gl.uniformMatrix4fv(u.uLightViewProj, false, lightViewProj);
+        gl.uniform1f(u.uTime, env.time); gl.uniform1f(u.uWind, env.wind); gl.uniform1f(u.uLamp, env.lamp); gl.uniform1f(u.uFine, env.fine ?? 1); gl.uniform4f(u.uKey, env.key.x, env.key.y, env.key.z, env.key.reach); gl.uniform1f(u.uShadowTexel, 1 / shadowMap.size);
+        gl.uniform3f(u.uEye, e.x, e.y, e.z); gl.uniform3f(u.uLight, L.x, L.y, L.z); gl.uniform3fv(u.uSun, env.sun); gl.uniform3fv(u.uShade, env.shade);
+        gl.uniform4fv(u.uLights, lightData); gl.uniform1i(u.uLightCount, n);
+        gl.uniform2f(u.uNib, ...nib);
+        gl.uniform4fv(u.uCoinShine, env.coinShine); gl.uniform3fv(u.uEarShine, env.earShine);
+        unit(0, sheetTexture); gl.uniform1i(u.uSheet, 0); unit(1, shadowMap.t); gl.uniform1i(u.uShadow, 1); unit(2, shadowMap.t); gl.bindSampler(2, shadowMap.raw); gl.uniform1i(u.uShadowRaw, 2); gl.uniform1f(u.uShadowHalf, half);
+        if (s === dust) { gl.depthMask(false); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); }
+        draw(false, 0, s === dust);
+      }
+      gl.disable(gl.BLEND); gl.depthMask(true); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       const flat = () => { gl.bindVertexArray(empty); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); }, solid = () => { gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); };
       flat(); gl.bindSampler(2, null);
 
@@ -524,7 +535,7 @@
       gl.uniform2f(q.uTexel, 1 / width, 1 / height); gl.uniformMatrix4fv(q.uUnproject, false, unproject);
       gl.uniform3f(q.uEye, e.x, e.y, e.z); gl.uniform3f(q.uLight, L.x, L.y, L.z); gl.uniform3fv(q.uFog, env.fog);
       gl.uniform1f(q.uNear, camera.near); gl.uniform1f(q.uFar, camera.far); gl.uniform1f(q.uFogNear, env.fogNear); gl.uniform1f(q.uFogFar, env.fogFar);
-      gl.uniform1f(q.uLine, line); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uFade, camera.fade ?? 1); gl.uniform1f(q.uBlur, camera.blur || 0);
+      gl.uniform1f(q.uLine, line); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uDark, env.corners ?? 0.18); gl.uniform1f(q.uFade, camera.fade ?? 1); gl.uniform1f(q.uBlur, camera.blur || 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
       if (!fading) ink(targets.fp);
