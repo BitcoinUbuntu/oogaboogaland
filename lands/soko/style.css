@@ -685,6 +685,8 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
 
 /* Before the eyes are switched on: no comic, no panel. A picture that looks real, and a few words under it. */
 .mind { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: #060405; }
+.mind.inked { background: none; }
+.mind.inked .film { animation: none; }
 .mind.waking { background: none; pointer-events: none; }
 .mind.waking .film { visibility: hidden; transition: visibility 0s .3s; }
 .mind .film { position: absolute; inset: 0; animation: surface 2.2s ease-out; }

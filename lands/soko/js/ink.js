@@ -23,9 +23,11 @@
   const createEnv = () => ({
     day: 0.2, time: 0, sun: new Float32Array(3), shade: new Float32Array(3), top: new Float32Array(3), low: new Float32Array(3), disc: new Float32Array(3), fog: new Float32Array(3),
     light: { x: 0, y: 1, z: 0 }, key: { x: 0, y: 0, z: 0, reach: 0 }, lamp: 0, stars: 0, fogNear: 45, fogFar: 150,
-    lights: new Float32Array(LIGHTS * 8), lightCount: 0, coinShine: new Float32Array([0, 0, 1, 0]), earShine: new Float32Array([0, -0.7, 0.7]), shadowX: 0, shadowZ: 0, shadowHalf: 30, wind: 1,
+    lights: new Float32Array(LIGHTS * 8), lightCount: 0, coinShine: new Float32Array([0, 0, 1, 0]), earShine: new Float32Array([0, -0.7, 0.7]), shadowX: 0, shadowZ: 0, botX: 0, botZ: 0, shadowHalf: 30, wind: 1,
     wheels: null,   // PoWBoT's: { nodes, at: [the middle of each], r, half } in the nodes' own units
     feet: null,     // the feet nearby: { spots: x y z and how dark, for each, count, place(): works them out }
+    corners: 0.18, // how much darker the page gets towards its corners
+    fine: 1,      // how sharp the sun's shadows are: 1 is outdoors, less is a small place close by (js/dream.js)
     flash: null   // a camera's flash: { node, t }, seconds since it went off, facing the node's -y
   });
   const daylight = (t, env) => {
@@ -96,7 +98,7 @@
   in vec3 vWorld, vNormal, vColor; in vec2 vUv; in float vGlow; flat in float vInk; in vec3 vOn; flat in float vShine, vLine, vBare;
   layout(location=0) out vec4 oColor; layout(location=1) out vec4 oMark;
   ${INKED}
-  uniform vec3 uEye, uLight, uSun, uShade; uniform float uLamp, uShadowTexel, uShadowHalf; uniform highp sampler2D uShadowRaw; uniform vec4 uKey, uPop, uWheel[2], uAxle, uFeet[${FEET}]; uniform int uFeetCount; uniform vec3 uPopWay;
+  uniform vec3 uEye, uLight, uSun, uShade; uniform float uLamp, uShadowTexel, uShadowHalf, uFine; uniform highp sampler2D uShadowRaw; uniform vec4 uKey, uPop, uWheel[2], uAxle, uFeet[${FEET}]; uniform int uFeetCount; uniform vec3 uPopWay;
   uniform mat4 uLightViewProj; uniform sampler2DShadow uShadow; uniform sampler2D uSheet;
   uniform vec4 uLights[${LIGHTS * 2}]; uniform int uLightCount; uniform vec4 uCoinShine; uniform vec3 uEarShine;
   // PoWBoT's reflections, worked out from the light as on his own page and never painted on: two slanted bands across the coin,
@@ -121,7 +123,7 @@
   // Whatever casts a shadow needs some slack, or it would shade itself. The ground casts none, so there a shadow starts at the very foot of
   // a thing: with the slack, everybody looked a little as if they floated.
   float shadowed(vec3 p, vec3 n) {
-    float slack = vBare > 0.5 ? 0.14 : 1.0;
+    float slack = (vBare > 0.5 ? 0.14 : 1.0) * uFine;
     vec3 s = (uLightViewProj * vec4(p + n * 0.03 * slack, 1.0)).xyz * 0.5 + 0.5;
     if (s.x < 0.0 || s.y < 0.0 || s.x > 1.0 || s.y > 1.0 || s.z > 1.0) return 1.0;
     float wide = 0.5 / uShadowHalf, deep = 1.0 / ${SHADOW_DEEP}.0, turn = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832;
@@ -135,7 +137,7 @@
     vec2 e = abs(s.xy - 0.5) * 2.0; float rim = smoothstep(0.86, 1.0, max(e.x, e.y));
     if (found < 0.5) return 1.0;
     if (found > float(LOOKS) - 0.5) return rim; // deep inside a shadow there is no edge to soften
-    float blur = clamp(off / found * 0.024, uShadowTexel / wide * 1.3, SEEK), v = 0.0;
+    float blur = clamp(off / found * 0.024 * uFine, uShadowTexel / wide * 1.3, SEEK), v = 0.0;
     for (int i = 0; i < SPOTS; i++) {
       float a = float(i) * 2.39996 + turn, far = sqrt((float(i) + 0.5) / float(SPOTS)) * blur; vec2 o = vec2(cos(a), sin(a)) * far * wide;   // the further a spot, the more slack: one slack for all would flicker from pixel to pixel
       v += texture(uShadow, vec3(s.xy + o, s.z + dot(lean, o) - (0.05 + steep * 0.012 + far * 0.10) * slack * deep));
@@ -256,7 +258,7 @@
   precision highp float; precision highp int; precision highp sampler2D;
   in vec2 vUv; out vec4 o;
   uniform vec3 uPen; uniform sampler2D uColor, uMark, uDepth, uBloom; uniform vec2 uTexel; uniform mat4 uUnproject; uniform vec3 uEye, uLight, uFog;
-  uniform float uNear, uFar, uFogNear, uFogFar, uLine, uTime, uStars, uDay, uFade, uBlur; uniform vec4 uFlashAt; uniform vec2 uFlash; uniform vec3 uInk;
+  uniform float uNear, uFar, uFogNear, uFogFar, uLine, uTime, uStars, uDay, uFade, uBlur, uDark; uniform vec4 uFlashAt; uniform vec2 uFlash; uniform vec3 uInk;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
   float metres(float z) { return 2.0 * uNear * uFar / (uFar + uNear - (z * 2.0 - 1.0) * (uFar - uNear)); }
@@ -325,7 +327,7 @@
       float fine = 0.75 / uFlashAt.w, shows = step(0.05, grow) * behind;
       c = mix(c, uInk, shows * (1.0 - smoothstep(-fine, fine, star - max(0.075, 2.0 * fine)))); c = mix(c, vec3(1.0), shows * (1.0 - smoothstep(-fine, fine, star)));
     }
-    vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * 0.18;
+    vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * uDark;
     float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, 1.10);
     c = mix(vec3(0.043, 0.027, 0.035), c, uFade);
     o = vec4(c + (hash(px + fract(uTime)) - 0.5) / 255.0, 1.0); // a grain finer than the eye, or a smooth sky shows steps
@@ -458,14 +460,14 @@
       const sb = g.skin ? gl.createBuffer() : null;
       if (sb) { gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, g.skin, gl.STATIC_DRAW); gl.enableVertexAttribArray(11); gl.vertexAttribIPointer(11, 4, gl.UNSIGNED_BYTE, 8, 0); gl.enableVertexAttribArray(12); gl.vertexAttribPointer(12, 4, gl.UNSIGNED_BYTE, true, 8, 4); }
       gl.bindVertexArray(null);
-      r = { vao, vb, ib, sb, bones: null, version: g.version, count: g.count, nodes: [], n: 0, start: 0, seen: 0, shadowStart: 0, shadowN: 0 };
+      r = { id: records.size, vao, vb, ib, sb, bones: null, version: g.version, count: g.count, nodes: [], n: 0, start: 0, seen: 0, shadowStart: 0, shadowN: 0 };
       records.set(g, r);
       return r;
     };
     let live = [], stamp = 0;
     // `fade` on a node, 0 to 1, is how much is there of it and of everything it carries.
     const collect = (n, here) => {
-      if (!n.visible || (here *= n.fade) < 0.01) return;
+      if (!n.visible || n.away || (here *= n.fade) < 0.01) return;
       if (n.geometry) {
         const r = record(n.geometry);
         if (r.seen !== stamp) { r.seen = stamp; r.n = 0; live.push(r); }
@@ -479,6 +481,20 @@
         for (let c = 0; c < 4; c++) planes[o + c] = m[c * 4 + 3] + s * m[c * 4 + row];
         const l = 1 / Math.hypot(planes[o], planes[o + 1], planes[o + 2]);
         for (let c = 0; c < 4; c++) planes[o + c] *= l;
+      }
+    };
+    // Whoever stands outside the picture, and throws no shadow into it, is left as they are till they are wanted. Everybody within
+    // earshot goes on, for the sound of their feet. A body is a ball at the hips and another where the shadow of its head falls.
+    const AROUND = 14, sendAway = (folk, e, L) => {
+      frustum(viewProj);
+      const up = Math.max(L.y, 0.05), sx = -L.x / up * 2.4, sz = -L.z / up * 2.4;
+      for (const { node: n, trip } of folk) {
+        const { x, y, z } = n.position; let away = false;
+        if (n.visible && !trip && Math.hypot(x - e.x, z - e.z) > AROUND) for (let o = 0; o < 24 && !away; o += 4) {
+          const at = planes[o] * x + planes[o + 1] * (y + 1.1) + planes[o + 2] * z + planes[o + 3];
+          away = Math.max(at, at + planes[o] * sx - planes[o + 1] * 1.1 + planes[o + 2] * sz) < -2;
+        }
+        n.away = away;
       }
     };
     const inside = n => {
@@ -534,13 +550,15 @@
       resize(); loadSheet();
       if (!shadowMap) openShadow();
       stats.draws = stats.triangles = stats.instances = 0;
-      updateWorld(root, null); env.feet?.place();
-      stamp++; live.length = 0;
-      collect(root, 1);
       const e = camera.position, t = camera.target, L = env.light;
       mat4.lookAt(view, e.x, e.y, e.z, t.x, t.y, t.z);
+      if (camera.roll) { const c = Math.cos(camera.roll), s = Math.sin(camera.roll); for (let i = 0; i < 16; i += 4) { const x = view[i], y = view[i + 1]; view[i] = x * c - y * s; view[i + 1] = x * s + y * c; } }
       mat4.perspective(proj, camera.fov, width / height, camera.near, camera.far);
       mat4.mul(viewProj, proj, view); mat4.invert(unproject, viewProj);
+      if (env.folk) sendAway(env.folk, e, L);
+      updateWorld(root, null); env.feet?.place();
+      stamp++; live.length = 0;
+      collect(root, 1); live.sort((a, b) => a.id - b.id); // always in the same order, so that where two surfaces touch the same one wins, whoever else is there
       // The pen, in dots on the page: how wide a metre off, the widest it draws, the finest.
       const css = Math.max(1, scale), pen = [PEN * height * 0.5 * proj[5], Math.max(2, Math.round(css * 1.6)), 0.38 * css], nib = [...pen, 2 / (height * proj[5])];
       const T = env.wheels, wheels = new Float32Array(8), axle = [1, 0, 0, 0];
@@ -573,7 +591,7 @@
       gl.bufferData(gl.ARRAY_BUFFER, pool.byteLength, gl.STREAM_DRAW);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, pool, 0, at * STRIDE);
 
-      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.bindVertexArray(empty); sky.update(env);
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.bindVertexArray(empty); sky.update(env.sky || env, env.day);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
       gl.bindFramebuffer(gl.FRAMEBUFFER, shadowMap.f);
       gl.viewport(0, 0, shadowMap.size, shadowMap.size); gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -595,7 +613,7 @@
       const scene = part => { unit(0, sheetTexture); unit(1, shadowMap.t); unit(2, shadowMap.t); gl.bindSampler(2, shadowMap.raw); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); for (const s of part ? scenes : [...scenes, dust]) {
         const u = s.u; gl.useProgram(s.p);
         gl.uniformMatrix4fv(u.uViewProj, false, viewProj); gl.uniformMatrix4fv(u.uLightViewProj, false, lightViewProj);
-        gl.uniform1f(u.uTime, env.time); gl.uniform1f(u.uWind, env.wind); gl.uniform1f(u.uLamp, env.lamp); gl.uniform4f(u.uKey, env.key.x, env.key.y, env.key.z, env.key.reach); gl.uniform1f(u.uShadowTexel, 1 / shadowMap.size);
+        gl.uniform1f(u.uTime, env.time); gl.uniform1f(u.uWind, env.wind); gl.uniform1f(u.uLamp, env.lamp); gl.uniform1f(u.uFine, env.fine ?? 1); gl.uniform4f(u.uKey, env.key.x, env.key.y, env.key.z, env.key.reach); gl.uniform1f(u.uShadowTexel, 1 / shadowMap.size);
         gl.uniform4f(u.uNib, ...nib); gl.uniform3f(u.uEye, e.x, e.y, e.z); gl.uniform3f(u.uLight, L.x, L.y, L.z); gl.uniform3fv(u.uSun, env.sun); gl.uniform3fv(u.uShade, env.shade);
         gl.uniform4fv(u.uLights, lightData); gl.uniform1i(u.uLightCount, n);
         gl.uniform4fv(u.uCoinShine, env.coinShine); gl.uniform3fv(u.uEarShine, env.earShine);
@@ -625,7 +643,7 @@
       gl.uniform3f(q.uEye, e.x, e.y, e.z); gl.uniform3f(q.uLight, L.x, L.y, L.z); gl.uniform3fv(q.uFog, env.fog);
       gl.uniform1f(q.uNear, camera.near); gl.uniform1f(q.uFar, camera.far); gl.uniform1f(q.uFogNear, env.fogNear); gl.uniform1f(q.uFogFar, env.fogFar);
       gl.uniform3f(q.uPen, ...pen); gl.uniform4f(q.uFlashAt, ...flashAt); gl.uniform2f(q.uFlash, F ? F.t : 0, F ? 1 : 0); gl.uniform3f(q.uInk, 0.063, 0.051, 0.094);
-      gl.uniform1f(q.uLine, Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)))); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uFade, camera.fade ?? 1); gl.uniform1f(q.uBlur, camera.blur || 0);
+      gl.uniform1f(q.uLine, Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)))); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uDark, env.corners ?? 0.18); gl.uniform1f(q.uFade, camera.fade ?? 1); gl.uniform1f(q.uBlur, camera.blur || 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3); };
       scene(0);
       if (!fading) ink(targets.fp);

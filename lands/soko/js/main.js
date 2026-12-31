@@ -113,6 +113,9 @@
   };
   let shot = "close";
   const ui = SK.ui.create({ root: ui0, state, hooks });
+  // The dream before he wakes, drawn like everything else (js/dream.js).
+  const dream = new URLSearchParams(location.search).get("dream") === "film" ? null : SK.dream.create({ root, env, world, people, hear: (water, ride) => audio.dreamt(water, ride) });
+  if (dream) ui.mind.stage = dream;
   const listen = () => state.on(onStory);
   listen();
 
@@ -458,6 +461,7 @@
     } else if (near) { near = null; ui.prompt(null); }
     cam.fade += (fade - cam.fade) * damp(1.6, dt);
   };
+  const showDream = dt => { dream.update(dt, canvas.clientHeight > canvas.clientWidth); ink.render(dream.root, dream.cam, dream.env); };
   const frame = now => {
     requestAnimationFrame(frame);
     // Sixty pictures a second at most, whatever the screen can show.
@@ -469,6 +473,7 @@
     update(dt);
     // Nothing is drawn behind the dream: it covers the market.
     if (!ui.mind.on) { ink.render(root, cam, env); aim(); }
+    else if (dream?.on) showDream(dt);
   };
 
   // ---- Starting ----
@@ -501,7 +506,7 @@
   if (DEBUG) window.__soko = {
     frozen: false, cover, hooks, state: () => state, me, orbit, cam, env, world, people, ui, ink, audio, start, talk, find, update,
     setDay(v) { day = v; DAYS.fill(v); }, at(...v) { over = v.length ? v : null; }, go(x, z, yaw = me.yaw) { me.x = x; me.z = z; me.yaw = yaw; orbit.yaw = turn(yaw + Math.PI); cut = true; },
-    onboard(...ids) { for (const id of ids) state.setFlag("onboard." + id); settle(true); }, draw() { ink.render(root, cam, env); aim(); }
+    onboard(...ids) { for (const id of ids) state.setFlag("onboard." + id); settle(true); }, dream, showDream, draw() { ink.render(root, cam, env); aim(); }
   };
   requestAnimationFrame(frame);
 })();
