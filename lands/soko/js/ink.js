@@ -54,34 +54,40 @@
   precision highp float;
   layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec3 aColor; layout(location=3) in vec3 aMark; layout(location=4) in vec2 aUv;
   layout(location=5) in vec4 i0; layout(location=6) in vec4 i1; layout(location=7) in vec4 i2; layout(location=8) in vec4 i3; layout(location=9) in vec4 iTint; layout(location=10) in vec4 iMore;
-  uniform mat4 uViewProj; uniform float uTime, uWind, uPen; uniform vec3 uFrom;
-  out vec3 vWorld, vNormal, vColor; out vec2 vUv; out float vGlow; flat out float vInk; out vec3 vOn; flat out float vShine, vHere;
+  uniform mat4 uViewProj; uniform float uTime, uWind; uniform vec3 uEye; uniform vec2 uNib;
+  out vec3 vWorld, vNormal, vColor; out vec2 vUv; out float vGlow; flat out float vInk; out vec3 vOn; flat out float vShine, vHere, vLine;
   ${SWAY}
   void main() {
     mat4 m = mat4(i0, i1, i2, i3);
-    vec3 at = aPos, paint = aColor; float lift = 0.0;
-    // A line PoWBoT brings with him is slimmed, close to, until it is as wide as the market's own: its colour holds the way to
-    // its middle. It is never made wider than his model has it, so from afar he stays fine. Lifted to the eye, it can't sink into him.
-    if (aUv.x < -1.3 && aUv.x > -1.5) {
-      float half_ = max(length(aColor), 1e-4), want = uPen * (uViewProj * m * vec4(aPos, 1.0)).w / length(m[0].xyz);
-      at += aColor * (1.0 - clamp(want / half_, 0.2, 1.0)); lift = 0.05 * length(m[0].xyz); paint = vec3(0.018, 0.008, 0.012);
+    vec3 at = aPos, paint = aColor; float lift = 0.0; vLine = 0.0;
+    // A line PoWBoT brings with him, or the skin beside a band painted on him. Its colour holds the way to the middle of the line,
+    // so that near by it is as wide as every other line (PRINT_FS). Far off it thins as a real line would, and then pales, or he would be all line.
+    if (aUv.y < -1.5) {
+      float own = length(aColor), size = length(m[0].xyz), away = max((uViewProj * m * vec4(aPos, 1.0)).w, 0.05), pen = clamp(0.0068 / (away * uNib.y), 0.38, uNib.x * 2.6), wide = max(pen, 1.0), tube = step(aUv.x, -1.35) * step(-1.45, aUv.x);
+      float k = own > 1e-4 ? clamp(wide * away * uNib.y * 0.5 / (own * size), 0.12, mix(1.4, 4.0, tube)) : 1.0;
+      at += aColor * (1.0 - k); lift = tube * own * size * (1.9 + max(k - 1.0, 0.0));
+      if (aMark.y > 254.5) vLine = min(pen / wide, 1.0) * (1.0 - (tube > 0.5 ? smoothstep(26.0, 75.0, away) : smoothstep(10.0, 34.0, away)));
+      float p = -aUv.y - 2.0; paint = vec3(floor(p / 65536.0), floor(mod(p, 65536.0) / 256.0), mod(p, 256.0)) / 255.0; paint *= paint;
     }
     vec3 w = swayed((m * vec4(at, 1.0)).xyz, aMark.z);
-    w += normalize(uFrom - w) * lift;
+    if (lift > 0.0) w += normalize(uEye - w) * lift;   // or a thinner one would sink into him
     vWorld = w; vNormal = mat3(m) * aNormal; vColor = paint * iTint.rgb;
     vUv = aUv.x < 0.0 ? aUv : aUv + iMore.xy;
     vGlow = max(aMark.x, iTint.a); vInk = aMark.y < 0.5 ? 0.0 : aMark.y > 254.5 ? 255.0 : 1.0 + mod(aMark.y + iMore.z, 253.0);
     vOn = aPos; vShine = aUv.x < -1.1 ? -aUv.x : 0.0; vHere = iMore.w;
     gl_Position = uViewProj * vec4(w, 1.0);
   }`;
+  // Every line is drawn in a deep shade of whatever it goes round, never in black.
+  const INKED = `vec3 inked(vec3 c, float own) { return mix(vec3(0.150, 0.060, 0.130), min(c, vec3(1.0)) * 0.34, own); }`;
   const SHADOW_DEEP = 179; // metres of light the shadow map holds
   const SCENE_FS = `#version 300 es
   #define SEEK ${SK.math.PHONE ? "0.35" : "0.55"}
-  #define LOOKS ${SK.math.PHONE ? 6 : 12}
+  #define LOOKS ${SK.math.PHONE ? 6 : 16}
   #define SPOTS ${SK.math.PHONE ? 8 : 24}
   precision highp float; precision highp sampler2DShadow;
-  in vec3 vWorld, vNormal, vColor; in vec2 vUv; in float vGlow; flat in float vInk; in vec3 vOn; flat in float vShine;
+  in vec3 vWorld, vNormal, vColor; in vec2 vUv; in float vGlow; flat in float vInk; in vec3 vOn; flat in float vShine, vLine;
   layout(location=0) out vec4 oColor; layout(location=1) out vec4 oMark;
+  ${INKED}
   uniform vec3 uEye, uLight, uSun, uShade; uniform float uLamp, uShadowTexel, uShadowHalf; uniform highp sampler2D uShadowRaw; uniform vec4 uKey;
   uniform mat4 uLightViewProj; uniform sampler2DShadow uShadow; uniform sampler2D uSheet;
   uniform vec4 uLights[${LIGHTS * 2}]; uniform int uLightCount; uniform vec4 uCoinShine; uniform vec3 uEarShine;
@@ -112,16 +118,16 @@
     vec3 m = mat3(uLightViewProj) * n; vec2 lean = -m.xy / (abs(m.z) < 1e-6 ? 1e-6 : m.z) * (deep * deep) / (wide * wide); float steep = length(lean) * wide / deep; lean *= min(1.0, 14.0 / max(steep, 1e-4)); steep = min(steep, 14.0);
     float reach = SEEK * wide, off = 0.0, found = 0.0;
     for (int i = 0; i < LOOKS; i++) {
-      float a = float(i) * 2.39996 + turn; vec2 o = vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / float(LOOKS)) * reach;
-      float gap = (s.z + dot(lean, o) - texture(uShadowRaw, s.xy + o).r) / deep; if (gap > 0.07 + steep * 0.02) { off += gap; found += 1.0; }
+      float a = float(i) * 2.39996 + turn; vec2 o = vec2(cos(a), sin(a)) * pow((float(i) + 0.5) / float(LOOKS), 2.0) * reach;   // most looks close by, where little things are missed
+      float gap = (s.z + dot(lean, o) - texture(uShadowRaw, s.xy + o).r) / deep; if (gap > 0.05 + steep * 0.012) { off += gap; found += 1.0; }
     }
     vec2 e = abs(s.xy - 0.5) * 2.0; float rim = smoothstep(0.86, 1.0, max(e.x, e.y));
     if (found < 0.5) return 1.0;
     if (found > float(LOOKS) - 0.5) return rim; // deep inside a shadow there is no edge to soften
     float blur = clamp(off / found * 0.024, uShadowTexel / wide * 1.3, SEEK), v = 0.0;
     for (int i = 0; i < SPOTS; i++) {
-      float a = float(i) * 2.39996 + turn; vec2 o = vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / float(SPOTS)) * blur * wide;
-      v += texture(uShadow, vec3(s.xy + o, s.z + dot(lean, o) - (0.05 + steep * 0.012 + blur * 0.10) * deep));
+      float a = float(i) * 2.39996 + turn, far = sqrt((float(i) + 0.5) / float(SPOTS)) * blur; vec2 o = vec2(cos(a), sin(a)) * far * wide;   // the further a spot, the more slack: one slack for all would flicker from pixel to pixel
+      v += texture(uShadow, vec3(s.xy + o, s.z + dot(lean, o) - (0.05 + steep * 0.012 + far * 0.10) * deep));
     }
     return mix(v / float(SPOTS), 1.0, rim);
   }
@@ -158,6 +164,7 @@
     if (vGlow < 0.5) g *= 1.0 - lit; // a faint glow only fills in shade: in the sun it would turn a gold coin yellow
     // A light box sits a little deeper than its paint, because the glow round it adds light back.
     col = mix(col, vGlow > 2.5 ? base * vec3(1.06, 0.84, 0.72) : base * 1.12, g);
+    if (vLine > 0.0) col = mix(col, inked(col, 0.55), vLine * 0.96);
     // Glow 2 burns like a bulb; glow 3 is a light box, lit from behind and soft enough to keep its colours.
     oColor = vec4(col, g * (vGlow > 2.5 ? 0.2 : vGlow > 1.5 ? 1.0 : 0.7));
     oMark = vec4(n * 0.5 + 0.5, vInk / 255.0);
@@ -204,6 +211,7 @@
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
   float metres(float z) { return 2.0 * uNear * uFar / (uFar + uNear - (z * 2.0 - 1.0) * (uFar - uNear)); }
   ${SK.sky.GLSL}
+  ${INKED}
   void main() {
     vec2 px = gl_FragCoord.xy;
     float z = texture(uDepth, vUv).r, d0 = metres(z);
@@ -237,8 +245,7 @@
       c = mix(c, haze, tone);
     }
     float fade = 1.0 - smoothstep(uFogNear * 0.9, uFogFar, dn) * 0.72;
-    // Drawn in a deep shade of whatever it goes round, never in black.
-    c = mix(c, mix(vec3(0.150, 0.060, 0.130), min(color.rgb, vec3(1.0)) * 0.34, z >= 1.0 ? 0.0 : 0.55), ink * fade * 0.96);
+    c = mix(c, inked(color.rgb, z >= 1.0 ? 0.0 : 0.55), ink * fade * 0.96);
     // Waking: the page swims, inks and all, until the eyes find it.
     if (uBlur > 0.0) {
       vec3 soft = vec3(0.0); float turn = hash(px) * 6.2832;
@@ -494,7 +501,7 @@
       lightData.set(env.lights.subarray(0, n * 8));
       gl.uniform4fv(u.uLights, lightData); gl.uniform1i(u.uLightCount, n);
       const line = Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)));
-      gl.uniform3f(u.uFrom, camera.position.x, camera.position.y, camera.position.z); gl.uniform1f(u.uPen, line * 2.5 * 2 * Math.tan(camera.fov / 2) / height);
+      const nib = [line, 2 * Math.tan(camera.fov / 2) / height]; gl.uniform2f(u.uNib, ...nib);
       gl.uniform4fv(u.uCoinShine, env.coinShine); gl.uniform3fv(u.uEarShine, env.earShine);
       unit(0, sheetTexture); gl.uniform1i(u.uSheet, 0); unit(1, shadowMap.t); gl.uniform1i(u.uShadow, 1); unit(2, shadowMap.t); gl.bindSampler(2, shadowMap.raw); gl.uniform1i(u.uShadowRaw, 2); gl.uniform1f(u.uShadowHalf, half);
       draw(false);
@@ -529,7 +536,7 @@
         gl.useProgram(scene.p); unit(0, sheetTexture); unit(1, shadowMap.t); unit(2, shadowMap.t); gl.bindSampler(2, shadowMap.raw); solid(); draw(false, 1); gl.bindSampler(2, null);
         gl.bindFramebuffer(gl.FRAMEBUFFER, targets.fv); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT);
         gl.depthMask(false); gl.depthFunc(gl.LEQUAL); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
-        gl.useProgram(veiled.p); gl.uniformMatrix4fv(veiled.u.uViewProj, false, viewProj); gl.uniform1f(veiled.u.uTime, env.time); gl.uniform1f(veiled.u.uWind, env.wind); gl.uniform1i(veiled.u.uSheet, 0); draw(false, 1);
+        gl.useProgram(veiled.p); gl.uniform2f(veiled.u.uNib, ...nib); gl.uniform3f(veiled.u.uEye, e.x, e.y, e.z); gl.uniformMatrix4fv(veiled.u.uViewProj, false, viewProj); gl.uniform1f(veiled.u.uTime, env.time); gl.uniform1f(veiled.u.uWind, env.wind); gl.uniform1i(veiled.u.uSheet, 0); draw(false, 1);
         gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthFunc(gl.LESS); gl.depthMask(true); flat();
         ink(targets.fp);
         gl.useProgram(lift.p); unit(0, targets.under); unit(1, targets.veil); gl.uniform1i(lift.u.uFrom, 0); gl.uniform1i(lift.u.uVeil, 1);
