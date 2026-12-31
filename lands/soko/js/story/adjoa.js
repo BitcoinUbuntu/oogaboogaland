@@ -308,7 +308,7 @@ SK.story.add("adjoa", {
     tin_due: {
       say: [
         ["adjoa", "Last term I sold my mother's cloth to Graça, the tailor. I told her that I was tired of the colour.", "sad"],
-        ["adjoa", "For this term I have saved one third of the school fees. If I sell sixty bowls a day for ten weeks, I will have half of the fees."]
+        ["adjoa", "For this term I have saved one third of the school fees. If I sell sixty bowls a day for ten weeks, I will have half of the fees in total."]
       ],
       go: "tin_hub"
     },

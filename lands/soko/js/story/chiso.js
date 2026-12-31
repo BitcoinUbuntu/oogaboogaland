@@ -217,7 +217,7 @@ SK.story.add("chiso", {
       say: [
         ["chiso", "The driver of the night bus gives me anything with your name on it. He does not know who sends it.", "wary"],
         ["*", "Chisomo opens the smallest of his phone cases. Beside the Professor's banknote lies the banknote that was pinned to your bow tie. The two banknotes are folded in the same way."],
-        ["chiso", "Now you have seen it too.", "thinking"]
+        ["chiso", "Now you have seen the folds too.", "thinking"]
       ],
       go: "hub"
     },

@@ -250,7 +250,7 @@ SK.story.add("sunday", {
     },
     pr_check: {
       say: [
-        ["sunday", "Yes. I looked at the Professor's certificate, his cash and his good shoes. The Professor himself showed me every one of those things.", "thinking"],
+        ["sunday", "Yes. I looked at the paper that called him a professor, at his cash and at his good shoes. The Professor himself showed me every one of those things.", "thinking"],
         ["sunday", "You learnt that from Mulenga. That man will not believe that it is raining until he has put a bucket outside and measured the water.", "laugh"]
       ],
       go: "pr_done"

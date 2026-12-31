@@ -109,7 +109,7 @@ SK.story.add("professor", {
         ["professor", "A year ago Profcoin failed, and I ran away in the night like a coward. But I did not spend your money, my friends. For a whole year I have worked to get your money back, every note.", "sad"],
         ["*", "The Professor holds up a thick book."],
         ["professor", "Every name is in this book, with the money that I owe. Madam Adjoa, I have not forgotten your blue tin.", "happy"],
-        ["professor", "Your money is safe, and I guard it myself, day and night. I have put it into a new coin, called Good Rain. Good Rain is built on bitcoin, the same bitcoin as the orange stickers on your stalls."],
+        ["professor", "Your money is safe, and I guard it myself, day and night. I have put it into a new coin, called Good Rain. Good Rain is built on bitcoin, the same bitcoin as the orange stickers on your stalls. My new robot wears the same B, as you can see."],
         ["professor", "To open your account, you pay a small fee at the table: one note for every ten notes that I owe you. Then all your money is yours again."],
         ["*", "\"Trust the rain!\" says the green robot, and it waves."],
         ["FUD", "The green robot has your face, and everybody in this crowd can see it."],
@@ -164,7 +164,7 @@ SK.story.add("professor", {
     card: {
       cam: "two", set: ["fin.card"],
       say: [
-        ["professor", "Sunday is angry, and he has every right to be. A year ago this market asked me only easy questions. Somebody has been teaching you.", "happy"],
+        ["professor", "Sunday is angry, and he has every right to be. A year ago nobody in this market asked me a question that I could not answer. Somebody has been teaching you.", "happy"],
         ["professor", "And here is the teacher. PoWBoT, the robot of the orange stickers! Come up here beside me.", "happy"],
         ["*", "You go up onto the stage. The Professor puts his hand over the microphone, and he bends down to you."],
         ["professor", "Did the polish help with the rust, old friend?", "neutral"],
@@ -328,7 +328,7 @@ SK.story.add("professor", {
       say: [
         ["*", "Ziada climbs onto the stage with her tin."],
         ["ziada", "I can tell you what he was, because I opened him. A cable in his head was tied in a knot. With that knot in his cable, he could not say one word, and he could not lift one finger by himself.", "sad"],
-        ["ziada", "You all remember the P on his face. The P was a B, with gold paint over the bottom half. I scraped the gold paint off myself."],
+        ["ziada", "You all remember the P on his face. The P was a B, with gold paint over the bottom half."],
         ["ziada", "When he woke, he asked me, \"Was I the robot on the stage?\" I said, \"I don't know.\" I lied to him. If you are angry tonight, be angry with me as well."],
         ["UBUNTU", "Ziada is telling two hundred people that she lied. She is looking only at you."],
         ["njeri", "We can be angry with you tomorrow, Ziada. Open the tin.", "busy"],
@@ -693,7 +693,7 @@ SK.story.add("professor", {
       say: [
         ["professor", "You told seven traders the truth about yourself, and the truth could have cost you this market. I have never told anybody a truth that could cost me. I shall try, once.", "thinking"],
         ["professor", "I found you at a bus station, in the rain. You were teaching bitcoin to four people and a goat, and nobody was listening. I listened for an hour. Then I offered you a lift. Your name was already written under your arm, and I never asked you what it meant.", "neutral"],
-        ["professor", "You were telling the truth about bitcoin, and nobody listened to you. I had the voice that people listen to. So I painted my letter over your letter, and I put my voice inside you."],
+        ["professor", "You were telling the truth about bitcoin, and nobody listened to you. I had the voice that people listen to. So I painted out the bottom half of your B, and I put my voice inside you."],
         ["STATIC", "A bus station, and rain. It is not the rain on the lid of the box. It is older rain."],
         ["*", "On the front of the coffee lorry, Bosco stops peeling his onion."],
         ["*", "\"Four people and a goat,\" says Bosco. \"I was the man with the goat. My lorry had a broken wheel, and I had nothing to do but listen.\""],
