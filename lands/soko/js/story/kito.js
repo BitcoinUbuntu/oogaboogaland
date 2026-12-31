@@ -179,7 +179,7 @@ SK.story.add("kito", {
     // ---- The sum in the dust -------------------------------------------------------------------------------------------
     stage: {
       say: [
-        ["kito", "I sat in the front row on the Professor's first Saturday. People always give an old man a chair.", "neutral"],
+        ["kito", "I sat in the front row on the Professor's first Saturday. People always give an old man a chair. From my chair I could smell fresh paint on the face of his robot.", "neutral"],
         ["*", "Kito smooths the dust with his hand, and writes in the dust with his stick: 1, 2, 4."],
         ["kito", "The Professor promised to double our money every thirty days. While he talked, I did the sum in the dust at my feet. Money that doubles every thirty days doubles twelve times in a year. What does one shilling become in a year?", "thinking"]
       ],
@@ -212,7 +212,7 @@ SK.story.add("kito", {
         ["kito", "I have waited a year for you to say that to me. Now I can tell you who read my sum.", "thinking"],
         ["kito", "No man or woman looked down. The Professor's robot looked down. It read the sum in the dust, and it said to me, quietly, \"The teacher's sum is correct.\""],
         ["kito", "The Professor heard the robot. He walked across the stage, still smiling, and he put his hand on the robot's back. The robot's head went down.", "sad"],
-        ["kito", "By the next Saturday the robot had a bright new voice, and the new voice said only \"Trust the block.\""],
+        ["kito", "By the next Saturday the robot had a bright new voice, and the new voice said only \"Trust the Prof.\""],
         ["you", "I told you that your sum was correct."],
         ["kito", "You did, and your voice was stopped for it. But nobody believes one old man, PoWBoT. I have waited a year for a second witness.", "neutral"]
       ],

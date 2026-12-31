@@ -43,7 +43,9 @@ SK.story.add("adjoa", {
       say: [
         ["adjoa", "The robot on the stage never held anything. It stood beside the Professor, and it waved.", "thinking"],
         ["you", "I am holding this bowl."],
-        ["adjoa", "Yes, you are. That boy with the broom is my grandson, Kofi. Kofi! Sweep round the blue tin. Nobody moves that tin.", "busy"],
+        ["adjoa", "Yes, you are. That boy with the broom is my grandson, Kofi.", "busy"],
+        ["*", "\"The Professor's robot had a P on its face,\" says Kofi. \"This robot has a B.\""],
+        ["adjoa", "Kofi! Sweep round the blue tin. Nobody moves that tin.", "busy"],
         ["you", "What is in the tin?"],
         ["adjoa", "Keep the bowl straight, or the soup will spill."]
       ],
@@ -89,12 +91,12 @@ SK.story.add("adjoa", {
       go: "q1_done"
     },
     q1_wait: {
-      say: [["adjoa", "The Professor told her the same. \"Madam, Golden Block is for people who can wait.\" Then he smiled at the people behind her.", "wary"]],
+      say: [["adjoa", "The Professor told her the same. \"Madam, Profcoin is for people who can wait.\" Then he smiled at the people behind her.", "wary"]],
       go: "q1_done"
     },
     q1_up: {
       say: [
-        ["adjoa", "The Professor said the same about Golden Block, and a robot with your face waved beside him.", "wary"],
+        ["adjoa", "The Professor said the same about Profcoin, and a robot with your face waved beside him.", "wary"],
         ["adjoa", "Mzee Kito was a teacher. He plays a board game under the big baobab tree. Go and tell him that the price of bitcoin only goes up."]
       ],
       go: "q1_done"

@@ -282,7 +282,7 @@ SK.story.add("speciose", {
     wednesday: {
       cam: "close",
       say: [
-        ["speciose", "The Professor came up these steps on a Wednesday. He drank two cups of coffee, and he held his saucer correctly. He proposed that the cooperative should put all the money in the box into Golden Block for thirty days.", "neutral"],
+        ["speciose", "The Professor came up these steps on a Wednesday. He drank two cups of coffee, and he held his saucer correctly. He proposed that the cooperative should put all the money in the box into Profcoin for thirty days.", "neutral"],
         ["speciose", "Two of the three key-holders voted no, and that is why the cooperative still has its money. Everybody in this market knows that story. I tell it at weddings.", "proud"],
         ["UBUNTU", "Spéciose did not look at you once while she told that story."]
       ],
@@ -302,7 +302,7 @@ SK.story.add("speciose", {
       set: ["clue.speciose"],
       say: [
         ["speciose", "I am the third key-holder. When Consolate came in, my padlock was already off the box. It was lying on this table, where your cup is now.", "sad"],
-        ["speciose", "The shed where we wash the coffee needed a new roof. I had worked out how soon Golden Block would pay for the roof. I am good with figures."],
+        ["speciose", "The shed where we wash the coffee needed a new roof. I had worked out how soon Profcoin would pay for the roof. I am good with figures."],
         ["speciose", "Consolate looked at my padlock, and then at me. She said, \"I will boil some water.\" She voted no with the kettle in her hand. She has never spoken of my padlock since."],
         ["speciose", "I taste every cup for one bad bean. On that Wednesday, the bad bean was the treasurer."]
       ],

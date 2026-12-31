@@ -47,7 +47,7 @@ SK.story.add("vusi", {
     // ---- Crypto got here first: what do I get for bringing a friend? -------------------------------------------------
     crypto: {
       say: [
-        ["vusi", "First, a salesman's question. The Professor paid a bonus. For every two friends you brought him, he gave you more Golden Block.", "neutral"],
+        ["vusi", "First, a salesman's question. The Professor paid a bonus. For every two friends you brought him, he gave you more Profcoin.", "neutral"],
         ["vusi", "A product that pays each customer to find the next customer! I sold rubbish for eleven years, and I never had a trick as clever as that.", "laugh"],
         ["vusi", "So. I bring you two friends who will take sats. What am I paid?", "thinking"]
       ],

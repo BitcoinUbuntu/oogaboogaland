@@ -1,5 +1,5 @@
 // Graça, cloth and tailoring, Mozambique. She measures everybody, and she believes a number only when she has taken it herself.
-// Her son's wages come across the border in a bus driver's shirt. She made the Professor's white suit, and was never paid for it.
+// Her son's wages come across the border in a bus driver's shirt. She made the Professor's black suit, and was never paid for it.
 // Her first visit ends on "no". Her son changes her mind before the next visit, not PoWBoT.
 // While a wrong claim told to Graça stands, she will not sell: the buy answer goes to a wait_ scene, which names the claim and who can put it right.
 SK.story.add("graca", {
@@ -57,13 +57,13 @@ SK.story.add("graca", {
     // ---- Crypto got here first: how do I test it? ----------------------------------------------------------------------
     crypto: {
       say: [
-        ["graca", "The Professor said \"bitcoin\" a hundred times in one evening, and what he sold was called Golden Block. That is like sewing a good label into a bad shirt.", "busy"],
+        ["graca", "The Professor said \"bitcoin\" a hundred times in one evening, and what he sold was called Profcoin. That is like sewing a good label into a bad shirt.", "busy"],
         ["graca", "I test cloth before I buy it. I burn one thread, and I smell it. How do I test your bitcoin?", "thinking"]
       ],
       ask: [
         { t: "Read what clever people have written about bitcoin. Whole books say that it is sound.", trust: -1, go: "crypto_no" },
         { t: "Bitcoin needs no test. It is the finest money that anybody has ever made.", as: "HYPE", trust: -1, go: "crypto_hype" },
-        { t: "Ask somebody to send you a few hundred sats. If the sats reach your phone, and another stall takes them, bitcoin can be spent. Nobody ever spent Golden Block at a stall.", trust: 1, go: "crypto_yes" },
+        { t: "Ask somebody to send you a few hundred sats. If the sats reach your phone, and another stall takes them, bitcoin can be spent. Nobody ever spent Profcoin at a stall.", trust: 1, go: "crypto_yes" },
         { t: "Don't test bitcoin. It is only for criminals. If people see you with it, the criminals will come.", if: "!bad.bb.crime && !cleared.bb.crime", bad: "bb.crime", trust: -1, go: "crypto_fud" }
       ]
     },
@@ -256,7 +256,7 @@ SK.story.add("graca", {
       say: [
         ["graca", "So there is nobody to ask. Then there is nobody to shout at, either. If I send sats to the wrong person, I can't go to an office and bang on the counter with my umbrella.", "thinking"],
         ["you", "No. The sats come back only if that person chooses to send them back. And the law of your country still applies to your bitcoin, and so does the tax."],
-        ["graca", "Then bitcoin has two faults. A mistake can't be undone, and the tax is still owed. The Professor said that Golden Block had no faults at all. In thirty years I have never measured a customer with no faults.", "thinking"],
+        ["graca", "Then bitcoin has two faults. A mistake can't be undone, and the tax is still owed. The Professor said that Profcoin had no faults at all. In thirty years I have never measured a customer with no faults.", "thinking"],
         ["graca", "Sending sats may cost less than Armando's bus. But Nelito will not send his wages as sats. I say no.", "neutral"]
       ],
       ask: [
@@ -329,9 +329,9 @@ SK.story.add("graca", {
     suit: {
       cam: "close",
       say: [
-        ["*", "Graça takes out the pin and opens the page. A small piece of white cloth is sewn to the page, beside a column of numbers."],
-        ["graca", "This is the cloth of a white linen suit. White is a hard colour to sew, because every mistake shows. There were no mistakes in that suit.", "proud"],
-        ["you", "The Professor's white suit."],
+        ["*", "Graça takes out the pin and opens the page. A small piece of black cloth is sewn to the page, beside a column of numbers."],
+        ["graca", "This is the cloth of a black linen suit. Black is a hard colour to sew, because the tailor can't see her own stitches. I sewed that suit at my window, by daylight only, and there is not one mistake in it.", "proud"],
+        ["you", "The Professor's black suit."],
         ["graca", "Before the Professor looked in the mirror, he turned back the end of one sleeve to look at my stitching. In thirty years, no other customer has looked at my stitching before he looked at himself.", "sad"],
         ["graca", "He paid me with a paper from his bank. I took a bus to his bank with the paper, and the clerk told me that his account was empty. I paid for the bus home as well."]
       ],
@@ -453,7 +453,10 @@ SK.story.add("graca", {
 
     // ---- After the last evening -----------------------------------------------------------------------------------------
     after_end: {
-      say: [["graca", "The police are keeping my white linen suit as evidence. I told them that the yellow dye is a second crime.", "neutral"]],
+      say: [
+        ["graca", "The police found my black linen suit in the Professor's van. It was on a hanger, under a cover. He had looked after my suit.", "thinking"],
+        ["graca", "The police are keeping the suit as evidence. I have told them that a linen suit must hang, and that nobody is to fold it. When the police have finished, the suit goes in my window.", "proud"]
+      ],
       go: "after_hub"
     },
     after_secret: {

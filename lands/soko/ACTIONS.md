@@ -52,7 +52,7 @@ Count. Put up a sticker. And two for the crowd: everyone looks at you, everyone 
 24. Sunday: a towel hits the door behind PoWBoT. (`told`)
 25. Graça: twenty pins jump on to PoWBoT's chest. (`pins`)
 26. Graça: the drawer under her sewing machine is full of envelopes, cut open and ironed flat. (`drawer`)
-27. Graça: she takes the pin out of the folded page. A piece of white cloth is sewn to it. (`suit`)
+27. Graça: she takes the pin out of the folded page. A piece of black cloth is sewn to it. (`suit`)
 28. Mulenga: he labels an empty drawer BITCOIN. The drawer marked CRYPTO holds four dead batteries and a muddy tape. (`crypto_yes`, `saturday`)
 29. Mulenga: the bicycle lock turns through its numbers and falls open. (`guesses`)
 30. Mulenga: he tips PoWBoT onto his back and mends the wheel. (`wheel`)
@@ -65,8 +65,8 @@ Count. Put up a sticker. And two for the crowd: everyone looks at you, everyone 
 
 ## Group 4: the last evening
 
-37. The man in the yellow suit on the stage, the green robot on its box, the table with a cash box and a man in a red shirt, Mzee Kito in the front row beside his blackboard with Chisomo on the ground beside him, and a queue that really grows and shrinks as the evening goes. Behind the crowd, Bosco's coffee lorry is parked across the front of a white van. (`arrive`, `offer`, and every scene after)
-38. Graça lays her tape measure across the man's shoulders. Sunday starts towards the stage with his broom, and Baba Tunde holds his arm. (`speech`)
+37. The bald man in the yellow suit on the stage, with a chin that is paler than his cheeks, the green robot on its box with a B on its face, the table with a cash box and a man in a red shirt, Mzee Kito in the front row beside his blackboard with Chisomo on the ground beside him, and a queue that really grows and shrinks as the evening goes. Behind the crowd, Bosco's coffee lorry is parked across the front of a white van. (`arrive`, `offer`, and every scene after)
+38. Graça lays her tape measure across the man's shoulders. Sunday starts towards the stage with his broom, and Baba Tunde holds his arm. The man laughs, takes a black hat out of the bag at his feet and puts the hat on, and the people at the front of the crowd step back. From here on he wears the black hat with the yellow suit. (`speech`)
 39. The Professor holds up a thick book. The green robot waves. Ziada comes through the crowd and stands beside PoWBoT, with the tin that is tied shut with wire under her arm. (`offer`)
 40. Njeri holds up her phone, and the Professor pays for four mangoes at once. (`c1`)
 41. The Professor puts his hand over the microphone and bends down to PoWBoT. (`card`)
@@ -89,8 +89,10 @@ Count. Put up a sticker. And two for the crowd: everyone looks at you, everyone 
 58. Bad ending only: he goes on waving, and the queue grows as far as Njeri's stall. Mulenga shuts his laptop, Sunday puts down his broom, Bosco drives his lorry out of the van's way, Chisomo puts a folded banknote back into his pocket, and Ziada goes home with the tin unopened. Next morning the van has gone, the green robot waves at the empty market, and the tin stands open on Ziada's bench. (`lied_wave`, `secret`, `dawn`)
 59. After the ending: the green robot stands on Mulenga's bench with its chest open (`mulenga.after_end`); after the bad ending it stays on its box, with its arm stopped half way up (`epilogue_secret`), and Adjoa pours maize into her blue tin (`adjoa.after_secret`).
 60. Before the last evening, at the stalls: Sunday's best shirt hangs beside his mirror, newly ironed, and his broom stands at the door; Adjoa's blue tin stands on her bench with a roll of banknotes on its lid; an old laptop is running on Mulenga's shelf. (`sunday.eve`, `adjoa.eve`, `mulenga.after_full`)
-61. From five stickers, the stage shows the new poster: "DR GOODWILL IS COMING. GOOD NEWS FOR EVERY FAMILY THAT LOST MONEY TO GOLDEN BLOCK." Under the words, a green robot waves. (`poster_new`)
+61. From five stickers, the stage shows the new poster: "DR GOODWILL IS COMING. GOOD NEWS FOR EVERY FAMILY THAT LOST MONEY TO PROFCOIN." Under the words, a green robot waves. (`poster_new`)
 62. Njeri lays the soft tomato on top of PoWBoT's bag, where he can see it, and adds one more onion when the scale has stopped. Until then the soft tomato goes at the bottom of every bag. (`njeri.pay`, planted at `njeri.wheels`)
+63. The old poster, by Ziada's bench and at the stage, from the start: "PROFCOIN. DOUBLES EVERY 30 DAYS. THE NEXT BIG CRYPTO." The Professor wears a black suit and a black hat, and he has a black beard. He holds up a gold coin with a P on it. (`ziada.mirror`, `professor.poster`)
+64. PoWBoT's own face keeps its B all through the game. If it is cheap to draw, the bottom half of the B is a little scratched, where Ziada scraped gold paint off it. No line depends on the scratches. (`ziada.t_face`)
 
 ## Stays as words
 

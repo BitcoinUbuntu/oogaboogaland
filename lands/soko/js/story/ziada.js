@@ -145,14 +145,14 @@ SK.story.add("ziada", {
       say: [
         ["*", "Ziada holds up a mirror from a motorbike. Your face is a gold coin with a B on it."],
         ["ziada", "There is a poster near my bench. I have scraped at it with a knife, and it will not come off. Read it to me.", "neutral"],
-        ["you", "GOLDEN BLOCK. DOUBLES EVERY 30 DAYS. THE NEXT BIG CRYPTO."],
+        ["you", "PROFCOIN. DOUBLES EVERY 30 DAYS. THE NEXT BIG CRYPTO."],
         ["HYPE", "Doubles! Every thirty days! I like that. Why do I like that?"],
-        ["ziada", "A man put that poster up a year ago. He called himself the Professor. He stood on the stage of this market in a white suit, and he sold Golden Block.", "sad"],
-        ["ziada", "A robot stood beside him. The robot had your face. It waved, and it said, \"Trust the block.\""],
-        ["you", "What happened to the people who bought Golden Block?"],
+        ["ziada", "A man put that poster up a year ago. He called himself the Professor. He had a black suit, a black hat and a black beard. He stood on the stage of this market, and he sold Profcoin.", "sad"],
+        ["ziada", "A robot stood beside him. The robot had your face. It waved, and it said, \"Trust the Prof.\""],
+        ["you", "What happened to the people who bought Profcoin?"],
         ["ziada", "On the Professor's third Saturday, half the people in this market carried their savings up to him. On the Sunday morning he was gone, and their savings were gone with him.", "angry"],
         ["ziada", "The B on your face is the sign for bitcoin. Bitcoin is money that no company and no country owns. It goes from one phone to another, across any border."],
-        ["ziada", "The Professor stood a robot with that B beside him, so that Golden Block would look like bitcoin. Now people here call Golden Block and bitcoin by one name, crypto, and they refuse both."]
+        ["ziada", "The Professor said that Profcoin was the new bitcoin, only better. Now people here call Profcoin and bitcoin by one name, crypto, and they refuse both."]
       ],
       go: "mirror_ask"
     },
@@ -287,7 +287,7 @@ SK.story.add("ziada", {
       say: [
         ["*", "Ziada puts down her screwdriver."],
         ["ziada", "You can't remember where you were a year ago. So you told Sunday a thing that you can't check. And what did the robot on the stage say, all day long?", "sad"],
-        ["you", "Trust the block."],
+        ["you", "Trust the Prof."],
         ["ziada", "You used the same word, trust. Anybody can say \"trust me\"."],
         ["ziada", "Go back and tell Sunday that you had no right to ask for his trust. Then give him something that he can check when you are not in the room.", "thinking"]
       ],
@@ -404,7 +404,7 @@ SK.story.add("ziada", {
     tape: {
       say: [
         ["*", "Women are singing. It is the tune that Ziada hums. The tune goes up, and stops at the same place."],
-        ["*", "Then a bright voice says: \"Trust the block!\""],
+        ["*", "Then a bright voice says: \"Trust the Prof!\""],
         ["*", "Your right arm goes up and waves."],
         ["STATIC", "You have heard that voice before. You heard it from inside."],
         ["*", "Under the pump, the hammering has stopped."],
@@ -417,7 +417,8 @@ SK.story.add("ziada", {
       say: [
         ["*", "Ziada comes out from under the pump. She sits down on her chair, and the chair rattles."],
         ["ziada", "I sent you under my bench for a spanner, with that tin beside it. I think that I was tired of waiting.", "sad"],
-        ["ziada", "Four months ago I took the lid off your box. You had no wheels. There was a socket in your back for a cable. That tape player was screwed into your chest, behind that plate. I knew what you were before I had lifted you out of the box."]
+        ["ziada", "Four months ago I took the lid off your box. You had no wheels. There was a socket in your back for a cable. That tape player was screwed into your chest, behind that plate. And the letter on your face was a P."],
+        ["ziada", "I knew what you were before I had lifted you out of the box."]
       ],
       ask: [
         { t: "I was the robot on the stage.", go: "truth_yes" },
@@ -445,6 +446,7 @@ SK.story.add("ziada", {
         { t: "You told me that you did not know.", once: true, go: "t_lie" },
         { t: "Why did you mend the Professor's robot?", once: true, go: "t_why" },
         { t: "Who left my box at your gate?", once: true, go: "t_gate" },
+        { t: "The Professor's robot had a P on its face. My face has a B.", once: true, go: "t_face" },
         { t: "[Put the tape player back in the tin]", go: "away" }
       ]
     },
@@ -461,9 +463,19 @@ SK.story.add("ziada", {
         ["ziada", "I looked inside your head. One cable had been pulled out and tied in a knot. With that knot in your cable, you could not speak, and you could not move one finger by yourself.", "thinking"],
         ["ziada", "Nobody ties a knot in a robot that agrees with him."],
         ["ziada", "So I untied the cable, and I did nothing else inside your head. Everything in your head is yours. You robbed nobody, PoWBoT. The Professor robbed this market, and he used your face to do it."],
-        ["you", "Did I say \"Trust the block\"?"],
+        ["you", "Did I say \"Trust the Prof\"?"],
         ["ziada", "The tape said it. I took the tape player out, and I closed the hole in your back. Then I gave you the wheels from my water pump. The pump was not going anywhere.", "neutral"],
-        ["HYPE", "Trust the block. Doubles every thirty days. Oh. I thought that those words were mine."]
+        ["HYPE", "Trust the Prof. Doubles every thirty days. Oh. I thought that those words were mine."]
+      ],
+      go: "truth_ask"
+    },
+    t_face: {
+      say: [
+        ["ziada", "The P was the top half of your B. Somebody had covered the bottom half of the B with gold paint.", "thinking"],
+        ["ziada", "I scraped the gold paint off with my knife. It came off in one evening. The Professor's poster has still not come off."],
+        ["STATIC", "You remember a small brush, and the smell of paint. A voice says, \"Hold still, old friend.\""],
+        ["you", "Then the B was on my face before the gold paint. Who put the B there?"],
+        ["ziada", "I don't know. This time I am telling you the truth.", "sad"]
       ],
       go: "truth_ask"
     },
@@ -484,7 +496,7 @@ SK.story.add("ziada", {
     },
     now: {
       say: [
-        ["ziada", "One more thing, PoWBoT. The traders remember three things about the Professor's robot. Two men carried it, a cable ran from its back, and it had a plate on its chest. I changed all three on this bench.", "sad"],
+        ["ziada", "One more thing, PoWBoT. The traders remember four things about the Professor's robot. Two men carried it, a cable ran from its back, it had a plate on its chest, and it had a P on its face. I changed all four on this bench.", "sad"],
         ["ziada", "So no trader will know you by looking. You can tell the traders what you were, or you can wait. Four months ago I chose to wait, and I have not slept well since."],
         ["ziada", "If you tell a trader, choose one who has already told you something hard. That trader has stood where you are standing now."],
         ["HAGGLE", "Telling will cost you trust today. If a trader finds out from somebody else, it will cost you more."],
@@ -501,7 +513,7 @@ SK.story.add("ziada", {
         ["*", "Ziada takes a tin from under the bench. The tin is tied shut with wire. She unties the wire."],
         ["ziada", "I promised myself that I would show you this tin after the seventh sticker. Take out your loose screw.", "sad"],
         ["*", "In the tin lie a tape player and a metal plate. The plate has three screws in it and one empty hole. Your loose screw fits the empty hole."],
-        ["*", "Ziada presses a button on the tape player. Women sing the tune that Ziada hums. The tune stops, and a bright voice says: \"Trust the block!\""],
+        ["*", "Ziada presses a button on the tape player. Women sing the tune that Ziada hums. The tune stops, and a bright voice says: \"Trust the Prof!\""],
         ["ziada", "This tape player was screwed into your chest when I found you. You were the robot on the stage. I have known for four months, and I told you that I did not know."]
       ],
       go: "truth_ask"
@@ -509,7 +521,7 @@ SK.story.add("ziada", {
     eve: {
       cam: "two",
       say: [
-        ["ziada", "Seven stickers, and now listen. A man has hired the stage for tonight, and Vusi's loudspeakers. He calls himself Dr Goodwill, and he says that he can get back the money that people lost to Golden Block.", "wary"],
+        ["ziada", "Seven stickers, and now listen. A man has hired the stage for tonight, and Vusi's loudspeakers. He calls himself Dr Goodwill, and he says that he can get back the money that people lost to Profcoin.", "wary"],
         ["ziada", "Nobody here has seen his face. But I have read his poster, and I know one man who writes posters like that one."],
         ["ziada", "If I am right, he knows what you were. Whatever this market has not heard from you by tonight, it may hear from him."]
       ],

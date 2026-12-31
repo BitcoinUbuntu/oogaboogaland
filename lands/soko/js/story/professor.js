@@ -37,7 +37,7 @@ SK.story.add("professor", {
   nodes: {
     poster: {
       say: [
-        ["*", "The stage is empty. A poster of the Professor still hangs here. He wears a white suit, and he holds up a gold block."],
+        ["*", "The stage is empty. A poster of the Professor still hangs here. He wears a black suit and a black hat, and he has a black beard. He holds up a gold coin with a P on it."],
         ["STATIC", "You look for this stage in your memory. You find only rain on the lid of a box."]
       ],
       end: true
@@ -68,7 +68,7 @@ SK.story.add("professor", {
     },
     poster_new: {
       say: [
-        ["*", "A new poster is pasted over the old poster of the Professor. It says: \"DR GOODWILL IS COMING. GOOD NEWS FOR EVERY FAMILY THAT LOST MONEY TO GOLDEN BLOCK.\" Under the words, a green robot waves."],
+        ["*", "A new poster is pasted over the old poster of the Professor. It says: \"DR GOODWILL IS COMING. GOOD NEWS FOR EVERY FAMILY THAT LOST MONEY TO PROFCOIN.\" Under the words, a green robot waves."],
         ["HAGGLE", "A poster costs money, and so does a stage. Dr Goodwill expects to earn that money back."]
       ],
       end: true
@@ -78,9 +78,10 @@ SK.story.add("professor", {
     arrive: {
       cam: "wide",
       say: [
-        ["*", "It is evening, and half the market has come to the stage. On the stage stands a man in a yellow suit, with a black beard. Beside him, on a box, stands a green robot with your face. The green robot has no wheels."],
+        ["*", "It is evening, and half the market has come to the stage. On the stage stands a bald man in a yellow suit. Beside him, on a box, stands a green robot. It has your face, with the same B. The green robot has no wheels."],
         ["*", "In front of the stage, a man in a red shirt sits at a table with a cash box. Mzee Kito sits in the front row beside his blackboard, and Chisomo sits on the ground beside Mzee Kito's chair."],
         ["UBUNTU", "Many people in this crowd have seen a man stand like this before. Nobody has said his name."],
+        ["sunday", "Look at that man's chin, Baba Tunde. It is paler than his cheeks. That chin had a beard on it for years.", "wary"],
         ["*", "Behind the crowd, Bosco's coffee lorry is parked across the front of a white van."],
         ["LEDGER", "Bosco's lorry comes on Thursdays. Today is Wednesday."]
       ],
@@ -94,8 +95,9 @@ SK.story.add("professor", {
       say: [
         ["*", "\"Good evening, my friends!\" says the man in the yellow suit. \"My name is Dr Goodwill, and I have come a long way to bring you good news.\""],
         ["*", "Graça climbs onto the stage. She lays her tape measure across the man's shoulders before he can step back."],
-        ["graca", "The left shoulder is one finger lower than the right. And this yellow suit is my white linen suit, dyed. Good evening, Professor. You have not paid me for the suit.", "neutral"],
+        ["graca", "The left shoulder is one finger lower than the right. A year ago I hid that shoulder inside a black linen suit. Your new tailor has not hidden it. Good evening, Professor. You have not paid me for the black suit.", "neutral"],
         ["*", "Sunday starts towards the stage with his broom, and Baba Tunde holds his arm. The man in the yellow suit begins to laugh."],
+        ["*", "He takes a black hat out of the bag at his feet, and he puts the hat on. The people at the front of the crowd step back."],
         ["professor", "Madam Graça! You needed only your tape measure. I hoped that you would be the first to know me.", "laugh"],
         ["professor", "My friends, would you have come to hear the Professor? You would have shut the gate, and you would have been right. So Dr Goodwill hired the stage. Give me five minutes. After that, Sunday may use his broom on me."]
       ],
@@ -104,7 +106,7 @@ SK.story.add("professor", {
     offer: {
       cam: "wide",
       say: [
-        ["professor", "A year ago Golden Block failed, and I ran away in the night like a coward. But I did not spend your money, my friends. For a whole year I have worked to get your money back, every note.", "sad"],
+        ["professor", "A year ago Profcoin failed, and I ran away in the night like a coward. But I did not spend your money, my friends. For a whole year I have worked to get your money back, every note.", "sad"],
         ["*", "The Professor holds up a thick book."],
         ["professor", "Every name is in this book, with the money that I owe. Madam Adjoa, I have not forgotten your blue tin.", "happy"],
         ["professor", "Your money is safe, and I guard it myself, day and night. I have put it into a new coin, called Good Rain. Good Rain is built on bitcoin, the same bitcoin as the orange stickers on your stalls."],
@@ -326,11 +328,12 @@ SK.story.add("professor", {
       say: [
         ["*", "Ziada climbs onto the stage with her tin."],
         ["ziada", "I can tell you what he was, because I opened him. A cable in his head was tied in a knot. With that knot in his cable, he could not say one word, and he could not lift one finger by himself.", "sad"],
+        ["ziada", "You all remember the P on his face. The P was a B, with gold paint over the bottom half. I scraped the gold paint off myself."],
         ["ziada", "When he woke, he asked me, \"Was I the robot on the stage?\" I said, \"I don't know.\" I lied to him. If you are angry tonight, be angry with me as well."],
         ["UBUNTU", "Ziada is telling two hundred people that she lied. She is looking only at you."],
         ["njeri", "We can be angry with you tomorrow, Ziada. Open the tin.", "busy"],
         ["*", "Ziada unties the wire. In the tin lie a tape player, and the metal plate that covered the tape player in your chest. The plate has three screws and one empty hole. You hold up your loose screw. The loose screw fits the empty hole."],
-        ["*", "Ziada presses a button on the tape player. Women are singing. Then a bright voice says: \"Trust the block!\" Your right arm starts to go up."],
+        ["*", "Ziada presses a button on the tape player. Women are singing. Then a bright voice says: \"Trust the Prof!\" Your right arm starts to go up."],
         ["STATIC", "You have stood on this spot before. First came the singing, and then your arm went up."]
       ],
       ask: [
@@ -351,7 +354,7 @@ SK.story.add("professor", {
         ["*", "Mulenga has carried his own tape player and a big loudspeaker onto the stage. He says something quietly, looking at his shoes."],
         ["you", "Say it louder, Mulenga."],
         ["mulenga", "I SAID, LISTEN TO THE TAPE AT HALF SPEED.", "proud"],
-        ["*", "Mulenga plays the tape that he found under this stage a year ago. \"Trust... the... block,\" says the big loudspeaker, slowly. It is a man's voice now, deep and friendly. Everybody in the market knows that voice."],
+        ["*", "Mulenga plays the tape that he found under this stage a year ago. \"Trust... the... Prof,\" says the big loudspeaker, slowly. It is a man's voice now, deep and friendly. Everybody in the market knows that voice."],
         ["mulenga", "For a year I believed that the robot's voice was on this tape. I was wrong. The Professor said those words himself, and he played his own voice fast, so that it would sound like a machine.", "neutral"],
         ["*", "\"Trust the rain!\" says the green robot, in the same bright voice. Nobody looks at the green robot. Everybody looks at the Professor."],
         ["*", "\"And that is our choir, singing under his voice,\" says a woman in the second row. \"He bought six tapes from us. Our song played while he took the money. We have not sung since.\""]
@@ -578,7 +581,7 @@ SK.story.add("professor", {
       cam: "two",
       say: [
         ["professor", "The market's money is in Good Rain, old friend, and Good Rain keeps its own record.", "happy"],
-        ["mulenga", "Golden Block kept its own record too, on your web page, and one Sunday morning the page was empty. Good Rain is your coin, Professor, and you keep its record. If Good Rain is built on bitcoin, show us the bitcoin.", "thinking"],
+        ["mulenga", "Profcoin kept its own record too, on your web page, and one Sunday morning the page was empty. Good Rain is your coin, Professor, and you keep its record. If Good Rain is built on bitcoin, show us the bitcoin.", "thinking"],
         ["*", "The Professor smiles. He opens his thick book at the last page, and he reads out a long row of letters and numbers. Then he lays the open book on the green robot's box."],
         ["professor", "That is an address, Engineer. Bitcoin sits at an address as money sits in an account. Bitcoin's record is open to everybody, so look for yourself.", "happy"],
         ["*", "Mulenga opens his old laptop. He has mended it, and for many days it has checked its own copy of bitcoin's whole record. He types in the address, and the laptop thinks for a minute."],
@@ -690,7 +693,7 @@ SK.story.add("professor", {
       say: [
         ["professor", "You told seven traders the truth about yourself, and the truth could have cost you this market. I have never told anybody a truth that could cost me. I shall try, once.", "thinking"],
         ["professor", "I found you at a bus station, in the rain. You were teaching bitcoin to four people and a goat, and nobody was listening. I listened for an hour. Then I offered you a lift. Your name was already written under your arm, and I never asked you what it meant.", "neutral"],
-        ["professor", "You were telling the truth about bitcoin, and nobody listened to you. I had the voice that people listen to. So I put my voice inside you."],
+        ["professor", "You were telling the truth about bitcoin, and nobody listened to you. I had the voice that people listen to. So I painted my letter over your letter, and I put my voice inside you."],
         ["STATIC", "A bus station, and rain. It is not the rain on the lid of the box. It is older rain."],
         ["*", "On the front of the coffee lorry, Bosco stops peeling his onion."],
         ["*", "\"Four people and a goat,\" says Bosco. \"I was the man with the goat. My lorry had a broken wheel, and I had nothing to do but listen.\""],

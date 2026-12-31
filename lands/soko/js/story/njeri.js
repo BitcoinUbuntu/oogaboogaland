@@ -51,7 +51,7 @@ SK.story.add("njeri", {
       go: "wheels"
     },
     cold: {
-      say: [["njeri", "The last robot with your face sold this market a coin called Golden Block. Carrots! Who asked for carrots?", "wary"]],
+      say: [["njeri", "The last robot with your face sold this market a coin called Profcoin. Carrots! Who asked for carrots?", "wary"]],
       go: "wheels"
     },
     loud: {
@@ -124,13 +124,13 @@ SK.story.add("njeri", {
     // ---- Crypto got here first: why is this not just the next coin? --------------------------------------------------
     crypto: {
       say: [
-        ["njeri", "First it was the Professor's Golden Block. Then a boy came selling a coin with a picture of a dog on it. Then the boy's cousin came, and his coin had a different dog. All three were called crypto.", "busy"],
+        ["njeri", "First it was the Professor and his Profcoin. Then a boy came selling a coin with a picture of a dog on it. Then the boy's cousin came, and his coin had a different dog. All three were called crypto.", "busy"],
         ["njeri", "Now you come with bitcoin. Why is bitcoin not just the next dog coin?", "thinking"]
       ],
       ask: [
         { t: "Because the people who run bitcoin are honest.", trust: -1, go: "crypto_no" },
         { t: "Maybe it is. And it is too late for people like us anyway. The people who came early have all the bitcoin.", if: "!bad.bb.late && !cleared.bb.late", bad: "bb.late", trust: -1, go: "crypto_fud" },
-        { t: "Because nobody can make extra bitcoin. The Professor could make more Golden Block whenever he liked, and the boy could make more dog coins.", trust: 1, go: "crypto_yes" },
+        { t: "Because nobody can make extra bitcoin. The Professor could make more Profcoin whenever he liked, and the boy could make more dog coins.", trust: 1, go: "crypto_yes" },
         { t: "Because bitcoin is the biggest coin, and the biggest coin is the safest.", trust: -1, go: "crypto_hype" }
       ]
     },
@@ -144,7 +144,7 @@ SK.story.add("njeri", {
       go: "crypto_done"
     },
     crypto_no: {
-      say: [["njeri", "The Professor said the same about Golden Block. Honest people, he said. He had a photograph of them.", "wary"]],
+      say: [["njeri", "The Professor said the same about Profcoin. Honest people, he said. He had a photograph of them.", "wary"]],
       go: "crypto_done"
     },
     crypto_hype: {

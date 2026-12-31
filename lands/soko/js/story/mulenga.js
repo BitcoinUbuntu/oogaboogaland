@@ -61,8 +61,8 @@ SK.story.add("mulenga", {
     crypto: {
       say: [
         ["*", "Mulenga pulls a small drawer half out of his bench. The drawer has a label: CRYPTO."],
-        ["mulenga", "Things that fail in the same way go into the same drawer. The Professor shouted \"bitcoin\", and he sold Golden Block. So Golden Block and bitcoin are both in this drawer.", "neutral"],
-        ["mulenga", "Golden Block failed on a Sunday morning. Every person's money disappeared from the Professor's web page in the same minute. So somewhere there was one switch, and the Professor had his hand on that switch.", "thinking"],
+        ["mulenga", "Things that fail in the same way go into the same drawer. The Professor shouted \"bitcoin\", and he sold Profcoin. So Profcoin and bitcoin are both in this drawer.", "neutral"],
+        ["mulenga", "Profcoin failed on a Sunday morning. Every person's money disappeared from the Professor's web page in the same minute. So somewhere there was one switch, and the Professor had his hand on that switch.", "thinking"],
         ["FUD", "Will Mulenga put you into that drawer as well?"]
       ],
       go: "crypto_q"
@@ -92,7 +92,7 @@ SK.story.add("mulenga", {
     company: {
       say: [
         ["mulenga", "On which street is the head office?", "wary"],
-        ["mulenga", "The Professor told us that a great company owned Golden Block. Nobody ever saw the door of that company.", "angry"],
+        ["mulenga", "The Professor told us that a great company owned Profcoin. Nobody ever saw the door of that company.", "angry"],
         ["mulenga", "Spéciose, at the coffee stall up the steps, keeps a money box that no person can open alone. Go and ask her where bitcoin's head office is. Then come back, and tell me where the switch is."]
       ],
       end: true
@@ -329,7 +329,7 @@ SK.story.add("mulenga", {
       cam: "close",
       say: [
         ["*", "Mulenga opens the drawer marked CRYPTO. Inside are four dead batteries, and a tape from a tape player, with dried mud on it."],
-        ["mulenga", "On the Professor's last Saturday, I stood as near to the stage as you are to my lamp. The robot said, \"Trust the block.\" Its voice wobbled, as a song wobbles on an old tape.", "thinking"],
+        ["mulenga", "On the Professor's last Saturday, I stood as near to the stage as you are to my lamp. The robot said, \"Trust the Prof.\" Its voice wobbled, as a song wobbles on an old tape.", "thinking"],
         ["mulenga", "A rubber belt was slipping inside a tape player. I have changed a thousand of those belts. So I said, \"That robot is a tape player with a painted lid.\" I said it once.", "neutral"],
         ["you", "Did anybody hear you?"],
         ["mulenga", "The man beside me heard. He said, \"Engineer, don't be jealous.\" The Professor was the first person in this market to call me Engineer. After his first Saturday, everybody did.", "sad"],
@@ -359,11 +359,11 @@ SK.story.add("mulenga", {
     tin: {
       set: ["clue.mulenga"],
       say: [
-        ["mulenga", "On the Sunday morning, after the Professor had gone, I looked under the stage. Somebody had changed the robot's batteries there, and had left four dead batteries and this worn tape in the dirt. The tape says \"Trust the block\" nine times.", "neutral"],
+        ["mulenga", "On the Sunday morning, after the Professor had gone, I looked under the stage. Somebody had changed the robot's batteries there, and had left four dead batteries and this worn tape in the dirt. The tape says \"Trust the Prof\" nine times.", "neutral"],
         ["mulenga", "Between the words, you can hear an older recording underneath. The Professor recorded his robot's voice over a choir. The women's voices are good."],
         ["STATIC", "You look through your memory for a choir. You find only the tune that Ziada hums."],
-        ["mulenga", "Now you. Say \"Trust the block\", and say it slowly.", "thinking"],
-        ["you", "Trust. The. Block."],
+        ["mulenga", "Now you. Say \"Trust the Prof\", and say it slowly.", "thinking"],
+        ["you", "Trust. The. Prof."],
         ["mulenga", "A tape can't slow down because I ask it to. So you are not a tape. I have measured nothing more.", "neutral"]
       ],
       ask: [

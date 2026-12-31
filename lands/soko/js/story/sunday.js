@@ -85,7 +85,7 @@ SK.story.add("sunday", {
       go: "mirror"
     },
     tunde: {
-      say: [["*", "Baba Tunde leans towards you from the barber's chair. His name means the father of Tunde, and nobody in the market calls him anything else. \"Your bitcoin,\" he whispers, loudly enough for the whole shop to hear. \"Does it double, like Golden Block?\""]],
+      say: [["*", "Baba Tunde leans towards you from the barber's chair. His name means the father of Tunde, and nobody in the market calls him anything else. \"Your bitcoin,\" he whispers, loudly enough for the whole shop to hear. \"Does it double, like Profcoin?\""]],
       ask: [
         { t: "Yes. Bitcoin is guaranteed to double.", if: "!bad.bb.double && !cleared.bb.double", bad: "bb.double", trust: -1, go: "double" },
         { t: "No. The price of bitcoin can go down, and nobody can promise that it will go up.", go: "tunde_no", trust: 1 },
@@ -186,7 +186,7 @@ SK.story.add("sunday", {
     // ---- Crypto got here first: how many did the maker keep? ---------------------------------------------------------
     crypto: {
       say: [
-        ["sunday", "After the Professor ran away, my nephew found out how Golden Block was made. The Professor made every coin of Golden Block himself, in one afternoon. He gave himself nine coins out of every ten. Then he came here and sold us the tenth coin.", "angry"],
+        ["sunday", "After the Professor ran away, my nephew found out how Profcoin was made. The Professor made every Profcoin himself, in one afternoon. He gave himself nine coins out of every ten. Then he came here and sold us the tenth coin.", "angry"],
         ["sunday", "So don't tell me about the future. Tell me how many bitcoins the maker of bitcoin gave to himself, before anybody else could have one.", "wary"]
       ],
       ask: [
@@ -230,11 +230,11 @@ SK.story.add("sunday", {
     promise: {
       say: [
         ["sunday", "Listen well, everybody on this bench, because people tell this story as if we were fools. I asked the Professor fifty questions. He sat in my shop and drank my water, and he had fifty answers.", "angry"],
-        ["sunday", "To the crowd he said, \"Trust me.\" To me he said, \"Don't trust me, Sunday. Try Golden Block with a little money.\" So I gave him a little money. Ten days later he brought my money back doubled, in cash, and I counted it on the shelf under this mirror.", "neutral"],
+        ["sunday", "To the crowd he said, \"Trust me.\" To me he said, \"Don't trust me, Sunday. Try Profcoin with a little money.\" So I gave him a little money. Ten days later he brought my money back doubled, in cash, and I counted it on the shelf under this mirror.", "neutral"],
         ["sunday", "So I had proof. I had held the doubled money in my hand. Now tell me, robot. What did that doubled money prove?", "thinking"]
       ],
       ask: [
-        { t: "The doubled money proved that Golden Block worked, until the Professor got greedy.", go: "pr_worked" },
+        { t: "The doubled money proved that Profcoin worked, until the Professor got greedy.", go: "pr_worked" },
         { t: "The doubled money proved that the Professor had somebody else's money to give you.", go: "pr_other", trust: 1 },
         { t: "The doubled money proved nothing that you could check for yourself, without asking the Professor.", need: "node", go: "pr_check", trust: 2 },
         { t: "The doubled money proved that you should have asked fifty-one questions.", go: "pr_blame", trust: -1 }
@@ -245,7 +245,7 @@ SK.story.add("sunday", {
       go: "pr_done"
     },
     pr_worked: {
-      say: [["sunday", "Golden Block never worked! It had no farm and no shop to earn money. It had only a line of people, and a cash box. The Professor paid the first people in the line with the money of the people who came after them!", "angry"]],
+      say: [["sunday", "Profcoin never worked! It had no farm and no shop to earn money. It had only a line of people, and a cash box. The Professor paid the first people in the line with the money of the people who came after them!", "angry"]],
       go: "pr_done"
     },
     pr_check: {
@@ -313,14 +313,14 @@ SK.story.add("sunday", {
       say: [
         ["*", "Sunday swings the mirror right round. On the back are eleven names. Beside each name is a long row of small boxes. One row has many ticks in it. Ten rows are empty."],
         ["sunday", "We had an esusu, a savings circle. There were twelve of us, for nine years. Every month each of us put money in, and one of us took all of that month's money home. In nine years nobody missed a month.", "proud"],
-        ["sunday", "When my money came back doubled, I bought my wife new shoes, and I took her to the circle's meeting in them. Nobody needed to ask me if Golden Block paid.", "sad"],
+        ["sunday", "When my money came back doubled, I bought my wife new shoes, and I took her to the circle's meeting in them. Nobody needed to ask me if Profcoin paid.", "sad"],
         ["sunday", "And on the Professor's last Saturday I was the one holding the microphone. \"Ladies and gentlemen, my good friend the Professor.\" I had ironed my best shirt.", "sad"],
         ["sunday", "My eleven friends trusted me. They had only just met the Professor.", "sad"],
         ["sunday", "So I cut my friends' hair without pay, until I have paid back what they lost. One tick is one free haircut. Ten of the eleven friends have never come. Baba Tunde comes every ten days, and his hair does not grow so fast.", "neutral"]
       ],
       ask: [
         { t: "Baba Tunde does not come for the haircut.", go: "list_tunde" },
-        { t: "The Professor used you. You were his proof that Golden Block paid.", go: "list_proof" },
+        { t: "The Professor used you. You were his proof that Profcoin paid.", go: "list_proof" },
         { t: "[Swing the mirror back for Sunday]", go: "list_shut" }
       ]
     },
@@ -503,7 +503,7 @@ SK.story.add("sunday", {
       fix: "bb.zero",
       say: [
         ["sunday", "Worth nothing by Christmas! And who told you that?", "angry"],
-        ["sunday", "The Professor told me that Golden Block doubles in thirty days. You told Adjoa that bitcoin will be worth nothing by Christmas. It is the same trick. Both of you say that you know what will happen next month, and nobody knows.", "thinking"],
+        ["sunday", "The Professor told me that Profcoin doubles in thirty days. You told Adjoa that bitcoin will be worth nothing by Christmas. It is the same trick. Both of you say that you know what will happen next month, and nobody knows.", "thinking"],
         ["sunday", "Go back to Adjoa and say this. \"The price of bitcoin can fall a long way, and I don't know when.\" No crowd ever came to hear a man say that.", "neutral"]
       ],
       end: true
