@@ -127,14 +127,15 @@
     const th = p.ph, mid = th - TAU * 0.29, bounce = k.bounce * (load ? 0.45 : 1) * (long / 0.3);
     // Standing, the weight is on one leg, and now and then it goes over to the other.
     const D = p.stood; D.t -= dt; if (D.t <= 0 && D.q >= 1 && w < 0.1) { D.t = (3 + k.r() * 7) * k.calm; D.from = D.to; D.to = -D.to * (0.6 + k.r() * 0.4) / Math.abs(D.to); D.q = 0; } D.q = Math.min(1, D.q + dt / 1.1);
-    const lean = lerp(D.from, D.to, smooth(0, 0.75, D.q)), slow = drift(t * 0.42, seed), reach = o.reach || 0, high = o.high || 0, says = o.talk || 0, beat = says ? Math.sin(t * 5.3 + seed) * 0.5 + Math.sin(t * 3.1 + seed * 2) * 0.5 : 0;
+    const lean = lerp(D.from, D.to, smooth(0, 0.75, D.q)), slow = drift(t * 0.42, seed), reach = o.reach || 0, high = o.high || 0, stoop = o.stoop || 0, says = o.talk || 0, beat = says ? Math.sin(t * 5.3 + seed) * 0.5 + Math.sin(t * 3.1 + seed * 2) * 0.5 : 0;
     const hip = Math.cos(mid) * k.hips * w;
     p.bank += (clamp(p.turning * p.v * 0.045, -0.09, 0.09) * w - p.bank) * damp(5, dt); // into the bend
     b.position.x = lean * 0.042 * still + slow * 0.006 * still + Math.cos(mid) * 0.020 * w; b.position.z = reach * -0.045 + drift(t * 0.33, seed + 1) * 0.008 * still;
     b.position.y = WAIST - (0.010 + Math.abs(lean) * 0.006) * still - (0.004 + long * long * 0.24) * w + Math.cos(mid * 2) * long * long * 0.17 * (0.75 + 0.25 * bounce) * w + breath * 0.0012 - reach * 0.012;
+    if (stoop) { b.position.y -= stoop * 0.30; b.position.z -= stoop * 0.13; } // down to the ground: the knees give, the hips go back
     b.rotation.y = -Math.cos(th) * 0.13 * w * (skirt ? 0.8 : 1) + slow * 0.04 * still; b.rotation.z = lean * 0.066 * still * k.hips + hip * 0.045 - p.bank * 0.4; put(B, 0, b.rotation.y, b.rotation.z);
     const chest = Math.cos(th - 0.25) * 0.115 * w * (push ? 0.4 : load ? 0.5 : 1) * k.swing + (look * 0.16 + drift(t * 0.37, seed + 4) * 0.05) * still; // which way the shoulders turn, as seen from the ground
-    tr.x = k.lean * (0.4 + 0.6 * w) + (push ? 0.20 : 0) + (load ? -k.lean * 0.9 : 0) + breath * 0.010 + Math.sin(th * 2) * 0.012 * w - J * 0.20 + reach * (0.30 - high * 0.22) + says * (0.035 + beat * 0.025) + drift(t * 0.29, seed + 5) * 0.022 * still;
+    tr.x = k.lean * (0.4 + 0.6 * w) + (push ? 0.20 : 0) + (load ? -k.lean * 0.9 : 0) + breath * 0.010 + Math.sin(th * 2) * 0.012 * w - J * 0.20 + reach * (0.30 - high * 0.22) + says * (0.035 + beat * 0.025) + drift(t * 0.29, seed + 5) * 0.022 * still + stoop * 1.02;
     tr.y = chest - b.rotation.y + says * drift(t * 1.3, seed) * 0.08; tr.z = -(b.rotation.z + p.bank * 0.4) * 1.15 - p.bank * 0.6 - lean * 0.018 * still + hip * 0.010 + (p.bag !== undefined ? (p.bag ? 1 : -1) * -0.025 : 0); put(Tt, tr.x, tr.y, tr.z);
     let ahead = 0, behind = 0;
     for (let i = 0; i < 2; i++) {
@@ -163,7 +164,7 @@
       // At rest: what they do with them now.
       const what = bag ? null : says > 0.5 ? null : (WAYS[I.way] || WAYS.hang)[i];
       if (what) { const q = HANDS[what]; for (let j = 0; j < 7; j++) G[j] = q[j]; if (what === "hip") G[0] *= a.wide / 0.164; else if (what === "clasp" || what === "hold") { G[1] += i * -0.022; G[2] *= p.girth; } else if (what === "back") G[2] *= p.girth; else if (what === "scratch") G[2] += Math.sin(t * 13) * 0.016; else if (what === "offer") { G[0] += drift(t * 1.4, seed) * 0.07; G[1] += drift(t * 1.9, seed) * 0.03; } }
-      else hang(G, a.wide, 0.03 + slow * 0.05 * m + J * 0.8, 0.14 + k.bend * 0.6 + (bag ? 0.05 : 0), bag ? 0.17 : 0.115, 0.35);
+      else hang(G, a.wide, 0.03 + slow * 0.05 * m + J * 0.8, 0.14 + k.bend * 0.6 + (bag ? 0.05 : 0), bag ? p.wide || 0.17 : 0.115, 0.35);
       if (says > 0 && !bag) { // words: the hands rise with a phrase, keep time, and sink again
         const both = smooth(-0.2, 0.3, drift(t * 0.31, seed + 9)), h = says * smooth(-0.35, 0.25, drift(t * 0.9, seed + 2)) * (i ? 1 : both), n = i * 2.3;
         const q = [0.175 + drift(t * 1.7, seed + n) * 0.075, 0.070 + drift(t * 2.1, seed + n + 1) * 0.075 + beat * 0.030, 0.255 + drift(t * 1.5, seed + n + 2) * 0.050, 0.6, -1, -0.5, -0.5 + drift(t * 1.2, seed + n) * 0.6]; for (let j = 0; j < 7; j++) G[j] = lerp(G[j], q[j], h);
@@ -171,12 +172,20 @@
       if (reach > 0 || o.lift) { const r = p.bag === 1 ? 0 : 1; if (i === r) { const q = [0.120 - high * 0.03, 0.015 + high * 0.46, 0.395 + high * 0.03, 0.6, -0.7, -0.5, 1.3], e = [0.055, 0.145 + drift(t * 0.9, seed) * 0.015, 0.265, 0.7, -1, -0.3, 0.2 + drift(t * 1.1, seed) * 0.7]; for (let j = 0; j < 7; j++) G[j] = lerp(lerp(G[j], e[j], o.lift || 0), q[j], reach); } }
       round(G); const e = damp(says > 0 || reach > 0 ? 7 : 4.2, dt); for (let j = 0; j < 7; j++) g[j] += (G[j] - g[j]) * e;
       // Walking: the arm swings from the shoulder, further forward than back, and the elbow follows a moment later.
-      hang(G, a.wide, 0.02 + (sw > 0 ? sw * 0.36 : sw * 0.38) * big + J, k.bend + (0.5 + late * 0.5) * 0.30 * big + (bag ? 0.05 : 0), (bag ? 0.17 : 0.095) + Math.max(0, -sw) * 0.05, 0.30);
+      hang(G, a.wide, 0.02 + (sw > 0 ? sw * 0.36 : sw * 0.38) * big + J, k.bend + (0.5 + late * 0.5) * 0.30 * big + (bag ? 0.05 : 0), (bag ? p.wide || 0.17 : 0.095) + Math.max(0, -sw) * 0.05, 0.30);
       round(G); for (let j = 0; j < 7; j++) G[j] = lerp(g[j], G[j], w); flat(p, G);
       carry(p, i, G, shrug);
+      if (stoop) { // one hand to what stands on the ground (`spot`, from where they stand), the other on the knee
+        const c = shoulder(p, i, shrug), T = bag ? p.spot : [m * 0.135, 0.53, 0.20], k2 = smooth(0.05, 0.85, stoop); by(V, B, H[0], H[1], H[2]); V[0] += b.position.x; V[1] += b.position.y; V[2] += b.position.z;
+        for (let j = 0; j < 3; j++) V[j] = lerp(V[j], T[j], k2); back(H, B, V[0] - b.position.x, V[1] - b.position.y, V[2] - b.position.z); limb(c.up, c.fore, S, H, UPPER, HAND, P, 1, -m * G[6]);
+      }
+      if (bag && p.holds) { // where the closed hand is
+        put(U, a.up.rotation.x, a.up.rotation.y, a.up.rotation.z); put(F, a.fore.rotation.x, a.fore.rotation.y, a.fore.rotation.z); mul(W, U, F); by(V, U, 0, -UPPER, 0); by(P, W, -m * 0.022, -0.328, 0);
+        by(H, B, a.up.position.x + V[0] + P[0], a.up.position.y + V[1] + P[1], a.up.position.z + V[2] + P[2]); p.holds[0] = b.position.x + H[0]; p.holds[1] = b.position.y + H[1]; p.holds[2] = b.position.z + H[2];
+      }
       if (bag && p.basket) { put(U, a.up.rotation.x, a.up.rotation.y, a.up.rotation.z); put(F, a.fore.rotation.x, a.fore.rotation.y, a.fore.rotation.z); mul(W, U, F); mul(W2, B, W); const s = SK.arms.spring(p.sway, clamp(sw * 0.10 * w + J * 0.5, -0.3, 0.3), 7.5, 0.18, dt); put(F, -s, 0, 0); undo(W, W2, F); take(p.basket.rotation, W); }
     }
-    if (reach > 0) nod = lerp(nod, 0.55, reach * (1 - high)); if (o.lift) nod = lerp(nod, 0.42, o.lift * (1 - reach));
+    if (reach > 0) nod = lerp(nod, 0.55, reach * (1 - high)); if (o.lift) nod = lerp(nod, 0.42, o.lift * (1 - reach)); if (stoop) nod = lerp(nod, 0.95, stoop);
     if (says) { nod += beat * 0.045; look += drift(t * 1.1, seed + 7) * 0.12; }
     seen(b.rotation.y + tr.y, tr.x * (load ? 1 : 0.85), load ? -tr.z - b.rotation.z : (k.tilt + slow * 0.03) - (tr.z + b.rotation.z) * 0.9 + (o.hears || 0) * 0.07 * m1(seed));
   };

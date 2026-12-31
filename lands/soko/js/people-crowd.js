@@ -253,7 +253,7 @@
     // The last evening's crowd (js/evening.js): out of sight till then, and never thinned out for a talk. They have a hat of their own as well.
     const evening = [];
     { const inside = rand; rand = random(1907);
-      for (const s of SK.evening.FOLK) { const p = person(s); place(p, s.x, s.z, s.yaw, true); p.act = s.act; if (s.sit) { p.seat = s.seat; p.node.position.y = s.up || 0; } p.step = s.step; if (s.peels) peeler(p); p.out = !!s.out; p.first = s.first; p.late = s.late; p.from = [s.x, s.z, s.yaw]; p.evening = true; p.node.visible = false; evening.push(p); }
+      for (const s of SK.evening.FOLK) { const p = person(s); place(p, s.x, s.z, s.yaw, true); p.act = s.act; if (s.sit) { p.seat = s.seat; p.node.position.y = s.up || 0; } p.step = s.step; if (s.peels) peeler(p); p.out = !!s.out; p.first = s.first; p.late = s.late; p.leaves = !!s.leaves; p.from = [s.x, s.z, s.yaw]; p.evening = true; p.node.visible = false; evening.push(p); }
       rand = inside; }
     // Whoever walks round by the stage at other times is one of them then.
     const passers = walkers.filter(p => p.walk === walks[6] || p.walk === walks[7]);
@@ -272,7 +272,7 @@
     const setLong = places => { joined = places && new Set(ranked.filter(p => !p.trip && p.land === world && (p.walk || places.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 1)))); if (stands) setEvening(true); };
 
     // ---- One person's frame ----
-    const mind = { moved: 0, turned: 0, look: 0, nod: 0, talk: 0, hears: 0, reach: 0, lift: 0, high: 0, sells: false };
+    const mind = { moved: 0, turned: 0, look: 0, nod: 0, talk: 0, hears: 0, reach: 0, lift: 0, high: 0, stoop: 0, sells: false };
     // From one place to another and no further: into the queue, and back.
     const trek = (p, dt) => {
       const k = p.trek; if ((k.wait -= dt) > 0) return;
@@ -340,7 +340,8 @@
       if (p.touches) { M.reach = M.high = 1; M.look = -0.25; M.nod = 0.12; } // her own name, on the blackboard
       if (p.eyes) { M.look = clamp(turn(Math.atan2(p.eyes[0] - p.x, p.eyes[1] - p.z) - p.node.rotation.y), -1.1, 1.1); M.nod = 0.03; }
       if (p.load) { M.look *= 0.4; M.nod = 0; }
-      SK.move.pose(p, dt, t, M);
+      M.stoop = p.stoop || 0; if (M.stoop) M.look *= 1 - M.stoop;
+      SK.move.pose(p, dt, t, M); if (p.after) p.after(p, dt);
     };
 
     // The far figure takes its stance from the near one.
@@ -402,7 +403,7 @@
       for (const p of people) {
         if (!p.node.visible) continue;
         // Nobody walks between the camera and two people talking.
-        if (lane.on && !p.peels && !p.touches) { const vx = eye.x - lane.x, vz = eye.z - lane.z, k = ((p.x - lane.x) * vx + (p.z - lane.z) * vz) / (vx * vx + vz * vz || 1); p.aside = k > -0.1 && k < 1.5 && Math.hypot(p.x - lane.x - vx * k, p.z - lane.z - vz * k) < 1.3; } else p.aside = false;
+        if (lane.on && !p.peels && !p.touches && !p.leaves) { const vx = eye.x - lane.x, vz = eye.z - lane.z, k = ((p.x - lane.x) * vx + (p.z - lane.z) * vz) / (vx * vx + vz * vz || 1); p.aside = k > -0.1 && k < 1.5 && Math.hypot(p.x - lane.x - vx * k, p.z - lane.z - vz * k) < 1.3; } else p.aside = false;
         const d = Math.hypot(p.x - eye.x, p.z - eye.z), every = !SK.math.PHONE ? 1 : d > 60 ? 6 : d > 34 ? 3 : 1, rest = p.node.away ? 4 : every; // nobody sees them: every fourth picture is enough
         p.slow += dt;
         // Near: every part, and a plain figure for the shadow. Further off: the plain figure alone. Past that, nobody.
@@ -423,7 +424,7 @@
     };
     for (const p of people) { p.slow = 0; for (let i = 0; i < 12; i++) step(p, 0.05, i * 0.05, 1e4, 1e4); stand(p); }
     SK.train.crowd(people);
-    return { root, people, update, setBusy, setEvening, setLong, hide, shapes: G, evening, place, lane, birds, beasts };
+    return { root, people, update, setBusy, setEvening, setLong, hide, shapes: G, evening, place, grip, lane, birds, beasts };
   };
   SK.crowd = { create };
 })();

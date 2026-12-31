@@ -26,7 +26,7 @@
   const FOLK = [];
   const man = (x, z, yaw, o = {}) => FOLK.push({ x, z, yaw, act: "watch", ...o });
   { const [x, z] = by(TABLE, 0, -0.74); man(x, z, TABLE.yaw, { act: "sit", seat: 0.45, sit: true, fem: false, face: 3, wear: "crop", cloth: "#d8352a", print: 0 }); }
-  { const [x, z] = by(LORRY, 0.10, 2.955); man(x, z, LORRY.yaw, { act: "sit", up: 0.745, seat: 0.715, step: 0.235, sit: true, fem: false, face: 6, wear: "straw", cloth: "#3f7f9a", print: 0, peels: true }); } // Bosco, on the bonnet with his feet on the bumper, peeling an onion
+  { const [x, z] = by(LORRY, 0.10, 2.955); man(x, z, LORRY.yaw, { act: "sit", up: 0.745, seat: 0.715, step: 0.235, sit: true, fem: false, face: 6, wear: "straw", cloth: "#d8432f", print: 0, peels: true }); } // Bosco, on the bonnet with his feet on the bumper, peeling an onion
   // The crowd: two rows on an arc with gaps to walk through, and a few at the sides. Turned to the stage, not one of them quite straight.
   { const r = random(37), ring = (from, to, n, dist, skip, kids) => { for (let i = 0; i < n; i++) { if (skip.includes(i)) continue; const a = from + (to - from) * i / (n - 1) + (r() - 0.5) * 0.045, d = dist + (r() - 0.5) * 0.45, x = STAGE.x + Math.sin(a) * d, z = STAGE.z + Math.cos(a) * d; man(x, z, facing(x, z) + (r() - 0.5) * 0.3, { fem: i % 2 === 0, kid: kids.includes(i) }); } };
     ring(-0.56, 0.60, 11, 11.4, [5], [3, 8]); ring(-0.46, 0.54, 9, 12.6, [3, 5], []); ring(0.36, 0.66, 5, 13.8, [], [2]); ring(-0.56, -0.36, 3, 13.8, [], []); }
@@ -44,7 +44,9 @@
   const JOIN = FOLK.map((f, i) => ({ f, i })).filter(({ f }) => f.act === "watch" && !f.first).sort((a, b) => Math.hypot(a.f.x + 9, a.f.z + 24) - Math.hypot(b.f.x + 9, b.f.z + 24)).map(({ i }) => i);
   for (let i = FIRST.length + JOIN.length; i < QUEUE.length - 1; i++) { const [x, z, yaw] = QUEUE[i]; man(x, z, yaw, { fem: i % 2 === 0, late: true }); } // one fewer than there are places: Adjoa stands in it too
   // Bosco once he has climbed down, behind the Professor at the blackboard. He comes last, so that everybody else keeps the looks they had.
-  { const [x, z] = by(BOARD, 2.15, -0.10); man(x, z, facing(x, z, ...by(BOARD, 1.2, 0.5)), { fem: false, face: 6, wear: "straw", cloth: "#3f7f9a", print: 0, out: true }); }
+  { const [x, z] = by(BOARD, 2.15, -0.10); man(x, z, facing(x, z, ...by(BOARD, 1.2, 0.5)), { fem: false, face: 6, wear: "straw", cloth: "#d8432f", print: 0, out: true }); }
+  // The man at the back who nearly goes home, his basket on the ground beside him.
+  const LEAVER = [3.3, -22.3, facing(3.3, -22.3)]; man(...LEAVER, { fem: false, face: 1, wear: "crop", cloth: "#4f9a6a", print: 0, leaves: true });
 
   // ---- Building ----
   // All of it, or what is there the morning after: the table, empty but for a paper pinned to it (`"left"`, the bad ending), or the
@@ -149,6 +151,32 @@
     // The cone goes with the words, three slow ones, and then the hum of the tape. It runs until he has said what he heard.
     const beats = dt => { mu.t += dt; const u = mu.t % 6.5, w = [0.5, 2.0, 3.1].reduce((a, s, i) => a + Math.max(0, 1 - Math.abs((u - s - 0.45) / (i === 1 ? 0.35 : 0.55))), 0.10); cone.position.z = Math.sin(mu.t * 44) * 0.011 * w; };
 
+    // ---- The man with the basket. He bends down for it and turns to go, or puts it down again, or walks out with it ----
+    const leaver = folk.find(p => p.leaves), POT = 0.86, TALL = 0.398 * POT, pot = node({ geometry: dressed("basket"), scale: vec(POT, POT, POT), visible: false }), k = { does: "", t: 0, held: 0, has: false }, ASIDE = [4.75, -21.45, 1.25]; add(crowd.root, pot);
+    leaver.spot = [-0.33, TALL / leaver.size + 0.036, 0.31]; leaver.holds = [0, 0, 0]; leaver.wide = 0.33;
+    const GROUND = (([x, , z], s, a) => [LEAVER[0] + (x * Math.cos(a) + z * Math.sin(a)) * s, LEAVER[1] + (z * Math.cos(a) - x * Math.sin(a)) * s])(leaver.spot, leaver.size, LEAVER[2]), LIES = world.groundAt(...GROUND);
+    const grips = on => { if (k.has !== on) crowd.grip(leaver, on ? "fist" : "rest", 1); k.has = on; };
+    leaver.after = (p, dt) => {
+      if (k.does === "up" || k.does === "down") {
+        const up = k.does === "up", s = up ? 0.15 : 0.55; k.t += dt; p.stoop = SK.math.smooth(s, s + 0.95, k.t) * (1 - SK.math.smooth(s + 1.25, s + 2.2, k.t)); if (k.t > s) p.bag = 1; if (k.t > s + 1.08) grips(up);
+        if (k.t > s + 2.25) { k.does = ""; p.stoop = 0; if (up) p.trek = { to: ASIDE, wait: 0, by: [], turn: turns++ }; else { p.bag = undefined; p.does.way = "hang"; p.does.t = 6; } }
+      }
+      if (k.to === "held" && !k.does && !p.trek) p.eyes = [STAGE.x, STAGE.z]; // one more look at the stage
+      k.held = Math.max(0, Math.min(1, k.held + (k.has ? dt : -dt) * 7)); const w = k.held, a = p.yaw, s = p.size, [x, y, z] = p.holds, n = p.node.position, c = Math.cos(a), q = Math.sin(a), o = pot.position, sway = w * p.w * Math.sin(p.ph) * 0.07;
+      const hx = n.x + (x * c + z * q) * s - q * Math.sin(sway) * TALL, hz = n.z + (z * c - x * q) * s - c * Math.sin(sway) * TALL, hy = n.y + y * s - TALL * Math.cos(sway);
+      o.x = GROUND[0] + (hx - GROUND[0]) * w; o.y = LIES + (hy - LIES) * w; o.z = GROUND[1] + (hz - GROUND[1]) * w; pot.rotation.y = w > 0 && k.does !== "down" || w === 1 ? a + PI / 2 : LEAVER[2] + PI / 2; pot.rotation.z = -sway;
+    };
+    // How it is at once: "" standing with the basket on the ground, "held" aside and about to go, "gone".
+    const basketIs = how => {
+      const p = leaver, gone = how === "gone", held = how === "held"; k.does = ""; p.stoop = 0; p.trek = null; p.eyes = null; grips(held); k.held = +held; p.bag = held ? 1 : undefined; crowd.hide(p, gone); pot.visible = on === "evening" && !gone; k.is = how;
+      crowd.place(p, ...(held ? ASIDE : LEAVER), true); if (held) p.eyes = [STAGE.x, STAGE.z];
+    };
+    const rests = () => { if (k.is !== k.to) basketIs(k.to); };
+    const leaves = does => {
+      const p = leaver; if (does === "out") { basketIs("held"); p.eyes = null; p.trek = { to: [1.4, -9.0, 0], wait: 0.5, by: [[4.9, -20.4], [4.75, -17.2], [3.4, -13.6]], turn: turns++ }; k.to = "gone"; return; }
+      basketIs(""); if (does === "down") { grips(true); k.held = 1; p.bag = 1; } k.is = "moves"; k.does = does; k.t = 0; k.to = does === "up" ? "held" : "";
+    };
+
     // ---- Bosco and his lorry, and where the Professor goes ----
     const { lorry, wheels, tin: putDown } = world.evening, bosco = folk.find(p => p.peels), below = folk.find(p => p.out), prof = cast.professor, WAY_OUT = 6.4; // metres it backs away
     const drive = { t: -1 };
@@ -175,7 +203,7 @@
     const goes = (c, x, z, yaw) => { const n = c.node; n.position.x = x; n.position.z = z; n.position.y = world.groundAt(x, z); n.rotation.y = yaw; };
     // Everything as it is when the evening begins.
     const fresh = () => {
-      written(false); board.set(""); reads(false); drive.t = -1; drives(0); peels(true); crowd.hide(bosco, false); crowd.hide(below, true); putDown.visible = loud.visible = false; cone.position.z = 0; const h = prof.home; goes(prof, h.x, h.z, h.yaw);
+      k.to = ""; basketIs(""); written(false); board.set(""); reads(false); drive.t = -1; drives(0); peels(true); crowd.hide(bosco, false); crowd.hide(below, true); putDown.visible = loud.visible = false; cone.position.z = 0; const h = prof.home; goes(prof, h.x, h.z, h.yaw);
       for (const p of folk) if (p.act === "watch" && !p.trek) p.yaw = p.node.rotation.y = p.from[2];
     };
     // The crowd turns round to what happens behind it, or at the blackboard; not one of them quite straight.
@@ -216,6 +244,7 @@
     };
     // Whoever speaks in the queue turns out of it, so that we see her face.
     const speaks = who => {
+      if (who) rests();
       if (mu.up && who === "mulenga") mu.shy = 0;
       if (z.at === "beside" && z.row) { if (z.t >= 0 && who) isAt("beside"); if (z.t < 0) ziada.node.rotation.y = who === "ziada" ? -0.95 : z.yaw; }
       if (hers.row && all.indexOf(adjoa) < inLine && adjoa.load) adjoa.node.rotation.y = who !== "adjoa" ? hers.yaw : all[0] === adjoa ? 2.05 : 3.55; };
@@ -223,7 +252,7 @@
     const set = up => {
       asked = up; if (on === up) return;
       const was = on === "evening", is = up === "evening"; on = up;
-      world.setEvening(up); bench(); if (up === "names") written(lied); if (was !== is) { crowd.setLong(null); stretch(0); fresh(); crowd.setEvening(is); seat(is); }
+      world.setEvening(up); bench(); if (up === "names") written(lied); if (was !== is) { crowd.setLong(null); stretch(0); fresh(); crowd.setEvening(is); seat(is); basketIs(""); }
     };
     // What a line of the story does to it: people join the queue and leave it. For some lines the picture shows something other than
     // whoever speaks: where the eye is, what it looks at, and the same for an upright window.
@@ -237,7 +266,8 @@
       slow: { eye: [-2.05, 2.30, -31.75], look: [-2.98, 2.02, -34.5], tall: { eye: [-2.2, 2.4, -30.9], look: [-2.72, 1.75, -34.5] } },
       rain: { eye: [1.75, 2.3, -33.1], look: [0.05, 1.95, -36.0], tall: { eye: [2.05, 2.4, -31.9], look: [1.30, 1.65, -36.3] } },
       choir: { eye: [0.75, 1.70, -27.0], look: [-0.35, 1.25, -23.5], tall: { eye: [0.75, 1.75, -27.0], look: [0.45, 0.95, -23.5] } },
-      crowd: { eye: [0.4, 3.6, -34.0], look: [0.2, 0.9, -25.5], tall: { eye: [0.4, 4.0, -35.0], look: [0.2, 0.4, -26.5] } },
+      basket: { eye: [3.7, 1.75, -26.2], look: [4.15, 0.92, -22.2], tall: { eye: [3.6, 1.95, -28.0], look: [4.08, 0.55, -22.3] }, at: [4.0, -22.0] },
+      goes: { eye: [3.7, 1.80, -25.8], look: [4.55, 1.05, -20.5], tall: { eye: [3.9, 1.9, -26.5], look: [4.55, 0.65, -20.5] }, at: [4.6, -21.2] },
       long: { eye: [-14.9, 6.7, 26.0], look: [-13.7, 0.4, 2.4], tall: { eye: [-15, 9.5, 28], look: [-15, -3, 8] } }, // from Njeri's, along it to the stage
       desk: { eye: [-2.2, 2.1, -32.6], look: [-5.4, 0.5, -30.1], tall: { eye: [-1.5, 2.7, -33.2], look: [-5.05, -0.3, -30.35] } },
       names: { eye: [4.52, 1.62, -30.00], look: [5.72, 1.31, -31.72], tall: { eye: [4.85, 1.80, -28.4], look: [6.10, 0.62, -31.6] }, at: [5.55, -31.3], key: [4.9, 2.2, -30.3] },
@@ -266,7 +296,7 @@
       if (on === "left") return /^It is the next morning|^The paper on the table/.test(text) ? SIGHTS.paper : /orange robot is still on its box/.test(text) ? SIGHTS.empty : null;
       if (!on) return null;
       let m;
-      hers.reach = 0;
+      hers.reach = 0; rests();
       if (/^Ziada comes through the crowd/.test(text)) { isAt("row"); isAt("beside", true); return SIGHTS.comes; }
       if (/^Ziada climbs onto the stage/.test(text)) { isAt("stage"); return SIGHTS.climbs; }
       if (/^Ziada unties the wire/.test(text)) { isAt("stage"); carries("open"); return SIGHTS.inside; }
@@ -276,7 +306,9 @@
       if (/^Mulenga plays the tape that he found/.test(text)) { brings(true); mu.press = 1; mu.t = 0; return SIGHTS.slow; }
       if (/^"Trust the rain!" says the Professor's orange robot, in the same/.test(text)) { brings(true); mu.press = 1; cast.other.setTalking(true); return SIGHTS.rain; }
       if (/^"And that is our choir/.test(text)) return SIGHTS.choir;
-      if (/^"The robot on wheels was the Professor's once/.test(text)) { brings(false); return SIGHTS.crowd; } // at this cut he goes back to the traders; his loudspeaker stays
+      if (/^"The robot on wheels was the Professor's once/.test(text)) { brings(false); leaves("up"); return SIGHTS.basket; } // at this cut Mulenga goes back to the traders; his loudspeaker stays
+      if (/^The man at the back puts his basket down/.test(text)) { leaves("down"); return SIGHTS.basket; }
+      if (/The man at the back walks out with his basket/.test(text)) { leaves("out"); stretch(Math.min(MOST, inLine + 4), true); return SIGHTS.goes; }
       if (/^Ziada (is standing where you left|stands in front of the stage with)/.test(text)) { isAt("beside"); z.yaw = -1.55; return SIGHTS.waits; }
       if (/^Behind the crowd, Bosco's coffee lorry/.test(text)) return SIGHTS.lorry;
       if (/^A queue forms at the table/.test(text)) { if (inLine < 3) stretch(3); stretch(Math.max(begins(), inLine), true); return SIGHTS.queue; }
