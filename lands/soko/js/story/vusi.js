@@ -325,7 +325,7 @@ SK.story.add("vusi", {
     pay: {
       cam: "two",
       say: [
-        ["vusi", "Ziada put a bitcoin wallet on this phone when she mended it. I have never opened the wallet. A salesman knows when somebody is trying to sell to him.", "neutral"],
+        ["vusi", "Ziada put a bitcoin wallet on this phone a month ago. I have never opened the wallet. A salesman knows when somebody is trying to sell to him.", "neutral"],
         ["vusi", "One pie and one coffee. My prices stay as they are, in notes. I type the price, and the phone turns it into sats.", "busy"],
         ["LOCK", "A bill is coming to your phone, and a salesman wrote it. Read the bill twice."]
       ],
