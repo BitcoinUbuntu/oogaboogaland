@@ -199,6 +199,7 @@ allocation-free frame loop, pooled effects, nothing truncated, keyboard, touch a
 |---|---|---|
 | js/math.js | vectors, mat4, easing, seeded random | `SK.math` |
 | js/ink.js | the WebGL2 ink renderer | `SK.ink.create(canvas)` |
+| js/ink-sky.js | the sky: air, clouds, sun, moon and stars, through the day; load it before js/ink.js | `SK.sky` |
 | js/kit.js | geometry builders | `SK.kit` |
 | js/world.js | the market: ground, stalls, props, lamps, collision, time of day changes | `SK.world` |
 | js/people.js | PoWBoT, the cast, crowd, animals, expressions, animation | `SK.people` |

@@ -19,7 +19,7 @@ Then open http://127.0.0.1:8090. Any static file server will do.
 | `DESIGN.md` | the pitch, the tone rules, the cast, the map, the story format and the contracts between modules |
 | `PROPOSAL.md` | a draft concept proposal for the maintainers of Ooga Booga Land |
 | `js/story.js`, `js/story/` | the story engine, and one file for each character |
-| `js/ink.js`, `js/kit.js`, `js/math.js` | the ink renderer, the geometry kit and the maths |
+| `js/ink.js`, `js/ink-sky.js`, `js/kit.js`, `js/math.js` | the ink renderer, the sky, the geometry kit and the maths |
 | `js/world*.js`, `js/people*.js` | the market and everyone in it |
 | `js/ui.js`, `style.css` | conversations, the inventory, the journal, the phone, the video screens |
 | `js/videos.js`, `js/clips.js` | PoWBoT's public clips by country |
