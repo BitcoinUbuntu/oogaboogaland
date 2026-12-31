@@ -8,7 +8,7 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const { node, add, vec, clamp, smooth } = SK.math, PI = Math.PI, RAD = PI / 180;
-  const R = SK.rail, { at, LONG, Z, TOP, CROSS, STATION, FLOOR } = R;
+  const R = SK.rail, { at, deep, LONG, WEST, Z, TOP, CROSS, STATION, FLOOR } = R;
   // The goods wagons behind the carriage, in order, some a second time in other paint. The animals ride well away from the fuel. PITCH: how far two
   // couplings reach into each other. ?wagons=name,name tries others.
   const RED = { "#8d9f86": "#a24a35", "#6e806a": "#7d3529", "#adbda4": "#bf6850" }, GREEN = { "#a24a35": "#3f8a6b", "#7d3529": "#2d664f", "#bf6850": "#68ab8d", "#3462b8": "#d89a35", "#264a8d": "#a87326", "#5f8ad6": "#ebb95f" };
@@ -128,7 +128,7 @@
     now.t += dt; const p = now.phase, was = now.s;
     if (p === "stay" && now.t > (gate.shut ? SHORT : STAY) && settled()) go("shut");
     else if (p === "shut" && doors <= 0 && (gate.down >= 1 || !gate.shut) && now.t > 5) { for (const q of riders) if (q.trip.state === "seat") q.trip.rode = true; go("leave"); }
-    else if (p === "leave" && way() - tail >= LONG + 3) { go("away", GONE[0] + Math.random() * GONE[1]); now.dir = -now.dir; now.s = -now.dir * (LONG + NOSE + 3); }
+    else if (p === "leave" && deep(now.s - now.dir * tail) >= 3 && way() > 0) { go("away", GONE[0] + Math.random() * GONE[1]); now.dir = -now.dir; now.s = -now.dir * ((now.dir > 0 ? WEST : LONG) + NOSE + 3); }
     else if (p === "away" && now.t > turn) go("call");
     else if (p === "call" && (gate.down >= 1 || !gate.shut) && now.t > 5) go("arrive");
     else if (p === "arrive" && now.dir * (REST - now.s) <= 0.002) { now.s = REST; go("stay"); }
@@ -146,11 +146,11 @@
     // Its lamps, and what the engine puffs, go with it.
     const m = cars[1].body.matrix, n = cars[0].body.matrix, here = now.phase !== "away" && now.phase !== "call";
     glow.x = here ? m[12] + m[0] * 7.6 : 1e4; glow.z = m[14] + m[2] * 7.6; light.x = here ? n[12] : 1e4; light.z = n[14]; light.y = n[13] + 2.7;
-    soot.x = m[12] - m[0] * 1.55; soot.y = m[13] + 3.5; soot.z = m[14] - m[2] * 1.55; now.deep = Math.abs(cars[1].s) - LONG; soot.size = now.deep > -2 ? 0 : 0.34 + 0.3 * clamp(Math.abs(now.speed) / 3) * (now.phase === "leave" ? 1 : 0.5);
+    soot.x = m[12] - m[0] * 1.55; soot.y = m[13] + 3.5; soot.z = m[14] - m[2] * 1.55; now.deep = deep(cars[1].s); soot.size = now.deep > -2 ? 0 : 0.34 + 0.3 * clamp(Math.abs(now.speed) / 3) * (now.phase === "leave" ? 1 : 0.5);
     now.engine.x = m[12]; now.engine.z = m[14]; now.carriage.x = n[12]; now.carriage.z = n[14];
   };
   // What is in the tunnel, or behind the north shops, isn't drawn.
-  const look = eye => { for (const c of cars) c.body.visible = Math.abs(c.s) - c.reach < LONG + 1 && SK.station.seen(eye, ...c.box); };
+  const look = eye => { for (const c of cars) c.body.visible = deep(c.s) - c.reach < 1 && SK.station.seen(eye, ...c.box); };
   // Is this place inside the train? The camera keeps out of it.
   const full = (x, y, z) => cars.some(({ reach, body: { matrix: m, visible } }) => { const dx = x - m[12], dz = z - m[14]; return visible && Math.abs(dx * m[8] + dz * m[10]) < 1.6 && Math.abs(dx * m[0] + dz * m[2]) < reach && y > m[13] && y < m[13] + 4.1; });
   const update = (dt, x, z) => { me.x = x; me.z = z; move(Math.min(dt, 0.1)); };
