@@ -5,7 +5,9 @@
   "use strict";
   const SK = window.SK, { node, add, hex, clamp, lerp, smooth, damp, turn, random } = SK.math, C = SK.clay, T = SK.tailor, F = SK.faces;
   const { clay, curve, steps, loft, mix, shade, SKIN, HEADSKIN, HAIR, INK } = C, PI = Math.PI;
-  const WAIST = 0.93, NEAR = 13, GONE = 58; // metres from the eye: where the detail ends, and where people do
+  // Metres from the eye: where the detail ends, where people do, their shadows, what they push and ride, and the animals.
+  // Only a phone saves work here: on a computer nobody and nothing changes or vanishes for being far away.
+  const WAIST = 0.93, [NEAR, GONE, SHADE, THINGS, BEASTS] = SK.math.PHONE ? [13, 58, 36, 45, 30] : Array(5).fill(Infinity);
 
   // ================= Shapes =================
   const SKINS = ["#8d5535", "#5c3725", "#7a472e", "#a36a45", "#4a2d20", "#6b3f2a", "#935b3c"];
@@ -143,7 +145,7 @@
         p.far = T.far({ fem, sit: o.sit, legs: !under, ink, wide, skin: css(skin), hair: css(worn), top, front: o.apron || top, lower: p.skirt ? dye(p.skirt.tint, 1) : css(legTint), shoe: "#4a3a44" });
       }
       add(n, body, p.far.node); add(root, n); people.push(p);
-      Object.assign(p, { x: 0, z: 0, yaw: 0, px: 0, pz: 0, speed: 0, go: 0, phase: rand() * 6, act: "stand", talk: 0, ox: 0, oz: 0, look: 0, lookAt: 0, order: rand(), away: 0, slow: 0, wait: 0, tick: Math.floor(rand() * 8), rate: 1 });
+      Object.assign(p, { seen: 1, x: 0, z: 0, yaw: 0, px: 0, pz: 0, speed: 0, go: 0, phase: rand() * 6, act: "stand", talk: 0, ox: 0, oz: 0, look: 0, lookAt: 0, order: rand(), away: 0, slow: 0, wait: 0, tick: Math.floor(rand() * 8), rate: 1 });
       return p;
     };
 
@@ -276,7 +278,7 @@
 
     const animals = (dt, t, px, pz, eye) => {
       for (const b of beasts) {
-        b.node.visible = Math.hypot(b.x - eye.x, b.z - eye.z) < 30;
+        b.node.visible = Math.hypot(b.x - eye.x, b.z - eye.z) < BEASTS;
         const dx = b.x - px, dz = b.z - pz, d = Math.hypot(dx, dz); b.t -= dt;
         const scare = d < (b.kind === "hen" ? 1.7 : 1.2);
         if (scare) { b.go = b.run * (b.kind === "hen" ? 2.4 : 1.6); b.yaw = turn(b.yaw + turn(Math.atan2(dx, dz) - b.yaw) * damp(9, dt)); b.t = 0.7; }
@@ -290,7 +292,7 @@
       dog.scale.y = 1 + Math.sin(t * 1.9) * 0.035;
       for (let f = 0; f < 2; f++) { let near = false; for (const b of birds) if (b.flock === f && b.fly <= 0 && Math.hypot(b.x - px, b.z - pz) < 2.6) near = true; if (near) { let best = at[f], far = -1; for (let i = 0; i < roost.length; i++) { const d = Math.hypot(roost[i].x - px, roost[i].z - pz); if (i !== at[1 - f] && d > far && d < 34) { far = d; best = i; } } at[f] = best; for (const b of birds) if (b.flock === f && b.fly <= 0) { b.fly = 1; b.wait = (b.seed % 1) * 0.35; b.fx = b.x; b.fz = b.z; const a = b.seed * 5; b.tx = roost[best].x + Math.cos(a) * 1.4; b.tz = roost[best].z + Math.sin(a) * 1.4; b.dur = 2.2 + Math.hypot(b.tx - b.x, b.tz - b.z) * 0.10 + (b.seed % 0.7); } } }
       for (const b of birds) {
-        const N = b.node; N.visible = Math.hypot(N.position.x - eye.x, N.position.z - eye.z) < 30;
+        const N = b.node; N.visible = Math.hypot(N.position.x - eye.x, N.position.z - eye.z) < BEASTS;
         if (b.fly > 0) {
           if (b.wait > 0) { b.wait -= dt; continue; }
           b.fly -= dt / b.dur; const k = 1 - Math.max(0, b.fly), e = k * k * (3 - 2 * k), up = Math.sin(Math.min(1, k * 1.02) * PI), s = Math.sin(k * PI * 2 + b.seed) * 1.6 * up;
@@ -302,10 +304,12 @@
     };
 
     // ---- Frame ----
-    let frame = 0;
+    let frame = 0; const last = { x: 1e9, z: 1e9 };
     const update = (dt, t, eye) => {
       frame++;
-      const px = bot.node.position.x, pz = bot.node.position.z;
+      const px = bot.node.position.x, pz = bot.node.position.z, own = Math.hypot(eye.x - px, eye.z - pz) < 0.6;
+      // The picture jumped to somewhere else: nobody is halfway there.
+      const cut = Math.hypot(eye.x - last.x, eye.z - last.z) > 1.5; last.x = eye.x; last.z = eye.z;
       // Walkers give way to each other: a few pairs are looked at each frame.
       for (let i = frame % 4; i < walkers.length; i += 4) {
         const p = walkers[i]; p.block = 0; p.bx = p.bz = 0; const sx = Math.sin(p.yaw), sz = Math.cos(p.yaw);
@@ -315,18 +319,21 @@
         if (!p.node.visible) continue;
         // Nobody walks between the camera and two people talking.
         if (lane.on) { const vx = eye.x - lane.x, vz = eye.z - lane.z, k = ((p.x - lane.x) * vx + (p.z - lane.z) * vz) / (vx * vx + vz * vz || 1); p.aside = k > -0.1 && k < 1.5 && Math.hypot(p.x - lane.x - vx * k, p.z - lane.z - vz * k) < 1.3; } else p.aside = false;
-        const d = Math.hypot(p.x - eye.x, p.z - eye.z), every = d > 60 ? 6 : d > 34 ? 3 : 1;
+        const d = Math.hypot(p.x - eye.x, p.z - eye.z), every = !SK.math.PHONE ? 1 : d > 60 ? 6 : d > 34 ? 3 : 1;
         p.slow += dt;
         // Near: every part, and a plain figure for the shadow. Further off: the plain figure alone. Past that, nobody.
         const near = d < (p.near ? NEAR + 0.8 : NEAR - 0.8); p.near = near;
-        // Somebody right in front of the lens would fill the picture: they are left out of it until they have passed.
-        const inLens = d < 1.7 || p.aside;
-        p.body.visible = near && !inLens; p.far.show(p.aside ? 0 : near ? 2 : d < GONE ? 1 : 0, d < 36);
+        // Somebody right in front of the lens would fill the picture: they fade as they come, and are back when they have passed.
+        // Through PoWBoT's own eyes they may come much closer. A phone simply leaves them out.
+        const want = p.aside ? 0 : SK.math.PHONE ? +(d > 1.7) : own ? smooth(0.35, 0.75, d) : smooth(1.2, 2.3, d);
+        p.seen = cut || SK.math.PHONE ? want : Math.min(p.seen + clamp(want - p.seen, -dt * 6, dt * 4), own ? 1 : smooth(0.5, 1.4, d));
+        p.body.fade = p.seen;
+        p.body.visible = near && p.seen > 0; p.far.show(p.seen < 0.3 && p.aside ? 0 : near ? 2 : d < GONE ? 1 : 0, d < SHADE);
         if ((frame + p.tick) % every) continue;
         if (d > GONE && !p.walk) { p.slow = 0; continue; }
         step(p, Math.min(p.slow, 0.12), t, px, pz); stand(p); p.slow = 0;
       }
-      for (const { thing, owner } of things) { const d = Math.hypot(owner.x - eye.x, owner.z - eye.z); thing.visible = owner.node.visible && !owner.aside && d < 45 && d > 1.7; }
+      for (const { thing, owner } of things) { const d = Math.hypot(owner.x - eye.x, owner.z - eye.z); thing.fade = owner.seen; thing.visible = owner.node.visible && d < THINGS && owner.seen > 0; }
       animals(dt, t, px, pz, eye);
     };
     for (const p of people) { p.slow = 0; for (let i = 0; i < 12; i++) step(p, 0.05, i * 0.05, 1e4, 1e4); stand(p); }

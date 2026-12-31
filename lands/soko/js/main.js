@@ -23,7 +23,7 @@
     return;
   }
   const env = SK.ink.createEnv(), root = node();
-  const world = SK.world.create(), people = SK.people.create({ world, crowd: matchMedia("(pointer: coarse)").matches ? 60 : undefined }), audio = SK.audio.create();
+  const world = SK.world.create(), people = SK.people.create({ world, crowd: SK.math.PHONE ? 60 : undefined }), audio = SK.audio.create();
   add(root, world.root, people.root);
   const cover = SK.cover.create(world.root, world.groundAt);
   const { bot, cast } = people;

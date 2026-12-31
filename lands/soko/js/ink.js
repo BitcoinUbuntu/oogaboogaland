@@ -55,7 +55,7 @@
   layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec3 aColor; layout(location=3) in vec3 aMark; layout(location=4) in vec2 aUv;
   layout(location=5) in vec4 i0; layout(location=6) in vec4 i1; layout(location=7) in vec4 i2; layout(location=8) in vec4 i3; layout(location=9) in vec4 iTint; layout(location=10) in vec4 iMore;
   uniform mat4 uViewProj; uniform float uTime, uWind;
-  out vec3 vWorld, vNormal, vColor; out vec2 vUv; out float vGlow; flat out float vInk; out vec3 vOn; flat out float vShine;
+  out vec3 vWorld, vNormal, vColor; out vec2 vUv; out float vGlow; flat out float vInk; out vec3 vOn; flat out float vShine, vHere;
   ${SWAY}
   void main() {
     mat4 m = mat4(i0, i1, i2, i3);
@@ -63,7 +63,7 @@
     vWorld = w; vNormal = mat3(m) * aNormal; vColor = aColor * iTint.rgb;
     vUv = aUv.x < 0.0 ? aUv : aUv + iMore.xy;
     vGlow = max(aMark.x, iTint.a); vInk = aMark.y < 0.5 ? 0.0 : aMark.y > 254.5 ? 255.0 : 1.0 + mod(aMark.y + iMore.z, 253.0);
-    vOn = aPos; vShine = aUv.x < -1.1 ? -aUv.x : 0.0;
+    vOn = aPos; vShine = aUv.x < -1.1 ? -aUv.x : 0.0; vHere = iMore.w;
     gl_Position = uViewProj * vec4(w, 1.0);
   }`;
   const SCENE_FS = `#version 300 es
@@ -135,6 +135,18 @@
     // Glow 2 burns like a bulb; glow 3 is a light box, lit from behind and soft enough to keep its colours.
     oColor = vec4(col, g * (vGlow > 2.5 ? 0.2 : vGlow > 1.5 ? 1.0 : 0.7));
     oMark = vec4(n * 0.5 + 0.5, vInk / 255.0);
+  }`;
+  // Whoever is fading out: how much of them is there, for the last mixing of the two pictures.
+  const VEIL_FS = `#version 300 es
+  precision highp float; in vec2 vUv; flat in float vHere; out vec4 o; uniform sampler2D uSheet;
+  void main() { if (vUv.x >= 0.0 && texture(uSheet, vUv).a < 0.5) discard; o = vec4(vHere); }`;
+  // Lays the picture without them over the picture with them. Their ink runs just outside them, so the edge reaches as far as the pen.
+  const LIFT_FS = `#version 300 es
+  precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uFrom, uVeil; uniform vec2 uStep;
+  void main() {
+    float here = texture(uVeil, vUv).r;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) here = min(here, min(texture(uVeil, vUv + vec2(x, y) * uStep).r, texture(uVeil, vUv + vec2(x, y) * uStep * 0.5).r));
+    o = vec4(texture(uFrom, vUv).rgb, 1.0 - here);
   }`;
   const SHADOW_VS = `#version 300 es
   precision highp float;
@@ -277,7 +289,7 @@
       for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name.replace("[0]", ""); u[name] = gl.getUniformLocation(p, name); }
       return { p, u };
     };
-    let scene, shadow, bloom, print, tidy, sheetTexture, sheetSeen = -1, targets = null, shadowMap = null, lost = false;
+    let scene, veiled, lift, shadow, bloom, print, tidy, sheetTexture, sheetSeen = -1, targets = null, shadowMap = null, lost = false;
     let records = new Map(), pool = new Float32Array(STRIDE * 512), stream, empty;
     let width = 0, height = 0, scale = 1, quality = 1;
     const view = mat4.create(), proj = mat4.create(), viewProj = mat4.create(), unproject = mat4.create(), lightView = mat4.create(), lightProj = mat4.create(), lightViewProj = mat4.create();
@@ -286,6 +298,7 @@
 
     const setup = () => {
       scene = program(SCENE_VS, SCENE_FS); shadow = program(SHADOW_VS, SHADOW_FS); bloom = program(QUAD_VS, BLOOM_FS); print = program(QUAD_VS, PRINT_FS); tidy = program(QUAD_VS, SMOOTH_FS);
+      veiled = program(SCENE_VS, VEIL_FS); lift = program(QUAD_VS, LIFT_FS);
       stream = gl.createBuffer(); empty = gl.createVertexArray(); records = new Map(); targets = null; shadowMap = null; sheetSeen = -1; width = 0;
       sheetTexture = gl.createTexture();
     };
@@ -320,7 +333,9 @@
       const bw = Math.max(1, w >> 2), bh = Math.max(1, h >> 2), a = texture(bw, bh, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR), b = texture(bw, bh, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
       const page = texture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
       targets = { color, mark, depth, page, a, b, bw, bh, fp: frame([page]), main: frame([color, mark], depth), fa: frame([a]), fb: frame([b]) };
-      targets.textures = [color, mark, depth, page, a, b]; targets.frames = [targets.main, targets.fp, targets.fa, targets.fb];
+      const under = texture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR), veil = texture(w, h, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.NEAREST);
+      Object.assign(targets, { under, veil, fu: frame([under]), fv: frame([veil], depth) });
+      targets.textures = [color, mark, depth, page, a, b, under, veil]; targets.frames = [targets.main, targets.fp, targets.fa, targets.fb, targets.fu, targets.fv];
     };
     const openShadow = () => {
       const size = matchMedia("(pointer: coarse)").matches ? 1536 : 2048, t = texture(size, size, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR);
@@ -367,14 +382,15 @@
       return r;
     };
     let live = [], stamp = 0;
-    const collect = n => {
-      if (!n.visible) return;
+    // `fade` on a node, 0 to 1, is how much is there of it and of everything it carries.
+    const collect = (n, here) => {
+      if (!n.visible || (here *= n.fade) < 0.01) return;
       if (n.geometry) {
         const r = record(n.geometry);
         if (r.seen !== stamp) { r.seen = stamp; r.n = 0; live.push(r); }
-        r.nodes[r.n++] = n;
+        r.nodes[r.n++] = n; n.here = here;
       }
-      for (let i = 0; i < n.children.length; i++) collect(n.children[i]);
+      for (let i = 0; i < n.children.length; i++) collect(n.children[i], here);
     };
     const frustum = m => {
       for (let i = 0; i < 6; i++) {
@@ -392,27 +408,32 @@
       return true;
     };
     // Packs what this pass can see, one run per geometry; returns how many instances were written.
+    let fading = false;
     const pack = (at, forShadow) => {
       for (const r of live) {
-        const start = at;
-        for (let i = 0; i < r.n; i++) {
+        const start = at; let some = 0, whole = 0;
+        // Whoever is fading comes after everybody who is not, so either kind can be drawn alone.
+        for (let turn = 0; turn < (forShadow ? 1 : some ? 2 : 1); turn++) for (let i = 0; i < r.n; i++) {
           const n = r.nodes[i];
+          if (!forShadow && n.here < 1 !== !!turn) { some++; continue; }
           if ((forShadow ? !n.castShadow : n.castShadow === "only") || !inside(n)) continue; // "only": a stand-in that casts and is never seen
           if ((at + 1) * STRIDE > pool.length) { const bigger = new Float32Array(pool.length * 2); bigger.set(pool); pool = bigger; }
           const o = at++ * STRIDE, t = n.tint, u = n.uvShift;
           pool.set(n.world, o);
           pool[o + 16] = t ? t[0] : 1; pool[o + 17] = t ? t[1] : 1; pool[o + 18] = t ? t[2] : 1; pool[o + 19] = n.glow;
-          pool[o + 20] = u ? u[0] : 0; pool[o + 21] = u ? u[1] : 0; pool[o + 22] = n.ink || 0; pool[o + 23] = 0;
+          pool[o + 20] = u ? u[0] : 0; pool[o + 21] = u ? u[1] : 0; pool[o + 22] = n.ink || 0; pool[o + 23] = n.here;
+          if (!turn) whole++; else fading = true;
         }
-        if (forShadow) { r.shadowStart = start; r.shadowN = at - start; } else { r.start = start; r.shown = at - start; }
+        if (forShadow) { r.shadowStart = start; r.shadowN = at - start; } else { r.start = start; r.shown = at - start; r.whole = whole; }
       }
       return at;
     };
-    const draw = (forShadow) => {
+    // Part 0 is everybody who is wholly there, part 1 whoever is fading.
+    const draw = (forShadow, part = 0) => {
       for (const r of live) {
-        const n = forShadow ? r.shadowN : r.shown;
+        const n = forShadow ? r.shadowN : part ? r.shown - r.whole : r.whole;
         if (!n) continue;
-        const base = (forShadow ? r.shadowStart : r.start) * STRIDE * 4;
+        const base = (forShadow ? r.shadowStart : r.start + (part ? r.whole : 0)) * STRIDE * 4;
         gl.bindVertexArray(r.vao);
         gl.bindBuffer(gl.ARRAY_BUFFER, stream);
         for (let l = 0; l < 6; l++) gl.vertexAttribPointer(5 + l, 4, gl.FLOAT, false, STRIDE * 4, base + l * 16);
@@ -430,7 +451,7 @@
       stats.draws = stats.triangles = stats.instances = 0;
       updateWorld(root, null);
       stamp++; live.length = 0;
-      collect(root);
+      collect(root, 1);
       const e = camera.position, t = camera.target, L = env.light;
       mat4.lookAt(view, e.x, e.y, e.z, t.x, t.y, t.z);
       mat4.perspective(proj, camera.fov, width / height, camera.near, camera.far);
@@ -444,7 +465,7 @@
       mat4.ortho(lightProj, half, 1, reach * 2);
       mat4.mul(lightViewProj, lightProj, lightView);
 
-      frustum(viewProj); let at = pack(0, false);
+      fading = false; frustum(viewProj); let at = pack(0, false);
       frustum(lightViewProj); at = pack(at, true);
       gl.bindBuffer(gl.ARRAY_BUFFER, stream);
       gl.bufferData(gl.ARRAY_BUFFER, pool.byteLength, gl.STREAM_DRAW);
@@ -475,16 +496,18 @@
       gl.uniform4fv(u.uCoinShine, env.coinShine); gl.uniform3fv(u.uEarShine, env.earShine);
       unit(0, sheetTexture); gl.uniform1i(u.uSheet, 0); unit(1, shadowMap.t); gl.uniform1i(u.uShadow, 1);
       draw(false);
-      gl.bindVertexArray(empty);
-      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+      const flat = () => { gl.bindVertexArray(empty); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); }, solid = () => { gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); };
+      flat();
 
+      const line = Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)));
+      const ink = into => {
       gl.useProgram(bloom.p); gl.viewport(0, 0, targets.bw, targets.bh); gl.uniform1i(bloom.u.uFrom, 0);
       const blur = (into, from, x, y, pick) => { gl.bindFramebuffer(gl.FRAMEBUFFER, into); unit(0, from); gl.uniform2f(bloom.u.uStep, x, y); gl.uniform1f(bloom.u.uPick, pick); gl.drawArrays(gl.TRIANGLES, 0, 3); };
       blur(targets.fa, targets.color, 2 / width, 2 / height, 1);
       blur(targets.fb, targets.a, 1 / targets.bw, 0, 0); blur(targets.fa, targets.b, 0, 1 / targets.bh, 0);
       blur(targets.fb, targets.a, 2.4 / targets.bw, 0, 0); blur(targets.fa, targets.b, 0, 2.4 / targets.bh, 0);
 
-      gl.bindFramebuffer(gl.FRAMEBUFFER, targets.fp); gl.viewport(0, 0, width, height);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.viewport(0, 0, width, height);
       gl.useProgram(print.p);
       const q = print.u;
       unit(0, targets.color); unit(1, targets.mark); unit(2, targets.depth); unit(3, targets.a);
@@ -492,8 +515,25 @@
       gl.uniform2f(q.uTexel, 1 / width, 1 / height); gl.uniformMatrix4fv(q.uUnproject, false, unproject);
       gl.uniform3f(q.uEye, e.x, e.y, e.z); gl.uniform3f(q.uLight, L.x, L.y, L.z); gl.uniform3fv(q.uTop, env.top); gl.uniform3fv(q.uLow, env.low); gl.uniform3fv(q.uDisc, env.disc); gl.uniform3fv(q.uFog, env.fog);
       gl.uniform1f(q.uNear, camera.near); gl.uniform1f(q.uFar, camera.far); gl.uniform1f(q.uFogNear, env.fogNear); gl.uniform1f(q.uFogFar, env.fogFar);
-      gl.uniform1f(q.uLine, Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)))); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uFade, camera.fade ?? 1); gl.uniform1f(q.uBlur, camera.blur || 0);
+      gl.uniform1f(q.uLine, line); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uFade, camera.fade ?? 1); gl.uniform1f(q.uBlur, camera.blur || 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      if (!fading) ink(targets.fp);
+      else {
+        // Inked twice, without them and with them, and mixed: so colour, print and line all go together.
+        ink(targets.fu);
+        for (let i = 0; i < 4; i++) unit(i, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, targets.main); gl.viewport(0, 0, width, height);
+        gl.useProgram(scene.p); unit(0, sheetTexture); unit(1, shadowMap.t); solid(); draw(false, 1);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, targets.fv); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.depthMask(false); gl.depthFunc(gl.LEQUAL); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+        gl.useProgram(veiled.p); gl.uniformMatrix4fv(veiled.u.uViewProj, false, viewProj); gl.uniform1f(veiled.u.uTime, env.time); gl.uniform1f(veiled.u.uWind, env.wind); gl.uniform1i(veiled.u.uSheet, 0); draw(false, 1);
+        gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthFunc(gl.LESS); gl.depthMask(true); flat();
+        ink(targets.fp);
+        gl.useProgram(lift.p); unit(0, targets.under); unit(1, targets.veil); gl.uniform1i(lift.u.uFrom, 0); gl.uniform1i(lift.u.uVeil, 1);
+        { const pen = Math.max(2, Math.round(line * 1.6)); gl.uniform2f(lift.u.uStep, pen / width, pen / height); }
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND);
+      }
       for (let i = 1; i < 4; i++) unit(i, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(tidy.p); unit(0, targets.page); gl.uniform1i(tidy.u.uFrom, 0); gl.uniform2f(tidy.u.uTexel, 1 / width, 1 / height);
       gl.drawArrays(gl.TRIANGLES, 0, 3); unit(0, null);

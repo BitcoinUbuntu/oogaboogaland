@@ -314,7 +314,7 @@
     const all = [body, ...arms, ...legs], swing = legs.slice(-2);
     let was = 0;
     // mode 0: gone; 1: seen, and casting; 2: only its shadow, a little slimmer than the person it stands in for.
-    const show = (mode, cast = true) => { const k = mode * 2 + (cast ? 1 : 0); if (k === was) return; was = k; hips.visible = mode > 0; for (const n of all) n.castShadow = mode === 2 ? "only" : cast; body.scale.y = mode === 2 ? 0.985 : 1; body.scale.x = body.scale.z = mode === 2 ? w * 0.90 : w; };
+    const show = (mode, cast = true) => { const k = mode * 2 + (cast ? 1 : 0); if (k === was) return; was = k; hips.visible = mode > 0; for (const n of all) n.castShadow = mode === 2 ? "only" : cast; for (const n of body.children) n.castShadow = mode === 2 ? "only" : cast; /* a load on the head */ body.scale.y = mode === 2 ? 0.985 : 1; body.scale.x = body.scale.z = mode === 2 ? w * 0.90 : w; };
     show(1, false);
     return { node: hips, body, arms, legs: swing, show };
   };

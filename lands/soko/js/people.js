@@ -55,7 +55,7 @@
           const c = cast[id]; if (!c.node.visible) continue;
           const p = c.node.position, d = Math.hypot(p.x - eye.x, p.z - eye.z);
           late[id] += dt;
-          if (d > 20 && (frame + id.length) % 4) continue;
+          if (SK.math.PHONE && d > 20 && (frame + id.length) % 4) continue;
           c.update(Math.min(late[id], 0.12), elapsed, Math.hypot(p.x - b.x, p.z - b.z), botEye, d); late[id] = 0;
         }
         crowd.update(dt, elapsed, eye);
