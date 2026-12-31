@@ -393,11 +393,16 @@ SK.story.add("adjoa", {
     after_hub: {
       ask: [
         { t: "[Think about telling Adjoa what you were]", if: "story.knows && !told.adjoa && !story.done", go: "tell" },
+        { t: "Does Njeri take your sats?", if: "onboard.njeri", once: true, go: "web_njeri" },
         { t: "Who else pays you in sats?", once: true, go: "web_drivers" },
         { t: "[Hold out the barber's empty bowl]", if: "sunday.bowl && !seen.adjoa.bowl_back && !story.done", go: "bowl_back" },
         { t: "Has Sunday come back to your bench?", if: "seen.adjoa.bowl_back && onboard.sunday && !story.done", once: true, go: "web_sunday" },
         { t: "[Leave Adjoa's chop bar]", go: "end" }
       ]
+    },
+    web_njeri: {
+      say: [["adjoa", "Njeri takes my sats. Kofi says that she made a joke first, with her scale. He will not tell me the joke. He says that it was not funny.", "neutral"]],
+      go: "after_hub"
     },
     web_drivers: {
       say: [

@@ -73,8 +73,13 @@ SK.story.add("mulenga", {
         { t: "The bitcoin company keeps the switch at its head office, where it is safe.", if: "!bad.bb.company && !cleared.bb.company", bad: "bb.company", trust: -1, go: "company" },
         { t: "Bitcoin has no switch. Thousands of computers each keep a copy of the same record, and strangers own those computers.", trust: 1, go: "crypto_yes" },
         { t: "The man who invented bitcoin has the switch.", once: true, go: "inventor" },
+        { t: "Bitcoin can never break! Nothing can ever switch it off!", as: "HYPE", trust: -1, once: true, go: "crypto_hype" },
         { t: "Bitcoin does have a switch, and somebody is hiding it. One night they will press it.", once: true, trust: -1, go: "crypto_fud" }
       ]
+    },
+    crypto_hype: {
+      say: [["mulenga", "Every machine on this bench was sold as a machine that could never break. I asked you where the switch is.", "wary"]],
+      go: "crypto_q"
     },
     inventor: {
       say: [
@@ -120,6 +125,7 @@ SK.story.add("mulenga", {
         { t: "What is the big wheel beside your stall?", if: "mulenga.crypto && !mulenga.plant", trust: 1, go: "plant" },
         { t: "Ask me again about the computers in the steel box.", if: "mulenga.plant && !mulenga.guessed", go: "mining_q" },
         { t: "Ask me again why bitcoin is built to use so much power.", if: "mulenga.guessed && !mulenga.mining", go: "why_q" },
+        { t: "Do you have another question about bitcoin, Mulenga?", if: "mulenga.mining && !seen.mulenga.referee", go: "charge" },
         { t: "What do you keep in the drawer marked CRYPTO?", if: "mulenga.crypto && !clue.mulenga", minTrust: 3, go: "saturday" },
         { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && !bad.bb.company && !bad.bb.waste", minTrust: 4, go: "wheel" },
         { t: "Please mend the click in my left wheel. I will pay you in sats.", if: "mulenga.mining && clue.mulenga && !onboard.mulenga && (fixed.bb.company || fixed.bb.waste)", go: "wait_own" },
@@ -289,7 +295,34 @@ SK.story.add("mulenga", {
       go: "hub"
     },
 
-    // ---- His own question: who is in charge? --------------------------------------------------------------------------
+    // ---- His own question, for a player who asks: who stops a miner who cheats? -----------------------
+    charge: {
+      say: [
+        ["mulenga", "When my turbine ran hot at three in the morning, I telephoned my chief, Chanda. Chanda swore at me, and then he told me what to do.", "neutral"],
+        ["mulenga", "Now suppose that I am a bitcoin miner. Tonight I write a new page in bitcoin's record, and my page pays me double.", "thinking"]
+      ],
+      go: "charge_q"
+    },
+    charge_q: {
+      say: [["mulenga", "Who is the chief of bitcoin? Who stops me?"]],
+      ask: [
+        { t: "Nobody telephones anybody. Every computer that keeps a copy of the record checks your page, and throws it away. You have still paid for the electricity.", trust: 1, go: "referee" },
+        { t: "The miners with the biggest machines are the chiefs. They would stop you.", trust: -1, once: true, go: "charge_big" },
+        { t: "The rules stop you. They say how many new bitcoin a miner may take, and every computer with a copy of the record sees that your page takes too many.", need: "scarcity", trust: 2, go: "referee" }
+      ]
+    },
+    charge_big: {
+      say: [["mulenga", "Then I shall buy the biggest machine myself, and I shall pay myself double every night. Try again.", "wary"]],
+      go: "charge_q"
+    },
+    referee: {
+      say: [
+        ["mulenga", "So bitcoin is like Mzee Kito's board game under the baobab tree. That game has no referee. If a player puts an extra seed onto the board, nobody arrests him. Everybody who is watching counts the seeds, and the cheat must take his seed back.", "thinking"],
+        ["LEDGER", "I have explained bitcoin's rules many times, at great length. Mulenga's game of seeds explains them better."],
+        ["mulenga", "Then my old laptop will sit on the shelf and count seeds all night. That is a good job for an old machine.", "happy"]
+      ],
+      go: "hub"
+    },
 
     // ---- What he heard on the Professor's last Saturday ---------------------------------------------------------------
     saturday: {

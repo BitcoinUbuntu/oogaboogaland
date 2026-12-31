@@ -61,7 +61,8 @@ SK.story.add("njeri", {
     wheels: {
       say: [
         ["njeri", "Two men used to carry the Professor's robot past this stall every Saturday, like a wardrobe. That robot could wave, and it could do nothing else.", "thinking"],
-        ["njeri", "Mama Achieng, look at this robot's hands. This is not the Professor's robot. Next customer!", "busy"]
+        ["njeri", "Mama Achieng, look at this robot's hands. This is not the Professor's robot. Next customer!", "busy"],
+        ["HAGGLE", "Njeri's scale weighs fairly. But she puts one soft tomato at the bottom of every bag."]
       ],
       ask: [
         { t: "[Hold the next bag open, and say nothing]", go: "crypto" },
@@ -135,7 +136,7 @@ SK.story.add("njeri", {
     },
     crypto_yes: {
       say: [
-        ["njeri", "The boy said the same about his dog. How would I check?", "thinking"],
+        ["njeri", "If I could print onions, nobody would pay me for one. But the boy said the same about his dog coin. How would I check?", "thinking"],
         ["you", "Bitcoin has one record of every payment and every coin. Thousands of people keep a copy of that record, and anybody may keep one."],
         ["njeri", "Anybody. Then Mulenga at the radio stall will want one. He checked my scale once, for nothing, because he could not walk past it. If Mulenga counts your coins, and he tells me that the count is right, I will believe Mulenga."],
         ["njeri", "I am still not buying any bitcoin. Hold this bag.", "busy"]
@@ -286,7 +287,7 @@ SK.story.add("njeri", {
       cam: "two",
       say: [
         ["njeri", "My nephew put a bitcoin wallet on this phone last year, to show me how clever he is. It is the only work that I have ever seen his two hands do.", "neutral"],
-        ["*", "Njeri weighs a bag of tomatoes and onions. When the scale has stopped, she adds one more onion."],
+        ["*", "Njeri weighs a bag of tomatoes and onions. She lays the soft tomato on top of the bag, where you can see it. When the scale has stopped, she adds one more onion."],
         ["njeri", "The phone says four hundred and twenty sats. One bag is not much to lose. Pay, robot.", "happy"]
       ],
       phone: { kind: "invoice", to: "Njeri Greens", for: "Tomatoes and onions, 1 bag", sats: 420, ok: true, paid: "paid", refused: "refused" }
@@ -385,16 +386,26 @@ SK.story.add("njeri", {
       ask: [
         { t: "Njeri, I was the Professor's robot. I found out at Ziada's bench. Two men did carry me past this stall.", if: "story.knows && !told.njeri && !story.done", go: "told" },
         { t: "Does Adjoa pay you in sats?", if: "onboard.adjoa", once: true, go: "web_adjoa" },
+        { t: "What does Vusi buy from you?", if: "onboard.vusi", once: true, go: "web_vusi" },
+        { t: "Do you buy coffee from Spéciose?", if: "onboard.speciose && seen.njeri.web_bosco", once: true, go: "web_speciose" },
         { t: "Has Mulenga counted the coins?", if: "seen.njeri.crypto_yes && seen.mulenga.after", once: true, go: "web_mulenga" },
         { t: "Has Bosco paid you in sats yet?", if: "!seen.njeri.after_mid && !story.done", go: "web_bosco_wait" },
         { t: "Has Bosco paid you in sats yet?", if: "seen.njeri.after_mid && !story.done", once: true, go: "web_bosco" },
         { t: "[Leave Njeri's stall]", go: "end" }
       ]
     },
+    web_vusi: {
+      say: [["njeri", "Vusi buys onions for his grill, by the sack, and he pays in sats. He fries the onions, and he sells them at four times my price. I am going to speak to him about his price.", "busy"]],
+      go: "after_hub"
+    },
+    web_speciose: {
+      say: [["njeri", "I do. Bosco pays me in sats for onions, and I pay Spéciose's cooperative for coffee with the same sats. The man at the gate keeps no part of them.", "neutral"]],
+      go: "after_hub"
+    },
     web_adjoa: {
       say: [
         ["njeri", "Her grandson Kofi runs here with her phone as if the phone were on fire. I put the phone on my scale, and I told him that sats weigh nothing. He didn't laugh. He is as serious as his grandmother.", "laugh"],
-        ["njeri", "I take her sats for tomatoes now.", "neutral"]
+        ["njeri", "I take her sats for tomatoes now. And I have stopped putting a soft tomato in her bag. Don't tell the queue.", "neutral"]
       ],
       go: "after_hub"
     },

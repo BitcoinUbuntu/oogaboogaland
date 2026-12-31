@@ -412,6 +412,7 @@ SK.story.add("sunday", {
       set: ["sunday.chalk", "sunday.later"], cam: "close",
       say: [
         ["*", "There is a new line at the bottom of Sunday's price board, in fresh chalk. ROBOT POLISH: 900 SATS."],
+        ["LEDGER", "Sunday did not turn a price in notes into sats. He chose a number of sats."],
         ["sunday", "What are you looking at? That is what a robot polish costs. I said nine hundred sats, and you paid nine hundred sats.", "neutral"],
         ["you", "If the price of bitcoin moves, nine hundred sats will buy you more bread, or less."],
         ["sunday", "Then I will fetch the chalk and change the number. The price of a haircut stays in notes, because my landlord wants his rent in notes. I am not mad. But a robot polish is a new thing, and it can have a new kind of price.", "laugh"]

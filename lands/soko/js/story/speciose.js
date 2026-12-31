@@ -98,6 +98,7 @@ SK.story.add("speciose", {
         { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && !(fixed.bb.screenshot || fixed.bb.lost || fixed.bb.ban) && !bad.bb.screenshot && !bad.bb.lost && bad.bb.ban", go: "wait_ban" },
         { t: "Spéciose, I was the robot that two men shut in the box. Please note it in your book.", if: "story.knows && clue.speciose && !told.speciose && !story.done", go: "told" },
         { t: "Who buys your coffee with sats?", if: "onboard.speciose && onboard.njeri", once: true, go: "njeri" },
+        { t: "Does Vusi buy your coffee?", if: "onboard.speciose && onboard.vusi", once: true, go: "vusi" },
         { t: "I told Adjoa that a woman should put all her savings into bitcoin.", if: "bad.bb.allin && !fixed.bb.allin", go: "allin" },
         { t: "I told Graça to think of bitcoin as a better bank.", if: "bad.bb.bank && !fixed.bb.bank", go: "bank" },
         { t: "I told Mulenga that a bitcoin company keeps bitcoin's switch at its head office.", if: "bad.bb.company && !fixed.bb.company", go: "company" },
@@ -174,9 +175,14 @@ SK.story.add("speciose", {
       ],
       go: "river_q"
     },
+    vusi: {
+      say: [["speciose", "Vusi buys a sack of my coffee every week, and he serves the coffee with the milk already in it. I have asked him to stop. He has asked me to stop asking.", "wary"]],
+      go: "hub"
+    },
     keys: {
       learn: ["keys"], set: ["speciose.river"],
       say: [
+        ["speciose", "So anybody who holds the key can move the money. \"Anybody\" is not a word that a treasurer likes.", "wary"],
         ["speciose", "And if a thief takes the telephone out of my bag? Then the key is in his hand.", "thinking"],
         ["you", "Then you make the key again in a new phone, with the twelve words, and you move the sats to a new wallet before the thief can open the old phone."],
         ["speciose", "A race against a thief. I would run. Who holds the twelve words for the telephone in your hand?", "wary"],

@@ -38,6 +38,9 @@ SK.story.add("kito", {
         { t: "Will you teach me this game?", if: "!knows.scarcity && count.onboard < 7", go: "game" },
         { t: "Will you play another game with me?", if: "knows.scarcity && count.onboard < 7", go: "rematch" },
         { t: "What happened to your grandmother's money?", if: "knows.scarcity && !knows.money", go: "shells" },
+        { t: "Mzee Kito, is paper money safer than shells?", if: "knows.money && !seen.kito.paper", go: "paper" },
+        { t: "Mzee Kito, will you finish bitcoin's school report?", if: "knows.money && !seen.kito.report", go: "report" },
+        { t: "Mzee Kito, Sunday has written a price in sats on his price board.", if: "seen.kito.report && seen.sunday.chalk && !seen.kito.price", go: "price" },
         { t: "Did you see the Professor on the stage?", if: "!seen.kito.stage", go: "stage" },
         { t: "Mzee Kito, there was no twin. I was the Professor's robot.", if: "story.knows && seen.kito.stage && !told.kito", go: "told" },
         { t: "I told Njeri that it is too late for people like us to get any bitcoin.", if: "bad.bb.late && !fixed.bb.late", go: "fix_late" },
@@ -112,6 +115,33 @@ SK.story.add("kito", {
       ],
       ask: [{ t: "What happened to the shells?", go: "ships" }]
     },
+    // ---- Extra questions, for a player who stays: his own banknotes, and bitcoin's whole school report -------------------
+    paper: {
+      say: [
+        ["kito", "I like paper. A banknote is light, and a teacher can write on the back of it. But in 1987 the government of my country changed our old banknotes for new banknotes, and the government kept thirty shillings of every hundred.", "neutral"],
+        ["kito", "I went into the queue with the money for a hundred iron sheets, to roof a classroom. I came out with the money for seventy iron sheets. You would be surprised how much rain comes in where thirty sheets are missing.", "sad"]
+      ],
+      go: "hub"
+    },
+    report: {
+      say: [
+        ["kito", "Money has three jobs. Money must pass easily from hand to hand. Money must keep its worth until you need it. And people must be able to count prices in it, so that when I say a price, you know if the price is fair.", "thinking"],
+        ["kito", "You have answered for the second job. Now mark your bitcoin for the first job and the third job. Be honest. I shall know if you are not."],
+        ["you", "Passing from hand to hand: good, for anybody who has a phone and a signal. Counting prices: hardly begun. People pay in sats, but they still think of the price in notes."],
+        ["kito", "Hardly begun. Then come and tell me on the day that a trader in this market writes a price in sats.", "neutral"]
+      ],
+      go: "hub"
+    },
+    price: {
+      say: [
+        ["kito", "Sunday? What does Sunday sell for sats?", "thinking"],
+        ["you", "A robot polish. It costs nine hundred sats."],
+        ["kito", "A robot polish. One price, on a barber's board, for a thing that only one customer in this market can buy.", "laugh"],
+        ["kito", "Still, it is a beginning. I shall change bitcoin's report. \"Has started. Must continue.\""]
+      ],
+      go: "hub"
+    },
+
     ships: {
       say: [
         ["kito", "Somebody had ships.", "sad"],

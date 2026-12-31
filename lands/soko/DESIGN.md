@@ -274,6 +274,7 @@ Check the whole story with `node tools/check-story.mjs`.
 - **Before the evening.** When the seventh stall has its stickers, each stall has one short scene about the evening (`eve`; `after_full` at Mulenga's and Spéciose's). Each plants a thing that pays off on the stage: Njeri has sent a message up to the coffee hills, Vusi took the hire money first and will sit beside the switch, Adjoa counts a roll of banknotes on the lid of her tin, Sunday has ironed his best shirt and his broom stands at the door, Graça is taking her tape measure, Spéciose is taking the cooperative's book and the telephone number of the police, and Mulenga's mended laptop is checking bitcoin's record.
 - **Before the Professor.** PoWBoT knew about bitcoin before the Professor found him. The opening plants it (LEDGER: "I have the fact. I have no record of who taught it to me."), the Professor's offer on the stage uses it ("I shall tell you where I found you"), and only the true ending answers it.
 - **Small plants for the evening.** Mulenga's first lesson gives the word "address" its bitcoin meaning (a long row of letters and numbers, with no name on it). Vusi says that the market's choir hired his loudspeakers every Saturday, and has not sung since the Professor left.
+- **A real fact in Mzee Kito's mouth.** `kito.paper`: in May 1987 Uganda brought in a new shilling worth a hundred old shillings, and took thirty per cent of the money changed as a tax. Kito says "my country" and never names it.
 - **Who is who.** Bosco drives the coffee lorry down from the hills across the border, and he comes on Thursdays. Baba Tunde is Sunday's one faithful customer. Consolate and Immaculée hold the other two keys of the growers' box. Esi is Adjoa's granddaughter. Nelito is Graça's son. The bread man rides a bicycle. A brown goat with one bad ear has been loose in the market for a year; it is Bosco's goat, and that is told only in the true ending. Bosco is also the driver who left Ziada the roll of stickers. The last evening is a Wednesday. The morning after is a Thursday, when the choir practises and Bosco's lorry is due, so Bosco has come "a day early".
 - **Words.** PoWBoT is "he", and so is Chisomo. The story says "tape" and "tape player", never "cassette". The market's country is never named, and its money is "notes" or "banknotes". Nobody in the story says "the Other One" (the code and the models call this year's green robot `other`).
 - PoWBoT speaks in plain, warm, slightly odd sentences. It is curious and sincere, has no idea how to be cool, and is funny by accident. Not caveman talk.
@@ -417,23 +418,31 @@ Names: Njeri, Achieng, Bosco, Vusi, Gift, Mrs Dlamini, Adjoa, Esi, Kofi, Mr Owus
 
 ### Length
 
-The first brief asked for about half of the old text. The story did not get there, and the next person to cut should know why.
+The owner has not asked for a shorter game. The owner's words: "we actually want to have the game last", with "a little bit of meat to the bone so that the player can play it across multiple sessions", and also "the best kind of writing is the kind of writing that removes all the unnecessary fluff". So a line goes when it does no work, and never to reach a number. (The first written brief for this rewrite asked for about half of the old text. That target was not the owner's, and it is withdrawn.)
 
 Counted with one automatic player on the old text and on this one, as words on the screen (the lines spoken and the answers offered):
 
 | One play | Old text | This text |
 |---|---|---|
-| The shortest sensible play: every stall until it takes bitcoin, then the last evening | about 23,000 | about 21,500 |
-| The same, with a walk round the whole market before the last evening and after it | about 27,000 | about 24,100 |
-| A player who asks everything and tells every trader | about 28,600 | about 26,500 |
+| The shortest sensible play: every stall until it takes bitcoin, then the last evening | about 23,000 | about 22,100 |
+| The same, with a walk round the whole market before the last evening and after it | about 27,000 | about 25,000 |
+| A player who asks everything and tells every trader | about 28,600 | about 27,300 |
 
-In the old text one visit finished a stall. In this one a stall takes two or three visits, and the figures above are for a player who does not also call at the stalls that are already finished. A player who calls at every finished stall on every round reads 27,700 to 29,100 words, which is as long as the old text.
+In the old text one visit finished a stall. In this one a stall takes two or three visits, and the figures above are for a player who does not also call at the stalls that are already finished. A player who calls at every finished stall on every round reads 28,500 to 30,000 words, which is as long as the old text.
 
 The last evening is about 400 words longer than it was before its last two test readings. Those readers found some forty places where a line was read twice or did not match what the player had seen, and most of the fixes say where a person is standing or name a thing that had been "it".
 
-All the words on every branch: 30,300 before, 37,200 now. The old text was close to one road. This one has three endings, eighteen wrong claims that each lead somewhere, and a scene at each stall for a robot who tells the truth about himself.
+All the words on every branch: 30,300 before, 38,000 now. The old text was close to one road. This one has three endings, eighteen wrong claims that each lead somewhere, and a scene at each stall for a robot who tells the truth about himself.
 
-A test reader who was asked only to cut called the script "too long by about a fifth, not by half": a quarter costs jokes, a third costs lessons that the game exists to teach, and half costs two or three stalls. About an eighth has gone since that reading. What is left, by what it costs:
+A test reader who was asked only to cut called the script "too long by about a fifth, not by half": a quarter costs jokes, a third costs lessons that the game exists to teach, and half costs two or three stalls. About an eighth went after that reading. The owner then asked whether anything good had gone with it. These came back, nearly all as extra questions that the main road never needs:
+
+- Njeri's soft tomato, in three beats (`njeri.wheels`, `pay`, `web_adjoa`), and "If I could print onions, nobody would pay me for one" (`crypto_yes`).
+- Traders who pay each other: `njeri.web_vusi`, `njeri.web_speciose` (the same sats go from Bosco to Njeri to the cooperative), `adjoa.web_njeri` (the other half of Njeri's joke), `speciose.vusi`.
+- "Anybody" is not a word that a treasurer likes (`speciose.keys`).
+- Mulenga's own question, who stops a miner who cheats, answered with Mzee Kito's board game that has no referee (`mulenga.charge`, `referee`), and Hype's answer about the switch (`crypto_hype`).
+- Mzee Kito's banknotes of 1987 (`kito.paper`) and bitcoin's whole school report (`kito.report`). The report is paid off when Sunday chalks a price in sats (`sunday.chalk`, then `kito.price`).
+
+If the game ever does have to be shorter, this is what is left, by what it costs:
 
 1. Nothing: the visits back to a stall that already takes bitcoin are optional, and a player in a hurry never reads them.
 2. A little: make one lesson at each stall the price of the sale, and leave the stall's other lessons as questions that the player may ask. A fast play would lose several thousand words. The trust for a sale would then come from fewer scenes, so each stall needs its numbers set again, and fewer players would hold the notes that open the locked answers.
