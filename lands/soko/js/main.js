@@ -303,14 +303,21 @@
   // The face goes up out of the way of whatever is open below it. In calm mode a wide picture
   // is always the one that leaves room for the panel, so it keeps still.
   const raised = () => ui.shape === "tall" ? ui.dark || ui.paying : ui.dark || ui.calm;
+  // Waking up, the picture is what PoWBoT sees: he isn't in it until Ziada holds up the mirror, and neither is he for us.
+  let inside = false, met = false;
+  const lookOut = () => {
+    if (state.node === "mirror") met = true; else if (state.node === "dark") met = false;
+    const now = talkTo === "ziada" && !state.has("story.awake") && !met;
+    if (now !== inside) { inside = now; cut = true; bot.node.visible = !now; }
+  };
   let ang = 0;
   const frameTalk = () => {
     const wall = poster(), c = cast[subject], n = c.node.position, W = canvas.clientWidth, H = canvas.clientHeight, R = recipe(homes.size ? "" : subject, ui.shape), pay = ui.paying && base.on;
-    const d = wall ? R.d * 1.5 : pay && ui.shape === "tall" ? R.d * 1.12 : R.d * (shot === "wide" ? 1.85 : shot === "two" ? 1.45 : 1);
+    const d = inside ? ui.shape === "tall" ? 2.1 : 1.6 : wall ? R.d * 1.5 : pay && ui.shape === "tall" ? R.d * 1.12 : R.d * (shot === "wide" ? 1.85 : shot === "two" ? 1.45 : 1);
     ang = (wall ? 0 : homes.size ? c.node.rotation.y : base.yaw) + R.yaw;
     const hx = wall ? STAGE.x : n.x, hz = wall ? STAGE.z : n.z, hy = wall ? 2.6 : n.y + c.headY, sin = Math.sin(ang), cos = Math.cos(ang);
-    const at = pay && ui.shape === "tall" ? 0.115 : raised() ? R.up : R.py, sunk = pay ? 0 : raised() ? R.sunk : R.low;
-    const sx = -(R.px * 2 - 1) * tangent * d * W / H;
+    const at = pay && ui.shape === "tall" ? 0.115 : raised() ? R.up : R.py, sunk = inside ? c.headY - bot.headY : pay ? 0 : raised() ? R.sunk : R.low;
+    const sx = -((inside && ui.shape === "tall" ? 0.54 : R.px) * 2 - 1) * tangent * d * W / H;
     wantLook.x = hx + cos * sx; wantLook.z = hz - sin * sx;
     wantEye.x = wantLook.x + sin * d; wantEye.z = wantLook.z + cos * d; 
     // From that height, tip the view until the face is where it belongs in the window.
@@ -335,7 +342,8 @@
     const c = cast[subject], n = c.node.position, wall = poster(), sin = Math.sin(ang), cos = Math.cos(ang), b = bot.node.position;
     aims.who = wall ? null : subject;
     if (!wall) put(aims.mouth, n.x + sin * 0.08, n.y + c.headY - 0.07, n.z + cos * 0.08);
-    put(aims.his, b.x + sin * 0.2, b.y + bot.headY - (ui.shape === "tall" ? 0.13 : 0.02), b.z + cos * 0.2);
+    if (inside) aims.his.on = false;
+    else put(aims.his, b.x + sin * 0.2, b.y + bot.headY - (ui.shape === "tall" ? 0.13 : 0.02), b.z + cos * 0.2);
     ui.aim(aims);
   };
   let room = orbit.dist;
@@ -358,7 +366,7 @@
   let woke = false, wokeAt = 0, framed = "", glide = 0;
   const fromEye = vec(), fromLook = vec();
   const view = dt => {
-    env.key.reach = 0;
+    env.key.reach = 0; lookOut();
     if (over) { wantEye.x = over[0]; wantEye.y = over[1]; wantEye.z = over[2]; wantLook.x = over[3]; wantLook.y = over[4]; wantLook.z = over[5]; }
     else if (talkTo) frameTalk(); else if (playing) frameWalk(dt); else frameTitle();
     // Walking, the camera trails; in a talk every change of shot is one short move that arrives and stops.
@@ -417,7 +425,8 @@
     world.setNight(smooth(0.6, 1, day));
     if (talkTo) {
       const c = cast[subject];
-      c.lookAt(eye.x * 0.45 + me.x * 0.55, me.y + bot.headY, eye.z * 0.45 + me.z * 0.55);
+      if (inside) c.lookAt(eye.x, eye.y, eye.z);
+      else c.lookAt(eye.x * 0.45 + me.x * 0.55, me.y + bot.headY, eye.z * 0.45 + me.z * 0.55);
       // PoWBoT looks halfway between them and us, so we see his face; with his phone out he reads it.
       bot.stand(ui.paying || !base.on ? "phone" : "standing");
       if (ui.paying) bot.look(null); else if (base.on) bot.look((c.node.position.x + eye.x) / 2, (c.node.position.y + c.headY + eye.y) / 2, (c.node.position.z + eye.z) / 2);
