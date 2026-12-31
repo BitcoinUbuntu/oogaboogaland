@@ -34,7 +34,7 @@
 
   const me = { x: world.spawn.x, z: world.spawn.z, y: 0, yaw: world.spawn.yaw, speed: 0 };
   const cam = { position: vec(), target: vec(), fov: FOV, near: 0.12, far: 420, fade: 0 };
-  const orbit = { yaw: world.spawn.yaw + Math.PI, pitch: 0.24, dist: 5.4 };
+  const orbit = { yaw: world.spawn.yaw + Math.PI, pitch: 0.24, dist: 4.9 };
   const eye = vec(), look = vec(), wantEye = vec(), wantLook = vec(), spot = vec(), held = new Set();
   let talkTo = null, mood = 0, near = null, day = DAYS[0], fade = 1, place = "", video = false, moving = 0, last = 0, elapsed = 0, cut = true;
 
@@ -258,7 +258,7 @@
     } else me.speed += -me.speed * damp(8, dt);
     if (Math.abs(me.speed) > 0.01) {
       const px = me.x, pz = me.z;
-      world.resolve(me.x + Math.sin(me.yaw) * me.speed * dt, me.z + Math.cos(me.yaw) * me.speed * dt, 0.42, spot);
+      world.resolve(me.x + Math.sin(me.yaw) * me.speed * dt, me.z + Math.cos(me.yaw) * me.speed * dt, 0.38, spot);
       me.x = spot.x; me.z = spot.z;
       const gone = Math.hypot(me.x - px, me.z - pz) / Math.max(dt, 1e-4);
       if (gone < me.speed) me.speed = lerp(me.speed, gone, 0.3);
@@ -275,11 +275,12 @@
   const tangent = Math.tan(FOV / 2);
   // How a talk is framed, by the shape of the window. d: metres from the face; yaw: round from the way they face; px, py:
   // where the face lands, as shares of the window (up: with the panel open); bot: PoWBoT's place to their side and out from
-  // them; turn: his body away from facing them; pay: the same with his phone out.
+  // them; turn: his body away from facing them; pay: the same with his phone out. low, sunk: metres the camera is below their
+  // eyes, before and with the panel open: down at his height, so that a small robot nearer to it isn't lost under the panel.
   const SHOTS = {
-    wide: { d: 1.85, yaw: 0.26, px: 0.53, py: 0.29, up: 0.16, bot: [-0.62, 0.62], turn: -1.0, pay: [-0.72, 0.5, -1.75] },
-    tall: { d: 3.1, yaw: 0.22, px: 0.74, py: 0.29, up: 0.165, bot: [-0.64, 0.2], turn: -1.6, pay: [-0.64, 0.2, -2.2] },
-    side: { d: 1.95, yaw: 0.24, px: 0.38, py: 0.30, up: 0.30, bot: [-0.52, 0.35], turn: -1.0, pay: [-0.52, 0.35, -1.75] }
+    wide: { d: 1.95, yaw: 0.26, px: 0.53, py: 0.27, up: 0.19, low: 0.55, sunk: 1.08, bot: [-0.62, 0.62], turn: -1.0, pay: [-0.72, 0.5, -1.75] },
+    tall: { d: 3.0, yaw: 0.22, px: 0.74, py: 0.27, up: 0.165, low: 0.8, sunk: 1.12, bot: [-0.56, 0.5], turn: -1.6, pay: [-0.64, 0.2, -2.2] },
+    side: { d: 1.95, yaw: 0.24, px: 0.38, py: 0.29, up: 0.27, low: 0.7, sunk: 1.05, bot: [-0.52, 0.35], turn: -1.0, pay: [-0.52, 0.35, -1.75] }
   };
   // Mzee Kito's bench fills the usual shot, and Adjoa's headwrap is tall.
   const OWN = {
@@ -299,17 +300,23 @@
     base.x = s ? s.x : n.position.x; base.z = s ? s.z : n.position.z; base.yaw = s ? s.yaw : Math.atan2(me.x - n.position.x, me.z - n.position.z);
     if (!s) n.rotation.y = base.yaw;
   };
-  // The face goes up out of the way of whatever is open below it. In calm mode a wide picture keeps still.
-  const raised = () => ui.shape === "tall" ? ui.dark || ui.paying : ui.dark && !ui.calm;
+  // The face goes up out of the way of whatever is open below it. In calm mode a wide picture
+  // is always the one that leaves room for the panel, so it keeps still.
+  const raised = () => ui.shape === "tall" ? ui.dark || ui.paying : ui.dark || ui.calm;
   let ang = 0;
   const frameTalk = () => {
     const wall = poster(), c = cast[subject], n = c.node.position, W = canvas.clientWidth, H = canvas.clientHeight, R = recipe(homes.size ? "" : subject, ui.shape), pay = ui.paying && base.on;
     const d = wall ? R.d * 1.5 : pay && ui.shape === "tall" ? R.d * 1.12 : R.d * (shot === "wide" ? 1.85 : shot === "two" ? 1.45 : 1);
     ang = (wall ? 0 : homes.size ? c.node.rotation.y : base.yaw) + R.yaw;
     const hx = wall ? STAGE.x : n.x, hz = wall ? STAGE.z : n.z, hy = wall ? 2.6 : n.y + c.headY, sin = Math.sin(ang), cos = Math.cos(ang);
-    const sx = -(R.px * 2 - 1) * tangent * d * W / H, sy = ((pay && ui.shape === "tall" ? 0.115 : raised() ? R.up : R.py) * 2 - 1) * tangent * d;
-    wantLook.x = hx + cos * sx; wantLook.y = hy + sy; wantLook.z = hz - sin * sx;
-    wantEye.x = wantLook.x + sin * d; wantEye.z = wantLook.z + cos * d; wantEye.y = Math.max(wantLook.y, world.groundAt(wantEye.x, wantEye.z) + 0.3);
+    const at = pay && ui.shape === "tall" ? 0.115 : raised() ? R.up : R.py, sunk = pay ? 0 : raised() ? R.sunk : R.low;
+    const sx = -(R.px * 2 - 1) * tangent * d * W / H;
+    wantLook.x = hx + cos * sx; wantLook.z = hz - sin * sx;
+    wantEye.x = wantLook.x + sin * d; wantEye.z = wantLook.z + cos * d; 
+    // From that height, tip the view until the face is where it belongs in the window.
+    const lift = (1 - at * 2) * tangent;
+    wantEye.y = Math.max(hy - (base.on && sunk || lift * d), world.groundAt(wantEye.x, wantEye.z) + 0.42);
+    wantLook.y = wantEye.y + Math.tan(Math.atan((hy - wantEye.y) / d) - Math.atan(lift)) * d;
     if (base.on) {
       const bx = pay ? R.pay[0] : R.bot[0], bz = pay ? R.pay[1] : R.bot[1];
       mark.x = base.x + Math.cos(base.yaw) * bx + Math.sin(base.yaw) * bz; mark.z = base.z - Math.sin(base.yaw) * bx + Math.cos(base.yaw) * bz;
@@ -328,12 +335,12 @@
     const c = cast[subject], n = c.node.position, wall = poster(), sin = Math.sin(ang), cos = Math.cos(ang), b = bot.node.position;
     aims.who = wall ? null : subject;
     if (!wall) put(aims.mouth, n.x + sin * 0.08, n.y + c.headY - 0.07, n.z + cos * 0.08);
-    put(aims.his, b.x + sin * 0.25, b.y + bot.headY - (ui.shape === "tall" ? 0.16 : 0.02), b.z + cos * 0.25);
+    put(aims.his, b.x + sin * 0.2, b.y + bot.headY - (ui.shape === "tall" ? 0.13 : 0.02), b.z + cos * 0.2);
     ui.aim(aims);
   };
   let room = orbit.dist;
   const frameWalk = dt => {
-    const c = Math.cos(orbit.pitch), h = me.y + 1.35;
+    const c = Math.cos(orbit.pitch), h = me.y + 1.18;
     const dx = Math.sin(orbit.yaw) * c, dy = Math.sin(orbit.pitch), dz = Math.cos(orbit.yaw) * c;
     // In at once when something solid is behind, out again gently; the closer it is, the more it looks over his head.
     const free = cover.reach(me.x, h, me.z, dx, dy, dz, orbit.dist);
@@ -402,7 +409,7 @@
     world.setNight(smooth(0.6, 1, day));
     if (talkTo) {
       const c = cast[subject];
-      c.lookAt(eye.x * 0.45 + me.x * 0.55, me.y + 1.25, eye.z * 0.45 + me.z * 0.55);
+      c.lookAt(eye.x * 0.45 + me.x * 0.55, me.y + bot.headY, eye.z * 0.45 + me.z * 0.55);
       // PoWBoT looks halfway between them and us, so we see his face; with his phone out he reads it.
       bot.stand(ui.paying || !base.on ? "phone" : "standing");
       if (ui.paying) bot.look(null); else if (base.on) bot.look((c.node.position.x + eye.x) / 2, (c.node.position.y + c.headY + eye.y) / 2, (c.node.position.z + eye.z) / 2);

@@ -6,7 +6,8 @@
 (() => {
   "use strict";
   const SK = window.SK, { node, add, clamp, lerp, smooth, damp, turn, random, hex, mat4 } = SK.math, PI = Math.PI;
-  const TALL = 1.45, SIZE = TALL / 11.3, HUB = 0.64, TYRE = 0.98 * SIZE, FLOATS = SK.kit.FLOATS, M = SK.mascot;
+  // A child's height, a head below the traders he looks up to. The box and the tape deck of the copy were made for a 1.45 m one.
+  const TALL = 1.2, FIT = TALL / 1.45, SIZE = TALL / 11.3, HUB = 0.64, TYRE = 0.98 * SIZE, FLOATS = SK.kit.FLOATS, M = SK.mascot;
 
   // ---------- Matrices, written in place ----------
   const spin = (m, axis, degrees) => {
@@ -205,12 +206,12 @@
     const c = SK.clay.clay();
     c.box({ size: [0.36, 0.17, 0.30], at: [0, 0.135, 0], color: "#eae5da", id: 203 }).box({ size: [0.46, 0.05, 0.38], at: [0, 0.025, 0], color: "#6b4a34", id: 204 });
     c.tube({ path: [[0.14, 0.14, -0.15], [0.20, 0.10, -0.24], [0.14, 0.02, -0.34], [0.26, 0.02, -0.55]], r: 0.009, sides: 5, color: "#2a2430", id: 218 });
-    add(root, node({ geometry: c.done() }));
+    add(root, node({ geometry: c.done(), scale: { x: FIT, y: FIT, z: FIT } }));
     const d = SK.clay.clay();
     d.box({ size: [0.235, 0.165, 0.03], at: [0, 0, 0], color: "#4a8f42", id: 207 }).box({ size: [0.165, 0.070, 0.012], at: [0, 0.022, 0.016], color: "#2a2430", id: 208 });
     for (const m of [-1, 1]) d.cyl({ r: 0.022, h: 0.010, sides: 10, at: [m * 0.042, 0.022, 0.024], rot: [PI / 2, 0, 0], color: "#d8cfb8", id: 209 }).cyl({ r: 0.008, h: 0.013, sides: 6, at: [m * 0.042, 0.022, 0.025], rot: [PI / 2, 0, 0], color: "#5a4a40", id: 210 });
     for (let i = 0; i < 5; i++) d.box({ size: [0.026, 0.016, 0.018], at: [-0.070 + i * 0.035, -0.052, 0.020], color: i === 1 ? "#b3202f" : "#8b8f8c", id: 211 + i % 2 });
-    const deck = node({ position: { x: 0, y: -1.94, z: 1.65 }, rotation: { x: PI / 2, y: 0, z: 0 }, scale: { x: 1 / SIZE, y: 1 / SIZE, z: 1 / SIZE } }), chest = node({ matrix: at.Torso }); add(deck, node({ geometry: d.done() })); add(chest, deck); add(R.frame, chest);
+    const deck = node({ position: { x: 0, y: -1.94, z: 1.65 }, rotation: { x: PI / 2, y: 0, z: 0 }, scale: { x: FIT / SIZE, y: FIT / SIZE, z: FIT / SIZE } }), chest = node({ matrix: at.Torso }); add(deck, node({ geometry: d.done() })); add(chest, deck); add(R.frame, chest);
     const smile = { Smile: 1 }, wide = { Wide: 0.7 }; reshape(G.Mouth, smile); reshape(G.Tongue, smile); for (const n of ["Eye left", "Eye shine left", "Eye right", "Eye shine right"]) reshape(G[n], wide);
     const masts = ["left", "right"].map((s, i) => [at[`Antenna ${s}`], J[`Antenna ${s}`], i ? 24 : -6]), flat = Float32Array.from(J.Torso); for (const i of [1, 2, 4, 6, 8, 9]) flat[i] = 0; flat[0] = flat[5] = flat[10] = 1;
     let talking = false, arm = 0;

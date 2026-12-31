@@ -48,7 +48,7 @@
       holdStill(p) { still = !!p; crowd.lane.on = !!p; if (p) { crowd.lane.x = p.x; crowd.lane.z = p.z; run.speed = 0; } },
       update(dt, elapsed, eye) {
         frame++;
-        const b = bot.node.position; botEye.x = b.x; botEye.y = b.y + 1.1; botEye.z = b.z;
+        const b = bot.node.position; botEye.x = b.x; botEye.y = b.y + bot.headY; botEye.z = b.z;
         bot.update(dt, elapsed);
         errands(dt, elapsed);
         for (const id in cast) {

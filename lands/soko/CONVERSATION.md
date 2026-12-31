@@ -160,6 +160,7 @@ Every shot in the handoff's camera check was taken in the game at `942d402`, dra
 
 - **Dark panel open, wide only:** the trader's face moves up from 29% to 16%, or to 21% for Adjoa, whose headwrap is tall. A long list of replies can still cover PoWBoT's mouth, but never the trader's face. The other two shapes don't move.
 - **PoWBoT is moved to his mark** when a talk starts. If he is already near it, let him roll there during the 420 ms move; otherwise cut. When the talk ends, put him back at the stall's `front` so he isn't left against the counter.
+- PoWBoT is 1.2 m tall, a child's height. The camera is below the speaker's eyes, down at his, so that his whole face shows above the panel (`low` and `sunk` in `SHOTS`).
 - `onCam("two")` and `onCam("wide")` keep their meaning: multiply the distance by 1.45 and 1.85, today's own ratios.
 - `cover.js` still has the last word on where the camera may go.
 
