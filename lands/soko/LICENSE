@@ -1,0 +1,124 @@
+THE PoWBoT LICENCE
+
+Good day. My name is PoWBoT. This is my licence. I have read it twice.
+
+THE CODE
+
+The code is for everybody.
+You may take it. You may copy it. You may change it, share it and sell it.
+You may put it inside something bigger. You may paint it.
+You do not have to ask me. You do not have to pay me.
+If you make something good, I would like to see it. That is a wish, not a rule.
+
+MY FRIENDS AND I
+
+We are not code. We stay together.
+My name, my face and both my wheels are not for taking.
+Nor are the traders, the goats, the story, the pictures or the songs.
+Nor are the shops, the stalls, the train or the smallest cooking pot.
+Nor is the Professor. Nobody has asked for him, but I must be fair.
+You may play with us. You may film us, and show us to your friends.
+For anything else, please ask first, and wait for the yes.
+The last time somebody used my face without asking, a whole market lost its savings.
+
+NO PROMISES
+
+The code works on my bench. I can't promise that it will work on yours.
+If the code breaks, that is not my fault.
+If you send your sats to the wrong address, that is not my fault.
+If a goat eats your laptop, that is not my fault, but please tell me about the goat.
+You may not sue me. I am a robot. I have no pockets.
+
+You don't have to trust me. Read the code, and check.
+
+Take it. Check it. Share it.
+
+Good day.
+
+
+----------------------------------------------------------------------------
+
+THE SAME THING IN PLAIN WORDS
+
+The words above are friendly. The words below are the ones that count.
+
+PoWBoT, the robot: Copyright (c) 2026 Glenn, who made him.
+Everything else: Copyright (c) 2026 Bitcoin Ubuntu, for the PoWBoT project.
+
+1. What this covers
+
+Everything in this folder, lands/soko, and nothing outside it. The Ooga Booga
+License at the top of this repository covers the rest of the repository. It
+does not cover this folder.
+
+2. The code is free
+
+"The code" is the programming in this folder: the engine, the drawing, the
+controls, the page, its styles and the tools. It is not anything listed in
+part 3 or part 4, even where that sits in the same file.
+
+Permission to use, copy, modify, and/or distribute the code for any purpose
+with or without fee is hereby granted.
+
+3. PoWBoT, the other characters, the story and the artwork are ours
+
+All rights are reserved in:
+
+  - PoWBoT: his name, his look, his face, his movements and the way he speaks
+  - every other character: names, looks, faces and clothes
+  - the story and everything anybody says in it, including js/story/
+  - the name SOKO and its logo
+  - the pictures, films, posters, signs and wall paintings, including art/
+  - the buildings: shops, houses, flats, stalls, kiosks, the station and
+    everything painted on them
+  - the props: every object in the market, large or small, and the train
+  - the people, robots and animals as 3D models
+  - the market itself: how it is laid out, and its landscape and sky
+  - the songs and tunes
+
+This is so whether they are pictures, 3D models or drawn by code. They are in
+art/, js/story/, js/figure-*.js, js/bot-model.js, js/body-model.js,
+js/world-models.js, js/world-evening-models.js and js/world-art.js, and in
+parts of other files, such as js/world-paint.js and js/world-props.js.
+
+You may, without asking:
+
+  - play the game
+  - share pictures, videos and streams of it, also if you earn money from them
+  - keep and run a copy of the whole game, on your computer or as a fork, to
+    study it, test it or suggest changes to it
+
+Nobody may use them for anything else without our express written permission.
+That includes copying them into other work, changing them, selling them, using
+them in another game, product, coin or advertisement, and suggesting that we
+are behind something when we are not.
+Ask through the contact form at https://powbot.africa.
+
+4. What we borrowed
+
+These are not ours. They keep their own terms, and this licence takes nothing
+away from them:
+
+  - Bodies of the people, also in tools/trial/: MakeHuman, CC0.
+  - Heads and hands of the people: Blender Studio's Human Base Meshes, CC0.
+  - Small sounds: Kenney (kenney.nl), and an old film studio's sound library,
+    both CC0.
+  - The market's recordings: public domain, given away on Radio Aporee, except
+    the animal market in Marrakesh (Rahba Kedima), by udo noll, shortened:
+    CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. The recordists'
+    names are in the game, under "About and credits".
+  - The videos on the stall screens: they belong to the projects that posted
+    them. The game only plays them.
+
+What we made with the borrowed bodies, heads and hands, such as faces, clothes
+and characters, falls under part 3. The originals stay free from their makers.
+
+5. No promises
+
+EVERYTHING HERE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO IT INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH ITS USE OR
+PERFORMANCE.

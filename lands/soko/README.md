@@ -37,3 +37,7 @@ Then open http://127.0.0.1:8090. Any static file server will do.
 | `node tools/pack.mjs out.html` | packs everything into one page |
 
 `?debug=1` puts the running game on `window.__soko`. `?look=1`, or typing `god` on the title, skips the story and flies about freely, T changing the time of day; nothing is saved. Zoomed all the way in is first person.
+
+## Licence
+
+The code is free for anybody. PoWBoT, the other characters, the story, the buildings, the props, the rest of the artwork and the songs are not: nobody may use them without our written permission. PoWBoT explains it himself in [`LICENSE`](LICENSE).
