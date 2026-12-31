@@ -6,7 +6,7 @@
   "use strict";
   const SK = window.SK = window.SK || {};
   const SVG = "http://www.w3.org/2000/svg", HOME = "https://oogabooga.land/", PREFS_KEY = "soko.settings";
-  const TYPE_CPS = 62, WAKE_MS = 2850, BEAT_MS = 480, PICK_MS = 340, SLIP_MS = 3600, TRUST_MS = 1900, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 700, STOW_MS = 520, MEET_MS = 1100, SEAT_MS = 540, TRANSCRIPT_MAX = 400, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
+  const TYPE_CPS = 62, WAKE_MS = 2850, PICK_MS = 620, SLIP_MS = 3600, TRUST_MS = 1900, TOAST_MS = 5200, PLACE_MS = 2800, GAIN_MS = 700, STOW_MS = 520, MEET_MS = 1100, SEAT_MS = 540, TRANSCRIPT_MAX = 400, HOLD_MS = 1300, SEND_MS = 1300, LATEST = 3, STICK_R = 46;
   const BURST = [90, 103, 82, 96, 86, 104, 84, 92, 101, 83, 98, 87, 104, 81, 94, 88, 100]; // how far each point of the burst reaches
 
   // Who can speak: the name, the line under it, and an ink that reads on the paper.
@@ -609,26 +609,22 @@
         const last = r.i < 0 || goesTo(r.i) === "end", text = act ? r.text.slice(1, -1) : r.text;
         untip(); shutHead();
         if (!dream && !last) {
+          // Picking it was reading it: it isn't shown a second time, only kept in the read-back.
           drop(T.said, ".mine, .caption, .speech");
-          const n = h("div.bal." + (act ? "caption.did" : "mine"), null, h("p", null, text));
-          T.said.append(n);
           if (act) entry("narration", h("p", null, text)); else { keep("you", text); T.echo = r.text; }
-          balloon(n, act ? "slip" : "round", text, act ? {} : { to: "his" });
-          layout();
         }
         if (r.i < 0) { state.leave(); return finish(); }
-        play(state.choose(r.i), !dream && !last && !calm());
+        play(state.choose(r.i));
       };
       if (dream || calm()) return then();
-      // The answer goes to his mouth, and the rest of them go.
+      // The one picked stays lit where it is while he says it, and the rest of them go.
       T.mode = "said";
-      const a = r.b.getBoundingClientRect(), to = aims.his.on ? aims.his : { x: innerWidth * .25, y: innerHeight * .5 };
-      r.b.style.setProperty("--dx", `${(to.x - a.left - a.width / 2) * .6}px`); r.b.style.setProperty("--dy", `${Math.min(-40, (to.y - a.top) * .7)}px`);
-      T.head.classList.add("chosen-one"); r.b.classList.add("off-he-goes");
+      T.head.classList.add("chosen-one"); r.b.classList.add("said-it");
+      if (!act) call("onLine", "you", r.text, "neutral");
       const t = T;
       setTimeout(() => { if (T === t) { T.head.classList.remove("chosen-one"); then(); } }, PICK_MS);
     };
-    const play = (node, beat = false) => {
+    const play = node => {
       if (T.paying) { T.paying = false; root.classList.remove("paying"); }
       if (!node) return finish();
       T.node = node;
@@ -643,8 +639,7 @@
       if (node.cam) call("onCam", node.cam);
       setFoot(null);
       T.next.focus({ preventScroll: true });
-      const go = T.lines.length ? nextLine : spoken;
-      if (beat) pause(go, BEAT_MS); else go();
+      if (T.lines.length) nextLine(); else spoken();
     };
     const advance = () => {
       if (!T || modal) return;

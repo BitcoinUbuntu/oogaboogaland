@@ -118,7 +118,6 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 .speech { --fill: var(--white); left: 61.5%; top: calc(var(--t) + 92px); max-width: min(34%, 450px); padding: 13px 24px 16px; font-size: 1.12em; line-height: 1.36; transform-origin: var(--ox, 0) var(--oy, 100%); animation: speak .2s cubic-bezier(.2, 1.35, .45, 1); }
 .mine { --fill: #ffd069; left: 31%; bottom: 74px; max-width: min(42%, 580px); padding: 13px 24px 15px; font-size: 1.08em; font-weight: 700; line-height: 1.36; transform-origin: var(--ox, 0) var(--oy, 0); animation: speak .2s cubic-bezier(.2, 1.35, .45, 1); }
 .caption { --fill: var(--paper); left: calc(var(--l) + 22px); top: calc(var(--t) + 96px); max-width: min(35%, 430px); padding: 11px 17px 13px 16px; color: #55405a; font-style: italic; line-height: 1.38; animation: lay .2s cubic-bezier(.2, 1.2, .4, 1); }
-.caption.did { --fill: #ffd069; color: var(--ink); font-style: normal; font-weight: 700; }
 .minded .said:not(:has(.speech)) .caption { left: 61.5%; max-width: min(34%, 450px); }
 
 .caption.under { left: 61.5%; top: var(--under); max-width: min(34%, 450px); }
@@ -176,8 +175,9 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 .choice.voiced.locked { --fill: #cbb8c9; }
 .choice:focus-visible { outline-offset: 2px; }
 .choice.no { animation: no .3s; }
-.chosen-one .choice:not(.off-he-goes), .chosen-one .thought { opacity: 0; transition: opacity .12s; }
-.off-he-goes { z-index: 2; animation: say-it .34s cubic-bezier(.5, 0, .3, 1) both; }
+.chosen-one .choice:not(.said-it), .chosen-one .thought { opacity: 0; transition: opacity .12s; }
+.choice.said-it { --fill: #ffc94d; animation: said-it .22s cubic-bezier(.2, 1.35, .45, 1); }
+.choice.said-it:not(.voiced) { background: #ffc94d; }
 .inhead .more { position: absolute; z-index: 2; right: calc(var(--r) + 26px); top: -10px; display: flex; align-items: center; gap: .5em; min-height: 44px; padding: 0 .9em; border: var(--line) solid var(--ink); border-radius: 9px 5px 11px 4px; background: var(--hot); color: var(--ink); font-weight: 800; box-shadow: 3px 3px 0 #160b22; }
 
 /* Written down, and trust moving */
@@ -309,7 +309,7 @@ kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; paddi
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes slide { from { transform: translateX(100%); } }
 @keyframes pop-up { from { opacity: 0; transform: translateY(30px) scale(.8); } }
-@keyframes say-it { 30% { transform: scale(1.03); } 100% { transform: translate(var(--dx, 0), var(--dy, -160px)) scale(.8); opacity: 0; } }
+@keyframes said-it { 40% { transform: scale(1.025); } }
 @keyframes fold { to { transform: translate(var(--dx), var(--dy)) scale(.1) rotate(20deg); } }
 @keyframes thump { 0% { opacity: 0; transform: scale(2.1); } 9% { opacity: 1; transform: scale(.94); } 14%, 84% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
 

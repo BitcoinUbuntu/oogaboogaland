@@ -220,7 +220,7 @@ Before a talk there is one prompt, "Talk to Njeri", with the key `E`.
 | Start | 420 ms | The camera closes in, PoWBoT turns his face to us |
 | A line | 180 ms, then typing | The balloon opens from the speaker's mouth |
 | A voice cuts in | 240 ms | The dark panel rises (slides in from the right when sideways), the shot moves up |
-| Choosing | 340 ms | The row fills orange, the others go at 120 ms, it travels towards his mouth and becomes his balloon |
+| Choosing | 620 ms | The row stays lit where it is and the others go, while PoWBoT nods and says it. It isn't shown again in a balloon: picking it was reading it. The read-back keeps it |
 | Paying | 360 ms | The phone comes up from below |
 | Leaving | 300 ms | Balloons go, the camera returns behind him |
 
