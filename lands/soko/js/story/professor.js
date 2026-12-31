@@ -69,7 +69,7 @@ SK.story.add("professor", {
       cam: "wide",
       say: [
         ["*", "It is evening. All seven stalls have their orange stickers, and half the market has come to the stage."],
-        ["*", "On the stage stands a man in a yellow suit, with a black beard. Beside him, on a box, stands a green robot. The green robot has your face. It has no wheels."],
+        ["*", "On the stage stands a man in a yellow suit, with a black beard. Beside him, on a box, stands a green robot. The green robot has your face. It has no wheels, and somebody has carried it up the steps."],
         ["*", "In front of the stage, a man in a red shirt sits at a table with a cash box. Mzee Kito sits in the front row. Chisomo has carried a blackboard for him."],
         ["UBUNTU", "Many people in this crowd have seen a man stand like that before. Nobody says his name."]
       ],
@@ -97,7 +97,7 @@ SK.story.add("professor", {
         ["professor", "A year ago Golden Block failed, and I ran away in the night like a coward. I was ashamed. But I did not spend your money, my friends. I have worked for a whole year to get your money back, every note.", "sad"],
         ["*", "Sunday stands still. Baba Tunde lets go of his arm."],
         ["*", "The Professor holds up a thick book."],
-        ["professor", "Every name is in this book, with the money that I owe. I have forgotten nobody. Madam Adjoa, I have not forgotten Esi's school fees.", "happy"],
+        ["professor", "Every name is in this book, with the money that I owe. I have forgotten nobody. Madam Adjoa, I have not forgotten your blue tin.", "happy"],
         ["professor", "Your money is safe. I have put it into Harvest Coin, and Harvest Coin is built on bitcoin, the same bitcoin as the orange stickers on your stalls."],
         ["professor", "To open your account, you pay a small fee at the table: one note for every ten notes that I owe you. Then all your money is yours again."],
         ["*", "\"Trust the harvest!\" says the green robot, and it waves."],
@@ -114,7 +114,7 @@ SK.story.add("professor", {
       say: [
         ["professor", "I see doubt in some faces. Good! Doubt me. Madam Njeri, four of your best mangoes, please. I shall pay you in bitcoin.", "happy"],
         ["*", "Njeri holds up her phone with a bill on it. The Professor pays the bill at once, and he does not argue about the price."],
-        ["njeri", "Four hundred sats. The sats have come.", "thinking"],
+        ["njeri", "Four hundred sats. My own phone has buzzed.", "thinking"],
         ["*", "Six more people join the queue behind Adjoa."]
       ],
       go: "c1_ask"
@@ -136,7 +136,7 @@ SK.story.add("professor", {
       cam: "close",
       say: [
         ["*", "Sunday walks up through the crowd in his best shirt, with his broom in his hand."],
-        ["sunday", "A year ago this man paid me double, in cash, and I counted the cash under my mirror. Then I brought him eleven friends. I know what a small payment is for.", "angry"],
+        ["sunday", "A year ago this man paid me double, in cash, and I counted the cash under my mirror. Then I brought him eleven friends. A small payment in front of a crowd is bait. I know, because I took the bait.", "angry"],
         ["sunday", "So here is my offer, Professor. You owe me money, and I owe you a fee. Take your fee out of the money that you owe me, and pay me the rest of my money tonight.", "neutral"],
         ["professor", "My dear Sunday, I wish that I could. The rules of Harvest Coin do not allow it. The fee must come from your side, to prove that the account is yours.", "sad"],
         ["sunday", "He owes me money, and I must pay him first. Did everybody hear that?", "angry"],
@@ -173,7 +173,7 @@ SK.story.add("professor", {
         ["speciose", "One question, Professor. Who holds the key to our money?", "neutral"],
         ["professor", "I do, madam. Nobody else can touch it.", "happy"],
         ["speciose", "This box needs three keys. A year ago you asked me for all the money in it, and my own padlock was already off the box. The other two women stopped me.", "sad"],
-        ["speciose", "I am the most careful woman on our hill. If I had held all three keys, forty-one families would have nothing today. So nobody holds all the keys, Professor. You may not, and I may not.", "neutral"],
+        ["speciose", "I am the most careful woman on our hill. If I had held all three keys, forty-one families would have nothing today. So nobody should hold every key to other people's money, Professor. You may not, and I may not.", "neutral"],
         ["*", "Consolate puts her hand on Spéciose's shoulder. Four more people leave the queue. Adjoa does not leave, and neither do the two men in front of her."]
       ],
       go: "card"
@@ -188,9 +188,10 @@ SK.story.add("professor", {
         ["professor", "And here is the teacher. PoWBoT, the robot of the orange stickers! Come up here beside me.", "happy"],
         ["*", "You go up onto the stage. The Professor puts his hand over the microphone, and he bends down to you."],
         ["professor", "Did the polish help with the rust, old friend?", "neutral"],
-        ["professor", "You know what you were, and I know. This market does not know. Stand beside me tonight, as you stood beside me before, and I shall never tell them."],
-        ["professor", "Say one small sentence into this microphone: \"I was never the Professor's robot.\" I shall swear that it is true. They will go on loving you. This will be our secret."],
-        ["FUD", "Sunday still has his broom in his hand."]
+        ["professor", "This market trusts you now. If you stand beside me tonight, as you stood beside me before, the queue will reach the gate. You know what you were, and I know. This market does not know, and I shall never tell them."],
+        ["professor", "So say one small sentence into this microphone: \"I was never the Professor's robot.\" I shall say the same. They will go on loving you, and this will be our secret."],
+        ["FUD", "Sunday still has his broom in his hand, and two hundred people are standing behind Sunday."],
+        ["LOCK", "A man who keeps your secret can tell it on any day he likes."]
       ],
       ask: [
         { t: "There is no secret, Professor. I told all seven traders myself.", if: TRUE, go: "nosecret" },
@@ -272,8 +273,9 @@ SK.story.add("professor", {
         ["ziada", "I can tell you what he was, because I opened him. Four months ago somebody left a box at my gate, with this robot in it. A tape player was screwed into his chest. One cable in his head was tied in a knot, so that he could not speak, and could not move one finger by himself.", "sad"],
         ["*", "When Ziada says \"box\", Chisomo looks down at his feet."],
         ["ziada", "I mended him, and I told nobody what I had found. On his first morning he asked me, \"Was I the robot on the stage?\" I said, \"I don't know.\" I lied to him. If you are angry tonight, be angry with me as well."],
-        ["njeri", "Tomorrow, Ziada. Open the tin.", "busy"],
+        ["njeri", "We can be angry with you tomorrow, Ziada. Open the tin.", "busy"],
         ["*", "Ziada opens the tin. In it lie a tape player, and a metal plate with three screws. You hold up your loose screw. It is the fourth screw of that plate."],
+        ["*", "\"A tape talked to us out of that robot for three Saturdays,\" says a man at the back, with a basket on his arm. \"How do we know that a tape is not talking tonight?\""],
         ["*", "Ziada presses a button on the tape player. Women are singing. Then a bright voice says: \"Trust the block!\" Your right arm starts to go up."]
       ],
       ask: [
@@ -292,8 +294,9 @@ SK.story.add("professor", {
     quiet: {
       cam: "wide",
       say: [
-        ["*", "Nobody in the market speaks. A man at the back picks up his basket."],
-        ["UBUNTU", "Don't speak for yourself now. Look at somebody you have told."]
+        ["ziada", "You heard the tape. The hand that stopped the arm was his own.", "neutral"],
+        ["*", "Nobody in the market speaks. The man at the back picks up his basket to go home."],
+        ["UBUNTU", "Don't speak for yourself now. Look at somebody who already knows what you were."]
       ],
       ask: [
         { t: "[Look at the seven traders]", if: "end.true", go: "s_all" },
@@ -386,13 +389,13 @@ SK.story.add("professor", {
     c3_yes: {
       cam: "close",
       say: [
-        ["*", "Chisomo comes to the front. You go and stand beside him. You are quite wide."],
+        ["*", "Chisomo comes to the front. You go and stand beside him."],
         ["chiso", "You did not send him back, Professor. On your last night here, your two men carried the robot's box to your van. Then you counted your cash boxes, and the van had no room for everything. So your two men threw the robot's box into the ditch behind this stage.", "sad"],
         ["chiso", "I was there. I carried your bag to the van. I was eleven."],
         ["chiso", "This year, in the rains, I saw a light in the robot's box. I pulled the box to Ziada's gate. It took me two nights.", "neutral"],
         ["*", "Chisomo holds out three banknotes. Each banknote is folded up as small as a stamp."],
-        ["chiso", "You gave me one banknote for carrying your bag, and you said, \"This is our secret.\" The other two banknotes came with your parcels. I don't want a secret with you.", "neutral"],
-        ["*", "The Professor does not take the banknotes. Adjoa holds out her blue tin, and Chisomo drops the banknotes in."],
+        ["chiso", "You gave me one banknote for carrying your bag, and you said, \"This is our secret.\" Then two parcels came on the bus for PoWBoT, and a banknote for me was pinned to each parcel, folded the same way. I don't want a secret with you.", "neutral"],
+        ["*", "The Professor does not take the banknotes. Adjoa holds out her blue tin, and Chisomo drops the banknotes in. Then Adjoa turns back to the queue."],
         ["njeri", "What a man throws into a ditch is not his any more. That is the rule for cabbages, Professor, and it is the rule for robots.", "busy"]
       ],
       go: "c4"
@@ -429,21 +432,41 @@ SK.story.add("professor", {
         ["mulenga", "That is the Professor's own voice. He played it fast, so that it sounded like a machine. And he recorded it over a choir.", "neutral"],
         ["HYPE", "Oh."],
         ["*", "\"That is our choir,\" says a woman in the second row. \"The Professor bought six of our cassettes, and we thought that he liked our singing. We have not sung since he left.\""],
-        ["*", "In the third row a man takes off his hat. \"Engineer,\" he says, \"a year ago I told you not to be jealous. I am sorry.\""]
+        ["*", "In the third row a man takes off his hat. \"Engineer Mulenga,\" he says, \"a year ago you tried to warn me about that voice, and I told you not to be jealous. I am sorry.\""]
       ],
       go: "kito"
     },
     kito: {
       cam: "close",
+      say: [["professor", "Then the robot said nothing at all! He stood beside me for three Saturdays, and he never once complained.", "happy"]],
+      go: "kito_ask"
+    },
+    kito_ask: {
+      ask: [
+        { t: "Mzee Kito. Did the robot say nothing at all, in three Saturdays?", go: "kito_yes" },
+        { t: "Ziada. Could I have spoken, with a knot in my cable?", once: true, go: "kito_ziada" }
+      ]
+    },
+    kito_ziada: {
       say: [
-        ["professor", "Then the robot said nothing at all! He stood beside me for three Saturdays, and he never once complained.", "happy"],
+        ["ziada", "Not one word, with that knot. But I was not at the stage before the knot was tied. Ask somebody who was.", "thinking"],
+        ["professor", "You hear? Not one word. The mender says so herself.", "happy"]
+      ],
+      go: "kito_ask"
+    },
+    kito_yes: {
+      cam: "close",
+      say: [
         ["*", "Mzee Kito stands up from his chair in the front row. He writes on his blackboard: 1, 2, 4, 8."],
-        ["kito", "The robot said one thing. On the Professor's first Saturday I wrote this sum in the dust. One shilling, doubled every thirty days for a year, becomes four thousand and ninety-six shillings. No man or woman looked down at my sum.", "thinking"],
+        ["kito", "The robot said one thing. On his first Saturday here, the Professor promised to double our money every thirty days. I wrote the sum in the dust. One shilling, doubled every thirty days for a year, becomes four thousand and ninety-six shillings.", "thinking"],
+        ["kito", "Nobody on earth can pay that. And no man or woman looked down at my sum."],
         ["kito", "The robot looked down. He read my sum, and he said, \"The teacher's sum is correct.\" The Professor put his hand on the robot's back, and the robot never spoke again."],
         ["professor", "One old man heard a robot speak, a year ago. Did anybody else hear it?", "neutral"],
         ["chiso", "I heard it. I was sitting on the ground beside Mzee Kito's chair. Nobody asked me.", "neutral"],
         ["speciose", "That makes two witnesses, and they are not cousins.", "neutral"],
-        ["ziada", "And I found the knot in his cable. He said one true thing, and the Professor stopped his voice for it.", "neutral"]
+        ["ziada", "And I found the knot in his cable. He said one true thing, and the Professor stopped his voice for it.", "neutral"],
+        ["*", "Ziada knocks on the head of the green robot. The head sounds like an empty tin."],
+        ["ziada", "This year the Professor has brought a robot with nothing in its head. A robot with nothing in its head can't read a sum.", "wary"]
       ],
       go: "stood"
     },
@@ -451,11 +474,11 @@ SK.story.add("professor", {
       cam: "close", set: ["fin.stood"],
       say: [
         ["*", "Sunday climbs onto the stage with his broom. He stops in front of you, and he looks at you for a long time."],
-        ["sunday", "So it was you up here. You said one true thing on this stage. I was holding the microphone that day, and I was too loud to hear you.", "sad"],
+        ["sunday", "A year ago this robot said one true thing on this stage. I was holding the microphone that day, and I was too loud to hear him. After that, a tape talked out of his chest, and I believed every word of the tape.", "sad"],
         ["*", "Sunday puts down the broom. He takes the cloth from his shoulder, and he polishes the top of your head in small circles, in front of everybody."],
-        ["sunday", "It was you. Stand up straight.", "proud"]
+        ["sunday", "So it was you up here. Stand up straight.", "proud"]
       ],
-      go: "last"
+      ask: [{ t: "[Stand up straight]", go: "last" }]
     },
 
     // ---- 6. Show us the money, and then move it ----
@@ -464,8 +487,8 @@ SK.story.add("professor", {
       say: [
         ["*", "The Professor does not shout. He speaks quietly into the microphone, and the whole market hears him."],
         ["professor", "A fine story. And now it is late, my friends, and not one of you is richer. Your money is still in my book. Who will pay you, if I don't? The table is open.", "neutral"],
-        ["HYPE", "No. I know that voice now. I am not going to the table."],
-        ["*", "Click. The loudspeakers stop. Vusi has one finger on the switch of his amplifier."],
+        ["HYPE", "The Professor sounds like me. I am not going to his table."],
+        ["*", "Click. The loudspeakers stop. Vusi has one finger on the switch of his loudspeakers."],
         ["vusi", "Last year you hired my loudspeakers for three weeks, and you never paid. This year the hire is by the hour, cash first. Your hour is finished, Professor.", "proud"],
         ["*", "Without the loudspeakers, the Professor has quite a small voice. But the two men in front of Adjoa have paid their fees. Adjoa is at the table now, and she holds her roll of banknotes over the cash box."]
       ],
@@ -485,11 +508,11 @@ SK.story.add("professor", {
       cam: "two",
       say: [
         ["professor", "Our money is in Harvest Coin, old friend, and Harvest Coin keeps its own record.", "happy"],
-        ["mulenga", "Then the record is your book, and Golden Block was in your book as well. A coin built on bitcoin is not bitcoin. I ask you again, Professor. Is there bitcoin under your coin?", "thinking"],
+        ["mulenga", "Then the only record of Harvest Coin is your own book, Professor, and Golden Block was in your book as well. You can call a coin \"built on bitcoin\", and the coin is still not bitcoin. So I ask you as well. Where is the bitcoin?", "thinking"],
         ["*", "The Professor smiles. He opens his book at the last page, and he reads out a long number."],
-        ["professor", "There is your bitcoin, Engineer. Bitcoin's record is open to everybody. Look for yourself.", "happy"],
+        ["professor", "That number is an address, Engineer Mulenga. Bitcoin sits at an address as money sits in an account, and bitcoin's record is open to everybody. Look for yourself.", "happy"],
         ["*", "Mulenga opens his old laptop. It holds a copy of bitcoin's whole record. He types in the long number, and the laptop works for a minute."],
-        ["mulenga", "There is bitcoin at this number. A great deal of bitcoin. I can see it.", "sad"],
+        ["mulenga", "There is bitcoin at this address. A great deal of bitcoin. I can see it.", "sad"],
         ["HYPE", "The money is there! Mulenga saw it! Why are we still standing here?"],
         ["*", "People begin to walk back to the table. Adjoa counts her banknotes again."]
       ],
@@ -497,7 +520,7 @@ SK.story.add("professor", {
     },
     where_ask: {
       ask: [
-        { t: "Whoever holds the key can move the money. Move a little of that bitcoin while Mulenga watches, Professor.", go: "move" },
+        { t: "I have paid at seven stalls, and each time the sats moved. If that bitcoin is yours, Professor, send a little of it to Mulenga while we all watch.", go: "move" },
         { t: "Mulenga. Is it enough bitcoin for the whole market?", once: true, go: "where_enough" }
       ]
     },
@@ -511,14 +534,16 @@ SK.story.add("professor", {
     move: {
       cam: "two",
       say: [
-        ["mulenga", "If the bitcoin moves, we shall know that he holds the key. We shall still not know that he will pay us.", "thinking"],
+        ["mulenga", "If the bitcoin comes to me, we shall know that the Professor holds the key to it. We shall still not know that he will pay us.", "thinking"],
         ["professor", "Gladly! But the key to that bitcoin is kept abroad, with my lawyers. Madam Spéciose taught us tonight that no man should carry such a key in his own pocket.", "happy"],
-        ["speciose", "One hour ago you guarded our money yourself, day and night, and nobody else could touch it.", "neutral"],
-        ["njeri", "You paid for my mangoes in two seconds. Now you need lawyers? Telephone them. I will wait.", "neutral"],
+        ["speciose", "I said that no one person should hold every key to other people's money. And one hour ago you guarded our money yourself, day and night, and nobody else could touch it.", "neutral"],
+        ["njeri", "You paid for my mangoes in two seconds, out of your own pocket. Your lawyers can send the bitcoin from where they sit, and Mulenga will see it arrive here. Telephone them.", "neutral"],
+        ["mulenga", "A payment from that address takes about ten minutes to be written in the record, and sometimes longer.", "thinking"],
+        ["njeri", "Then I will wait.", "neutral"],
         ["*", "Njeri folds her arms. Nobody in this market has ever seen Njeri wait."],
         ["*", "The Professor takes out his telephone. He looks at it, and he puts it back in his pocket."],
-        ["mulenga", "The record shows one more thing. That bitcoin has not moved for two years. You came to this market one year ago, Professor. Our money was never at that number. You have read us a stranger's bitcoin.", "thinking"],
-        ["*", "Spéciose opens the Professor's thick book. The first two pages are full of names, and no sum is written beside any name. All the other pages are empty."],
+        ["mulenga", "I have read the dates in the record now. Nothing has gone into that address for two years, and nothing has come out. You took our money one year ago, Professor. So our money was never there. You have read us a stranger's bitcoin.", "thinking"],
+        ["*", "Spéciose opens the Professor's thick book. The first two pages are full of names, and no sum is written beside any name. The other pages are empty, except the last page, which holds the one long number."],
         ["*", "Adjoa puts her roll of banknotes back into her dress."]
       ],
       go: "adjoa"
@@ -528,7 +553,7 @@ SK.story.add("professor", {
       say: [
         ["*", "Adjoa climbs onto the stage, and she puts the blue tin down beside the Professor's shoes."],
         ["adjoa", "A year ago this tin held my granddaughter's school fees. I carried it up to this stage. You emptied it into your cash box, and you gave the tin back to me with both hands.", "sad"],
-        ["adjoa", "I filled the tin with dry maize, so that it would still feel heavy. For a year I have let this market think that I lost a little. And tonight I stood in your queue to pay you again. I count the priest's money twice, and I stood in your queue."],
+        ["adjoa", "I filled the tin with dry maize, so that it would still feel heavy. For a year I have let this market think that I lost a little. And tonight I stood in your queue to pay you again. I am a woman who counts even the priest's money twice, and still I stood in your queue."],
         ["adjoa", "I thought that everybody else had lost a little, and that only I had lost everything. Was I the only one?", "neutral"],
         ["*", "Baba Tunde puts up his hand. Ten more of Sunday's friends put up their hands. A woman with a baby puts up her hand. So does the man with the hat."],
         ["*", "At the back, the bread man holds his bicycle with one hand, and he puts up his other hand."],
@@ -541,9 +566,10 @@ SK.story.add("professor", {
       say: [
         ["*", "The Professor has not waited. He is at the door of his van. A coffee lorry is parked across the front of the van, and Bosco, the driver, sits on its bonnet peeling an onion."],
         ["*", "\"My lorry will not start,\" says Bosco. He has not tried the key."],
-        ["njeri", "Bosco has come down from the coffee hills a day early. I sent for him this morning. A lorry is a useful thing.", "busy"],
-        ["*", "The man in the red shirt has gone. He has left the cash box on the table."],
-        ["speciose", "Nobody is to touch the Professor. I have telephoned the police, and they are coming on the first bus. We have waited a year. We can wait for a bus.", "neutral"],
+        ["njeri", "Bosco has come down from the coffee hills a day early. I sent for him when the new poster went up. A year ago I saw a cheat, and I went on weighing onions. This year I sent for a lorry.", "busy"],
+        ["*", "The man in the red shirt has run away. He wanted to take the cash box with him, but Baba Tunde was sitting on it."],
+        ["*", "Some of the young men walk towards the Professor, rolling up their sleeves. Spéciose stands up from her box."],
+        ["speciose", "Nobody is to touch the Professor. A man who goes to hospital does not go to court. I have telephoned the police, and they are coming on the first bus. We have waited a year. We can wait for a bus.", "neutral"],
         ["*", "Graça puts her hand inside the Professor's jacket."],
         ["graca", "I am not touching the Professor. I am touching my jacket. It has two inside pockets, and I sewed them both.", "neutral"],
         ["*", "Graça takes a passport out of each pocket, and she gives the two passports to Spéciose."]
@@ -560,16 +586,15 @@ SK.story.add("professor", {
     },
     why_here: {
       say: [
-        ["professor", "The bus drivers told me that my robot was awake, and that this market trusted him. I came back for him.", "neutral"],
-        ["professor", "And people who have paid once will pay again to get their money back. It is the easiest sale in the book."],
-        ["vusi", "Page twelve. I never used page twelve.", "sad"]
+        ["professor", "The bus drivers told me that my robot was awake, and that this market trusted him. I came back for my robot.", "neutral"],
+        ["vusi", "He came back for us as well, my friend. People who have paid once will pay again to get their money back. Salesmen are taught that. It is the one page of the salesman's book that I never used.", "sad"]
       ],
       go: "caught_ask"
     },
     found_no: {
       say: [
-        ["professor", "Ah. That is the last thing that I own, old friend. I don't give away a thing that I can sell.", "happy"],
-        ["STATIC", "The Professor knows where you came from. He will not say."]
+        ["professor", "Ah. Where I found you is the last thing that I own, old friend. I don't give away a thing that I can sell.", "happy"],
+        ["STATIC", "The Professor knows where you came from, and he has not told you."]
       ],
       go: "caught_ask"
     },
@@ -616,10 +641,10 @@ SK.story.add("professor", {
         ["adjoa", "The bag holds one ninth of the money that is written on the blackboard.", "neutral"],
         ["speciose", "Then we share the money in the bag, by the list. The Professor still owes us the other eight ninths of our money.", "neutral"],
         ["*", "Nobody cheers. A woman finds her own name on the blackboard, and she touches it."],
-        ["adjoa", "With my share I have a little under half of Esi's school fees. The school wants the fees in ten weeks.", "neutral"],
+        ["adjoa", "With my share and my own savings, I have a little under half of Esi's school fees. The school wants the fees in ten weeks.", "neutral"],
         ["sunday", "My savings circle has not met for a year. It will meet on Friday, and it will have a thirteenth chair. Adjoa, you take the first turn.", "proud"],
         ["*", "Baba Tunde nods. Adjoa looks at Sunday for a long time."],
-        ["adjoa", "For a year I have kept a bowl of soup for you every noon, Sunday, and you did not come. That is three hundred and four bowls. Come tomorrow.", "neutral"],
+        ["adjoa", "For a year I have filled a bowl for you every noon, Sunday, and every noon I have poured your soup back into the pot. Come tomorrow.", "neutral"],
         ["*", "Then Adjoa puts a plate of rice in front of the Professor."],
         ["adjoa", "Eat. Then you will wash the bowls. There are sixty-one bowls.", "neutral"]
       ],
@@ -629,7 +654,7 @@ SK.story.add("professor", {
       cam: "wide",
       say: [
         ["*", "Somebody turns the music on. Graça dances with Vusi, and she corrects his steps."],
-        ["HAGGLE", "Watch the sats. Adjoa pays Njeri for tomatoes. Njeri pays Spéciose for coffee. Spéciose pays Graça for sacks, and Graça pays Adjoa for her supper. The same sats have gone all the way round the market."],
+        ["HAGGLE", "Watch the sats. Adjoa pays Njeri for tomatoes. Njeri pays Spéciose for coffee. Spéciose pays Graça for sacks, and Graça pays Adjoa for her supper. The same sats have gone all the way round the market, and the man at the gate has changed none of them."],
         ["HYPE", "May I say one thing? It is a nice evening."]
       ],
       go: "night_ask"
@@ -655,8 +680,8 @@ SK.story.add("professor", {
       cam: "two",
       say: [
         ["*", "It is the next morning, at Ziada's bench. The bread man puts two loaves on the bench."],
-        ["*", "Ziada holds out her phone. The bread man looks at the phone for a long time. Then he takes a phone out of his own pocket."],
-        ["*", "\"Pay me for one loaf,\" says the bread man. \"I owed you the other loaf.\""],
+        ["*", "Ziada holds out her phone, to pay him in sats. The bread man looks at her phone for a long time. Then he takes a phone out of his own pocket, and he lets her pay."],
+        ["*", "\"That is for one loaf,\" says the bread man. \"I took the other loaf back from you on the morning this robot woke. I have owed you a loaf ever since.\""],
         ["ziada", "PoWBoT, give me your loose screw. That screw once kept a plate shut over your chest. Now it can hold my chair together.", "neutral"],
         ["-", "screw"],
         ["*", "Ziada turns the screw into the leg of her chair, and she sits down. The chair does not rattle."],
@@ -768,7 +793,7 @@ SK.story.add("professor", {
       say: [
         ["*", "The stage has been swept. The police came on the first bus, and they took the Professor away. Adjoa says that he left nine bowls unwashed."],
         ["*", "The blackboard is still here, under a sheet of plastic. A few of the names have a small tick beside them."],
-        ["STATIC", "The Professor knows where you came from. One day you will ask him again."]
+        ["STATIC", "The Professor knows where you came from. One day you will ask him again, with nothing left to hide and nothing left to put right."]
       ],
       end: true
     },
