@@ -25,7 +25,7 @@ SK.story.add("mulenga", {
       ask: [
         { t: "I help people to use bitcoin.", go: "draw" },
         { t: "I am not sure what I do. Ziada has only just mended me.", trust: 1, go: "honest" },
-        { t: "I am the future of money.", trust: -1, go: "future" }
+        { t: "I am the future of money.", as: "HYPE", trust: -1, go: "future" }
       ]
     },
     draw: {

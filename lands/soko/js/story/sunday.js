@@ -181,7 +181,7 @@ SK.story.add("sunday", {
       ask: [
         { t: "The maker of bitcoin kept only a fair share for himself, for all his work.", trust: -1, go: "crypto_no" },
         { t: "The maker of bitcoin gave himself no bitcoins. He had to earn them by the same rules as everybody else.", trust: 1, go: "crypto_yes" },
-        { t: "Who cares who had the first bitcoins? Buy bitcoin now, and you will be one of the early people.", trust: -1, go: "crypto_hype" },
+        { t: "Who cares who had the first bitcoins? Buy bitcoin now, and you will be one of the early people.", as: "HYPE", trust: -1, go: "crypto_hype" },
         { t: "The maker of bitcoin kept most of the coins for himself, I am sure. The makers of coins always do.", trust: -1, go: "crypto_fud" }
       ]
     },

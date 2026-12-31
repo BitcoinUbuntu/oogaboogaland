@@ -26,12 +26,12 @@ SK.story.add("adjoa", {
       ],
       ask: [
         { t: "[Hold the bowl with both hands]", go: "look", trust: 1 },
-        { t: "While I hold the bowl, may I tell you about a better way to save money?", go: "sit_save", trust: -1 },
+        { t: "While I hold the bowl, may I tell you about a better way to save money?", as: "HYPE", go: "sit_save", trust: -1 },
         { t: "When is the barber coming?", go: "sit_late" }
       ]
     },
     sit_save: {
-      say: [["adjoa", "No. The Professor has already told me about a better way to save, with a microphone. Keep the bowl level.", "angry"]],
+      say: [["adjoa", "No. The Professor has already told this whole market about a better way to save money. He used a microphone. Keep the bowl level.", "angry"]],
       go: "look"
     },
     sit_late: {

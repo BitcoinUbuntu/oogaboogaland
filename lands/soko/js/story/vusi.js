@@ -23,7 +23,7 @@ SK.story.add("vusi", {
         ["HYPE", "A salesman! At last, somebody who talks as I do."]
       ],
       ask: [
-        { t: "How many stickers do you want, ten or twenty?", go: "p_close", trust: -1 },
+        { t: "How many stickers do you want, ten or twenty?", as: "HYPE", go: "p_close", trust: -1 },
         { t: "I would like to buy a pie. I can only pay in sats.", go: "p_pie", trust: 1 },
         { t: "Why do you keep a card machine on top of your paper plates?", go: "p_machine", trust: 1 }
       ]
@@ -51,7 +51,7 @@ SK.story.add("vusi", {
         ["vusi", "So. I bring you two friends who will take sats. What am I paid?", "thinking"]
       ],
       ask: [
-        { t: "Bring ten friends, and your face goes up on a banner.", trust: -1, go: "crypto_hype" },
+        { t: "Bring ten friends, and your face goes up on a banner.", as: "HYPE", trust: -1, go: "crypto_hype" },
         { t: "I could find you a small payment, for the first few friends.", trust: -1, go: "crypto_no" },
         { t: "Somebody must be taking a share of the money somewhere. There is always a trick. Don't trust bitcoin at all.", trust: -1, go: "crypto_fud" },
         { t: "Nothing. Bitcoin has no company that could pay you a bonus, and nobody pays me.", trust: 1, go: "crypto_yes" }
@@ -160,7 +160,7 @@ SK.story.add("vusi", {
     },
     fees_doors: {
       say: [
-        ["vusi", "A salesman finds a hidden cost by following the money. Somebody carries the sats to me. My wallet app receives the sats. Somebody changes the sats into notes. Each of those three may want to be paid, until you show me fewer.", "thinking"]
+        ["vusi", "A salesman finds a hidden cost by following the money. Somebody carries the sats to me. My wallet app receives the sats. Somebody changes the sats into notes. That makes three who may want to be paid, unless you show me fewer.", "thinking"]
       ],
       go: "fees_done"
     },

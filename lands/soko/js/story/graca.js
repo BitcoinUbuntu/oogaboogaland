@@ -27,7 +27,7 @@ SK.story.add("graca", {
       ask: [
         { t: "[Stand still and lift your arms]", trust: 1, go: "measure" },
         { t: "You are not afraid of my face.", go: "resemble" },
-        { t: "There is no need to measure me. Bitcoin is the same for everybody, and it fits every person in the world.", trust: -1, go: "onesize" }
+        { t: "There is no need to measure me. Bitcoin is the same for everybody, and it fits every person in the world.", as: "HYPE", trust: -1, go: "onesize" }
       ]
     },
     resemble: {
@@ -61,7 +61,7 @@ SK.story.add("graca", {
       ],
       ask: [
         { t: "Read what clever people have written about bitcoin. Whole books say that it is sound.", trust: -1, go: "crypto_no" },
-        { t: "Bitcoin needs no test. It is the finest money that anybody has ever made.", trust: -1, go: "crypto_hype" },
+        { t: "Bitcoin needs no test. It is the finest money that anybody has ever made.", as: "HYPE", trust: -1, go: "crypto_hype" },
         { t: "Ask somebody to send you a few hundred sats. If the sats reach your phone, and another stall takes them, bitcoin can be spent. Nobody ever spent Golden Block at a stall.", trust: 1, go: "crypto_yes" },
         { t: "Don't test bitcoin. It is only for criminals. If people see you with it, the criminals will come.", if: "!bad.bb.crime && !cleared.bb.crime", bad: "bb.crime", trust: -1, go: "crypto_fud" }
       ]

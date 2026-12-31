@@ -194,7 +194,8 @@ SK.story.add("njeri", {
       ask: [
         { t: "How much for the tomatoes?", go: "price" },
         { t: "Have you heard of bitcoin?", go: "shutters", trust: -1 },
-        { t: "Payments are always free.", as: "HYPE", go: "free", trust: -1, bad: "bb.free" },
+        { t: "Everybody! Who wants a faster way to pay?", as: "HYPE", go: "loud", trust: -1 },   // Hype's sales talk carries his label
+        { t: "Bitcoin payments are always free.", go: "free", trust: -1, bad: "bb.free" },         // a claim about bitcoin never does
         { t: "I told you wrong about the fees.", if: "fixed.bb.free", go: "own_free", trust: 2, clear: "bb.free" },
         { t: "A sat is a hundred-millionth of a bitcoin.", need: "sat", go: "sat" },
         { t: "[Leave]", go: "end" }
@@ -209,7 +210,7 @@ SK.story.add("njeri", {
 - A node ends with `ask` (choices), or `go` (another node), or `end: true`. `go: "end"` ends the talk.
 - Node fields: `say`, `ask`, `go`, `end`, `set: []`, `unset: []`, `learn: []` (note ids), `trust: n` (this trader), `sats: n`, `onboard: true`, `fix: "bb.x"` (sets `fixed.bb.x`),
   `phone: {...}` (below), `cam: "close" | "wide" | "two"`.
-- Choice fields: `t`, `go`, `if`, `need` (note id: shown locked with the note's title and a hint when unknown), `minTrust: n` (shown locked), `trust: n`, `bad: "bb.x"`, `clear: "bb.x"`, `as: "HYPE"` (labels the option with that voice's name; used only in the opening, see the writing section), `once: true`, `set: []`.
+- Choice fields: `t`, `go`, `if`, `need` (note id: shown locked with the note's title and a hint when unknown), `minTrust: n` (shown locked), `trust: n`, `bad: "bb.x"`, `clear: "bb.x"`, `as: "HYPE"` (labels the option with that voice's name, and hides it until the voice has been met; used only for Hype's sales talk, see the writing section), `once: true`, `set: []`.
 - Conditions: `&&`, `||`, `!`, parentheses, comparisons on `trust.<id>`, `count.onboard`, `sats`. Names: any flag; `met.x` you set yourself; `onboard.x`; `knows.<note>`;
   `bad.bb.x` (open), `fixed.bb.x` (corrected, not yet owned up), `cleared.bb.x`; `seen.<char>.<node>`.
 - Trust clamps to 0..5. The engine hides a `clear` choice unless the block is fixed and open.
@@ -365,7 +366,8 @@ Cover the names, and the speaker should still be clear.
 
 - One short line that is useful or funny, or silence. A voice never repeats what somebody has just said or done.
 - A voice never gives the right answer away before a choice. Hype and FUD tempt. Ledger states a fact, Ubuntu notices a person, Haggle notices who pays, Lock notices a risk, Static remembers.
-- After the opening, no answer carries a voice's label (`as:`). The player judges the sentence, not the label on it.
+- An answer that is only Hype's manner (a shout, a boast, a sales line) carries Hype's label (`as: "HYPE"`), so the screen says "Hype wants to say". PoWBoT is sincere, and the salesman in his chest is not. There are eleven such answers, about one at each stall.
+- After the opening, an answer that makes a claim about bitcoin never carries a label, right or wrong. The player judges the claim, not the label on it: test readers found that a label gave the wrong claim away. (The opening has the one exception. "What is a sat?" sets Hype's answer beside Ledger's, so that the player meets both voices.)
 - The voices argue about telling the truth in three places only: Ziada's bench, Sunday's shop and Adjoa's bar. The owner's rule: the secret is one part of a larger story, and it must not hang over every stall.
 
 ### Answers the player can choose
@@ -415,9 +417,11 @@ Counted with one automatic player on the old text and on this one, as words on t
 
 | One play | Old text | This text |
 |---|---|---|
-| Each place once, then the last evening | about 23,000 | about 20,800 |
-| The same, with the visits back to each stall before and after the last evening | about 27,000 | about 23,400 |
-| A player who asks everything and tells every trader | about 28,600 | about 25,700 |
+| The shortest sensible play: every stall until it takes bitcoin, then the last evening | about 23,000 | about 20,800 |
+| The same, with a walk round the whole market before the last evening and after it | about 27,000 | about 23,400 |
+| A player who asks everything and tells every trader | about 28,600 | about 25,800 |
+
+In the old text one visit finished a stall. In this one a stall takes two or three visits, and the figures above are for a player who does not also call at the stalls that are already finished. A player who calls at every finished stall on every round reads 27,300 to 28,500 words, which is as long as the old text.
 
 All the words on every branch: 30,300 before, 34,900 now. The old text was close to one road. This one has three endings, eighteen wrong claims that each lead somewhere, and a scene at each stall for a robot who tells the truth about himself.
 
