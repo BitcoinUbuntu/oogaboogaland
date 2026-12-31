@@ -1,8 +1,11 @@
 // Spéciose, treasurer of the coffee cooperative, Burundi. She speaks like the minutes of a meeting: it is proposed, it is noted, the
 // members vote. Her box needs all three keys. On a Wednesday the Professor asked for the whole box, and her padlock was the one that came off.
 // The sticker goes up in "stuck", after she has proposed it and two hands have gone up.
+// While a wrong claim told at her table stands, the cooperative will not sell: the buy answer goes to pay_wait.
 SK.story.add("speciose", {
   start: [
+    { if: "story.done && end.secret", go: "after_secret" },
+    { if: "story.done", go: "after_end" },
     { if: "onboard.speciose && count.onboard >= 7 && !seen.speciose.after_full", go: "after_full" },
     { if: "onboard.speciose && count.onboard >= 4 && seen.speciose.after && !seen.speciose.after_mid", go: "after_mid" },
     { if: "onboard.speciose && seen.speciose.after", go: "after_again" },
@@ -48,9 +51,8 @@ SK.story.add("speciose", {
     // ---- Crypto got here first: what does bitcoin promise? ------------------------------------------------------------
     crypto: {
       say: [
-        ["speciose", "Four men have climbed these steps to sell us crypto. The last man said that his coin was \"backed by coffee\". I asked him which coffee. He said that the coffee was more of an idea.", "laugh"],
-        ["speciose", "A cooperative down the valley bought the man's coin, with the money for a new washing station. The man promised them twelve francs on every hundred francs, each month. They have not seen him since.", "sad"],
-        ["speciose", "What does your bitcoin promise my growers?", "thinking"]
+        ["speciose", "Four men have climbed these steps to sell us crypto. The last man said that every one of his coins stood for a bag of coffee. I asked him which coffee. He said that the coffee was more of an idea.", "laugh"],
+        ["speciose", "He promised my growers twelve francs on every hundred francs, each month. What does your bitcoin promise them?", "thinking"]
       ],
       ask: [
         { t: "Bitcoin promises that there will never be more than twenty-one million bitcoin. So its price must rise.", trust: -1, go: "crypto_hype" },
@@ -62,7 +64,7 @@ SK.story.add("speciose", {
     crypto_yes: {
       say: [
         ["*", "Spéciose writes one word in her account book, and turns the book so that you can read it. The word is \"nothing\". She has underlined it."],
-        ["speciose", "Nothing. That is the first promise about money that I have ever believed.", "happy"]
+        ["speciose", "That is the first promise about money that I have ever believed.", "happy"]
       ],
       go: "crypto_done"
     },
@@ -89,12 +91,13 @@ SK.story.add("speciose", {
         { t: "Ask me again where you should keep the twelve words.", if: "speciose.river && !speciose.keys", go: "words_q" },
         { t: "Ask me again who stops the treasurer.", if: "speciose.keys && !speciose.locks", go: "locks_q" },
         { t: "Did the Professor ever come up these steps?", if: "speciose.box && !clue.speciose", minTrust: 3, go: "wednesday" },
-        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose", minTrust: 4, go: "sale" },
-        { t: "Spéciose, I was the robot that two men shut in the box. Please note it in your book.", if: "story.knows && clue.speciose && !told.speciose", go: "told" },
-        { t: "Does Njeri like your coffee?", if: "onboard.speciose && onboard.njeri", once: true, go: "njeri" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && !bad.bb.screenshot && !bad.bb.lost && !bad.bb.ban", minTrust: 4, go: "sale" },
+        { t: "I would like to buy one sack of coffee, and pay in sats.", if: "speciose.locks && clue.speciose && !onboard.speciose && (bad.bb.screenshot || bad.bb.lost || bad.bb.ban)", go: "pay_wait" },
+        { t: "Spéciose, I was the robot that two men shut in the box. Please note it in your book.", if: "story.knows && clue.speciose && !told.speciose && !story.done", go: "told" },
+        { t: "Who buys your coffee with sats?", if: "onboard.speciose && onboard.njeri", once: true, go: "njeri" },
         { t: "I told Adjoa that a woman should put all her savings into bitcoin.", if: "bad.bb.allin && !fixed.bb.allin", go: "allin" },
         { t: "I told Graça to think of bitcoin as a better bank.", if: "bad.bb.bank && !fixed.bb.bank", go: "bank" },
-        { t: "I told Mulenga that a bitcoin company deals with cheats from its head office.", if: "bad.bb.company && !fixed.bb.company", go: "company" },
+        { t: "I told Mulenga that a bitcoin company keeps bitcoin's switch at its head office.", if: "bad.bb.company && !fixed.bb.company", go: "company" },
         { t: "I told you to take a photograph of your twelve words. That was wrong.", clear: "bb.screenshot", trust: 2, go: "own_screenshot" },
         { t: "I told you that Support would give back your twelve words if you lost them. That was wrong.", clear: "bb.lost", trust: 2, go: "own_lost" },
         { t: "I told you that the government would switch bitcoin off. That was wrong.", clear: "bb.ban", trust: 2, go: "own_ban" },
@@ -113,9 +116,13 @@ SK.story.add("speciose", {
     },
     more_beans: {
       say: [
-        ["*", "You find eleven bad beans. Spéciose takes four more bad beans out of your bowl of good beans, without looking down."],
+        ["*", "You find nine bad beans. Spéciose takes four more bad beans out of your bowl of good beans, without looking down."],
         ["speciose", "Better. Last time you found a stone.", "happy"]
       ],
+      go: "hub"
+    },
+    pay_wait: {
+      say: [["speciose", "Not today. The cooperative has one question open, and I told you whom to ask. Until that question is closed, we sell nothing to you. That is our rule, and I wrote it myself.", "wary"]],
       go: "hub"
     },
 
@@ -124,7 +131,7 @@ SK.story.add("speciose", {
       set: ["speciose.box"], cam: "close",
       say: [
         ["speciose", "This box has three padlocks. The brass padlock is mine, the blue padlock is Consolate's, and the iron padlock is Immaculée's. No two of us are cousins. In our hills, that was not easy to arrange.", "proud"],
-        ["LOCK", "Spéciose has even planned for cousins who steal together. I should like her to adopt me."],
+        ["LOCK", "Spéciose has even planned for cousins who steal together. I want her to adopt me."],
         ["speciose", "Every Friday the members sit in a circle. The three of us open the box, and we count the money aloud."],
         ["speciose", "Now your kind of money. Your sats are in a telephone, and the telephone has fallen into the river.", "thinking"]
       ],
@@ -155,8 +162,9 @@ SK.story.add("speciose", {
     keys: {
       learn: ["keys"], set: ["speciose.river"],
       say: [
-        ["speciose", "So the telephone only keeps the key, and anybody who holds the key can move the money. \"Anybody\" is not a word that a treasurer likes.", "thinking"],
-        ["speciose", "Who holds the twelve words for the telephone in your hand?", "wary"],
+        ["speciose", "And if a thief takes the telephone out of my bag? Then the key is in his hand.", "thinking"],
+        ["you", "Then you make the key again in a new phone, with the twelve words, and you move the sats to a new wallet before the thief can open the old phone."],
+        ["speciose", "A race against a thief. I would run. Who holds the twelve words for the telephone in your hand?", "wary"],
         ["you", "Ziada. She wrote the words down before she lent me the phone."],
         ["speciose", "Then Ziada can take back her sats on any day, with you or without you. She is a careful woman.", "neutral"]
       ],
@@ -185,7 +193,7 @@ SK.story.add("speciose", {
       go: "words"
     },
     words: {
-      say: [["*", "Spéciose sharpens a pencil with a kitchen knife. The phone shows her twelve ordinary words, and she copies them onto paper, one word on each line."]],
+      say: [["*", "You show Spéciose how to make a wallet on her own telephone. The telephone shows twelve ordinary words. Spéciose turns the screen away from you. She sharpens a pencil with a kitchen knife, and she copies the words onto paper, one word on each line."]],
       go: "words_phone"
     },
     words_phone: {
@@ -210,7 +218,8 @@ SK.story.add("speciose", {
     // ---- Her own question: who stops the treasurer? -------------------------------------------------------------------
     treasurer: {
       say: [
-        ["speciose", "So on a bad night I could put this paper in my sleeve, and be across the border by morning, with a year of every family's money.", "sad"],
+        ["speciose", "On a bad night I could put this paper in my sleeve, and be across the border by morning, with a year of every family's money.", "sad"],
+        ["FUD", "Spéciose has planned that bad night very carefully. She even knows which sleeve."],
         ["speciose", "You have told me how to keep thieves out. I am asking you about the treasurer."]
       ],
       go: "locks_q"
@@ -239,7 +248,7 @@ SK.story.add("speciose", {
       say: [
         ["*", "Spéciose opens the wallet again without your help. This time she hides one key behind her back first."],
         ["speciose", "The wallet opened with two keys.", "thinking"],
-        ["you", "Any two of the three. If one key is lost, the other two keys can move the money to a new wallet."],
+        ["you", "Any two of the three keys open it. If one key is lost, the other two keys can move the money to a new wallet. Each key-holder must also keep a paper with the wallet's plan, which lists all three keys."],
         ["speciose", "My box needs all three keys. Immaculée has been in hospital for two weeks, with her key on a string round her neck. The rule says that she gives the key to nobody, and she has never broken a rule.", "sad"],
         ["speciose", "So for two Fridays the box has stayed shut. I told the members that the hinge was stuck."],
         ["you", "A wallet that needs two keys has a fault as well. Two of the key-holders can agree to steal."],
@@ -272,7 +281,7 @@ SK.story.add("speciose", {
       set: ["clue.speciose"],
       say: [
         ["speciose", "I am the third key-holder. When Consolate came in, my padlock was already off the box. It was lying on this table, where your cup is now.", "sad"],
-        ["speciose", "Our washing station needed a new roof. I had worked out how soon Golden Block would pay for the roof. I am good with figures."],
+        ["speciose", "The shed where we wash the coffee needed a new roof. I had worked out how soon Golden Block would pay for the roof. I am good with figures."],
         ["speciose", "Consolate looked at my padlock, and then at me. She said, \"I will boil some water.\" She voted no with the kettle in her hand. She has never spoken of my padlock since."],
         ["speciose", "I taste every cup for one bad bean. On that Wednesday, the bad bean was the treasurer."]
       ],
@@ -304,13 +313,12 @@ SK.story.add("speciose", {
       say: [
         ["speciose", "I propose that the cooperative sells one small sack of coffee to a robot, for sats. Consolate! Come and vote.", "busy"],
         ["*", "Consolate comes out, drying her hands. She raises one hand. Spéciose raises one hand as well."],
-        ["speciose", "Two of the three key-holders agree. One small sack costs two thousand one hundred sats. The bill will come from the Café des Trois Clés. That is the name of this stall, and it means the café of the three keys.", "neutral"],
-        ["LOCK", "Consolate is reading the bill aloud, the name and every figure. Read the bill with her."]
+        ["speciose", "Two of the three key-holders agree. One small sack costs two thousand one hundred sats. The bill will come from the Café des Trois Clés. That is the name of this stall, and it means the café of the three keys.", "neutral"]
       ],
       go: "bill"
     },
     bill: {
-      phone: { kind: "invoice", to: "Café des Trois Clés", for: "Coffee, 1 sample sack", sats: 2100, ok: true, paid: "lantern", refused: "unsold" }
+      phone: { kind: "invoice", to: "Café des Trois Clés", for: "Coffee, 1 small sack", sats: 2100, ok: true, paid: "lantern", refused: "unsold" }
     },
     unsold: {
       say: [["speciose", "Then nobody has lost anything. The sack will wait for you.", "neutral"]],
@@ -328,7 +336,7 @@ SK.story.add("speciose", {
       onboard: true, cam: "wide",
       say: [
         ["*", "Two hands go up."],
-        ["speciose", "Tomorrow I shall tell the members the truth about the hinge.", "proud"]
+        ["speciose", "At the next meeting I shall tell the members the truth about the hinge.", "proud"]
       ],
       end: true
     },
@@ -337,7 +345,8 @@ SK.story.add("speciose", {
     after: {
       say: [
         ["speciose", "I told the members that the hinge was never stuck. Nobody was angry. One member had already brought oil for the hinge.", "neutral"],
-        ["speciose", "The members have voted. Each key-holder now has a deputy, who keeps the key when she is ill. No deputy is a cousin. And I have apologised to Ziada. She made that hinge.", "happy"]
+        ["speciose", "The members have voted. Each key-holder now has a deputy, who keeps the key when she is ill. No deputy is a cousin. And I have apologised to Ziada. She made that hinge.", "happy"],
+        ["speciose", "Consolate and I have tested my twelve words on her old telephone. The same sats showed there. Then we took the wallet off her telephone again."]
       ],
       go: "hub"
     },
@@ -347,7 +356,7 @@ SK.story.add("speciose", {
     },
     after_mid: {
       say: [
-        ["speciose", "Immaculée is home from the hospital, thin and full of questions. We showed her the key to the new wallet, on a telephone. She asked where she should put the oil.", "happy"],
+        ["speciose", "Immaculée is home from the hospital, thin and full of questions. We gave her a telephone with her own key in it. She has tied the telephone to a string round her neck.", "happy"],
         ["speciose", "Most of our money is still in francs, in the box. Don't be too pleased with yourself."]
       ],
       go: "hub"
@@ -360,8 +369,18 @@ SK.story.add("speciose", {
       go: "hub"
     },
     njeri: {
-      say: [["speciose", "Njeri drinks my coffee standing up, in two swallows. She says \"lovely\", and she pays me with her other hand.", "laugh"]],
+      say: [["speciose", "Njeri. She drinks my coffee standing up, in two swallows. She says \"lovely\", and she pays me with her other hand.", "laugh"]],
       go: "hub"
+    },
+
+    // ---- After the last evening -----------------------------------------------------------------------------------------
+    after_end: {
+      say: [["speciose", "The money from the Professor's van has been shared out. I counted it, and then two members counted it after me, because I asked them to. It is written in the book.", "happy"]],
+      go: "hub"
+    },
+    after_secret: {
+      say: [["speciose", "Amahoro. It is noted that you came back. Nothing else is decided.", "neutral"]],
+      end: true
     },
 
     // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
@@ -381,7 +400,7 @@ SK.story.add("speciose", {
       fix: "bb.allin",
       say: [
         ["speciose", "Our coffee goes to the port on three lorries. All the coffee would fit on two lorries. One year a lorry fell off the mountain road. That year we were poor, but we were not finished.", "angry"],
-        ["LEDGER", "The price of bitcoin has fallen by about three quarters more than once, and each time it took years to come back."],
+        ["LEDGER", "The price of bitcoin has fallen by about three quarters more than once. Each time, so far, the price took years to come back."],
         ["speciose", "Money that she owes, money for food, money for school fees: never. A person should put into bitcoin only money that she could lose and still eat. Go down and tell Adjoa."]
       ],
       go: "hub"
@@ -402,7 +421,7 @@ SK.story.add("speciose", {
         ["speciose", "Where is the head office of this box?", "wary"],
         ["you", "You are the treasurer."],
         ["speciose", "I hold one key and a pencil. A thief who robs me gets one key and a pencil. The cooperative has no head office. It has forty-one families and a book of rules.", "proud"],
-        ["you", "Bitcoin is the same. It has no company. It has rules, and thousands of computers keep the same rules."],
+        ["you", "Bitcoin is the same. It has no company, and no switch in any office. It has rules, and thousands of computers keep the same rules."],
         ["speciose", "Mulenga will ask you for a street. Tell him that there is no street.", "happy"]
       ],
       go: "hub"
@@ -416,15 +435,15 @@ SK.story.add("speciose", {
     },
     own_lost: {
       say: [
-        ["you", "Graça corrected me. Nobody but you has ever seen the twelve words, so nobody can give them back. Graça says that you should keep a second copy of the words in another house."],
-        ["speciose", "So Support has no surname. I propose a second copy of the twelve words, at my own sister's house. I am the only member voting. It is agreed.", "happy"]
+        ["you", "Graça corrected me. The twelve words were made inside your phone, and no office has a copy. So no office can give them back. Graça says that you should keep a second copy of the words in another house."],
+        ["speciose", "Support has no surname, then. I propose a second copy of the twelve words, at my own sister's house. I am the only member voting. It is agreed.", "happy"]
       ],
       go: "hub"
     },
     own_ban: {
       say: [
-        ["you", "Mulenga corrected me. A government can forbid shops to take bitcoin, and it can close the places that change bitcoin into notes. It can't switch bitcoin off."],
-        ["speciose", "So a government can make bitcoin difficult. I can plan for difficult. I shall ask at the office about the rules of this country. The office will answer me in two weeks, if I am lucky.", "laugh"]
+        ["you", "Mulenga corrected me. A government can make bitcoin difficult to use. It can forbid shops to take bitcoin, and it can close the places that change bitcoin into notes. It can't switch bitcoin off."],
+        ["speciose", "I can plan for difficult. I shall ask at the office about the rules of this country. The office will answer me in two weeks, if I am lucky.", "laugh"]
       ],
       go: "hub"
     }

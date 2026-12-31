@@ -1,12 +1,15 @@
-// Chisomo, a boy of twelve. After school he sells airtime, carries messages, and looks after Ziada's roll of stickers. A year ago,
+// Chisomo, a boy of twelve. He sells airtime, carries messages, and looks after Ziada's roll of stickers. A year ago,
 // at eleven, he carried a heavy bag to the Professor's van, and was paid with a banknote that he has never spent. He also pulled
-// the robot's box out of the ditch. He has watched PoWBoT sleep on Ziada's bench for four months, and he has told nobody.
+// the robot's box out of the ditch, in one night. He has watched PoWBoT sleep on Ziada's bench for four months, and he has told nobody.
+// After the seventh sticker he is the one who says where to go: "eve".
 SK.story.add("chiso", {
   start: [
+    { if: "story.done && end.secret", go: "after_secret" },
     { if: "story.done", go: "after" },
     { if: "!met.chiso", go: "first" },
     { if: "count.onboard == 7 && !seen.chiso.eve", go: "eve" },
     { if: "count.onboard == 1 && !seen.chiso.on_first", go: "on_first" },
+    { if: "seen.chiso.again", go: "again_more" },
     { go: "again" }
   ],
   nodes: {
@@ -28,14 +31,18 @@ SK.story.add("chiso", {
     meet: {
       set: ["met.chiso"],
       say: [
-        ["chiso", "I am Chisomo. I am twelve. I sell airtime. Do you need minutes for your phone? No? Everybody says no at first.", "proud"],
-        ["chiso", "I carry messages as well. I know everything that happens in this market from the end of school until nine o'clock. After nine I have to be in bed."],
+        ["chiso", "I sell airtime. Do you need minutes for your phone? No? Everybody says no at first.", "proud"],
+        ["chiso", "I carry messages as well. Today I have a message for the owner of the brown goat, and I can't find the owner. I know everything else that happens in this market until nine o'clock. After nine I have to be in bed."],
         ["chiso", "Ziada gave me her roll of stickers to look after. I bet Mzee Kito one mango that you would never get seven stickers onto seven stalls. Don't be offended. It is a very big mango."]
       ],
       go: "hub"
     },
     again: {
-      say: [["chiso", "Be quick. I have a message for the owner of the lost goat, and nobody knows who owns the goat.", "busy"]],
+      say: [["chiso", "Be quick, PoWBoT. I have three messages and one pair of legs.", "busy"]],
+      go: "hub"
+    },
+    again_more: {
+      say: [["chiso", "PoWBoT! Walk with me. I can't stop.", "busy"]],
       go: "hub"
     },
     on_first: {
@@ -45,7 +52,7 @@ SK.story.add("chiso", {
     eve: {
       say: [
         ["*", "Chisomo is carrying a blackboard on his head. The blackboard is as wide as a door."],
-        ["chiso", "It is Mzee Kito's blackboard. He wants it in the front row at the stage tonight, and he will not tell me why. Nobody is paying me to carry it.", "busy"]
+        ["chiso", "Seven stickers! And a man called Dr Goodwill has hired the stage for tonight. The whole market is going. Go to the stage, PoWBoT. I am taking Mzee Kito's blackboard to the front row, and he will not tell me why.", "busy"]
       ],
       go: "hub"
     },
@@ -60,15 +67,15 @@ SK.story.add("chiso", {
         { t: "Were you in the market on the Professor's last Saturday?", if: "count.onboard < 2 && !chiso.bag", go: "saturday" },
         { t: "You went quiet when I asked about the Professor's last Saturday.", if: "count.onboard >= 2 && !chiso.bag && seen.chiso.saturday", go: "bag" },
         { t: "Were you in the market on the Professor's last Saturday?", if: "count.onboard >= 2 && !chiso.bag && !seen.chiso.saturday", go: "bag" },
-        { t: "Who sent me a parcel on the bus?", if: "(seen.njeri.lantern || seen.sunday.paid) && chiso.bag", once: true, go: "parcel" },
-        { t: "Who sent me a parcel on the bus?", if: "(seen.njeri.lantern || seen.sunday.paid) && !chiso.bag", once: true, go: "parcel_shy" },
+        { t: "Who is sending me parcels on the night bus?", if: "seen.njeri.stuck && chiso.bag", once: true, go: "parcel" },
+        { t: "Who is sending me parcels on the night bus?", if: "(seen.njeri.stuck || seen.sunday.stuck) && !(seen.njeri.stuck && chiso.bag)", once: true, go: "parcel_shy" },
         { t: "Chisomo, I was the Professor's robot.", if: "story.knows && chiso.bag && !told.chiso", go: "told" },
         { t: "Did you hear the Professor's robot speak, on his first Saturday?", if: "kito.sentence && !chiso.heard", go: "heard_sum" },
         { t: "[Let Chisomo run]", go: "end" }
       ]
     },
     message: {
-      say: [["chiso", "The message is from the bread man. It says, \"Your goat owes me for one loaf.\"", "laugh"]],
+      say: [["chiso", "The message is from the bread man. It says, \"Your goat owes me for one loaf.\" The owner's telephone number was on the notice about the goat, and the goat has eaten the last figure.", "laugh"]],
       go: "hub"
     },
     mango: {
@@ -113,7 +120,7 @@ SK.story.add("chiso", {
       go: "heard"
     },
     b_vusi: {
-      say: [["chiso", "Vusi wrote your words on the back of one of his cards. He says that he will read the card to you one day, when you are selling him something.", "neutral"]],
+      say: [["chiso", "Vusi wrote your words on the back of his list of questions. He says that he will read them to you one day, when you are selling him something.", "neutral"]],
       go: "heard"
     },
     b_adjoa: {
@@ -158,7 +165,7 @@ SK.story.add("chiso", {
       cam: "close",
       say: [["chiso", "If you did a bad thing, and you did not know that it was bad, does it still count as a bad thing?", "thinking"]],
       ask: [
-        { t: "A bad thing still counts, but in a different way. What happened?", go: "bag_tell" },
+        { t: "It still counts. But the person who tricked you did the bigger wrong. What happened?", go: "bag_tell" },
         { t: "I may have done a bad thing myself. I can't remember.", go: "bag_same" },
         { t: "No. If you did not know, it does not count.", go: "bag_kind" }
       ]
@@ -179,7 +186,7 @@ SK.story.add("chiso", {
       say: [
         ["chiso", "It was the night of the Professor's last Saturday, after nine o'clock. I had climbed out of bed. The Professor said that I looked strong, and he asked me to carry a bag to his van.", "sad"],
         ["chiso", "The bag was very heavy, and I was proud that I could lift it. The Professor put a big banknote in my hand, folded up as small as a stamp. He said, \"This is our secret.\""],
-        ["*", "Chisomo opens the smallest of his phone cases. Inside is a banknote, still folded as small as a stamp."],
+        ["*", "Chisomo opens the smallest of his phone cases. Inside is the banknote. He has never unfolded it."],
         ["chiso", "This banknote would buy two hundred mangoes. Nobody pays two hundred mangoes for carrying one bag."]
       ],
       ask: [
@@ -193,24 +200,24 @@ SK.story.add("chiso", {
     },
     bag_end: {
       say: [
-        ["chiso", "I want to give the banknote back to the Professor, in front of everybody. But he would have to be here.", "thinking"],
-        ["you", "If the Professor comes back, I will stand beside you. I am quite wide."],
+        ["chiso", "I want to give the banknote back to the Professor, in front of everybody.", "thinking"],
+        ["you", "When you do, I will stand beside you. I am quite wide."],
         ["chiso", "You are quite wide.", "laugh"]
       ],
       go: "hub"
     },
     parcel_shy: {
       say: [
-        ["chiso", "The driver of the bus gives me a parcel with your name on it, and a banknote for carrying it. The driver does not know who sent the parcel.", "wary"],
+        ["chiso", "The driver of the night bus gives me anything with your name on it. He does not know who sends it.", "wary"],
         ["*", "Chisomo puts his hand over the smallest of his phone cases."]
       ],
       go: "hub"
     },
     parcel: {
       say: [
-        ["chiso", "The driver of the bus gives me a parcel with your name on it, and a banknote for carrying it. The driver does not know who sent the parcel.", "wary"],
-        ["*", "Chisomo opens the smallest of his phone cases. Beside the Professor's banknote lies the banknote from the bus. Both are folded as small as a stamp."],
-        ["chiso", "I asked the driver how he folds his money. He folds a banknote in four, like everybody.", "thinking"]
+        ["chiso", "The driver of the night bus gives me anything with your name on it. He does not know who sends it.", "wary"],
+        ["*", "Chisomo opens the smallest of his phone cases. Beside the Professor's banknote lies the banknote that was pinned to your bow tie. The two banknotes are folded in the same way."],
+        ["chiso", "Now you have seen it too.", "thinking"]
       ],
       go: "hub"
     },
@@ -221,11 +228,11 @@ SK.story.add("chiso", {
       say: [
         ["chiso", "I know.", "neutral"],
         ["you", "You know?"],
-        ["chiso", "On the night of the bag, the Professor's two men lifted the robot's box into the van. Then the Professor counted his cash boxes, and the van had no room for all of the cash boxes. So the two men took the robot's box out again, and they threw it into the ditch behind the stage.", "sad"],
-        ["chiso", "This year, in the rains, I went past that ditch at night. A small light was on, between the boards of the box."],
-        ["chiso", "The box was too heavy for me. I pulled it for two nights, a little way each night, and I left it at Ziada's gate, because Ziada mends things. I could not leave a thing in a ditch with its light on."],
+        ["chiso", "On the night of the bag, the Professor's two men lifted the robot's box into the van. Then the Professor counted his cash boxes, and the van had no room for all of them. So the two men took the robot's box out again, and they threw it into the ditch behind the stage, where the market throws its rubbish.", "sad"],
+        ["chiso", "I knew where the box was, all year. This year, in the rains, the ditch filled with water. I thought of the robot under the water, and I could not sleep."],
+        ["chiso", "The box was too heavy to lift. I pulled it along the ground, all one night, and I left it at Ziada's gate, because Ziada mends things."],
         ["you", "You pulled my box."],
-        ["chiso", "Don't tell Ziada. I was out after nine o'clock, both nights.", "wary"]
+        ["chiso", "Don't tell Ziada. I was out after nine o'clock.", "wary"]
       ],
       go: "hub"
     },
@@ -237,6 +244,10 @@ SK.story.add("chiso", {
         ["chiso", "I have been here the whole year. Nobody asks children.", "wary"]
       ],
       go: "hub"
+    },
+    after_secret: {
+      say: [["chiso", "I still have the Professor's banknote. I wanted to give it back in front of everybody, with a friend beside me. Be quick. I have messages to carry.", "sad"]],
+      end: true
     },
     after: {
       say: [

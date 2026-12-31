@@ -1,24 +1,24 @@
-// The notebook: the nineteen notes a player can learn, and the eighteen wrong claims with who was told and who puts each right.
+// The notebook: the twenty notes a player can learn, and the eighteen wrong claims with who was told and who puts each right.
 // A title is a whole statement, because the page shows it alone: "Needs: <title>" under a locked answer.
 SK.story.addNotes({
   sat: { title: "A sat is a small piece of a bitcoin", from: "ziada", hint: "(Ziada told you this at her bench)",
-    text: "One bitcoin is made of 100,000,000 small pieces. Each piece is called a satoshi, or a sat. Nobody needs a whole bitcoin. A person can be paid forty sats for an onion." },
+    text: "One bitcoin is made of 100,000,000 small pieces. Each piece is called a satoshi, or a sat. Nobody needs a whole bitcoin. An onion can be paid for in sats." },
   crypto: { title: "Bitcoin and crypto are different things", from: "ziada", hint: "(Ziada told you this at her bench)",
     text: "Anybody can make a new coin in one afternoon, keep most of the coins, and sell the rest. Thousands of people have done so. People call all of these coins crypto, and many people call bitcoin crypto as well. Bitcoin is different. It came first, in 2009. No company owns it, and nobody can make more bitcoin than its rules allow. When somebody sells you a coin, ask who made it, and how many coins the maker kept." },
   lightning: { title: "A Lightning payment arrives in seconds", from: "njeri", hint: "(ask Njeri, at the vegetable stall)",
-    text: "Lightning is the quick way to send sats. The seller's phone shows a bill. The buyer reads the bill and pays, and the sats usually arrive in a few seconds. Both phones need a signal. If a payment can't find a way through, it fails, and the buyer still has the sats. Once in a while a payment is stuck for some hours before the sats come back." },
+    text: "Bitcoin has two ways to pay. A payment written straight into bitcoin's record takes about ten minutes, and sometimes longer. Lightning is the quick way, and stalls use it. The seller's phone shows a bill. The buyer reads the bill and pays, and the sats usually arrive in a few seconds. Both phones need a signal. If a payment can't find a way through, it fails, and the buyer still has the sats. Once in a while a payment is stuck for hours, or even some days, before the sats come back." },
   final: { title: "Nobody can take a bitcoin payment back", from: "vusi", hint: "(ask Vusi, at the shop with the grill)",
-    text: "When a bitcoin payment has arrived, no bank and no buyer can take it back. A quick Lightning payment has arrived when the seller's own phone shows the sats. A payment written into bitcoin's record has arrived when the record holds it, usually within the hour. So a buyer can't cancel a payment weeks later and rob the seller. But a mistake stays a mistake, unless the person who was paid chooses to send the sats back." },
+    text: "When a bitcoin payment has arrived, no bank and no buyer can take it back. A quick Lightning payment has arrived when the seller's own phone shows the sats. A payment written into bitcoin's record has arrived when the record holds it, usually within the hour. Until then a phone may show the payment as waiting, and a waiting payment is not yet paid. So a buyer can't cancel a payment weeks later and rob the seller. But a mistake stays a mistake, unless the person who was paid chooses to send the sats back." },
   fees: { title: "Somebody is paid each time sats move", from: "vusi", hint: "(ask Vusi, at the shop with the grill)",
-    text: "A Lightning payment usually costs very little. The sender pays a small fee to the computers that pass the payment along. A payment written straight into bitcoin's record pays a fee to the miners. The miners' fee is the same for a small payment as for a large one, and it rises when the record is busy, so small payments go by Lightning. A company that changes sats into banknotes takes a fee as well." },
+    text: "A Lightning payment usually costs very little. The sender pays a small fee to the computers that pass the payment along. A payment written straight into bitcoin's record pays a fee to the miners. The miners' fee does not depend on how much is sent, and it rises when the record is busy, so small payments go by Lightning. Some wallet apps also charge the person who is paid, mostly the first time. A company that changes sats into banknotes takes a fee as well." },
   volatility: { title: "The price of bitcoin jumps up and down", from: "adjoa", hint: "(ask Adjoa, at the chop bar)",
     text: "The price of bitcoin has fallen by more than half several times, sometimes within a few months. So money that you need soon, for rent, stock or school fees, should not be kept in bitcoin. A trader can set her prices in banknotes, take sats, and keep in sats only what she can afford to see shrink." },
   inflation: { title: "The same banknotes buy less every year", from: "adjoa", hint: "(ask Adjoa, at the chop bar)",
-    text: "When prices rise everywhere, each banknote buys less. Savings kept in banknotes shrink while they lie in the tin, and nobody has touched them. One common cause is that new money is made faster than there are goods to buy. A bad harvest or dear fuel can raise prices too." },
+    text: "When prices rise everywhere, each banknote buys less. Savings kept in banknotes shrink while they lie in the tin, and nobody has touched them. One common cause is that new money is made faster than there are goods to buy. A bad harvest or dear fuel can raise prices too. A bank or a savings group that pays interest can make up some of the loss." },
   scarcity: { title: "There will never be more than 21 million bitcoin", from: "kito", hint: "(ask Mzee Kito, under the baobab tree)",
-    text: "There will never be more than 21 million bitcoin. New bitcoin are made more and more slowly, and the last will be made around the year 2140. Everybody who keeps a copy of bitcoin's record checks that nobody makes extra. But a small supply does not make the price rise. People must still want to buy." },
+    text: "There will never be more than 21 million bitcoin. New bitcoin are made more and more slowly, and the last will be made around the year 2140. Everybody who keeps a copy of bitcoin's record checks that nobody makes extra, and the rule could change only if nearly all of those people agreed. But a small supply does not make the price rise. People must still want to buy." },
   money: { title: "Ask who can make more of the money", from: "kito", hint: "(ask Mzee Kito, under the baobab tree)",
-    text: "A cowrie shell was good money until ships brought shells by the thousand. A banknote loses its worth when too many banknotes are printed. When anybody offers you a new kind of money, ask who can make more of that money, and what making it costs them. Then ask whether the money keeps its worth. The price of bitcoin jumps about from month to month. Over many years bitcoin has kept its worth well, so far, and that promises nothing about next year." },
+    text: "A cowrie shell was good money until ships brought shells by the shipload. A banknote loses its worth when too many banknotes are printed. When anybody offers you a new kind of money, ask who can make more of that money, and what making it costs them. Then ask whether the money keeps its worth. The price of bitcoin jumps about from month to month. Over ten years and more, the price of bitcoin has risen a great deal. But people who bought when the price was high have waited years to get back what they paid. The past promises nothing." },
   promise: { title: "Nobody can promise you a profit", from: "sunday", hint: "(ask Sunday, the barber)",
     text: "Bitcoin pays no interest, and nobody knows what its price will be next month. If somebody promises you a profit, ask where the money will come from. The Professor paid the first people in the queue with the money of the people who came after them. That works only until new people stop coming." },
   invoice: { title: "Read a bill before you pay it", from: "sunday", hint: "(ask Sunday, the barber)",
@@ -34,11 +34,16 @@ SK.story.addNotes({
   keys: { title: "Whoever holds the key can move the money", from: "speciose", hint: "(ask Spéciose, at the coffee stall up the steps)",
     text: "The sats are not inside the phone. The phone holds a key, and whoever holds the key can move the sats. If a company holds the key for you, you must trust the company to pay you. If you hold the key yourself, nobody can stop you, and nobody can rescue you." },
   backup: { title: "Keep your twelve secret words on paper", from: "speciose", hint: "(ask Spéciose, at the coffee stall up the steps)",
-    text: "A wallet that holds its own key gives you twelve secret words, or twenty-four. With those words you can make your key again on a new phone. If a wallet gives you no words, a company is holding the key. Write the words on paper, in order, and keep the paper dry and hidden, with a second copy in another house. Never photograph the words. Nobody honest will ever ask you for them, and no office can give them back." },
+    text: "A wallet that holds its own key gives you twelve secret words, or twenty-four. With those words you can make your key again on a new phone. If a wallet gives you no words, a company is almost always holding the key. Write the words on paper, in order, where nobody can watch you, and keep the paper dry and hidden, with a second copy in another house. Test the words once, by making the key again on a second phone. Never photograph the words, and never type them into a message or a web page. Nobody honest will ever ask you for them, and no office can give them back." },
   multisig: { title: "A wallet can need two keys out of three", from: "speciose", hint: "(ask Spéciose, at the coffee stall up the steps)",
     text: "A wallet can be made with three keys, so that no sat moves unless two of the three keys agree. A thief with one key gets nothing. If one key is lost, the other two keys can move the money to a new wallet. For that, the key-holders must also keep the wallet's plan, a paper that says which three keys belong together. Such a wallet has faults. It takes more care to set up, and two of the key-holders can agree to steal." },
   signature: { title: "Your key signs every payment that you make", from: "ziada", hint: "(ask Ziada, when three stalls have stickers)",
-    text: "The key in your phone signs every payment that you make. That is why nobody can spend your sats without the key. A key can sign a sentence as well. Any phone can check the signature without seeing the key, and if one word of the sentence is changed, the signature stops fitting. A signature shows whose key signed. It can't show that the sentence is true. Never show anybody the key itself." }
+    text: "The key in your phone signs every payment that you make. That is why nobody can spend your sats without the key. A key can sign a sentence as well. Any phone can check the signature without seeing the key, and if one word of the sentence is changed, the signature stops fitting. A signature shows which key signed. It can't show who is holding that key, and it can't show that the sentence is true. Never show anybody the key itself." },
+  // A twentieth note, written and waiting. The story checker keeps its own list of note names (tools/check-story.mjs),
+  // and "recovery" is not in that list yet. When it is, take the comment marks off the two lines below, and add
+  // learn: ["recovery"] to the scene c1_yes in professor.js, where Sunday makes his offer.
+  // recovery: { title: "Never pay a fee to get lost money back", from: "sunday", hint: "(Sunday says this on the last evening)",
+  // text: "A cheat who has taken your money may come back and offer to return it, for a fee. A person who truly owes you money can take his fee out of what he owes you. If you must pay first, you are being robbed a second time." }
 });
 // claim: what PoWBoT said. lead: shown while the claim stands. fixed: shown once somebody has corrected it. why: shown when PoWBoT has owned up.
 SK.story.addBlocks({
@@ -53,7 +58,7 @@ SK.story.addBlocks({
   "bb.late": { claim: "It is too late for people like us to get any bitcoin.", to: "njeri", by: "kito",
     lead: "Mzee Kito, under the baobab tree, taught arithmetic for forty years. Ask him how small a piece of bitcoin can be.",
     fixed: "Mzee Kito has corrected you. Go back to Njeri, and tell her that you were wrong.",
-    why: "Nobody needs a whole bitcoin. One bitcoin has 100,000,000 sats, and a trader can be paid forty sats for an onion. Nobody is too late to be paid." },
+    why: "Nobody needs a whole bitcoin. One bitcoin has 100,000,000 sats, and an onion can be paid for in sats. Nobody is too late to be paid." },
   "bb.refund": { claim: "If a payment goes wrong, you just reverse it.", to: "vusi", by: "sunday",
     lead: "Sunday, the barber, once tried to get his money back from the Professor. Ask him who can reverse a payment.",
     fixed: "Sunday has corrected you. Go back to Vusi, and tell him that you were wrong.",
@@ -94,10 +99,10 @@ SK.story.addBlocks({
     lead: "Vusi, at the shop with the grill, writes down every sale. Ask him who pays him in sats.",
     fixed: "Vusi has corrected you. Go back to Graça, and tell her that you were wrong.",
     why: "Criminals use bitcoin, as they use cash. Honest people use bitcoin too, to buy pies and onions. And bitcoin's record is open, so a payment written there can be followed." },
-  "bb.company": { claim: "The bitcoin company deals with cheats from its head office.", to: "mulenga", by: "speciose",
+  "bb.company": { claim: "The bitcoin company keeps the switch at its head office.", to: "mulenga", by: "speciose",
     lead: "Spéciose, at the coffee stall up the steps, keeps a money box that no person can open alone. Ask her where the head office is.",
     fixed: "Spéciose has corrected you. Go back to Mulenga, and tell him that you were wrong.",
-    why: "Bitcoin has no company and no head office. It has rules, and thousands of computers, called nodes, each keep the same rules." },
+    why: "Bitcoin has no company, no head office and no switch. It has rules, and thousands of computers, called nodes, each keep the same rules." },
   "bb.waste": { claim: "Mining bitcoin uses hardly any electricity.", to: "mulenga", by: "ziada",
     lead: "Ziada will not mend a kettle without telling its owner how much power the kettle uses. Ask her about mining.",
     fixed: "Ziada has corrected you. Go back to Mulenga, and tell him that you were wrong.",
@@ -109,7 +114,7 @@ SK.story.addBlocks({
   "bb.lost": { claim: "If you lose the twelve words, Support will give them back.", to: "speciose", by: "graca",
     lead: "Graça, the tailor, has argued with every office in this country. Ask her which office gives back lost words.",
     fixed: "Graça has corrected you. Go back to Spéciose, and tell her that you were wrong.",
-    why: "Nobody but you has ever seen your twelve words, so no office can give them back. Keep a second copy on paper, in another house." },
+    why: "No office has ever seen your twelve words, so no office can give them back. Keep a second copy on paper, in another house." },
   "bb.ban": { claim: "The government will switch bitcoin off.", to: "speciose", by: "mulenga",
     lead: "Mulenga, at the radio and phone stall, was the engineer at a power station. Ask him where the switch for bitcoin is.",
     fixed: "Mulenga has corrected you. Go back to Spéciose, and tell her that you were wrong.",

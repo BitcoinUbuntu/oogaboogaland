@@ -5,31 +5,34 @@ An independent land for Ooga Booga Land: its own page, its own small renderer, n
 
 ## The pitch
 
-You are PoWBoT. You wake on a repair bench at the edge of a crossroads market with a cracked memory and a bitcoin coin
-for a face. A year ago a man called **the Professor** stood on the market stage beside a robot *with your face*, promised
-to double everyone's money with "bitcoin", and vanished with it. Everybody here remembers. You don't.
+You are PoWBoT, a small robot with a gold coin for a face. You wake on a mender's bench at the edge of a crossroads market,
+and you remember nothing. A year ago a man called **the Professor** stood on the market's stage beside a robot *with your face*.
+He sold a coin called Golden Block, promised to double everybody's money, and left in the night with it. Everybody here
+remembers. You don't.
 
-Seven traders from seven countries. None of them owes you a hearing. You onboard them by listening, by knowing what you
+Seven traders from seven countries. None of them owes you a hearing. You win them by listening, by knowing what you
 are talking about, and above all by saying so when you were wrong.
 
 **Theme:** trust is work. Don't trust, verify. An honest correction is worth more than a perfect score.
 
-**The question the player carries:** was it me? **The answer:** no, and a face proves nothing, but a signature does.
+**The question the player carries:** was it me? **The answer:** yes. He stood on that stage with a tape player in his chest.
+He said one true sentence there, and he was silenced for it. What he does with that answer is the game.
 
 ## The story on one page
 
-This replaces the first outline. The owner asked for a bolder story, and the answer to the robot's question has changed.
-
 **In one line.** A robot wakes with no memory in a market that was robbed by a man with a robot just like him. He goes from stall to stall to find out whether he was that robot. He was.
 
-1. **The bench.** PoWBoT wakes on Ziada's bench. Ziada mends things. She hums a tune that always stops at the same place, and she gives him one screw that fits no hole he has. A year ago a man called the Professor sold a fake coin from the market's stage, with a robot beside him that had PoWBoT's face. PoWBoT asks, "Was I that robot?" Ziada says, "I don't know." She lends him sats and sends him to buy one thing from each of seven traders, so that they will look at him.
-2. **The seven stalls.** A trader sells to him only when he has earned it: by listening, by helping, and by giving true answers about bitcoin that fit that trader's own trouble. Each trader has kept one secret about the Professor for a year, out of shame, and tells it to PoWBoT. Each trader also tests him. The Professor's robot was carried by two men, had a cable in its back and spoke from a tape. PoWBoT has wheels, a smooth back and his own voice. The news looks good. Meanwhile parcels come from "a friend": a tin of polish, an umbrella, and kind, funny notes.
-3. **The tin.** After three stickers Ziada asks him to pass a spanner from the tin under her bench. There are two tins. In the wrong one he finds a tape player and a plate with three screws and one empty hole. His loose screw fits. He presses the button and hears the tune that Ziada hums, and then a voice: "Trust the block!" Ziada tells him the truth. He was the robot on the stage. Somebody had tied a knot in the cable that lets him think, and had screwed a tape player into his chest. She took the tape player out, closed his back and gave him wheels. Every sign that it was not him was made on her bench. She lied so that he would not have to.
-4. **Knowing.** Now the player decides which traders to tell, and when. Telling a trader costs trust on that day. What the trader says on the next day is worth more.
-5. **The return.** When seven stalls have a sticker, the Professor comes back. Graça the tailor unmasks him in one minute. He does not run. He says sorry, very well, and offers to pay back every person on his list in a new coin "built on bitcoin, like your orange stickers", for a small fee first. People begin to queue. Then he puts an arm round PoWBoT: "You have met my robot."
-6. **The ending.** The Professor invites PoWBoT to sign one sentence that everybody can check: "I was never the Professor's robot." A signature proves who said a sentence. It cannot make the sentence true. What the player does here, and what the player told the traders before, decides how hard the night is. The market does not beat the Professor by trusting PoWBoT. It beats him by checking, each trader with the one thing that trader knows best. An old man and a boy turn out to have seen the two things that matter. In the morning the loose screw finds its place, and the tune is sung to the end.
+1. **The bench.** PoWBoT wakes on Ziada's bench. Ziada mends things. She hums a tune that always stops at the same place, and she gives him one loose screw that fits no hole he has. A year ago a man called the Professor sold a coin called Golden Block from the market's stage, with a robot beside him that had PoWBoT's face. PoWBoT asks, "Was I that robot?" Ziada says, "I don't know." She lends him sats and sends him to buy one thing from each of seven traders, so that they will look at him.
+2. **The seven stalls.** A trader sells to him only when he has earned it: by listening, by helping, and by giving true answers about bitcoin that fit that trader's own trouble. Each trader has kept one thing about the Professor's visit to herself or himself for a year, out of shame, and tells it to PoWBoT. Each trader also looks hard at him. The Professor's robot was carried by two men, had a cable in its back and spoke from a tape. PoWBoT has wheels, a smooth back and his own voice. The news looks good. Meanwhile two parcels come on the night bus "from a friend": a yellow bow tie, and a tin of metal polish. A banknote for Chisomo, the boy who carries the parcels, is pinned to each one, folded as small as a stamp.
+3. **The tin.** Ziada asks him to pass a spanner from the tin under her bench. There are two tins. In the tin that is tied shut with wire he finds a tape player, and a metal plate with three screws and one empty hole. His loose screw is the fourth. Ziada tells him the truth. He was the robot on the stage. Somebody had tied a knot in a cable in his head, so that he could not speak or move by himself, and had screwed a tape player into his chest. She took the tape player out, closed the hole in his back and gave him the wheels from her water pump. Every sign that it was not him was made on her bench. She lied once, so that he could meet the market first. (A player who never opens the tin can be told by Ziada before the last evening, or finds out on the stage with everybody else.)
+4. **Knowing.** Now the player decides which traders to tell, and when. At four stalls the telling costs trust on that day, and what the trader says on the next visit is worth more. This is one thread among several: only Ziada, Sunday and Adjoa make a scene of the decision.
+5. **The return.** When seven stalls have their stickers, a "Dr Goodwill" hires the stage. Graça the tailor unmasks him in one minute, by his left shoulder and by her own white suit, dyed yellow. The Professor does not run. He says sorry, very well. Everybody's money is safe, he says, in a new coin, Good Rain, "built on bitcoin, the same bitcoin as the orange stickers on your stalls". For a small fee, each account will open. People begin to queue. Adjoa is third in the queue.
+6. **The last evening.** Ziada gives the method: no speeches; each time the Professor says a thing, ask the person in this market who can check it. The Professor buys four mangoes from Njeri and pays in bitcoin at once, and more people join the queue. Sunday offers to take the fee out of the money that he is owed, and the Professor can't allow it. Then the Professor calls PoWBoT up and offers him a secret: say "I was never the Professor's robot", and the market will go on loving you. Afterwards, he says, he will tell PoWBoT where he found him. What the player says here, and whom the player told before, decides the evening. Ziada opens the tin in front of everybody; the tape plays, PoWBoT's arm starts to wave, and he holds it down with his other hand. Mulenga plays last year's tape at half speed: the robot's voice is the Professor's own, recorded over the market's choir. The traders who heard the truth from PoWBoT before tonight speak for him, and nobody else does. The Professor says that he sent the robot back to the market as a gift. Chisomo comes forward by himself, and tells who threw the robot's box into a ditch, and who pulled it out. Mzee Kito and Chisomo are the two people who heard the one sentence that the robot really said: "The teacher's sum is correct." Sunday polishes PoWBoT's head in front of everybody. Vusi switches off his loudspeakers. The Professor reads out an address with a great deal of bitcoin at it. He is asked to send a little of that bitcoin while everybody watches, and he can't; bitcoin's record shows that nothing has gone into that address for two years. Adjoa puts her tin on the stage and asks if she was the only one. Forty-three hands go up.
+7. **The morning.** The Professor's van can't leave: Bosco's coffee lorry is parked across it, because Njeri sent for Bosco on the day the new poster went up. Nobody touches the Professor, and the police come on the first bus. He writes every name and every sum on Kito's blackboard. The bag of money in his van holds much less than he took, and it is shared out by the names on the blackboard. Sunday's savings circle meets again, and Adjoa tells Sunday to come to her bench tomorrow. Next morning the bread man takes sats from Ziada, and says good morning to the robot. Ziada bills PoWBoT one sat for his mending, so he is nobody's robot now. The loose screw goes into the leg of her chair. Across the market the choir practises for the first time in a year, and the tune that Ziada could never finish goes on to its end.
 
-**What it is about.** Trust is work, and a cheat does that work too. So the market learns to check, and the robot learns that the truth about him has to be said by him.
+**Three endings.** The *good* ending is the one above. The *true* ending has to be earned: all seven traders told, peace made with the four who took it hard, Kito's and Chisomo's stories heard, and no wrong claim left standing. Then the Professor, for once, tells a thing that costs him: he found PoWBoT at a bus station in the rain, teaching bitcoin to four people and a goat, and nobody was listening. Bosco the lorry driver was the man with the goat, and the lost goat comes home. The *bad* ending is open only to a robot who has told no trader what he was. He says the false sentence and goes on waving, people pay the fee, and the Professor leaves in the night with the cash box. PoWBoT begins again at Njeri's stall, holding a bag and not talking. If even one trader heard the truth from him before, that trader stops him in front of everybody ("Which of your two sentences is false?"), and he has to take the sentence back.
+
+**What it is about.** Trust is work, and a cheat does that work too. So the market learns to check, each trader with the one thing that trader knows best, and the robot learns that the truth about him has to be said by him.
 
 ## Rules of tone (everyone who writes a word follows these)
 
@@ -44,7 +47,7 @@ This replaces the first outline. The owner asked for a bolder story, and the ans
   tax and law differing by country. A trader may stay partly unconvinced and still say yes to a small start.
 - Short lines. One to three sentences per line, usually under 220 characters. Spoken aloud, it must sound like a person. British spelling. Avoid em dashes; avoid
   "not X but Y" patterns, tidy triplets, and aphorism endings on every line.
-- PG-13, no slurs, no stereotypes about scams and Nigeria: the Nigerian trader is the one who *saw through* half of it, and is angriest at being the punchline.
+- PG-13, no slurs, no stereotypes about scams and Nigeria: the Nigerian trader is the one who stood in the crowd shouting hard questions, was bought with a real payment, and is angriest at having been used as the proof.
 
 ## Inner voices (PoWBoT's modules)
 
@@ -59,7 +62,7 @@ This replaces the first outline. The owner asked for a bolder story, and the ans
 | STATIC | Static | #9fe6b8 | Your cracked memory. Odd, quiet, poetic; notices the thing nobody mentioned. |
 
 Voices arrive one at a time, each with a card saying what it is. Ubuntu, Hype and Ledger come in the prologue. After that the engine (`TURN` in `js/story.js`)
-brings in at most one per conversation: Haggle at the first stall, FUD once one trader has heard why bitcoin is different, Lock after one lantern, Static after two.
+brings in at most one per conversation: Haggle at the first stall, FUD once one trader has heard why bitcoin is different, Lock after one stall takes bitcoin, Static after two.
 Until then their lines are left out; a line the player needs is marked `"keep"`, and Ledger says it instead.
 
 No dice anywhere. "Proof, not luck." An option that needs knowledge shows what it needs.
@@ -70,12 +73,12 @@ No dice anywhere. "Proof, not luck." An option that needs knowledge shows what i
 2. Conversations offer choices. Wrong or oily claims cost trust **and** open a **bad block** in the journal: a claim that did not verify, with a lead on who can put it right.
 3. Go and learn it (from another trader, Mzee Kito, Ziada, the notice board). That gives a **note** (a thing you now know).
 4. Go back and own it: "I told you wrong." That clears the bad block and pays +2 trust, more than the mistake cost.
-5. At trust 4 or more, with the trader's own question answered, they take a **first payment** (a phone moment: read the invoice, then pay or refuse). They hang the lantern: onboarded.
+5. At trust 4 or more, with the trader's own question answered, they take a **first payment** (a phone moment: read the invoice, then pay or refuse). They put bitcoin stickers and a "Bitcoin accepted here" sign on the stall: onboarded.
 6. Their stall screen now opens the country's **whole video library**. Before that, everyone can see the latest three.
-7. Traders begin buying from each other. The sun moves with every trader: the game starts at first light and ends in a lantern-lit night market.
+7. Traders begin buying from each other. The sun moves with every trader: the game starts at first light and ends in a lamplit night market.
 8. With all seven, the Professor comes back. The market takes him apart with what it has learned.
 
-Any order. Nothing can be failed permanently. About 90 minutes, saves itself.
+Any order. Nothing can be failed permanently. About two hours, saves itself.
 
 ## Cast and map
 
@@ -83,29 +86,29 @@ Metres. x east, z south, y up. The baobab is the origin. Ground height is `world
 
 | id | Who | Country | Stall at (x, z) | Trust at start | Theme they carry |
 |---|---|---|---|---|---|
-| ziada | Ziada, the Mender, 58. Fixes anything with a screw. Found you. | Tanzania | bench (-13, 33) | - | Prologue, hints, signatures (note `signature`) |
-| chiso | Chisomo, 12, runs messages and airtime, sees everything. Any gender-neutral writing: "Chisomo", they. | Malawi | wanders near (6, 26) | - | Errands, comedy, who said what; notices the player's bad blocks |
-| kito | Mzee Kito, 81, plays bao under the baobab, never loses, was a schoolteacher. | Uganda | (3, 5) | - | History of money: cowries ruined by oversupply, salt, beads, notes (note `scarcity`, `money`) |
-| njeri | Njeri, 41, vegetables. Fast, funny, busy; talks while serving. | Kenya | (-20, 17) | 2 | What a sat is; Lightning; "why not mobile money?" Medium of exchange |
-| vusi | Vusi, 36, spaza shop and grill, ex card-machine salesman. | South Africa | (20, 17) | 2 | Fees, settlement, no chargebacks, pricing when the rate moves, records |
-| adjoa | Adjoa, 63, chop bar, three generations fed. Counts everything twice. | Ghana | (-29, -2) | 1 | Inflation, saving, volatility: store of value |
-| sunday | Sunday, 47, barber, the market's best talker; lost his shop fund to the Professor. | Nigeria | (29, -2) | 0 | Scams, promises, checking who you pay |
-| graca | Graça, 52, capulana cloth and tailoring; son works across the border. | Mozambique | (-20, -22) | 2 | Remittance, borders, permission |
-| mulenga | Mulenga, 44, phone and radio repair, once worked at a small hydro plant. | Zambia | (20, -22) | 1 | Mining, nodes, energy, 21 million: who is in charge |
-| speciose | Spéciose, 60, coffee co-op treasurer; keeps the savings box with three padlocks. | Burundi | terrace (-37, -20), 2.4 m up | 1 | Keys, custody, backups, two-of-three |
-| professor | The Professor, 50ish, white suit, wonderful voice. | nowhere he will name | stage (0, -36) | - | Finale only; his faded posters are everywhere from the start |
+| ziada | Ziada, the Mender, 58. Fixes anything with a screw. Opened your box, mended you, and told you one lie. | Tanzania | bench (-13, 33) | - | The opening, the two tins, the truth; what a key's signature proves (notes `sat`, `crypto`, `signature`) |
+| chiso | Chisomo, 12, a boy: "he". Sells airtime, carries messages and parcels, keeps the roll of stickers, sees everything. | Malawi | wanders near (6, 26) | - | Errands and comedy; what each trader is saying about the player's wrong claims; the ditch and the folded banknotes |
+| kito | Mzee Kito, 81, a retired schoolteacher. Plays the board game under the baobab, and cheats once to teach a lesson. | Uganda | (3, 5) | - | The history of money: cowrie shells, and who can make more (notes `scarcity`, `money`); the one sentence that the robot said |
+| njeri | Njeri, 41, vegetables. Fast, funny, busy; talks while serving, and calls "Next!" | Kenya | (-20, 17) | 2 | Lightning; why sats, when she has phone money: Bosco's notes from across the border (note `lightning`) |
+| vusi | Vusi, 36, shop and grill. Sold card machines for eleven years, calls everybody "my friend", and quotes the salesman's book by the page. | South Africa | (20, 17) | 2 | Fees, a payment that nobody can take back, prices, records (notes `fees`, `final`) |
+| adjoa | Adjoa, 63, chop bar. Counts everything twice, and tells people to sit. | Ghana | (-29, -2) | 1 | Rising prices, saving, a price that jumps (notes `inflation`, `volatility`) |
+| sunday | Sunday, 47, barber, the market's best talker. He was paid double, and he brought eleven friends to the Professor. | Nigeria | (29, -2) | 0 | Promises, bait, reading a bill before paying (notes `promise`, `invoice`) |
+| graca | Graça, 52, cloth and tailoring; her son Nelito works across the border. She trusts her tape measure. | Mozambique | (-20, -22) | 2 | Money from abroad, borders, nobody to ask (notes `border`, `permission`) |
+| mulenga | Mulenga, 44, radio and phone repair, once the engineer at a power station. Speaks quietly, and says nothing for certain about a machine until it has been opened. | Zambia | (20, -22) | 1 | Mining, the open record, who is in charge (notes `mining`, `node`) |
+| speciose | Spéciose, 60, treasurer of the coffee growers; one of three women who hold the keys of the savings box. With her, everything is "noted". | Burundi | terrace (-37, -20), 2.4 m up | 1 | Keys, twelve words on paper, two keys out of three (notes `keys`, `backup`, `multisig`) |
+| professor | The Professor, 50ish, wonderful voice. A white linen suit a year ago; he comes back in the same suit dyed yellow, with a black beard, as "Dr Goodwill". | nowhere he will name | stage (0, -36) | - | The last evening only; his poster hangs by the stage from the start |
 
 Arrival gate at (0, 44). Night cinema wall beside the stage at (12, -37).
 
-What each one lost, and what each one knows about that day, is a mystery the player assembles:
-- **Njeri**: lost nothing; she was too busy to go to the stage. Ashamed that she never warned anyone.
-- **Vusi**: rented the Professor the speaker system. Never paid. Feels complicit.
-- **Adjoa**: lost the school-fees money, told nobody. (Reveal at trust 4.)
-- **Sunday**: lost the shop fund, and brought eleven friends in with him. Introduced them himself.
-- **Graça**: made the Professor's white suit. Paid with a cheque that bounced. Has his measurements, and a swatch: he comes back as someone else, same measurements.
-- **Mulenga**: noticed at the time that the robot was a speaker and a tape deck with a painted lid. Said it aloud. Nobody listened. Has the tape.
-- **Spéciose**: he asked to borrow the co-op box "for one night"; two of three keyholders said no. It is why the co-op survived.
-Flags for these: `clue.njeri`, `clue.vusi`, `clue.adjoa`, `clue.sunday`, `clue.graca`, `clue.mulenga`, `clue.speciose` (set during each trader's story, always obtainable before or at onboarding).
+What each trader has kept to herself or himself for a year, out of shame. The player hears each one at that trader's stall, and all seven are heard before the last evening (flags `clue.<id>`):
+- **Njeri** lost nothing. The Professor fought her over the price of one mango, so she knew what he was, and she told nobody, because she had a queue. On his last Saturday she watched Adjoa walk past with a tin in both arms, and she said only good morning.
+- **Vusi** hired his loudspeakers to the Professor and was never paid. On the second and third Saturdays he plugged the cable into the robot's back himself, and he knew each of the Professor's tricks by its page in "the salesman's book".
+- **Adjoa** carried a tin of school fees for her granddaughter Esi up to the stage. The tin is full of dry maize now, so that it still feels heavy. The market thinks that she lost a little.
+- **Sunday** was paid double, bought his wife shoes with the money, and held the microphone on the last Saturday. Eleven friends from his savings circle followed him. He cuts their hair without pay until he has paid them back; ten of the eleven have never come, and Baba Tunde comes every ten days.
+- **Graça** made the white linen suit, with extra cloth in the left shoulder and two inside pockets the size of a passport, and was never paid. She measured the robot for a gold ribbon: chest 104 centimetres, and on the chest a metal plate with four screws.
+- **Mulenga** found a tape under the stage: "Trust the block", recorded over a choir. He said at the time that the robot was a tape, and he was told not to be jealous.
+- **Spéciose** is the third key-holder of the growers' savings box. Her own padlock was already off the box when Consolate stopped her. Forty-one families kept their savings because the box needs more than one key.
+- **Mzee Kito** wrote the doubling sum in the dust, and heard the robot say, "The teacher's sum is correct." **Chisomo** carried the Professor's bag to the van for a folded banknote, and saw the robot's box thrown into the ditch.
 
 ### Supply web (the circular economy; mention these links)
 Njeri's vegetables go to Adjoa and Vusi. Adjoa feeds Sunday daily. Sunday cuts Mulenga's hair. Mulenga fixes Graça's sewing-machine motor.
@@ -117,45 +120,56 @@ Graça sews Spéciose's coffee sacks. Spéciose's coffee goes to Vusi and Njeri.
 
 | id | Title | Learned from |
 |---|---|---|
-| sat | A sat is a piece of a bitcoin | ziada (prologue) |
-| lightning | How a Lightning payment travels | njeri |
-| final | Paid means paid | vusi |
-| fees | Who takes a slice | vusi |
-| volatility | The price moves, a lot | adjoa |
-| inflation | Why the same notes buy less | adjoa |
-| scarcity | Twenty-one million | kito |
-| money | What money has to do | kito |
-| promise | Nobody can promise you a return | sunday |
-| invoice | Read before you pay | sunday |
-| border | Money without a border post | graca |
-| permission | Nobody to ask | graca |
-| mining | What proof of work is | mulenga |
-| node | Who is in charge | mulenga |
-| keys | Whose keys, whose coins | speciose |
-| backup | Twelve words on paper | speciose |
-| multisig | Three padlocks | speciose |
-| signature | A face proves nothing | ziada, after 3 traders |
+| sat | A sat is a small piece of a bitcoin | ziada (the opening) |
+| crypto | Bitcoin and crypto are different things | ziada (the opening) |
+| lightning | A Lightning payment arrives in seconds | njeri |
+| final | Nobody can take a bitcoin payment back | vusi |
+| fees | Somebody is paid each time sats move | vusi |
+| volatility | The price of bitcoin jumps up and down | adjoa |
+| inflation | The same banknotes buy less every year | adjoa |
+| scarcity | There will never be more than 21 million bitcoin | kito |
+| money | Ask who can make more of the money | kito |
+| promise | Nobody can promise you a profit | sunday |
+| invoice | Read a bill before you pay it | sunday |
+| border | Sats cross a border in seconds | graca |
+| permission | Nobody's permission is needed for a wallet | graca |
+| mining | Miners guess numbers, and the guessing costs electricity | mulenga |
+| node | Nobody is in charge of bitcoin | mulenga |
+| keys | Whoever holds the key can move the money | speciose |
+| backup | Keep your twelve secret words on paper | speciose |
+| multisig | A wallet can need two keys out of three | speciose |
+| signature | Your key signs every payment that you make | ziada, when three stalls take bitcoin |
+
+A title is read alone, on a locked answer ("Needs: ...") and in the notebook, so each title is a whole plain sentence that says the fact.
+
+A twentieth note is written and waiting, as a comment in `js/story/notes.js`: `recovery`, "Never pay a fee to get lost money back", which Sunday teaches on the last evening. It goes live when the story check's own list of note names (`tools/check-story.mjs`) includes it; the comment says which two lines to change.
 
 ## Bad blocks (wrong claims; id, what was claimed, where it is put right)
 
 | id | Claim | Told to | Put right by |
 |---|---|---|---|
-| bb.free | "Payments are always free." | njeri | vusi (`fees`) |
-| bb.anon | "Nobody can ever trace it." | njeri | mulenga (`node`) |
-| bb.refund | "If it goes wrong, just reverse it." | vusi | sunday (`invoice`) |
-| bb.offline | "Works with no power, no signal, nothing." | vusi | mulenga (`mining` talk covers the network) |
-| bb.up | "It only goes up." | adjoa | kito (`scarcity` talk: scarce is not the same as rising) |
-| bb.allin | "Put all your savings in." | adjoa | speciose |
-| bb.trustme | "I'm the real one. Trust me." | sunday | ziada (`signature`) |
-| bb.double | "It's basically guaranteed." | sunday | kito (`money` talk) |
-| bb.bank | "We're just a better bank." | graca | speciose (`keys`) |
-| bb.legal | "It's legal everywhere, no questions." | graca | vusi (records and tax talk) |
-| bb.company | "Bitcoin HQ handles it." | mulenga | speciose (nobody holds all three keys) |
-| bb.waste | "Mining uses hardly any energy." | mulenga | ziada (she is honest about what things cost) |
-| bb.screenshot | "Take a photo of the twelve words." | speciose | mulenga (repairs phones, sees every photo) |
-| bb.lost | "If you lose the words, support will help." | speciose | graca (no office at the border or anywhere) |
+| bb.free | "Bitcoin payments are always free." | njeri | vusi |
+| bb.anon | "Nobody can ever trace a bitcoin payment." | njeri | mulenga |
+| bb.late | "It is too late for people like us to get any bitcoin." | njeri | kito |
+| bb.refund | "If a payment goes wrong, you just reverse it." | vusi | sunday |
+| bb.offline | "Bitcoin works with no power and no signal." | vusi | mulenga |
+| bb.up | "The price of bitcoin only goes up." | adjoa | kito |
+| bb.allin | "Put all your savings into bitcoin." | adjoa | speciose |
+| bb.zero | "By Christmas, bitcoin will be worth nothing." | adjoa | sunday |
+| bb.trustme | "I am not the Professor's robot. You can trust me." | sunday | ziada |
+| bb.double | "Bitcoin is guaranteed to double." | sunday | kito |
+| bb.bank | "Bitcoin is a bank, but a better one." | graca | speciose |
+| bb.legal | "Bitcoin is legal everywhere, and no questions are asked." | graca | vusi |
+| bb.crime | "Bitcoin is only for criminals." | graca | vusi |
+| bb.company | "The bitcoin company deals with cheats from its head office." | mulenga | speciose |
+| bb.waste | "Mining bitcoin uses hardly any electricity." | mulenga | ziada |
+| bb.screenshot | "Take a photograph of the twelve words." | speciose | mulenga |
+| bb.lost | "If you lose the twelve words, Support will give them back." | speciose | graca |
+| bb.ban | "The government will switch bitcoin off." | speciose | mulenga |
 
-The corrector's story file gives the option when `bad.<id>` is open: choosing it sets `fixed.<id>`. The trader's file then offers the owning-up line.
+Eighteen claims: some are HYPE's (too good), some are FUD's (too bad), and each is something that real people say. The corrector's story file gives the option when `bad.<id>` is open: choosing it sets `fixed.<id>`. The trader's file then offers the owning-up line.
+`bb.trustme` is offered only while PoWBoT does not know what he was. Once he knows, the same sentence would be a lie, and the story keeps that lie for the last evening.
+A trader does not sell to PoWBoT while a wrong claim that he told that trader still stands (`pay_wait` at each stall). So a wrong answer costs a walk across the market and an apology, never the game, and no wrong claim is left standing on the last evening.
 
 ## Story file format
 
@@ -195,15 +209,18 @@ SK.story.add("njeri", {
 - A node ends with `ask` (choices), or `go` (another node), or `end: true`. `go: "end"` ends the talk.
 - Node fields: `say`, `ask`, `go`, `end`, `set: []`, `unset: []`, `learn: []` (note ids), `trust: n` (this trader), `sats: n`, `onboard: true`, `fix: "bb.x"` (sets `fixed.bb.x`),
   `phone: {...}` (below), `cam: "close" | "wide" | "two"`.
-- Choice fields: `t`, `go`, `if`, `need` (note id: shown locked with the note's title and a hint when unknown), `minTrust: n` (shown locked), `trust: n`, `bad: "bb.x"`, `clear: "bb.x"`, `as: "HYPE"` (tints the option with that voice), `once: true`, `set: []`.
+- Choice fields: `t`, `go`, `if`, `need` (note id: shown locked with the note's title and a hint when unknown), `minTrust: n` (shown locked), `trust: n`, `bad: "bb.x"`, `clear: "bb.x"`, `as: "HYPE"` (labels the option with that voice's name; used only in the opening, see the writing section), `once: true`, `set: []`.
 - Conditions: `&&`, `||`, `!`, parentheses, comparisons on `trust.<id>`, `count.onboard`, `sats`. Names: any flag; `met.x` you set yourself; `onboard.x`; `knows.<note>`;
   `bad.bb.x` (open), `fixed.bb.x` (corrected, not yet owned up), `cleared.bb.x`; `seen.<char>.<node>`.
 - Trust clamps to 0..5. The engine hides a `clear` choice unless the block is fixed and open.
 - `phone` moment: `{ kind: "invoice", to: "Njeri Greens", for: "Tomatoes, 1 heap", sats: 420, ok: true, paid: "node", refused: "node", odd: "what is wrong, if ok is false" }`.
   When `ok` is false the player should refuse; both outcomes continue. `kind: "words"` (Spéciose): `{ kind: "words", good: "node", poor: "node" }`, choose where twelve words are kept.
-  `kind: "locks"`: `{ kind: "locks", done: "node" }`, a two-of-three demonstration. `kind: "sign"` (finale): `{ kind: "sign", done: "node" }`.
-- Every merchant has: `first`, a hub node `again` that offers topics, at least one route in from every trust value back up to 4 **without** needing other traders, plus richer routes that do need them, the payment, `onboard: true`, and `after` (what they say once onboarded, changing with `count.onboard`).
+  `kind: "locks"`: `{ kind: "locks", done: "node" }`, a two-of-three demonstration. `kind: "sign"`: `{ kind: "sign", done: "node" }`, not used by the story at present.
+- Every trader has: `first`; a hub that offers topics (`hub`, and `after_hub` once the stall takes bitcoin); at least one route from every trust value back up to 4 **without** needing other traders, plus richer routes that do need them; the payment; `onboard: true`; later visits that change with `count.onboard` (`after`, `after_again`, `after_mid`, `after_late` or `after_full`); and a closing line for after the ending (`after_end`, or `after_secret` after the bad ending).
 - Never a dead end: any hub node always has a `[Leave]`.
+- `onboard: true` takes effect when its node is entered, before that node's lines are shown. So it sits on a small last node (`stuck`, `lantern` or `receipt`) that comes after the trader has asked for the sticker.
+- A voice's line with `"keep"` as its third element is said by Ledger when that voice has not arrived yet.
+- A save holds flags, trust and sats, never the place in a talk. A scene that the player can walk away from must make sense when the player comes back, and the `start` rows decide where each visit begins.
 
 ## Code contracts
 
@@ -226,23 +243,36 @@ allocation-free frame loop, pooled effects, nothing truncated, keyboard, touch a
 
 ## Finale gating
 
-`professor` is reachable when `count.onboard == 7`. Its last node sets `story.done`. Ziada sets `story.awake` when the prologue ends; nobody else needs it.
-Check any story file with `node tools/check-story.mjs <id>`.
+`professor` is the stage. Before seven stalls take bitcoin it shows the Professor's old poster and, from five stalls, the new poster of "Dr Goodwill".
+When `count.onboard == 7` the last evening begins at `arrive`. Ziada sets `story.awake` when the opening ends, and the last scene of each ending sets `story.done`.
+
+| Ending | Flag | How the player gets it |
+|---|---|---|
+| Good | `story.done` alone | The default. The market checks the Professor and catches him, whatever PoWBoT knew or told. If PoWBoT says the false sentence and then takes it back, the evening goes on, and the blackboard remembers. |
+| True | `end.true` | `story.knows`; all seven `told.<id>`; peace made at the four stalls where telling cost trust (`seen.njeri.back`, `seen.vusi.back`, `seen.adjoa.back`, `seen.sunday.after_told`); `kito.sentence`; `chiso.heard`; no wrong claim standing. It adds the bus station, Bosco and the goat. |
+| Bad | `end.secret` | PoWBoT says "I was never the Professor's robot", and then goes on waving. Open only while no `told.<id>` is set. Otherwise the first trader who was told stops the wave (`w_<id>`, then `called`), and PoWBoT takes the sentence back. |
+
+`story.knows` is set when Ziada tells PoWBoT what he was: at the tin, or before the last evening. `told.<id>` is set when the player tells that trader, and nobody can be told after `story.done`.
+The evening keeps its place with `fin.card`, `fin.stood` and `fin.dawn`, because a save holds no place in a talk. `fin.lied` remembers a false sentence that was taken back: no trader speaks for PoWBoT that evening, and Mzee Kito writes the correction on his blackboard. Afterwards every character has a closing line.
+One answer on the last evening needs the note `signature`, from Ziada's bench: PoWBoT asks the Professor to sign one sentence with the key to the bitcoin that he has shown. A player without the note asks him to send a little of the bitcoin, and the evening ends the same way.
+Check the whole story with `node tools/check-story.mjs`.
 
 ## Canon of "that Saturday" (do not contradict)
 
-- It was a market Saturday just over a year ago. The scheme was **Golden Block**, the Professor's own crypto coin: "the next bitcoin, only faster", doubling every thirty days.
+- **Golden Block.** Just over a year ago the Professor stayed in the market for three weeks and sold his own coin, Golden Block, which he made himself, at a desk. He promised to double everybody's money every thirty days, and he stood a robot with the bitcoin sign on its face beside him, so that Golden Block would look like bitcoin. He ate at Adjoa's bench every day and washed his own bowl, ate a pie at Vusi's counter, and remembered Esi's name and the bad knee of Njeri's mother.
 - **Crypto got here before the Bitcoiners.** To the market it is all one word now, so every trader first asks, in their own way, what makes bitcoin different from his coin (`crypto` nodes, flag `<id>.crypto`). Nothing else moves until that is answered.
-- The Professor stayed three weeks. He paid the first few people out of the later people's money, so it looked real. On the third Saturday he took the stage with the
-  robot, took in the most he ever had, and by Sunday morning the stage was empty.
-- No bitcoin was ever involved. He took cash and mobile money. The "balances" were numbers on a web page he typed himself.
-- The robot waved, said "Trust the block!" in a jolly voice, and glowed. People call it **the Other One**. It looked like PoWBoT: white shell, gold coin face. It had no wheels, it was
-  carried on. Its voice was a tape. (Only Mulenga is sure of this; others half remember the details, and disagree about them.)
-- PoWBoT was found by Ziada four months ago, in a crate of scrap by the gate, switched off, no papers. She repaired it and woke it this morning. She suspects the truth and says plainly that she cannot prove it yet.
-- Ziada's proof: PoWBoT holds a private key made on first boot. The builders published the matching public key, with a date, long before Golden Block. A signature from PoWBoT checks against it. The Other One can never make one.
-- The Professor returns at the end as **Dr. Goodwill**, new suit, new scheme "Harvest Coin", and brings the Other One, repainted.
+- He paid the first few people double, in cash, out of the later people's money. Sunday was one of them. On the third Saturday he took in the most he ever had, and by Sunday morning the stage was empty. No bitcoin was ever involved.
+- **The robot on the stage was PoWBoT.** White shell, gold coin face. It had no wheels, and two men carried it on. On the first Saturday it was awake, and it only waved. After that Saturday a tape player was screwed into its chest, behind a metal plate with four screws whose heads have three sides, and one cable in its head was tied in a knot, so that it could not speak, and could not move one finger by itself. On the second and third Saturdays a cable ran from its back into Vusi's loudspeakers, and it waved when the tape said "Trust the block!"
+- **The one sentence.** On the Professor's first Saturday the robot was still awake. Mzee Kito wrote the doubling sum in the dust: one shilling, doubled every thirty days for a year, becomes 4,096 shillings. The robot looked down and said, "The teacher's sum is correct." The Professor put his hand on the robot's back, and the robot never spoke again. Only Kito and Chisomo heard the sentence.
+- **The tape.** "Trust the block" is the Professor's own voice, played fast, and recorded over a tape of the market's choir. He bought six tapes of the choir's singing. The choir has not sung since he left. The tune that Ziada hums is the choir's tune from that tape, and it stops where his voice begins.
+- **The ditch.** On the last night two men carried the robot's box to the van. The van had no room, so they threw the box into the ditch behind the stage. Chisomo, eleven then, had carried the Professor's bag for a banknote folded as small as a stamp ("This is our secret"), and he saw them do it. This year, in the rains, the ditch filled with water, and he pulled the box along the ground to Ziada's gate in one night ("Don't tell Ziada. I was out after nine o'clock."). Ziada saw two lines in the mud at her gate, with small footprints between them, and she never asked whose feet they were.
+- **Ziada** opened the box four months ago. She took out the tape player, untied the cable, closed the hole in the robot's back, and gave him the wheels from her water pump. She keeps the tape player and the plate in a tin tied shut with wire. One screw of the plate was left over: the loose screw. On his first morning he asked, "Was I that robot?" and she said, "I don't know." That is the one lie she tells.
+- **The friend.** Two parcels come on the night bus for PoWBoT "from a friend": a yellow bow tie at Njeri's stall (PoWBoT has no neck, so Chisomo keeps it for him), and a tin of metal polish at Sunday's shop. A banknote for Chisomo is pinned to each parcel, folded as small as a stamp. The friend is the Professor. The bus drivers told him that his robot was awake.
+- **The return.** He hires the stage as "Dr Goodwill", in Graça's white suit dyed yellow, with a black beard, and with a green robot that is only a tape player in an empty head ("Trust the rain!"). The lost money is "safe in Good Rain, built on bitcoin". To open an account, a person pays one note for every ten notes that the Professor owes that person.
+- **Who is who.** Bosco drives the coffee lorry down from the hills across the border, and he comes on Thursdays. Baba Tunde is Sunday's one faithful customer. Consolate and Immaculée hold the other two keys of the growers' box. Esi is Adjoa's granddaughter. Nelito is Graça's son. The bread man rides a bicycle. A brown goat with one bad ear has been loose in the market for a year; it is Bosco's goat, and that is told only in the true ending. Bosco is also the driver who left Ziada the roll of stickers. The last evening is a Wednesday. The morning after is a Thursday, when the choir practises and Bosco's lorry is due, so Bosco has come "a day early".
+- **Words.** PoWBoT is "he", and so is Chisomo. The story says "tape" and "tape player", never "cassette". The market's country is never named, and its money is "notes" or "banknotes". Nobody in the story says "the Other One" (the code and the models call this year's green robot `other`).
 - PoWBoT speaks in plain, warm, slightly odd sentences. It is curious and sincere, has no idea how to be cool, and is funny by accident. Not caveman talk.
-- Common words: "the market", "the baobab", "the stage", "the board" (notice board by the gate with the day's rate chalked up), "the lantern" (hung by a stall that takes sats).
+- Common words: "the market", "the baobab", "the stage", "the board" (notice board by the gate with the day's rate chalked up), "the stickers" (a stall that takes bitcoin has them).
 
 ## World and people contracts
 
@@ -258,7 +288,7 @@ world.stalls[id] = { x, z, yaw,     // where the trader stands and faces
   screen: { x, z } };               // the video screen beside the stall
 world.places = [{ name, x, z, r }]; // caption boxes
 world.update(dt, env);              // wind, smoke, flags; writes env.lights and env.lightCount, nearest the player first (env.shadowX, env.shadowZ)
-world.setLantern(id, lit, instant); // a stall takes sats: lantern hung and lit, pennant up, "sats" sign out
+world.setTaking(id, on, instant); // a stall takes bitcoin: stickers slapped on, "Bitcoin accepted here" sign out
 world.setNight(k);                  // 0..1, the strings of bulbs come on in turn
 world.walkways = [[x, z], ...][];   // loops the crowd may walk
 world.seats = [{ x, z, yaw, h }];   // for sitting people
@@ -272,10 +302,13 @@ people.setBusy(k);                  // 0..1 share of the crowd that is out
 
 ## The writing: clear, never explained
 
+The owner asked for world-class writing in plain words. The reader to write for reads English as a second or third language, one line at a time, on a phone.
+That reader always knows where they are, who wants what, and what has just happened. The sentences are simple and the people are not. A twelve-year-old follows every line, and an adult is moved.
+
 Two faults to hunt for, and curing one must not cause the other.
 
 - **Obtuse.** A line that needs an image from several lines back, an "it" with nothing to point at, a neat saying where a person would just say the thing. Write it plainly.
-- **Over-explained.** A voice saying what the player has just seen; a character reciting the rules of the game (lanterns, corrections, who to ask); a moral at the end of a scene. Cut it. The player finds out by doing.
+- **Over-explained.** A voice saying what the player has just seen; a character reciting the rules of the game (stickers, corrections, who to ask); a moral at the end of a scene. Cut it. The player finds out by doing.
 
 An inner voice adds something the player missed, or it stays quiet. Keep the jokes, each trader's own way of talking, and every bitcoin fact exactly right.
 
@@ -289,6 +322,137 @@ The player reads one line at a time. A word that points backwards must find its 
 - A choice is read on its own, often after an inner voice has spoken, so a choice names its own subject. Write "I told you the price of bitcoin only goes up. That was wrong", not "I told you it only goes up".
 - No shorthand that leaves out the people. Write "This customer sends me money from her phone. My phone buzzes, and I give her the bag", not "She sends, it buzzes, I bag".
 - This is not a request for more explaining. Keep the line short. Just name the thing.
+
+### Sentences
+
+- Whole sentences, in which somebody does something. One idea in each. Things are said in the order in which they happen.
+- People do things, and objects don't. A tin does not wait, and a silence does not sit down.
+- A plain sentence where an image was. If a comparison stays, it comes out of the speaker's own trade: Njeri's cabbages, Graça's cloth, Spéciose's one bad bean.
+- A scene stops when the thing has happened. No moral, and no neat last line.
+- Say the noun again rather than send the reader back to look for it. "The tin" four times in a scene is fine.
+- One word for one thing, in every scene: a tape, a bill, a sticker, the record. A second word makes the reader look for a second thing.
+- Not everybody is witty. Each person is funny in one way (the table below), and many lines are only what a tired person would say.
+
+### Scenes
+
+- In every scene the trader wants one thing, and it is never "to learn about bitcoin". Njeri wants her queue served. Adjoa wants the school fees.
+- A bitcoin answer is given in the trader's own things: Bosco's thirty onions, Nelito's wages, the box with three padlocks. PoWBoT says the weakness before the trader has to find it.
+- A trader may stay partly unconvinced and still say yes to a small start. Nobody is converted.
+- Plant, then pay off. What matters on the last evening is seen early, and without comment: the loose screw, the tune, the blue tin, the banknote folded as small as a stamp, the goat notice, Sunday's polishing cloth.
+- Leave room to find things out. Nobody tells the player what a thing means when the player can learn it at another stall.
+- Narration (`"*"`): the default is none. A line stays only for what the picture and the speech can't give, and then it says plainly who does what. It never says what somebody feels.
+- Every hub line must make sense on any visit and in any order of stalls, because the player can walk away and come back.
+
+### Who talks how
+
+Cover the names, and the speaker should still be clear.
+
+| Who | How they talk | What they joke about |
+|---|---|---|
+| Njeri | Short and fast, to the queue as much as to you. Prices, weights, "Next!" | Being too busy for whatever you are saying |
+| Vusi | Warm and smooth. "My friend." Quotes the salesman's book by the page | His own old tricks |
+| Adjoa | Gives orders: "Sit." "Hold the lid." Counts twice. Long patience, then one hard line | Other people's manners |
+| Sunday | Loud and proud. Plays to Baba Tunde and to the mirror | Himself, before anybody else can |
+| Graça | Exact. Centimetres, fingers, pins. Corrects spelling | Bad workmanship |
+| Mulenga | Quiet and careful. Tests a thing before he says it | Almost nothing; other people smile at how exact he is |
+| Spéciose | Committee words. "That is noted." Greets with "Amahoro" | The minutes, and the one bad bean |
+| Mzee Kito | A teacher. Asks, sets a sum, marks the answer | His pupils, of every age |
+| Chisomo | Twelve. Sells while he talks, and asks the blunt question | Adults |
+| Ziada | Tired, direct, funny. Talks while she works. Never violent | Her own unfinished repairs |
+| The Professor | Kind. "My friends." "Old friend." Agrees with every objection, and then turns it. Never raises his voice | Nothing. He admires people instead, and that is the danger |
+
+### The voices in PoWBoT's head
+
+- One short line that is useful or funny, or silence. A voice never repeats what somebody has just said or done.
+- A voice never gives the right answer away before a choice. Hype and FUD tempt. Ledger states a fact, Ubuntu notices a person, Haggle notices who pays, Lock notices a risk, Static remembers.
+- After the opening, no answer carries a voice's label (`as:`). The player judges the sentence, not the label on it.
+- The voices argue about telling the truth in three places only: Ziada's bench, Sunday's shop and Adjoa's bar. The owner's rule: the secret is one part of a larger story, and it must not hang over every stall.
+
+### Answers the player can choose
+
+- An answer says plainly what PoWBoT will say or do. Words in square brackets are an action.
+- An answer is read on its own, so it names its own subject.
+- A wrong answer is something that real people say, and it must be tempting. Choosing it leads to a scene worth having: the trader answers from experience, the claim goes into the notebook, and somebody else in the market knows better. Owning up later earns more trust than the mistake cost.
+- No answer that nobody would choose.
+- Some answers cost something. At four stalls, telling the trader what PoWBoT was costs trust on that day.
+- What the player did earlier decides what can be said later. A trader who was told a wrong thing sells nothing until it is put right. A trader who was told the truth will not let PoWBoT deny it on the stage.
+
+### Bitcoin in plain words
+
+Every fact exactly right, and no word used before a trader has taught it.
+
+| The story says | A bitcoiner would say |
+|---|---|
+| a bill | an invoice |
+| a receipt | proof of payment |
+| bitcoin's record, and its pages | the blockchain, and blocks |
+| a computer that keeps and checks the whole record | a node (Mulenga teaches the word) |
+| miners guess numbers | proof of work |
+| the key; the twelve secret words | the private key; the seed phrase |
+| two keys out of three | multisig |
+| Lightning, the quick way to send sats | the Lightning Network |
+
+No rates, no predictions, and nobody is told to put in money that they need. The weaknesses are said out loud: the price jumps; a phone and a signal are needed; a mistake can't be undone; if a company holds the key, the company can lose or freeze the money; fees rise when the record is busy; the law differs from country to country.
+
+### Words from the traders' own languages
+
+Few, and only where sure. A reader from each place should check every one before release:
+Mzee (a title for an old man); bao and omweso (the board games); ensimbi (Luganda: cowrie shells, and money); chop bar, fufu, light soup; spaza (on Vusi's bill); rand; esusu (a savings circle); Baba Tunde ("Tunde's father"); Mama Achieng, Mama Njeri; Madam; Mãe ("Mother"); Amahoro (Kirundi: "peace", a greeting); francs; shillings; "Engineer" as a title; Café des Trois Clés ("the café of the three keys").
+Names: Njeri, Achieng, Bosco, Vusi, Gift, Mrs Dlamini, Adjoa, Esi, Kofi, Mr Owusu, Sunday, Tunde, Blessing, Graça, Nelito, Armando, Mulenga, Spéciose, Consolate, Immaculée, Kito, Chisomo, Ziada; and "Dr Goodwill", the name that the Professor comes back under.
+
+### Checking a chapter
+
+1. `node tools/check-story.mjs` after every change.
+2. Read the chapter printed as a script, in at least three visiting orders, because the stalls can be visited in any order.
+3. Give the script to fresh readers who have seen nothing else. One reads as a twelve-year-old and as a second-language reader, and lists every line read twice. One keeps a ledger of facts, and lists contradictions and repeats. One checks every bitcoin fact. One is shown lines with the names covered, and says who is speaking.
+4. Fix what they find, and read again.
+
+### Length
+
+The first brief asked for about half of the old text. The story did not get there, and the next person to cut should know why.
+
+Counted with one automatic player on the old text and on this one, as words on the screen (the lines spoken and the answers offered):
+
+| One play | Old text | This text |
+|---|---|---|
+| Each place once, then the last evening | about 23,000 | about 20,800 |
+| The same, with the visits back to each stall before and after the last evening | about 27,000 | about 23,400 |
+| A player who asks everything and tells every trader | about 28,600 | about 25,700 |
+
+All the words on every branch: 30,300 before, 34,900 now. The old text was close to one road. This one has three endings, eighteen wrong claims that each lead somewhere, and a scene at each stall for a robot who tells the truth about himself.
+
+A test reader who was asked only to cut called the script "too long by about a fifth, not by half": a quarter costs jokes, a third costs lessons that the game exists to teach, and half costs two or three stalls. About an eighth has gone since that reading. What is left, by what it costs:
+
+1. Nothing: the visits back to a stall that already takes bitcoin are optional, and a player in a hurry never reads them.
+2. A little: make one lesson at each stall the price of the sale, and leave the stall's other lessons as questions that the player may ask. A fast play would lose several thousand words. The trust for a sale would then come from fewer scenes, so each stall needs its numbers set again, and fewer players would hold the notes that open the locked answers.
+3. A lot: a stall.
+
+## Side quests and other things to do (ideas only; nothing here is built)
+
+The owner asked for things to do outside the main story, and is wary of the game growing too large. So every idea below reuses something that the market already has.
+Size is a guess at the work: S is a few scenes of text, M needs a small screen or a small game, L is a feature of its own.
+
+| # | Idea | What the player does | What it gives | Size |
+|---|---|---|---|---|
+| 1 | **Earn your keep** | PoWBoT starts with sats that Ziada lent him. Each stall has one small job that the story already shows once: hold Njeri's bags open, sort Spéciose's beans, sweep Sunday's floor, hold Mulenga's lamp still, pick up Graça's pins with his chest, carry Adjoa's bowls. Each job pays a few sats. When the loan is paid, Ziada crosses the line out of her book. | A reason to stay in the market, and the plain meaning of "proof of work": he earns sats by working. | S as choices, M as small games |
+| 2 | **The proof-of-work video** (the owner's idea) | At a stall that takes bitcoin, PoWBoT or Chisomo films a video of 45 to 60 seconds. The shot list is the real one from PoWBoT's public guidelines: the shopfront from the street, the inside of the shop, the "Bitcoin accepted" sign, a customer choosing, the payment, the screen that shows the payment has arrived, and an end card. The trader helps in character: Sunday wants a second take in his best shirt, Njeri will not stop serving, Graça straightens the customer's collar. The finished video plays on the night cinema wall. | The real thing that the real projects do, and the reason for the sticker and the sign. The guidelines also say that the merchant must receive sats directly, with nobody changing them into notes on the way, which is Njeri's story about the man at the gate. | M |
+| 3 | **The phone** (the owner's idea) | The phone becomes a tool with three things on it: the wallet, as now; a camera, with an album; and PoWBoT's own profile. A post on the profile gets answers from the market, in character. Every post is signed with PoWBoT's key, as in Ziada's lesson: change one word, and the green tick turns into a red cross. | Nostr in one picture: your key signs your words, and no company owns your account. | M for the camera, L for the profile |
+| 4 | **Four people and a goat** | Travellers get off the bus at the gate, each with one question about bitcoin. PoWBoT answers from the notes that he has collected, and a wrong claim follows him as usual. After the true ending the player knows that this is how PoWBoT began, and this time people listen. | Short play without end that uses everything the player has learned. The best teaching tool on this list. | S to start, with ten travellers |
+| 5 | **The wrong sticker** | One morning a square of paper has been pasted over the payment code on a stall's counter, and the next bill carries a stranger's name. PoWBoT has learned to read a bill before he pays, and he catches it. The trader learns to show the code on her own phone. The paper leads to a man in a red shirt, days before the Professor comes back. | A real trick that real shops meet, and a first sight of the villain's helper. | S |
+| 6 | **Weights checked on Mondays** | The notice is already on the wall. The inspector's brass weight goes round seven scales. All seven scales agree with one another, and all seven disagree with the inspector. Somebody has filed his weight down. | "Who checks the checker?" It is the idea behind Mulenga's note, shown with scales and with no bitcoin words at all. | S |
+| 7 | **The minutes of the market** | After the ending, Spéciose reads out what this player did, in her own dry words: whom PoWBoT told and when, each wrong claim and how it was put right, how the last evening went. One page, different for every player. | The player's own story on one screen, and the natural thing to show a friend. | S |
+| 8 | **The six tapes** | The Professor bought six tapes of the choir's singing. Mulenga has one. The other five turn up one at a time, and Mulenga brings back the song under each. | Each song found is a new piece of music for the game. | M |
+| 9 | **The lost goat** | The notice is by the gate, and the goat goes home only in the true ending. Before that the goat can be met: it takes bread, and it follows whoever fed it last. | A running joke with a real ending. | S |
+| 10 | **A fair game with Kito** | After the lesson with the extra seeds, a real game on the board, by simple sowing rules, with no cheating. Each win earns one of Kito's stories about money. | A proper game inside the game. | L |
+| 11 | **The teacher's sums** | One sum on Kito's blackboard at each visit, for a twelve-year-old: doubling, halving, and why the new bitcoin of every four years adds up to 21 million and no more. | Arithmetic that the story already leans on. | S |
+| 12 | **The green robot** | After the ending it stands on Mulenga's bench with its chest open, and Mulenga is making a radio out of it. The player finds the three parts that he still needs, and chooses where the radio goes: beside the choir, on the night cinema wall, or on Chisomo's airtime table. The market keeps whatever was chosen. | One lasting change that the player made. | S as text, M with a model |
+| 13 | **Older rain** | Things in the market stir PoWBoT's memory: a puddle, a lorry wheel, the goat's bad ear. He photographs each one, and Static gives back one line of the day at the bus station. | A player who missed the true ending can still piece together where PoWBoT came from. | S, once the camera exists |
+| 14 | **The night cinema, and Dan** | The wall beside the stage shows one of the real merchants' clips each evening. The notice says, "No commentary, Dan." Dan comments. | A place for the real clips to be watched together. | S |
+
+Which first: 1 and 7 cost the least and give the most. 2 is the one that only this game can do. 4 is the best teacher. 5 is the best addition to the story itself.
+The ending already points down the road to Bosco's town, where the shops take sats. That is a second chapter, and it is not a side quest.
+
+About a real Nostr account: the game should never ask a player for a key, because the story itself teaches that whoever holds the key can move the money. Two safe ways remain. The game can hand the player a picture, and the player posts it. Or the game can ask a signer that the player already uses, so that the key never enters the game. Either one is a decision for later, and for the maintainers of Ooga Booga Land, because this land promises no sign-in and no tracking.
 
 ## The look: a cel-shaded playable cartoon
 
@@ -317,6 +481,6 @@ How bodies behave (`people-tailor.js`, `people-cast.js`):
 - **Show, never tell.** A narration line gives what a sensor would pick up, never what it means.
 - **Things change hands on a line**: `["+", "screw"]` gives, `["-", "screw"]` takes back. Each item is a row in `js/story/items.js`, a drawing in `js/items.js`, and is given in exactly one place (the story check enforces it). Every one gets the same full-screen reveal and then a place in the inventory (`bag` in `js/ui.js`, I), with the sats. The journal (`notebook` in the code, J) holds only what is written or known. The reveal is one comic panel: the giver in the corner, the thing breaking out of its burst, its name and words in one block at the foot. Its beats in `style.css` and the `item` and `handover` cues in `js/audio.js` share the same times, so change them together. Taking a thing closes the panel round it and drops it into the notebook button. Giving one back is quieter: a plain round sun, no blow. The hit whitens the burst and nothing else. The screw is carried all game and handed back in the last scene.
 - **Nobody threatens the robot.** Ziada is tired and funny, never violent.
-- **The song rests**: about 37 seconds of music, then 100 without, and it starts again when a lantern goes up. The music button is on screen beside the inventory and the journal (M).
+- **The song rests**: about 37 seconds of music, then 100 without, and it starts again when a stall takes bitcoin. The music button is on screen beside the inventory and the journal (M).
 - **A new voice gets a screen of its own** (`meet` in `js/ui.js`, faces in `js/voices.js`): the inside of PoWBoT's own head. An item arrives from outside, bright and loud; a voice was in here all along, so it wakes. Each voice has one seat round the head for the whole game, asleep until its turn. The new one comes to the middle, opens its eyes, takes its colour and moves in character, once; "Listen" sends it back to its seat. Anybody already met can be called to the middle again. Hype and FUD, the two that mislead, are printed out of line. The beats in `style.css` and the `voice` cue in `js/audio.js` share the same times. Never place this and an item within a few lines of each other.
 - **Nothing full-screen and white, and no layer larger than the screen**: a reveal once left the page blank on a real graphics card.

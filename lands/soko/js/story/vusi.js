@@ -1,9 +1,11 @@
 // Vusi, spaza shop and grill, South Africa. He sold card machines for eleven years and never answered a shopkeeper straight.
-// He still carries the salesman's card: the shopkeeper's questions on the front, the paid answers on the back. PoWBoT reads him both.
+// He still carries the salesman's list: the shopkeeper's questions on the front, the paid answers on the back. PoWBoT reads him both.
+// While a wrong claim told to Vusi stands, he will not sell: the pay answer goes to pay_wait.
 SK.story.add("vusi", {
   start: [
+    { if: "story.done && end.secret", go: "after_secret" },
+    { if: "story.done", go: "after_end" },
     { if: "told.vusi && !seen.vusi.back", go: "back" },
-    { if: "onboard.vusi && count.onboard >= 6 && seen.vusi.after_mid && !seen.vusi.after_late", go: "after_late" },
     { if: "onboard.vusi && count.onboard >= 3 && seen.vusi.after && !seen.vusi.after_mid", go: "after_mid" },
     { if: "onboard.vusi && seen.vusi.after", go: "after_again" },
     { if: "onboard.vusi", go: "after" },
@@ -16,15 +18,14 @@ SK.story.add("vusi", {
       say: [
         ["you", "Good day. My name is PoWBoT."],
         ["vusi", "Good day, good day! Welcome, my friend. How is business? How are the wheels?", "happy"],
-        ["vusi", "Did you hear me? That is a salesman's voice. For eleven years I sold card machines, the machines that take a customer's bank card. I can't stop talking like a salesman.", "laugh"],
+        ["vusi", "Did you hear me? That is a salesman's voice. For eleven years I sold card machines, the machines that take a customer's bank card. That is my own machine, on top of the paper plates.", "laugh"],
         ["vusi", "Go on, then. Sell me something. My company gave every salesman a book of tricks. I will tell you which page of that book you are on.", "neutral"],
-        ["HYPE", "A salesman! At last, somebody who talks as I do."],
-        ["HAGGLE", "He will ask what a thing costs before he asks what it does."]
+        ["HYPE", "A salesman! At last, somebody who talks as I do."]
       ],
       ask: [
         { t: "How many stickers do you want, ten or twenty?", go: "p_close", trust: -1 },
         { t: "I would like to buy a pie. I can only pay in sats.", go: "p_pie", trust: 1 },
-        { t: "Why is there a card machine on top of your paper plates?", go: "p_machine", trust: 1 }
+        { t: "Why do you keep a card machine on top of your paper plates?", go: "p_machine", trust: 1 }
       ]
     },
     p_pie: {
@@ -50,7 +51,7 @@ SK.story.add("vusi", {
         ["vusi", "So. I bring you two friends who will take sats. What am I paid?", "thinking"]
       ],
       ask: [
-        { t: "Bring ten friends, and your face will go up on a banner!", trust: -1, go: "crypto_hype" },
+        { t: "Bring ten friends, and your face goes up on a banner.", trust: -1, go: "crypto_hype" },
         { t: "I could find you a small payment, for the first few friends.", trust: -1, go: "crypto_no" },
         { t: "Somebody must be taking a share of the money somewhere. There is always a trick. Don't trust bitcoin at all.", trust: -1, go: "crypto_fud" },
         { t: "Nothing. Bitcoin has no company that could pay you a bonus, and nobody pays me.", trust: 1, go: "crypto_yes" }
@@ -59,12 +60,10 @@ SK.story.add("vusi", {
     crypto_yes: {
       say: [
         ["vusi", "No company. But there are companies that sell bitcoin, and a company always pays for new customers.", "wary"],
-        ["you", "Some of those companies do pay a bonus. Ask them what you asked me: where does the bonus come from?"],
-        ["vusi", "Ha! And nobody pays you. Then who paid for those wheels?", "thinking"],
-        ["you", "Ziada. I owe her twenty-one thousand sats."],
-        ["vusi", "And what does Ziada get?", "wary"],
-        ["you", "The lorry drivers pay her in sats, and she can't spend the sats in this market. She wants to buy a pie from you with them."],
-        ["vusi", "So Ziada wants to be my customer. I have had worse offers. Come round to this side of the grill.", "neutral"]
+        ["you", "Some of those companies do pay a bonus. Ask each company where the money for its bonus comes from."],
+        ["vusi", "Ha! And nobody pays you. But somebody paid for those wheels. What does that person get?", "thinking"],
+        ["you", "Ziada mended me. Lorry drivers pay her in sats, and she wants to spend those sats on your pies."],
+        ["vusi", "So Ziada wants to be my customer. I can believe that. Come round to this side of the grill.", "neutral"]
       ],
       go: "crypto_done"
     },
@@ -95,25 +94,26 @@ SK.story.add("vusi", {
     },
     card: {
       say: [
-        ["*", "Vusi takes a worn card out of his shirt pocket and puts it in your hand."],
-        ["vusi", "Every salesman carried this card. On the front are the questions that a shopkeeper always asks. On the back are the answers that we were paid to give.", "neutral"],
-        ["vusi", "In eleven years I never gave a shopkeeper an honest answer to one of those questions. Read the questions to me, and answer each question about your sats. If you don't know, say so. \"I don't know\" is not on the back of the card.", "thinking"],
-        ["vusi", "One of those shopkeepers was my own aunt. She still pays rent on the card machine that I sold her.", "sad"]
+        ["*", "Vusi takes a folded list out of his shirt pocket and puts it in your hand."],
+        ["vusi", "Every salesman carried this list. On the front are the questions that a shopkeeper always asks. On the back are the answers that we were paid to give.", "neutral"],
+        ["vusi", "In eleven years I never gave a shopkeeper an honest answer to one of those questions. One of those shopkeepers was my own aunt. She still pays rent on the card machine that I sold her.", "sad"],
+        ["vusi", "Read the questions to me, and answer each question about your sats. If you don't know, say so. \"I don't know\" is not on the back of the list.", "thinking"]
       ],
       go: "hub"
     },
     again: {
-      say: [["vusi", "My friend with the wheels! Come to the counter. I have the card ready.", "happy"]],
+      say: [["vusi", "My friend with the wheels! Come to the counter. I have the list ready.", "happy"]],
       go: "hub"
     },
     hub: {
       ask: [
-        { t: "[Read Vusi the first question on the card]", if: "!vusi.fees", go: "fees" },
-        { t: "[Read Vusi the next question on the card]", if: "vusi.fees && !vusi.final", go: "final" },
+        { t: "[Read Vusi the first question on the list]", if: "!vusi.fees", go: "fees" },
+        { t: "[Read Vusi the next question on the list]", if: "vusi.fees && !vusi.final", go: "final" },
         { t: "[Read Vusi the last question. It is written in pen]", if: "vusi.final && !vusi.lights", go: "lights" },
-        { t: "[Give Vusi back his card]", if: "vusi.lights && !clue.vusi", minTrust: 3, go: "book" },
-        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi", minTrust: 4, go: "pay" },
-        { t: "Vusi, the cable from your loudspeakers went into my back. I was the Professor's robot.", if: "story.knows && clue.vusi && !told.vusi", go: "told" },
+        { t: "[Give Vusi back his list]", if: "vusi.lights && !clue.vusi", minTrust: 3, go: "book" },
+        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && !bad.bb.refund && !bad.bb.offline", minTrust: 4, go: "pay" },
+        { t: "One pie and one coffee, please. I will pay in sats.", if: "clue.vusi && (bad.bb.refund || bad.bb.offline)", go: "pay_wait" },
+        { t: "Vusi, the cable from your loudspeakers went into my back. I was the Professor's robot.", if: "story.knows && clue.vusi && !told.vusi && !story.done", go: "told" },
         { t: "I told Njeri that bitcoin payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
         { t: "I told Graça that bitcoin is only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
         { t: "I told Graça that bitcoin is legal everywhere, and that no questions are asked.", if: "bad.bb.legal && !fixed.bb.legal", go: "fix_legal" },
@@ -123,6 +123,10 @@ SK.story.add("vusi", {
         { t: "[Leave Vusi's stall]", go: "end" }
       ]
     },
+    pay_wait: {
+      say: [["vusi", "Not yet, my friend. For eleven years I told shopkeepers things that were not true, and I know the sound. Ask the person I named. Then come back and tell me who was right.", "wary"]],
+      go: "hub"
+    },
     tongs: {
       say: [["vusi", "Turn the meat a little. Now leave it alone. Everybody turns the meat too often. Meat cooks best when nobody touches it.", "neutral"]],
       go: "hub"
@@ -131,8 +135,8 @@ SK.story.add("vusi", {
     // ---- The front of the card: what does it cost? -------------------------------------------------------------------
     fees: {
       say: [
-        ["you", "\"What does the machine cost me?\" On the back of the card it says, \"Your customer never sees the charge.\""],
-        ["vusi", "And the customer never did see the charge. The shopkeeper paid it. The machine took three rand out of every hundred rand that a customer paid. Then there was rent for the machine every month, in a busy month or a quiet month. We sold him the rolls of paper for the machine as well.", "busy"],
+        ["you", "\"What does the machine cost me?\" On the back of the list it says, \"Your customer never sees the charge.\""],
+        ["vusi", "And the customer never did see the charge, because the shopkeeper paid it. The machine took three rand out of every hundred rand. The shopkeeper also paid rent for the machine every month, busy or quiet.", "busy"],
         ["vusi", "Now your sats. What do they cost me?", "neutral"]
       ],
       ask: [
@@ -156,17 +160,16 @@ SK.story.add("vusi", {
     },
     fees_doors: {
       say: [
-        ["vusi", "I will tell you how a salesman finds a hidden cost. He follows the money. Every time the money passes from one person to another, he asks who is paid there.", "thinking"],
-        ["vusi", "The customer sends the sats. That is one place. My wallet app holds the sats. That is two places. Somebody changes the sats into notes. That is three places. I count three places where somebody may be paid, until you show me fewer."]
+        ["vusi", "A salesman finds a hidden cost by following the money. Somebody carries the sats to me. My wallet app receives the sats. Somebody changes the sats into notes. Each of those three may want to be paid, until you show me fewer.", "thinking"]
       ],
       go: "fees_done"
     },
     fees_full: {
       say: [
-        ["*", "Vusi takes the card back and writes on it, with a pen from behind his ear."],
-        ["vusi", "Three costs, and you named all three. No salesman ever told a shopkeeper that much. Which wallet app charges the least?", "thinking"],
+        ["*", "Vusi takes the list from you, and he writes your three costs on the front of it."],
+        ["vusi", "Three costs, and you named all three before I asked. Which wallet app charges the least?", "thinking"],
         ["you", "I don't know."],
-        ["vusi", "Then I will read every line of every wallet app's rules. I know where a company hides its charges.", "happy"]
+        ["vusi", "Then I will read every line of the rules. I know where a company hides its charges.", "happy"]
       ],
       go: "fees_done"
     },
@@ -178,44 +181,43 @@ SK.story.add("vusi", {
     // ---- When is it mine, and who can take it back? --------------------------------------------------------------------
     final: {
       say: [
-        ["you", "\"When is the money mine?\" On the back of the card it says, \"Three working days.\""],
+        ["you", "\"When is the money mine?\" On the back of the list it says, \"Three working days.\""],
         ["vusi", "I sell a chicken on Friday night, and the customer pays by card. The money comes to me on Tuesday. My butcher wants to be paid on Saturday.", "neutral"],
-        ["vusi", "Then, three months later, a man I have never met tells his bank that he never ate my chicken. The bank takes the money back out of my account.", "angry"],
+        ["vusi", "And now and then, months later, a man I have never met tells his bank that he never ate my chicken. The bank takes the money back out of my account.", "angry"],
         ["vusi", "So a customer pays me in sats, and something is wrong. She has paid too much, or the pie is bad. What happens?", "thinking"]
       ],
       ask: [
         { t: "The wallet company can cancel the payment, if you telephone the company quickly.", go: "final_ring" },
         { t: "You pay the customer back yourself, with a new payment from you to her.", go: "final_right", trust: 1 },
-        { t: "Easy. If a payment goes wrong, you just reverse it.", if: "!bad.bb.refund && !cleared.bb.refund", bad: "bb.refund", trust: -1, go: "refund_bad" }
+        { t: "If a payment goes wrong, you just reverse it.", if: "!bad.bb.refund && !cleared.bb.refund", bad: "bb.refund", trust: -1, go: "refund_bad" }
       ]
     },
     final_right: {
-      say: [["vusi", "So I pay the customer back because I decide to. It is like cash. I open the till, and I put the money in her hand.", "thinking"]],
+      say: [["vusi", "That is how cash works. I open my money drawer and I put the money back in her hand, because I choose to. And no bank can reach into the drawer three months later.", "thinking"]],
       go: "dlamini"
     },
     refund_bad: {
       say: [
         ["vusi", "Reverse the payment? Then somebody has a button to reverse it. Whoever has that button can also take my money back, as the bank took back the money for my chicken.", "angry"],
-        ["vusi", "I know that you are wrong, my friend, but don't hear it from a salesman. Go and sit in Sunday's chair. He is the barber. Ask him if he could reverse what he paid to the Professor.", "wary"]
+        ["vusi", "Is there such a button, or is there not? Sunday the barber paid the Professor in front of this whole market. Go and sit in Sunday's chair, and ask him whether a payment comes back.", "wary"]
       ],
       go: "dlamini"
     },
     final_ring: {
       say: [
         ["vusi", "I have telephoned companies before. A recorded voice tells me to wait, and I wait.", "laugh"],
-        ["you", "No. I was wrong. There is nobody to telephone. Once a payment has reached you, nobody can take it back."]
+        ["you", "I was wrong. There is nobody to telephone. Once a payment has reached your own wallet, nobody can take it back."]
       ],
       go: "dlamini"
     },
     dlamini: {
       say: [
-        ["vusi", "If nobody can take a payment back, that is lovely for the shopkeeper. Now think about the customer.", "thinking"],
         ["vusi", "Mrs Dlamini on my road bought a fridge from a man with a van. The box had bricks in it. Her bank got her money back. If she had paid the man in sats, what would she get back?", "wary"]
       ],
       ask: [
         { t: "Sellers will be honest, because bitcoin is honest.", go: "dlamini_tech" },
-        { t: "Mrs Dlamini should pay in sats for a pie from you. For a fridge from a man with a van, she should use her card.", go: "dlamini_card", trust: 1 },
-        { t: "Mrs Dlamini would get nothing, unless the man chose to pay her back. Paying in sats is like handing over cash.", go: "dlamini_cash", trust: 1 }
+        { t: "Nothing. So Mrs Dlamini should pay in sats for a pie from you. For a fridge from a man with a van, she should use her card.", go: "dlamini_card", trust: 1 },
+        { t: "Nothing, unless the man chose to pay her back. Paying in sats is like handing over cash.", go: "dlamini_cash", trust: 1 }
       ]
     },
     dlamini_tech: {
@@ -241,11 +243,12 @@ SK.story.add("vusi", {
       say: [
         ["you", "The last question is written in pen. \"What happens when the lights go off?\""],
         ["vusi", "I wrote that question myself. On the back is what I used to say. \"That will hardly ever happen.\"", "neutral"],
-        ["vusi", "It is Tuesday night. It is raining, the power is off, and there is no phone signal. Four people want supper. What do I do?"]
+        ["vusi", "It is Tuesday night. It is raining, the power is off, and there is no phone signal. Four people want supper. What do I do?"],
+        ["FUD", "No power, no signal, no sats and no supper. We should never have left Ziada's bench."]
       ],
       ask: [
-        { t: "People have sent bitcoin by radio, and by satellite.", go: "lights_radio" },
-        { t: "Bitcoin works with no power and no signal. Nothing can switch it off.", if: "!bad.bb.offline && !cleared.bb.offline", bad: "bb.offline", trust: -1, go: "offline" },
+        { t: "People have sent bitcoin by radio, with no phone signal at all.", go: "lights_radio" },
+        { t: "Bitcoin works with no power and no signal. Nothing can switch bitcoin off.", if: "!bad.bb.offline && !cleared.bb.offline", bad: "bb.offline", trust: -1, go: "offline" },
         { t: "Then you take cash until the signal comes back.", go: "lights_cash", trust: 1 }
       ]
     },
@@ -269,8 +272,8 @@ SK.story.add("vusi", {
     lights_radio: {
       set: ["vusi.lights"],
       say: [
-        ["vusi", "Lovely. I will tell four people in the rain to come back with a satellite.", "laugh"],
-        ["LEDGER", "It is true that people have sent bitcoin by radio and by satellite. That is no use to a man selling pies."]
+        ["vusi", "Lovely. I will tell four people in the rain to come back with a radio mast.", "laugh"],
+        ["LEDGER", "It is true. People have sent bitcoin by radio. That is no use to a man who sells pies."]
       ],
       go: "hub"
     },
@@ -279,7 +282,7 @@ SK.story.add("vusi", {
     book: {
       cam: "close",
       say: [
-        ["*", "Vusi opens a big book to put the card away. A pink slip of paper falls out of the book, and you pick the slip up."],
+        ["*", "Vusi opens a big book to put the list away. A pink slip of paper falls out of the book, and you pick the slip up."],
         ["you", "\"Hire. Two loudspeakers, one microphone. Three weeks. Hired by: the Professor.\" After the word \"Paid\", nothing is written."]
       ],
       ask: [
@@ -300,23 +303,22 @@ SK.story.add("vusi", {
       set: ["clue.vusi"],
       say: [
         ["vusi", "I set up the loudspeakers for the Professor myself. I stood at the back of the crowd with my thumb in the air, so that he knew people could hear him as far as the gate.", "sad"],
-        ["vusi", "The Professor asked the crowd a question. He waited. He let them nod. That trick is on page four of the salesman's book, and page four was my best page."],
         ["vusi", "Every day the Professor ate a pie at this counter, and every day he remembered what I had told him the day before. No customer listens like that. Only a salesman does.", "angry"],
-        ["vusi", "The Professor's robot never said one word by itself. A cable ran from its back into my loudspeakers. I plugged that cable in myself, every Saturday. Turn round.", "thinking"],
+        ["vusi", "On the first Saturday the Professor's robot only waved. On the second Saturday it had a voice, and a cable ran from its back into my loudspeakers. I plugged that cable in myself. Turn round.", "thinking"],
         ["*", "You turn round. Vusi looks at your back for some time."],
         ["vusi", "There is no socket in your back.", "neutral"]
       ],
       ask: [
         { t: "So you can't say that I was the Professor's robot.", if: "!story.knows", go: "docket_cant" },
-        { t: "Ziada closed the hole. The cable from your loudspeakers went into my back.", if: "story.knows && !told.vusi", go: "told" },
+        { t: "Ziada closed the hole. The cable from your loudspeakers went into my back.", if: "story.knows && !told.vusi && !story.done", go: "told" },
         { t: "[Turn back round, and say nothing]", go: "docket_cant" }
       ]
     },
     docket_cant: {
       say: [
         ["vusi", "My friend, I once sold a mended card machine as a new one. A socket can be taken out, and the hole can be closed.", "neutral"],
-        ["vusi", "And I know page nine of the salesman's book. \"Admit one small fault, and the customer will believe everything else.\" An honest robot would tell me the faults of his sats. So would the best salesman I ever met.", "thinking"],
-        ["vusi", "I shall sell you a pie either way. And I shall watch you."]
+        ["vusi", "And I know page nine of the salesman's book. \"Admit one small fault, and the customer will believe everything else.\" An honest robot would tell me the faults of his sats. A clever salesman would do the same. I can't tell which you are yet.", "thinking"],
+        ["vusi", "I will sell you a pie either way. And I will watch you."]
       ],
       go: "hub"
     },
@@ -325,9 +327,8 @@ SK.story.add("vusi", {
     pay: {
       cam: "two",
       say: [
-        ["vusi", "Ziada put a bitcoin wallet on this phone a month ago. I have never opened the wallet. A salesman knows when somebody is trying to sell to him.", "neutral"],
-        ["vusi", "One pie and one coffee. My prices stay as they are, in notes. I type the price, and the phone turns it into sats.", "busy"],
-        ["LOCK", "A bill is coming to your phone, and a salesman wrote it. Read the bill twice."]
+        ["vusi", "Ziada put a bitcoin wallet on this phone a month ago. She made me write twelve words on a paper, and she looked at the wall while I wrote. I have not opened the wallet since. A salesman knows when somebody is selling to him.", "neutral"],
+        ["vusi", "One pie and one coffee. My prices stay as they are, in notes. I type the price, and the phone turns it into sats.", "busy"]
       ],
       phone: { kind: "invoice", to: "Vusi's Spaza", for: "1 pie, 1 coffee", sats: 1350, ok: true, paid: "paid", refused: "refused" }
     },
@@ -341,8 +342,7 @@ SK.story.add("vusi", {
         ["vusi", "Here is your pie. Be careful with the gravy, it is hot.", "busy"],
         ["+", "pie"],
         ["*", "Vusi tips the coffee pot over a cup. One drop comes out."],
-        ["vusi", "I have sold you a coffee that I haven't got. And nobody can take a payment back. You told me so yourself.", "laugh"],
-        ["vusi", "So this time you make a bill for the coffee, four hundred and seventy-six sats, and I will pay it.", "thinking"]
+        ["vusi", "I have sold you a coffee that I haven't got, and nobody but me can send your sats back. So you make a bill for the coffee, four hundred and seventy-six sats, and I will pay it.", "thinking"]
       ],
       ask: [
         { t: "Keep the money for the coffee. Call it a tip.", go: "refund_tip" },
@@ -357,8 +357,7 @@ SK.story.add("vusi", {
       sats: 476,
       say: [
         ["*", "Four hundred and seventy-six sats come back to your phone."],
-        ["*", "On Vusi's wall are the words NO CREDIT TODAY, ASK TOMORROW. Under those words he chalks a new line. BAD PIE, MONEY BACK, ASK VUSI."],
-        ["vusi", "Now, where is that boy with the stickers? I want my sticker up high, where everybody on the road can see it. If I sell a thing, I sell it loudly.", "happy"]
+        ["*", "On Vusi's wall are the words NO CREDIT TODAY, ASK TOMORROW. Under those words he chalks a new line. BAD PIE, MONEY BACK, ASK VUSI."]
       ],
       go: "stuck"
     },
@@ -387,23 +386,14 @@ SK.story.add("vusi", {
       ],
       go: "after_hub"
     },
-    after_late: {
-      say: [
-        ["vusi", "I have taken my loudspeakers out of the back room, and I have cleaned them.", "neutral"],
-        ["vusi", "If anybody stands on that stage again, he will need my loudspeakers. This time my hand will be on the switch.", "thinking"]
-      ],
-      go: "after_hub"
-    },
     after_hub: {
       ask: [
-        { t: "Vusi, the cable from your loudspeakers went into my back. I was the Professor's robot.", if: "story.knows && clue.vusi && !told.vusi", go: "told" },
+        { t: "Vusi, the cable from your loudspeakers went into my back. I was the Professor's robot.", if: "story.knows && clue.vusi && !told.vusi && !story.done", go: "told" },
         { t: "Where do your onions come from?", if: "onboard.njeri", once: true, go: "web_njeri" },
         { t: "Where has your card machine gone?", once: true, go: "web_brick" },
         { t: "I told Njeri that bitcoin payments are always free.", if: "bad.bb.free && !fixed.bb.free", go: "fix_free" },
         { t: "I told Graça that bitcoin is only for criminals.", if: "bad.bb.crime && !fixed.bb.crime", go: "fix_crime" },
         { t: "I told Graça that bitcoin is legal everywhere, and that no questions are asked.", if: "bad.bb.legal && !fixed.bb.legal", go: "fix_legal" },
-        { t: "I told you a bitcoin payment can be reversed. That was wrong.", clear: "bb.refund", trust: 2, go: "own_refund" },
-        { t: "I told you bitcoin works with no power and no signal. That was wrong.", clear: "bb.offline", trust: 2, go: "own_offline" },
         { t: "[Leave Vusi's stall]", go: "end" }
       ]
     },
@@ -422,13 +412,23 @@ SK.story.add("vusi", {
       go: "after_hub"
     },
 
+    // ---- After the last evening -----------------------------------------------------------------------------------------
+    after_end: {
+      say: [["vusi", "On Saturday the choir sings on the stage, with my loudspeakers. I gave the women the family price. The salesman's book has no family price, my friend.", "happy"]],
+      go: "after_hub"
+    },
+    after_secret: {
+      say: [["vusi", "The Professor paid for my loudspeakers this time, cash first. I have never earned worse money. Good day, robot.", "sad"]],
+      end: true
+    },
+
     // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
     told: {
       set: ["told.vusi"], trust: -1, cam: "two",
       say: [
         ["*", "Vusi puts down the tongs."],
-        ["vusi", "So the cable that I plugged in every Saturday went into your back.", "thinking"],
-        ["vusi", "Page one of the salesman's book says, \"Never tell a customer who owned the thing before him.\" You are a terrible salesman, my friend. Go away, and let me think.", "wary"]
+        ["vusi", "So the cable that I plugged in went into your back.", "thinking"],
+        ["vusi", "Page one of the salesman's book says, \"Never tell a customer who owned the thing before him.\" You are a terrible salesman, PoWBoT. Leave me alone with my grill for a while.", "wary"]
       ],
       end: true
     },
@@ -436,7 +436,7 @@ SK.story.add("vusi", {
       trust: 2,
       say: [
         ["vusi", "PoWBoT. I have read the salesman's book again. Page nine says, \"Admit one small fault.\" No page says, \"Admit your worst fault.\"", "thinking"],
-        ["vusi", "Whatever you are, my friend, you are not a salesman. Come round to this side of the grill.", "neutral"]
+        ["vusi", "Whatever you are, you are not a salesman, my friend.", "neutral"]
       ],
       end: true
     },
@@ -447,19 +447,18 @@ SK.story.add("vusi", {
       say: [
         ["*", "Vusi stops turning the meat."],
         ["vusi", "\"Always free.\" Say those words again, slowly. I want to enjoy them.", "laugh"],
-        ["vusi", "The customer pays a fee to send the sats. The fee is small, and it is not nothing. Njeri's wallet app may also keep a small fee.", "neutral"],
+        ["vusi", "The customer pays a fee to send the sats. The fee is small, and it is seldom nothing. Njeri's wallet app may also keep a small fee.", "neutral"],
         ["vusi", "\"A payment is cheap, and I will check the fee\" would have been true. Go and tell Njeri that."]
       ],
-      go: "fix_back"
+      end: true
     },
     fix_crime: {
       fix: "bb.crime",
       say: [
-        ["vusi", "Only for criminals? Then the criminals are having a quiet day. My last sale in sats was one pie.", "laugh"],
-        ["vusi", "Criminals do use bitcoin. They use cash as well, and cars, and telephones.", "neutral"],
-        ["vusi", "And bitcoin's record of payments is open. Every payment that is written in the record stays there, for anybody to read. That is a bad place for a thief. Tell Graça that honest people use bitcoin too, as honest people use cash.", "thinking"]
+        ["vusi", "Only for criminals? My friend, criminals use cash, and cars, and telephones. Nobody says that a telephone is only for criminals.", "laugh"],
+        ["vusi", "Mulenga tells me that every bitcoin payment written in the record stays there, for anybody to read. A thief does not like a record that never forgets. Tell Graça that honest people use bitcoin too, as honest people use cash.", "thinking"]
       ],
-      go: "fix_back"
+      end: true
     },
     fix_legal: {
       fix: "bb.legal",
@@ -468,31 +467,24 @@ SK.story.add("vusi", {
         ["vusi", "In this country I may take bitcoin, and I owe tax on what I earn. Some countries forbid bitcoin, and some countries have changed their law since last year.", "busy"],
         ["vusi", "Graça's cloth crosses a border, and so do her son's wages. Tell her to ask what the law says on both sides of the border, and to write the answers down.", "neutral"]
       ],
-      go: "fix_back"
+      end: true
     },
     own_refund: {
       say: [
         ["you", "Sunday corrected me. A bitcoin payment can't be reversed. Nobody has a button to reverse it."],
         ["vusi", "In eleven years I never went back to a customer to say that I had told him a wrong thing. How does it feel?", "thinking"],
         ["you", "It felt bad on the way here. It feels better now."],
-        ["vusi", "Hm. I may go and say the same to my aunt.", "neutral"]
+        ["vusi", "Hm. I owe my aunt a sentence like yours.", "neutral"]
       ],
-      go: "fix_back"
+      go: "hub"
     },
     own_offline: {
       say: [
         ["you", "Mulenga corrected me. Bitcoin keeps running when your street is dark, because it runs on computers all over the world. But your phone can't reach bitcoin without power and a signal."],
-        ["vusi", "So my sats are still safe. I just can't reach them until the power comes back.", "thinking"],
+        ["vusi", "My sats stay safe in the dark. I just can't reach them until the power comes back.", "thinking"],
         ["vusi", "Then I keep a charged battery and a box of small change under the counter. Now that I know the fault, I can sell sats honestly.", "proud"]
       ],
-      go: "fix_back"
+      go: "hub"
     },
-    fix_back: {
-      ask: [
-        { t: "[Stay at the grill]", if: "!onboard.vusi", go: "hub" },
-        { t: "[Stay at the grill]", if: "onboard.vusi", go: "after_hub" },
-        { t: "[Leave Vusi's stall]", go: "end" }
-      ]
-    }
   }
 });

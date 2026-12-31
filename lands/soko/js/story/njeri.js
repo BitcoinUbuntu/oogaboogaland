@@ -3,6 +3,8 @@
 // She decides at once that PoWBoT is a different robot, and she says so to her whole queue.
 SK.story.add("njeri", {
   start: [
+    { if: "story.done && end.secret", go: "after_secret" },
+    { if: "story.done", go: "after_end" },
     { if: "told.njeri && !seen.njeri.back", go: "back" },
     { if: "onboard.njeri && count.onboard >= 6 && seen.njeri.after_mid && !seen.njeri.after_late", go: "after_late" },
     { if: "onboard.njeri && count.onboard >= 3 && seen.njeri.after && !seen.njeri.after_mid", go: "after_mid" },
@@ -32,7 +34,7 @@ SK.story.add("njeri", {
     onions: {
       say: [
         ["njeri", "You, the robot. You are standing on my onions.", "wary"],
-        ["HAGGLE", "Njeri's scale weighs fairly. When the scale has stopped, she adds one more onion to the bag, and she says nothing about it."]
+        ["HAGGLE", "Nine people are waiting in Njeri's queue. Every minute that you stand on her onions costs her money."]
       ],
       ask: [
         { t: "[Get off the onions and hold the next bag open]", go: "bag", trust: 1 },
@@ -62,7 +64,8 @@ SK.story.add("njeri", {
       ],
       ask: [
         { t: "[Hold the next bag open, and say nothing]", go: "crypto" },
-        { t: "Ziada gave me my wheels. I can't tell you what I was before.", go: "wheels_honest" }
+        { t: "Ziada gave me my wheels. I can't tell you what I was before.", if: "!story.knows", go: "wheels_honest" },
+        { t: "Njeri, I was that robot. I found out at Ziada's bench. Two men carried me, because I had no wheels then.", if: "story.knows && !told.njeri", go: "told" }
       ]
     },
     wheels_honest: {
@@ -78,7 +81,8 @@ SK.story.add("njeri", {
         { t: "[Hold the next bag open]", if: "!njeri.crypto", go: "crypto" },
         { t: "[Hold the next bag open]", if: "njeri.crypto && !njeri.want", go: "want" },
         { t: "[Hold the next bag open]", if: "njeri.want && !seen.njeri.light_end", go: "light" },
-        { t: "I would like to buy a bag of tomatoes and onions, and pay in sats.", if: "seen.njeri.light_end", minTrust: 4, go: "pay" },
+        { t: "I would like to buy a bag of tomatoes and onions, and pay in sats.", if: "seen.njeri.light_end && !bad.bb.free && !bad.bb.late && !bad.bb.anon", minTrust: 4, go: "pay" },
+        { t: "I would like to buy a bag of tomatoes and onions, and pay in sats.", if: "seen.njeri.light_end && (bad.bb.free || bad.bb.late || bad.bb.anon)", go: "pay_wait" },
         { t: "I told you bitcoin payments are always free. That was wrong.", clear: "bb.free", trust: 2, go: "own_free" },
         { t: "I told you it was too late for people like us to get any bitcoin. That was wrong.", clear: "bb.late", trust: 2, go: "own_late" },
         { t: "I told you nobody can trace a bitcoin payment. That was wrong.", clear: "bb.anon", trust: 2, go: "own_anon" },
@@ -86,6 +90,10 @@ SK.story.add("njeri", {
         { t: "[Carry a sack of cabbages to the counter]", if: "trust.njeri < 4 && seen.njeri.peas", trust: 1, go: "heavy" },
         { t: "[Leave Njeri's stall]", go: "end" }
       ]
+    },
+    pay_wait: {
+      say: [["njeri", "I don't sell to a customer who owes me an answer. You know whom to ask. Next!", "busy"]],
+      go: "hub"
     },
     peas: {
       say: [["njeri", "You may eat a pea now and then, you know. No? You can't eat? Then the best job in the market is wasted on you.", "happy"]],
@@ -105,14 +113,14 @@ SK.story.add("njeri", {
       ask: [
         { t: "Because the people who run bitcoin are honest.", trust: -1, go: "crypto_no" },
         { t: "Maybe it is. And it is too late for people like us anyway. The people who came early have all the bitcoin.", if: "!bad.bb.late && !cleared.bb.late", bad: "bb.late", trust: -1, go: "crypto_fud" },
-        { t: "Because nobody can make more bitcoin whenever they like. The Professor could make more Golden Block, and the boy could make more dog coins.", trust: 1, go: "crypto_yes" },
+        { t: "Because nobody can make extra bitcoin. The Professor could make more Golden Block whenever he liked, and the boy could make more dog coins.", trust: 1, go: "crypto_yes" },
         { t: "Because bitcoin is the biggest coin, and the biggest coin is the safest.", trust: -1, go: "crypto_hype" }
       ]
     },
     crypto_yes: {
       say: [
         ["njeri", "The boy said the same about his dog. How would I check?", "thinking"],
-        ["you", "Thousands of people keep a copy of bitcoin's record, and every copy counts the coins. Anybody may keep a copy."],
+        ["you", "Bitcoin has one record of every payment and every coin. Thousands of people keep a copy of that record, and anybody may keep one."],
         ["njeri", "Anybody. Then Mulenga at the radio stall will want one. He checked my scale once, for nothing, because he could not walk past it. If Mulenga counts your coins, and he tells me that the count is right, I will believe Mulenga."],
         ["njeri", "I am still not buying any bitcoin. Hold this bag.", "busy"]
       ],
@@ -169,7 +177,7 @@ SK.story.add("njeri", {
       go: "bosco"
     },
     anon: {
-      say: [["njeri", "Nobody, ever? Mulenga at the radio stall says there is one big book with every bitcoin payment in it, and anybody can open it. Go and argue with him first.", "wary"]],
+      say: [["njeri", "Nobody, ever? Then no customer could ever prove that she had paid me. I don't like that at all. Mulenga at the radio stall reads about bitcoin every night. Go and ask him if it is true.", "wary"]],
       go: "bosco"
     },
     bosco: {
@@ -186,7 +194,7 @@ SK.story.add("njeri", {
     // ---- Being paid: whose phone to look at, what it costs, and where the sats can go ---------------------------------
     light: {
       cam: "wide",
-      say: [["njeri", "Suppose that I say yes to Bosco. He holds up his phone, and his phone has a green tick on it. \"Paid, Mama Njeri,\" he says. Do I give him the onions?", "busy"]],
+      say: [["njeri", "Suppose that I say yes to Bosco. He holds up his phone, and his phone has a green tick on it. \"Paid, Mama Njeri,\" he says. Do I give him the onions?", "busy"], ["FUD", "A green tick! Anybody can draw a green tick."]],
       ask: [
         { t: "Yes. If Bosco's phone says \"paid\", the sats are yours.", trust: -1, go: "light_tick" },
         { t: "Look at your own phone. If your own phone shows the sats, you have been paid.", trust: 1, go: "light_right" },
@@ -214,8 +222,9 @@ SK.story.add("njeri", {
     light_cost: {
       say: [
         ["njeri", "And if Bosco's sats get lost between his phone and mine?", "busy"],
-        ["you", "Then the payment fails, and Bosco still has his sats. All of the sats reach your phone, or none of them leave his. This quick way of paying is called Lightning."],
-        ["njeri", "I don't care what it is called. I keep the onions until my own phone buzzes. Now, what does a payment cost, and who pays?", "thinking"]
+        ["you", "Then the payment fails, and Bosco still has his sats. All of the sats reach your phone, or none of them leave his."],
+        ["you", "Bitcoin has a slow way to pay, which takes about ten minutes, and a quick way for stalls. The quick way is called Lightning."],
+        ["njeri", "I don't care what it is called. I keep the onions until my own wallet shows the sats. Now, what does a payment cost, and who pays?", "thinking"]
       ],
       ask: [
         { t: "You would pay the cost, out of the onion money.", go: "cost_you" },
@@ -233,7 +242,7 @@ SK.story.add("njeri", {
     cost_right: {
       say: [
         ["njeri", "Is the fee smaller than the lunch of the man at the gate?", "wary"],
-        ["you", "Much smaller. On Bosco's thirty onions, the fee would usually not buy one onion."],
+        ["you", "Much smaller. On Bosco's thirty onions, the fee would usually not buy one onion. Some wallets also charge the person who is paid, mostly the first time. Ask your nephew about yours."],
         ["njeri", "You tell me what you can't promise. The man at the gate has never done that.", "neutral"]
       ],
       go: "light_end"
@@ -241,7 +250,7 @@ SK.story.add("njeri", {
     cost_you: {
       say: [
         ["njeri", "Then I am paying to be paid. The man at the gate makes me do that already.", "angry"],
-        ["you", "No. I said that wrongly. Bosco pays the fee, and the fee is usually very small."],
+        ["you", "I said that wrongly. Bosco pays the fee for sending, and the fee is usually very small. Some wallets also charge the person who is paid, mostly the first time. Ask your nephew about yours."],
         ["njeri", "Decide what is true before you speak. I have a queue.", "busy"]
       ],
       go: "light_end"
@@ -250,8 +259,8 @@ SK.story.add("njeri", {
       learn: ["lightning"],
       say: [
         ["njeri", "One more question. Bosco pays me in sats. What do I do with sats?", "busy"],
-        ["you", "You can spend the sats at any stall with an orange sticker, and there are not many stickers yet. Ziada will change a few sats into notes for you, but she is one woman with one tin."],
-        ["njeri", "Then I want to see more stickers before I take many sats. Get on with it, robot.", "thinking"]
+        ["you", "You can spend the sats at any stall with an orange sticker. Ziada changes sats into notes for the lorry drivers, but she is one woman with one tin."],
+        ["njeri", "Then I will count the orange stickers before I take many sats. Are you buying anything, robot, or do you only hold bags?", "thinking"]
       ],
       go: "hub"
     },
@@ -262,7 +271,7 @@ SK.story.add("njeri", {
       say: [
         ["njeri", "My nephew put a bitcoin wallet on this phone last year, to show me how clever he is. It is the only work that I have ever seen his two hands do.", "neutral"],
         ["*", "Njeri weighs a bag of tomatoes and onions. When the scale has stopped, she adds one more onion."],
-        ["njeri", "The phone says four hundred and twenty sats. If the payment goes wrong, I have lost one bag.", "happy"]
+        ["njeri", "The phone says four hundred and twenty sats. One bag is not much to lose. Pay, robot.", "happy"]
       ],
       phone: { kind: "invoice", to: "Njeri Greens", for: "Tomatoes and onions, 1 bag", sats: 420, ok: true, paid: "paid", refused: "refused" }
     },
@@ -277,8 +286,8 @@ SK.story.add("njeri", {
     paid: {
       cam: "close",
       say: [
-        ["njeri", "There. My own phone buzzed. I counted two seconds. A payment with my phone money takes eight.", "thinking"],
-        ["njeri", "On Thursday Bosco will hold out his phone and say \"Sats?\", and I will say yes, for ten of his thirty onions. He can pay for the other twenty onions in notes, until I see more stickers.", "proud"],
+        ["njeri", "There. My phone buzzed, and my wallet shows four hundred and twenty sats. I counted two seconds. A payment with my phone money takes eight.", "thinking"],
+        ["njeri", "On Thursday Bosco will hold out his phone and say \"Sats?\", and I will say yes, for ten of his thirty onions. He pays for the other twenty onions in notes, until I have spent his first sats myself.", "proud"],
         ["+", "greens"]
       ],
       go: "hush"
@@ -286,10 +295,10 @@ SK.story.add("njeri", {
     hush: {
       set: ["clue.njeri"],
       say: [
-        ["njeri", "Wait. Nobody is in my queue. That has not happened all day.", "sad"],
-        ["njeri", "In his first week here, the Professor bought four mangoes from me. He called me Mama Njeri, and he asked about my mother's bad knee. Then he argued over the price of one mango. Here was a man who said he could double money every thirty days, and he fought me over one mango."],
+        ["njeri", "Wait. Nobody is in my queue. That never happens.", "sad"],
+        ["njeri", "In his first week here, the Professor bought four mangoes from me. He called me Mama Njeri, as my own customers do, and he asked about my mother's bad knee. Then he argued over the price of one mango. Here was a man who said he could double money every thirty days, and he fought me over one mango."],
         ["njeri", "I laughed about the mango all afternoon, and I told nobody. I had a queue."],
-        ["njeri", "On the Professor's last Saturday, people walked past this stall to the stage, carrying their savings. One woman had a tin in both arms. I know that tin. I said good morning to her, and nothing else.", "sad"]
+        ["njeri", "On the Professor's last Saturday, people walked past this stall to the stage, carrying their savings. One woman carried a blue tin in both arms. She buys her tomatoes from me. I said good morning to her, and nothing else.", "sad"]
       ],
       ask: [
         { t: "You can tell people now, about the four mangoes.", go: "lantern" },
@@ -317,8 +326,9 @@ SK.story.add("njeri", {
     stuck: {
       onboard: true, cam: "wide",
       say: [
-        ["*", "Chisomo brings the sticker, and a parcel with your name on it. In the parcel are a string bag and a note: \"For the robot on Ziada's bench, when he wakes. From a friend.\""],
-        ["chiso", "The driver of the bus gave me the parcel. A banknote was pinned to it, for me. Somebody had folded the banknote as small as a stamp.", "thinking"]
+        ["*", "Chisomo brings the sticker, and a parcel with your name on it. In the parcel are a yellow bow tie and a message: \"For the robot on Ziada's bench, to wear when people are looking. From a friend.\""],
+        ["you", "I have no neck."],
+        ["chiso", "Then I will keep the bow tie for you. The parcel came on the night bus. A banknote was pinned to it, for me, and somebody had folded the banknote as small as a stamp.", "thinking"]
       ],
       end: true
     },
@@ -349,14 +359,11 @@ SK.story.add("njeri", {
     },
     after_hub: {
       ask: [
-        { t: "Njeri, I was that robot. Two men carried me past this stall.", if: "story.knows && !told.njeri", go: "told" },
+        { t: "Njeri, I was the Professor's robot. I found out at Ziada's bench. Two men did carry me past this stall.", if: "story.knows && !told.njeri && !story.done", go: "told" },
         { t: "Does Adjoa pay you in sats?", if: "onboard.adjoa", once: true, go: "web_adjoa" },
-        { t: "Do you buy coffee from Spéciose?", if: "onboard.speciose", once: true, go: "web_speciose" },
-        { t: "Has Bosco paid you in sats yet?", if: "!seen.njeri.after_mid", go: "web_bosco_wait" },
-        { t: "Has Bosco paid you in sats yet?", if: "seen.njeri.after_mid", once: true, go: "web_bosco" },
-        { t: "I told you bitcoin payments are always free. That was wrong.", clear: "bb.free", trust: 2, go: "own_free" },
-        { t: "I told you it was too late for people like us to get any bitcoin. That was wrong.", clear: "bb.late", trust: 2, go: "own_late" },
-        { t: "I told you nobody can trace a bitcoin payment. That was wrong.", clear: "bb.anon", trust: 2, go: "own_anon" },
+        { t: "Has Mulenga counted the coins?", if: "seen.njeri.crypto_yes && seen.mulenga.after", once: true, go: "web_mulenga" },
+        { t: "Has Bosco paid you in sats yet?", if: "!seen.njeri.after_mid && !story.done", go: "web_bosco_wait" },
+        { t: "Has Bosco paid you in sats yet?", if: "seen.njeri.after_mid && !story.done", once: true, go: "web_bosco" },
         { t: "[Leave Njeri's stall]", go: "end" }
       ]
     },
@@ -367,8 +374,8 @@ SK.story.add("njeri", {
       ],
       go: "after_hub"
     },
-    web_speciose: {
-      say: [["njeri", "I do. I paid for my coffee at her stall with the sats that you paid me for tomatoes. The man at the gate got no lunch out of those sats.", "happy"]],
+    web_mulenga: {
+      say: [["njeri", "Mulenga came here with his laptop under his arm. His copy of the record has counted every coin, and nobody has made one coin too many. He took an hour to tell me so. I believed him after one minute.", "laugh"]],
       go: "after_hub"
     },
     web_bosco_wait: {
@@ -381,6 +388,16 @@ SK.story.add("njeri", {
         ["njeri", "The third time, my phone buzzed. Next Thursday he may pay for all thirty onions in sats."]
       ],
       go: "after_hub"
+    },
+
+    // ---- After the last evening -----------------------------------------------------------------------------------------
+    after_end: {
+      say: [["njeri", "Bosco paid for his thirty onions in sats. The man who used to change notes at the gate holds my bags now. He is slower than you. Next!", "busy"]],
+      go: "after_hub"
+    },
+    after_secret: {
+      say: [["*", "Njeri does not answer your greeting. After a while she pushes an open bag across the counter, and you hold it."]],
+      end: true
     },
 
     // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
@@ -406,26 +423,26 @@ SK.story.add("njeri", {
     // ---- Owning up -----------------------------------------------------------------------------------------------------
     own_free: {
       say: [
-        ["you", "Vusi corrected me. The customer who sends sats usually pays a small fee. Sometimes the fee is nothing, but I must not promise that."],
+        ["you", "Vusi corrected me. The customer who sends sats usually pays a small fee. The fee is seldom nothing, and I must never promise that it is."],
         ["njeri", "How was Vusi's face?", "laugh"],
         ["you", "Vusi stopped turning the meat on his grill."],
         ["njeri", "I knew he would.", "happy"]
       ],
-      end: true
+      go: "hub"
     },
     own_late: {
       say: [
         ["you", "Mzee Kito corrected me. Nobody needs a whole bitcoin, and it is never too late to earn a few sats. I am sorry I said \"people like us\"."],
-        ["njeri", "People like us were here before your bitcoin, and we shall be here after it. Hold this bag.", "neutral"]
+        ["njeri", "People like us were here before your bitcoin, and we will be here after it. Hold this bag.", "neutral"]
       ],
-      end: true
+      go: "hub"
     },
     own_anon: {
       say: [
         ["you", "Mulenga corrected me. Bitcoin's record is open, and anybody can read it. A payment that is written there can be followed for ever. Quick payments like yours are not written there one by one, but I told you that nobody could follow a payment, and that was false."],
         ["njeri", "A book that anybody can open. I keep a book like that myself. My book lists the people who owe me money.", "laugh"]
       ],
-      end: true
+      go: "hub"
     }
   }
 });

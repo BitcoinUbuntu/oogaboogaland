@@ -1,11 +1,16 @@
 // Graça, cloth and tailoring, Mozambique. She measures everybody, and she believes a number only when she has taken it herself.
 // Her son's wages come across the border in a bus driver's shirt. She made the Professor's white suit, and was never paid for it.
+// Her first visit ends on "no". Her son changes her mind before the next visit, not PoWBoT.
+// While a wrong claim told to Graça stands, she will not sell: the buy answer goes to pay_wait.
 SK.story.add("graca", {
   start: [
+    { if: "story.done && end.secret", go: "after_secret" },
+    { if: "story.done", go: "after_end" },
     { if: "onboard.graca && count.onboard >= 6 && seen.graca.after_mid && !seen.graca.after_late", go: "after_late" },
     { if: "onboard.graca && count.onboard >= 3 && seen.graca.after && !seen.graca.after_mid", go: "after_mid" },
     { if: "onboard.graca && seen.graca.after", go: "after_again" },
     { if: "onboard.graca", go: "after" },
+    { if: "graca.no && !graca.answer", go: "changed" },
     { if: "met.graca", go: "again" },
     { go: "first" }
   ],
@@ -22,7 +27,7 @@ SK.story.add("graca", {
       ask: [
         { t: "[Stand still and lift your arms]", trust: 1, go: "measure" },
         { t: "You are not afraid of my face.", go: "resemble" },
-        { t: "No need to measure me! Bitcoin is the same for everybody. It fits every person in the world!", trust: -1, go: "onesize" }
+        { t: "There is no need to measure me. Bitcoin is the same for everybody, and it fits every person in the world.", trust: -1, go: "onesize" }
       ]
     },
     resemble: {
@@ -38,6 +43,7 @@ SK.story.add("graca", {
       say: [
         ["graca", "Chest, one hundred and four centimetres. Waist, one hundred and four. Hips, one hundred and four. You are the same width all the way down. I could cut your shirt with a ruler.", "busy"],
         ["*", "Graça writes each number in a thick notebook. One page of the notebook is folded over, and pinned shut. Beside the notebook lies an envelope with writing all over the outside."],
+        ["FUD", "Is the pinned page about you?"],
         ["graca", "You carry everything in your hands, and you have no pockets. I will make you a satchel, a bag to wear across your chest. If I decide that I like you, I will sell the satchel to you."]
       ],
       go: "crypto"
@@ -50,20 +56,20 @@ SK.story.add("graca", {
     // ---- Crypto got here first: how do I test it? ----------------------------------------------------------------------
     crypto: {
       say: [
-        ["graca", "The Professor said \"bitcoin\" forty times in one evening, and what he sold was called Golden Block. That is like sewing a good label into a bad shirt.", "busy"],
+        ["graca", "The Professor said \"bitcoin\" a hundred times in one evening, and what he sold was called Golden Block. That is like sewing a good label into a bad shirt.", "busy"],
         ["graca", "I test cloth before I buy it. I burn one thread, and I smell it. How do I test your bitcoin?", "thinking"]
       ],
       ask: [
         { t: "Read what clever people have written about bitcoin. Whole books say that it is sound.", trust: -1, go: "crypto_no" },
         { t: "Bitcoin needs no test. It is the finest money that anybody has ever made.", trust: -1, go: "crypto_hype" },
-        { t: "Ask somebody to send you one sat. If the sat reaches your own phone, and another stall takes it from you, then bitcoin can be paid and spent. Nobody could ever spend Golden Block at a stall.", trust: 1, go: "crypto_yes" },
+        { t: "Ask somebody to send you a few hundred sats. If the sats reach your phone, and another stall takes them, bitcoin can be spent. Nobody ever spent Golden Block at a stall.", trust: 1, go: "crypto_yes" },
         { t: "Don't test bitcoin. It is only for criminals. If people see you with it, the criminals will come.", if: "!bad.bb.crime && !cleared.bb.crime", bad: "bb.crime", trust: -1, go: "crypto_fud" }
       ]
     },
     crypto_yes: {
       say: [
-        ["graca", "One sat. I burn one thread to test a whole roll of cloth. The thread tells me what the cloth is made of. It does not tell me how long the shirt will last.", "thinking"],
-        ["you", "No. And one sat does not tell you what bitcoin will be worth next month."]
+        ["graca", "A burnt thread tells me what the cloth is made of. It does not tell me how long the shirt will last.", "thinking"],
+        ["you", "No. And a few hundred sats will not tell you what bitcoin will be worth next month."]
       ],
       go: "crypto_done"
     },
@@ -92,10 +98,11 @@ SK.story.add("graca", {
         { t: "Could your son Nelito send his wages as sats?", if: "graca.son && !graca.answer", go: "road" },
         { t: "Has an envelope ever gone missing?", if: "graca.son", once: true, trust: 1, go: "missing" },
         { t: "What is on the page that you keep pinned shut?", if: "graca.answer && !clue.graca", minTrust: 3, go: "suit" },
-        { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !graca.noticed && !onboard.graca", minTrust: 4, go: "satchel" },
-        { t: "I would like to pay for the satchel now.", if: "graca.noticed && !onboard.graca", go: "bill_true" },
+        { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !graca.noticed && !onboard.graca && !(bad.bb.bank || bad.bb.legal || bad.bb.crime)", minTrust: 4, go: "satchel" },
+        { t: "I would like to pay for the satchel now.", if: "graca.noticed && !onboard.graca && !(bad.bb.bank || bad.bb.legal || bad.bb.crime)", go: "bill_true" },
+        { t: "I would like to buy the satchel, and pay in sats.", if: "clue.graca && !onboard.graca && (bad.bb.bank || bad.bb.legal || bad.bb.crime)", go: "pay_wait" },
         { t: "Is that cloth on the top shelf for sale?", once: true, go: "cloth" },
-        { t: "Graça, Ziada took the plate with four screws off my chest. I was the Professor's robot.", if: "story.knows && clue.graca && !told.graca", go: "told" },
+        { t: "Graça, Ziada took the plate with four screws off my chest. I was the Professor's robot.", if: "story.knows && clue.graca && !told.graca && !story.done", go: "told" },
         { t: "I told Spéciose that if she loses her twelve secret words, Support will give them back.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
         { t: "I told you to think of bitcoin as a better bank. That was wrong.", clear: "bb.bank", trust: 2, go: "own_bank" },
         { t: "I told you bitcoin was only for criminals. That was wrong.", clear: "bb.crime", trust: 2, go: "own_crime" },
@@ -107,7 +114,7 @@ SK.story.add("graca", {
     },
     pins: {
       say: [
-        ["*", "You bend down to the floor. Forty pins jump up and stick to your chest."],
+        ["*", "You bend down to the floor. Twenty pins jump up and stick to your chest."],
         ["graca", "You are a magnet. At last, something useful.", "laugh"]
       ],
       go: "hub"
@@ -117,6 +124,10 @@ SK.story.add("graca", {
         ["*", "You roll along the front of the counter on your wheels. Nine more pins stick to your chest, and one earring."],
         ["graca", "A customer lost that earring in March. Carry on.", "busy"]
       ],
+      go: "hub"
+    },
+    pay_wait: {
+      say: [["graca", "Not yet, please. I measure twice before I cut. You told me one thing about bitcoin that nobody else has measured. Go and ask, as I told you, and bring me the answer.", "wary"]],
       go: "hub"
     },
     cloth: {
@@ -130,7 +141,7 @@ SK.story.add("graca", {
       say: [
         ["graca", "That envelope is from Nelito, my son. He builds kitchens in a city across the border. He has built two hundred kitchens for other people. He has no kitchen himself, and he eats his supper standing up.", "proud"],
         ["graca", "Every two weeks the bus stops at the market gate, and Armando the driver climbs down with an envelope of Nelito's wages. He carries the envelope inside his shirt, so the money is warm when it arrives."],
-        ["graca", "The money transfer counter takes nine notes out of every hundred, and I lose a morning in the queue. Armando takes ten notes out of every hundred, and he asks me how my knees are.", "neutral"]
+        ["graca", "The money transfer counter takes nine notes out of every hundred, and I lose a morning in the queue. Armando takes ten notes out of every hundred, and he tells me whether Nelito looks thin.", "neutral"]
       ],
       go: "hub"
     },
@@ -147,10 +158,10 @@ SK.story.add("graca", {
         ["graca", "Now tell me how the money gets from your hand to my baker. Name every person who is paid on the way."]
       ],
       ask: [
-        { t: "The money goes straight to your phone. There is no fee, no queue and no Armando.", go: "nofee" },
-        { t: "Nelito buys sats in his city, and the seller takes a fee. The sats reach your phone in seconds. Somebody here changes the sats into notes for you, and takes a fee too.", trust: 1, go: "ends" },
-        { t: "Nobody moves money without being paid. I will name everybody who is paid, and you tell me who I have missed.", need: "fees", trust: 2, go: "ends" },
-        { t: "Armando is robbing you.", trust: -1, go: "armando" },
+        { t: "The money goes straight from Nelito's phone to your phone. There is no fee, no queue and no Armando.", go: "nofee" },
+        { t: "Nelito buys sats from a seller that he can find again, and the seller takes a fee. The sats reach your phone in seconds. Here, somebody changes them into notes, for a second fee.", trust: 1, go: "ends" },
+        { t: "Only two people are paid, the seller of Nelito's sats and whoever changes your sats into notes here. The journey between them costs almost nothing.", need: "fees", trust: 2, go: "ends" },
+        { t: "Armando is robbing you. Ten notes out of every hundred is too much for carrying an envelope.", trust: -1, go: "armando" },
         { t: "Think of bitcoin as a bank, but a better one.", if: "!bad.bb.bank && !cleared.bb.bank", bad: "bb.bank", trust: -1, go: "bank" }
       ]
     },
@@ -163,20 +174,26 @@ SK.story.add("graca", {
     },
     armando: {
       say: [["graca", "Armando is paid for a long journey, and for the danger on the road. He has earned every coin.", "angry"]],
-      go: "ends"
+      go: "named"
     },
     bank: {
       say: [
-        ["graca", "A bank. Then show me the counter. I like to know where to stand when I am angry.", "wary"],
-        ["graca", "Go up the steps to the coffee stall, and say \"bank\" to Spéciose. She keeps the money of the coffee growers. Then come back."]
+        ["graca", "Then show me the counter of this bank. I like to know where to stand when I am angry.", "wary"],
+        ["graca", "When we have finished, go up the steps to the coffee stall and say \"bank\" to Spéciose. She keeps the money of the coffee growers."]
+      ],
+      go: "named"
+    },
+    named: {
+      say: [
+        ["graca", "Now answer what I asked. Who is paid on the way?", "neutral"],
+        ["you", "Two people. The seller who sells Nelito the sats takes a fee. So does whoever changes your sats into notes here. The journey between them costs almost nothing."]
       ],
       go: "ends"
     },
     ends: {
       learn: ["border"],
       say: [
-        ["graca", "So the sats cross the border for almost nothing. The cost is at the two ends, where Nelito buys the sats, and where I change the sats into notes.", "thinking"],
-        ["graca", "And if I never change the sats into notes? If Njeri takes sats for her tomatoes?"],
+        ["graca", "Two fees, one at each end. And if I never change the sats into notes? If Njeri takes sats for her tomatoes?", "thinking"],
         ["you", "Then you pay nobody on this side of the border."],
         ["graca", "How many traders here would take sats? I mean today. I don't mean some day in the future."]
       ],
@@ -194,7 +211,7 @@ SK.story.add("graca", {
     // ---- Who has to agree? ---------------------------------------------------------------------------------------------
     who: {
       say: [
-        ["graca", "I have a second question. At the money transfer counter, the clerk asks Nelito for his work permit. At the bank, a girl asked me for my address. I gave her this stall as my address, and she told me that a stall is not an address.", "neutral"],
+        ["graca", "I have another question. At the money transfer counter, the clerk asks Nelito for his work permit. At the bank, a girl asked me for my address. I gave her this stall as my address, and she told me that a stall is not an address.", "neutral"],
         ["graca", "Who decides whether I may have a bitcoin wallet on my phone?", "wary"]
       ],
       ask: [
@@ -223,8 +240,8 @@ SK.story.add("graca", {
       say: [
         ["graca", "So there is nobody to ask. Then there is nobody to shout at, either. If I send sats to the wrong person, I can't go to an office and bang on the counter with my umbrella.", "thinking"],
         ["you", "No. The sats come back only if that person chooses to send them back. And the law of your country still applies to your bitcoin, and so does the tax."],
-        ["graca", "I shall write both faults in my notebook. The Professor said that Golden Block had no faults at all. In thirty years I have never measured a customer with no faults.", "thinking"],
-        ["graca", "Sending sats may well cost less than Armando's bus. But Nelito will not send his wages as sats. I say no.", "neutral"]
+        ["graca", "Then bitcoin has two faults. A mistake can't be undone, and the tax is still owed. The Professor said that Golden Block had no faults at all. In thirty years I have never measured a customer with no faults.", "thinking"],
+        ["graca", "Sending sats may cost less than Armando's bus. But Nelito will not send his wages as sats. I say no.", "neutral"]
       ],
       ask: [
         { t: "But sending sats may cost less than the bus.", go: "sum" },
@@ -233,7 +250,7 @@ SK.story.add("graca", {
       ]
     },
     sum: {
-      say: [["graca", "I know. I worked out the saving while you were talking. I can sew and subtract at the same time.", "sad"]],
+      say: [["graca", "I know. I worked out the saving while you were talking.", "sad"]],
       go: "drawer"
     },
     respect: {
@@ -249,38 +266,45 @@ SK.story.add("graca", {
         ["graca", "\"Mãe\" means \"Mother\". On the telephone Nelito always says that he is well. On the envelopes, sometimes, he writes that he is not. So tell me. If his wages come to my phone, there is no envelope. Then where does Nelito write to me?"]
       ],
       ask: [
-        { t: "Nelito can type a message with each payment. Many wallets have a space for a message.", go: "memo" },
+        { t: "Some wallets let the sender add a short message to a payment. Nelito could write to you there.", go: "memo" },
         { t: "Armando can bring the envelope, with a letter in it and no money.", trust: 1, go: "letter" },
         { t: "I don't know.", go: "hers" }
       ]
     },
     memo: {
       say: [
-        ["graca", "How long is the space for the message?", "neutral"],
+        ["graca", "How long is a short message?", "neutral"],
         ["you", "About one sentence."],
-        ["graca", "Nelito once covered both sides of an envelope to tell me that he had had a haircut. One sentence is not enough. Armando can bring me an envelope with no money in it."]
+        ["graca", "Nelito once covered both sides of an envelope to tell me that he had had a haircut. One sentence is not enough."]
       ],
-      go: "small"
+      go: "no"
     },
     letter: {
       say: [
         ["graca", "An envelope with no money in it.", "thinking"],
-        ["you", "And a letter from Nelito."]
+        ["you", "And a letter from Nelito."],
+        ["*", "Graça shuts the drawer."]
       ],
-      go: "small"
+      go: "no"
     },
     hers: {
-      say: [
-        ["graca", "Good. The Professor had an answer for everything.", "thinking"],
-        ["graca", "Armando could bring me an envelope with no money in it."]
-      ],
-      go: "small"
+      say: [["graca", "Good. The Professor had an answer for everything.", "thinking"]],
+      go: "no"
     },
-    small: {
-      set: ["graca.answer"],
+    // She means it. PoWBoT leaves without a sticker, and the talk ends here.
+    no: {
+      set: ["graca.no"],
+      say: [["graca", "My answer is still no. I have work to finish, PoWBoT. Mind the pins on your way out.", "busy"]],
+      end: true
+    },
+    // The next visit. Her son has changed her mind, and only a little.
+    changed: {
+      set: ["graca.answer"], cam: "close",
       say: [
-        ["graca", "With no money in the envelope, Nelito would have to write a real letter. He could not send me money and one line about a dog.", "laugh"],
-        ["graca", "So I change my answer. Nelito may send me a few sats, enough to buy one loaf of bread. If the sats are worth less by the time I spend them, I have lost a little bread money, and I have learned something."]
+        ["graca", "I telephoned Nelito. I said, if your wages came to my telephone, Armando could bring me an envelope with no money in it. Nelito was quiet for a long time.", "thinking"],
+        ["graca", "Then he said, \"Mãe, I would have to write you a real letter.\" I said, yes. You could not send me money and one line about a dog.", "laugh"],
+        ["graca", "So Nelito taught me to put a bitcoin wallet on my telephone. The lesson took a whole afternoon, and neither of us shouted. He sent me a few hundred sats, enough to buy one loaf of bread. The sats arrived before I had found my glasses."],
+        ["graca", "His wages still come in Armando's shirt. If the bread sats are worth less by the time I spend them, I have lost a little bread money, and I have learned something."]
       ],
       go: "hub"
     },
@@ -293,7 +317,7 @@ SK.story.add("graca", {
         ["graca", "This is the cloth of a white linen suit. White is a hard colour to sew, because every mistake shows. There were no mistakes in that suit.", "proud"],
         ["you", "The Professor's white suit."],
         ["graca", "Before the Professor looked in the mirror, he turned back the end of one sleeve to look at my stitching. In thirty years, no other customer has looked at my stitching before he looked at himself.", "sad"],
-        ["graca", "He paid me with a cheque. I took a bus to his bank with the cheque, and the clerk told me that his account was empty. I paid for the bus home as well."]
+        ["graca", "He paid me with a paper from his bank. I took a bus to his bank with the paper, and the clerk told me that his account was empty. I paid for the bus home as well."]
       ],
       ask: [
         { t: "Why did you tell nobody that the Professor had cheated you?", go: "secret" },
@@ -320,10 +344,7 @@ SK.story.add("graca", {
     // ---- The satchel, and a bill with one nought too many ----------------------------------------------------------------
     satchel: {
       cam: "two",
-      say: [
-        ["graca", "Here is your satchel. It is blue, with yellow birds. I cut the strap for somebody with no shoulders. The price is eight hundred and fifty sats.", "busy"],
-        ["graca", "Nelito taught me to use the bitcoin wallet on my phone. He taught me over the telephone, and the lesson took a whole afternoon. Neither of us shouted."]
-      ],
+      say: [["graca", "Here is your satchel. It is blue, with yellow birds. I cut the strap for somebody with no shoulders. The price is eight hundred and fifty sats.", "busy"]],
       go: "bill"
     },
     bill: {
@@ -333,8 +354,9 @@ SK.story.add("graca", {
       sats: 7650,
       say: [
         ["graca", "You did not read the bill.", "wary"],
-        ["graca", "I put one zero too many on the end of the price, to see what you would do. The Professor signed my bill without looking at it, and I thought, what a gentleman. But a person who intends to pay always checks the price.", "neutral"],
-        ["graca", "I have sent the extra sats back to you. I did that because I am honest. Nothing in this telephone could have made me send them back."]
+        ["graca", "I put one zero too many on the end of the price, to see what you would do. The Professor did not look at my bill before he paid it, and I thought, what a gentleman. But a person who intends to pay always checks the price.", "neutral"],
+        ["graca", "Make me a bill for the extra sats, and I will pay it. I pay because I am honest. Nothing in this telephone could make me send the sats back."],
+        ["*", "You make a bill for seven thousand six hundred and fifty sats, and Graça pays it."]
       ],
       go: "lantern"
     },
@@ -343,14 +365,13 @@ SK.story.add("graca", {
       say: [
         ["you", "This bill says eight thousand five hundred sats. You said eight hundred and fifty."],
         ["graca", "So I did. I added a zero, to see what you would do.", "laugh"],
-        ["graca", "The Professor signed my bill without looking at it, and I thought, what a gentleman. But a person who intends to pay always checks the price."]
+        ["graca", "The Professor did not look at my bill before he paid it, and I thought, what a gentleman. But a person who intends to pay always checks the price."]
       ],
       go: "bill_true"
     },
     bill_true: {
       say: [
-        ["graca", "Now the bill says eight hundred and fifty sats.", "neutral"],
-        ["LOCK", "Read the new bill as well."]
+        ["graca", "Now the bill says eight hundred and fifty sats.", "neutral"]
       ],
       phone: { kind: "invoice", to: "Graça, cloth and tailoring", for: "Satchel, blue, with birds", sats: 850, ok: true, paid: "lantern", refused: "unsold" }
     },
@@ -362,9 +383,9 @@ SK.story.add("graca", {
       onboard: true, cam: "wide",
       say: [
         ["graca", "Eight hundred and fifty sats. And nobody asked me for my address.", "thinking"],
-        ["*", "Graça takes an orange sticker from Chisomo's roll. She measures from both edges of her counter before she presses the sticker down."],
+        ["*", "Chisomo holds out the roll of stickers. Graça measures from both edges of her counter before she presses her sticker down."],
         ["+", "satchel"],
-        ["graca", "Wear the strap across your chest. No, not on one shoulder. Turn round, please, and I will put the satchel on you.", "happy"],
+        ["graca", "Wear the strap across your chest. Turn round, please, and I will put the satchel on you.", "happy"],
         ["UBUNTU", "Graça has a sheet of writing paper on her sewing table. So far her letter says, \"Nelito, this is called writing paper.\""]
       ],
       end: true
@@ -373,8 +394,8 @@ SK.story.add("graca", {
     // ---- Afterwards ----------------------------------------------------------------------------------------------------
     after: {
       say: [
-        ["graca", "Nelito sent me enough sats to buy one loaf of bread. The sats arrived before I had found my glasses. Since then the same sats have bought a little less bread, and then a little more.", "happy"],
-        ["graca", "Every day I write down what the sats are worth. When I have a full page of numbers, I will tell you what I think of bitcoin."]
+        ["graca", "Every day I write down what Nelito's bread sats are worth. So far the sats have bought a little less bread, and then a little more.", "happy"],
+        ["graca", "When I have a full page of numbers, I will tell you what I think of bitcoin."]
       ],
       go: "after_hub"
     },
@@ -386,28 +407,34 @@ SK.story.add("graca", {
       say: [
         ["graca", "Armando has brought me a letter from Nelito, on two full pages of writing paper. Armando carried the letter across the road flat on his hand, as a waiter carries a plate.", "happy"],
         ["graca", "Nelito is unhappy. His boss shouts at him, and a girl does not answer his messages. On the telephone he always said that he was well. Now he has written the truth to me, and I am delighted."],
-        ["graca", "Armando still earns his fee. Now I pay him to carry the letters."]
+        ["graca", "I pay Armando to carry the letters now."]
       ],
       go: "after_hub"
     },
     after_late: {
       say: [
-        ["graca", "My page of numbers is full. On eleven days the price of bitcoin went up, and on nine days it went down. I would not cut a wedding dress from cloth that moves so much. For a satchel, it will do.", "thinking"],
-        ["*", "Graça's notebook is open on the table. The page that she kept pinned shut is open now, and pressed flat."],
-        ["graca", "The Professor may change his name and his hat. He can't change his left shoulder. I would like to see that shoulder again.", "thinking"]
+        ["graca", "My page of numbers is full. On twelve days the price of bitcoin went up, and on eight days it went down. I would not cut a wedding dress from cloth that moves so much. For a satchel, it will do.", "thinking"],
+        ["*", "Graça's notebook is open on the table. The page that she kept pinned shut is open now, and pressed flat."]
       ],
       go: "after_hub"
     },
     after_hub: {
       ask: [
-        { t: "Graça, Ziada took the plate with four screws off my chest. I was the Professor's robot.", if: "story.knows && clue.graca && !told.graca", go: "told" },
+        { t: "Graça, Ziada took the plate with four screws off my chest. I was the Professor's robot.", if: "story.knows && clue.graca && !told.graca && !story.done", go: "told" },
         { t: "Are those coffee sacks?", if: "onboard.speciose", once: true, go: "sacks" },
         { t: "I told Spéciose that if she loses her twelve secret words, Support will give them back.", if: "bad.bb.lost && !fixed.bb.lost", go: "lost" },
-        { t: "I told you to think of bitcoin as a better bank. That was wrong.", clear: "bb.bank", trust: 2, go: "own_bank" },
-        { t: "I told you bitcoin was only for criminals. That was wrong.", clear: "bb.crime", trust: 2, go: "own_crime" },
-        { t: "I told you bitcoin was legal everywhere. That was wrong.", clear: "bb.legal", trust: 2, go: "own_legal" },
         { t: "[Leave Graça's stall]", go: "end" }
       ]
+    },
+
+    // ---- After the last evening -----------------------------------------------------------------------------------------
+    after_end: {
+      say: [["graca", "The police are keeping my white linen suit as evidence. I told them that the yellow dye is a second crime.", "neutral"]],
+      go: "after_hub"
+    },
+    after_secret: {
+      say: [["graca", "One hundred and four centimetres. My tape measure told me what you were, and I chose not to believe my tape measure. Stand back from my pins, please.", "sad"]],
+      end: true
     },
 
     // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
@@ -416,10 +443,10 @@ SK.story.add("graca", {
       say: [
         ["graca", "One hundred and four centimetres. A tailor does not forget a chest, PoWBoT. I saw that the plate was gone, and I asked myself no more questions. I did not want the answer.", "sad"],
         ["graca", "What was behind the plate?", "thinking"],
-        ["you", "A tape player. The Professor's voice was on the tape."],
+        ["you", "A tape player."],
         ["graca", "Then I sewed a gold ribbon for a tape player. The Professor did not pay me for the ribbon either. Lift your arms, please. I want to see where the plate was.", "neutral"]
       ],
-      go: "own_back"
+      end: true
     },
     sacks: {
       say: [
@@ -433,29 +460,29 @@ SK.story.add("graca", {
     lost: {
       fix: "bb.lost",
       say: [
-        ["graca", "Support. Where is the office of this Support?", "wary"],
-        ["graca", "When Nelito lost his telephone, the phone company gave him his number back, because the number belonged to the company. Who do the twelve words belong to?"],
-        ["you", "The twelve words belong to Spéciose. Nobody else has ever seen them."],
-        ["graca", "Then nobody can give the twelve words back to her. If she loses the twelve words and the phone together, nobody can ever spend her bitcoin again, and that includes Spéciose.", "thinking"],
+        ["graca", "Where is the office of this Support?", "wary"],
+        ["graca", "When Nelito lost his telephone, the phone company gave him his number back, because the company keeps a list of every number. Who keeps a list of twelve words?"],
+        ["you", "Nobody. The twelve words were made inside Spéciose's phone, and no office has a copy."],
+        ["graca", "Then no office can give the twelve words back to her. If she loses the words and the phone together, nobody can ever spend her bitcoin again, and that includes Spéciose.", "thinking"],
         ["graca", "I keep a copy of every pattern that I must not lose, at my sister's house. Tell Spéciose to keep a second copy of her twelve words in another house. Begin with \"I was wrong\". It saves time."]
       ],
-      go: "own_back"
+      end: true
     },
     own_bank: {
       say: [
         ["you", "Spéciose corrected me. A bank keeps your money, and owes it to you. With bitcoin that you hold yourself, nobody keeps your money for you, and nobody owes it to you."],
-        ["graca", "So if my bitcoin goes missing, the only person I can shout at is myself.", "thinking"],
+        ["graca", "If my bitcoin goes missing, then, the only person I can shout at is myself.", "thinking"],
         ["you", "Yes."],
-        ["graca", "Well. At least I shall not have to stand in a queue.", "laugh"]
+        ["graca", "Well. At least I will not have to stand in a queue.", "laugh"]
       ],
-      go: "own_back"
+      go: "hub"
     },
     own_crime: {
       say: [
-        ["you", "Vusi corrected me. Criminals use bitcoin, as they use cash. But honest people use bitcoin too. Vusi's last sale in sats was one pie."],
-        ["graca", "A pie. Vusi has still not paid me for a pair of trousers. He may pay me in sats.", "neutral"]
+        ["you", "Vusi corrected me. Criminals use bitcoin, as they use cash, and so do honest people. But nobody should tell the market how many sats she keeps. Stolen sats do not come back."],
+        ["graca", "I don't tell the market how many notes I keep. Vusi has still not paid me for a pair of trousers. He may pay me in sats.", "neutral"]
       ],
-      go: "own_back"
+      go: "hub"
     },
     own_legal: {
       say: [
@@ -463,14 +490,7 @@ SK.story.add("graca", {
         ["graca", "I asked at the office on my side of the border. A young man gave me one form. With that form, I may ask for a second form.", "laugh"],
         ["graca", "Nelito is asking on his side of the border. Thank you for coming back. The Professor said that he would come back to pay for his suit."]
       ],
-      go: "own_back"
+      go: "hub"
     },
-    own_back: {
-      ask: [
-        { t: "[Stay at Graça's stall]", if: "!onboard.graca", go: "hub" },
-        { t: "[Stay at Graça's stall]", if: "onboard.graca", go: "after_hub" },
-        { t: "[Leave Graça's stall]", go: "end" }
-      ]
-    }
   }
 });

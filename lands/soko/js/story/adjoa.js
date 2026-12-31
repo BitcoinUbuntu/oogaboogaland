@@ -1,7 +1,10 @@
 // Adjoa, chop bar, Ghana. She gives orders and explains nothing. The robot on the stage never held anything, so she makes
 // PoWBoT hold things: the barber's soup first, and at the end her blue tin.
+// While a wrong claim told to Adjoa stands, she will not sell: the buy answer goes to pay_wait.
 SK.story.add("adjoa", {
   start: [
+    { if: "story.done && end.secret", go: "after_secret" },
+    { if: "story.done", go: "after_end" },
     { if: "told.adjoa && !seen.adjoa.back", go: "back" },
     { if: "onboard.adjoa && count.onboard >= 6 && seen.adjoa.after_mid && !seen.adjoa.after_late", go: "after_late" },
     { if: "onboard.adjoa && count.onboard >= 3 && seen.adjoa.after && !seen.adjoa.after_mid", go: "after_mid" },
@@ -19,7 +22,7 @@ SK.story.add("adjoa", {
         ["adjoa", "Sit. You are frightening my customer, Mr Owusu, and he has not paid for his soup yet.", "wary"],
         ["you", "I can't eat. I am a robot."],
         ["adjoa", "Nobody told you to eat. Hold this bowl. It is soup for Sunday, the barber, and he has not come for it.", "busy"],
-        ["HAGGLE", "Adjoa writes no prices on her board. She looks at the customer first, and then she decides the price."]
+        ["HAGGLE", "Adjoa knows that Mr Owusu has not paid yet. She has still filled a bowl for the barber, and the barber is not even here."]
       ],
       ask: [
         { t: "[Hold the bowl with both hands]", go: "look", trust: 1 },
@@ -28,7 +31,7 @@ SK.story.add("adjoa", {
       ]
     },
     sit_save: {
-      say: [["adjoa", "No. The Professor has already told me about a better way to save, with a microphone. Hold the bowl.", "angry"]],
+      say: [["adjoa", "No. The Professor has already told me about a better way to save, with a microphone. Keep the bowl level.", "angry"]],
       go: "look"
     },
     sit_late: {
@@ -39,7 +42,7 @@ SK.story.add("adjoa", {
       say: [
         ["adjoa", "The robot on the stage never held anything. It stood beside the Professor, and it waved.", "thinking"],
         ["you", "I am holding this bowl."],
-        ["adjoa", "So you are. That boy with the broom is my grandson, Kofi. Kofi! Sweep round the blue tin. Nobody moves that tin.", "busy"],
+        ["adjoa", "Yes, you are. That boy with the broom is my grandson, Kofi. Kofi! Sweep round the blue tin. Nobody moves that tin.", "busy"],
         ["you", "What is in the tin?"],
         ["adjoa", "Keep the bowl straight, or the soup will spill."]
       ],
@@ -71,13 +74,14 @@ SK.story.add("adjoa", {
     q1_yes: {
       say: [
         ["adjoa", "And who buys her bitcoin?", "wary"],
-        ["you", "Anybody who wants bitcoin. The woman gets the price of the day when she sells, high or low."]
+        ["you", "Anybody who wants bitcoin. People all over the world buy and sell bitcoin all day, and the price is whatever they pay each other. The woman gets the price of the day when she sells, high or low."],
+        ["adjoa", "Like fish. Then the price may be low on the very day that she needs her money.", "thinking"]
       ],
       go: "q1_done"
     },
     q1_key: {
       say: [
-        ["adjoa", "You have been talking to Spéciose, up at the coffee stall.", "thinking"],
+        ["adjoa", "Spéciose taught you that. Nobody else in this market talks about keys.", "thinking"],
         ["you", "If the woman loses her key, nobody can get her bitcoin back for her."],
         ["adjoa", "This woman has never lost a key in her life. She has lost other things."]
       ],
@@ -89,8 +93,8 @@ SK.story.add("adjoa", {
     },
     q1_up: {
       say: [
-        ["adjoa", "Mr Owusu, did you hear? The price of bitcoin only goes up.", "wary"],
-        ["adjoa", "The Professor said the same about Golden Block, and a robot with your face waved beside him. Mzee Kito was a teacher. He plays a board game under the big baobab tree. Go and tell him that the price of bitcoin only goes up."]
+        ["adjoa", "The Professor said the same about Golden Block, and a robot with your face waved beside him.", "wary"],
+        ["adjoa", "Mzee Kito was a teacher. He plays a board game under the big baobab tree. Go and tell him that the price of bitcoin only goes up."]
       ],
       go: "q1_done"
     },
@@ -105,13 +109,14 @@ SK.story.add("adjoa", {
     hub: {
       ask: [
         { t: "[Go on holding the soup]", if: "!adjoa.swing", go: "fish" },
-        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid", minTrust: 4, go: "offer" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && !bad.bb.up && !bad.bb.zero && !bad.bb.allin", minTrust: 4, go: "offer" },
+        { t: "I would like to buy this soup. I can only pay in sats.", if: "adjoa.swing && !adjoa.paid && (bad.bb.up || bad.bb.zero || bad.bb.allin)", go: "pay_wait" },
         { t: "[Lift the blue tin for Adjoa]", if: "adjoa.paid", go: "tin" },
         { t: "I told you the price of bitcoin only goes up. That was wrong.", clear: "bb.up", trust: 2, go: "own_up" },
         { t: "I told you bitcoin would be worth nothing by Christmas. That was wrong.", clear: "bb.zero", trust: 2, go: "own_zero" },
         { t: "I told you that the woman should put all her savings into bitcoin. That was wrong.", clear: "bb.allin", trust: 2, go: "own_allin" },
         { t: "[Count Adjoa's clean bowls]", if: "trust.adjoa < 4 && !seen.adjoa.bowls", trust: 1, go: "bowls" },
-        { t: "[Hold the soup and keep quiet]", if: "trust.adjoa < 4 && seen.adjoa.bowls", trust: 1, go: "quiet" },
+        { t: "[Fan the charcoal under Adjoa's pot]", if: "trust.adjoa < 4 && seen.adjoa.bowls", trust: 1, go: "quiet" },
         { t: "[Give the bowl back and leave]", go: "end" }
       ]
     },
@@ -123,7 +128,11 @@ SK.story.add("adjoa", {
       go: "hub"
     },
     quiet: {
-      say: [["*", "You hold the soup. Adjoa serves four people, and she looks at you twice."]],
+      say: [["*", "You fan the charcoal. Adjoa serves four people, and she looks at you twice."]],
+      go: "hub"
+    },
+    pay_wait: {
+      say: [["adjoa", "No. You said a thing on my bench that I don't believe, and I told you where to take it. Take it there. The soup will keep.", "wary"]],
       go: "hub"
     },
 
@@ -143,12 +152,17 @@ SK.story.add("adjoa", {
       ],
       ask: [
         { t: "Tell the woman to put all her savings into bitcoin. In ten weeks her savings could grow to pay the whole school fee.", if: "!bad.bb.allin && !cleared.bb.allin", bad: "bb.allin", trust: -1, go: "fees_all" },
-        { t: "Tell the woman no. In ten weeks her savings could be worth only half of what they are worth today.", trust: 1, go: "fees_no" },
+        { t: "Tell the woman no. In ten weeks her savings could be worth only half of what they are worth today.", if: "!bad.bb.up", trust: 1, go: "fees_no" },
+        { t: "Tell the woman no. In ten weeks her savings could be worth only half of what they are worth today.", if: "bad.bb.up", go: "fees_turn" },
         { t: "Tell the woman to put a little of her savings into bitcoin, and see what happens.", go: "fees_little" }
       ]
     },
     fees_no: {
       say: [["adjoa", "Then she keeps her savings in notes. The notes buy a little less every month, but she knows how many notes she has.", "thinking"]],
+      go: "fees_done"
+    },
+    fees_turn: {
+      say: [["adjoa", "You told me that the price of bitcoin only goes up. Now you tell me that it can fall by half. I asked one robot, and I have two answers.", "wary"]],
       go: "fees_done"
     },
     fees_little: {
@@ -174,7 +188,7 @@ SK.story.add("adjoa", {
         ["adjoa", "A robot, buying soup.", "wary"],
         ["you", "I can't eat the soup. I can carry it to somebody who can."],
         ["adjoa", "My granddaughter Esi put a bitcoin wallet on my phone in the school holidays. I told her that I would never open the wallet.", "thinking"],
-        ["adjoa", "Tomorrow morning I pay Njeri for tomatoes and the fish woman for fish, and both of them want notes. If I take your sats, what do I do with the sats tonight?", "wary"]
+        ["adjoa", "Tomorrow morning I pay the fish woman for fish and the charcoal man for charcoal, and both of them want notes. If I take your sats, what do I do with the sats tonight?", "wary"]
       ],
       ask: [
         { t: "Keep the sats. In a year they may buy two bowls of soup.", trust: -1, go: "offer_keep" },
@@ -183,7 +197,7 @@ SK.story.add("adjoa", {
       ]
     },
     offer_keep: {
-      say: [["adjoa", "And in a year the sats may buy half a bowl. The Professor also told me what my money would do in a year. Hold the bowl.", "angry"]],
+      say: [["adjoa", "And in a year the sats may buy half a bowl. The Professor also told me what my money would do in a year.", "angry"]],
       go: "hub"
     },
     offer_true: {
@@ -191,14 +205,13 @@ SK.story.add("adjoa", {
       go: "pay"
     },
     offer_njeri: {
-      say: [["adjoa", "Njeri will laugh at me. If she does, Ziada can have the sats. Ziada would take bottle tops as money, only to see what happened.", "neutral"]],
+      say: [["adjoa", "Njeri may laugh at me. If she does, Ziada can have the sats. Ziada would take bottle tops as money, only to see what happened.", "neutral"]],
       go: "pay"
     },
     pay: {
       say: [
         ["adjoa", "One bowl. If your sats are worth nothing in the morning, I have lost one bowl of cold soup. I have typed in my price in notes, and the phone says seven hundred and sixty sats.", "neutral"],
-        ["adjoa", "A bill will come to your phone. Read the bill before you pay. I would."],
-        ["LOCK", "Read the name on the bill first. Then read the number of sats."]
+        ["adjoa", "A bill will come to your phone. Read the bill before you pay. I would."]
       ],
       phone: { kind: "invoice", to: "Adjoa's Chop Bar", for: "Fufu and light soup, 1 bowl", sats: 760, ok: true, paid: "paid", refused: "refused" }
     },
@@ -222,7 +235,6 @@ SK.story.add("adjoa", {
       say: [
         ["adjoa", "Now. Put the soup down, and lift the blue tin on to the counter for me.", "neutral"],
         ["*", "The tin is heavy. Something dry slides about inside it."],
-        ["STATIC", "Coins do not slide like that.", "keep"],
         ["FUD", "Put the tin down. If you drop it, people will say that you stole it."]
       ],
       ask: [
@@ -258,7 +270,9 @@ SK.story.add("adjoa", {
         { t: "Who else has seen inside this tin?", once: true, go: "tin_who" },
         { t: "How will you pay the school?", once: true, go: "tin_due" },
         { t: "[Offer Adjoa every sat on your phone]", once: true, go: "tin_give" },
-        { t: "[Put the lid back on the tin]", go: "lantern" }
+        { t: "[Put the lid back on the tin]", if: "onboard.njeri", go: "kofi_njeri" },
+        { t: "[Put the lid back on the tin]", if: "!onboard.njeri", go: "kofi_ziada" },
+        { t: "[Hold the lid, and wait]", go: "tin_wait" }
       ]
     },
     tin_maize: {
@@ -289,12 +303,29 @@ SK.story.add("adjoa", {
       ],
       go: "tin_hub"
     },
+    tin_wait: {
+      say: [["adjoa", "The lid goes on the tin, PoWBoT. It is not a hat.", "neutral"]],
+      go: "tin_hub"
+    },
+    kofi_njeri: {
+      say: [
+        ["*", "Kofi runs back with Adjoa's phone, and with a bag of tomatoes."],
+        ["adjoa", "Njeri took my sats for tomatoes. Then your sats are money in this market. Chisomo! Bring me a sticker.", "thinking"]
+      ],
+      go: "lantern"
+    },
+    kofi_ziada: {
+      say: [
+        ["*", "Kofi runs back with Adjoa's phone, and with banknotes in his other hand."],
+        ["adjoa", "Njeri laughed, and Ziada gave him notes for the sats. One woman who will change my sats is enough to begin with. Chisomo! Bring me a sticker.", "thinking"]
+      ],
+      go: "lantern"
+    },
     lantern: {
       onboard: true, cam: "wide",
       say: [
-        ["*", "Chisomo comes up the path with his roll of orange stickers. Adjoa takes one sticker from him, and she puts it up herself."],
-        ["adjoa", "Don't stand there, Chisomo. Go and tell Ziada that my sticker is up.", "busy"],
-        ["*", "Adjoa pours the cold soup back into the pot, and she fills the bowl again with hot soup and fresh fufu."],
+        ["*", "Adjoa takes the sticker from Chisomo, and she puts it up herself."],
+        ["*", "Then she pours the cold soup back into the pot, and she fills the bowl again with hot soup and fresh fufu."],
         ["adjoa", "Sunday, the barber, has not sat on my bench for a year. Every noon I fill his bowl, and every noon I pour his soup back into the pot. Take this bowl across the market to him.", "sad"],
         ["adjoa", "The bowl is mine. Bring it back. I count my bowls."],
         ["+", "bowl"]
@@ -313,7 +344,7 @@ SK.story.add("adjoa", {
     },
     after_mid: {
       say: [
-        ["adjoa", "More stalls have the orange sticker now, and people are telling each other what they lost to the Professor. I have told only a robot.", "thinking"],
+        ["adjoa", "People on my benches have begun to say what they lost to the Professor. Every one of them says \"a little\". I have told only a robot.", "thinking"],
         ["adjoa", "Take this ladle and stir the soup. Don't let it burn. I have to telephone my granddaughter, and I need both hands for the telephone."],
         ["*", "Adjoa holds the phone to her ear with both hands. You can hear only her side of the talk."],
         ["adjoa", "Esi. Are you sitting down? Then sit on the bed.", "neutral"],
@@ -337,31 +368,16 @@ SK.story.add("adjoa", {
     },
     after_hub: {
       ask: [
-        { t: "[Think about telling Adjoa what you were]", if: "story.knows && !told.adjoa", go: "tell" },
-        { t: "Did Njeri take the sats that I paid you?", if: "onboard.njeri", once: true, go: "web_njeri" },
-        { t: "Did Njeri take the sats that I paid you?", if: "!onboard.njeri", once: true, go: "web_none" },
-        { t: "Who else pays you in sats?", if: "seen.adjoa.after_mid", once: true, go: "web_drivers" },
-        { t: "[Hold out the barber's empty bowl]", if: "sunday.bowl && !seen.adjoa.bowl_back", go: "bowl_back" },
-        { t: "Has Sunday come back to your bench?", if: "sunday.soup && onboard.sunday", once: true, go: "web_sunday" },
-        { t: "I told you the price of bitcoin only goes up. That was wrong.", clear: "bb.up", trust: 2, go: "own_up" },
-        { t: "I told you bitcoin would be worth nothing by Christmas. That was wrong.", clear: "bb.zero", trust: 2, go: "own_zero" },
-        { t: "I told you that the woman should put all her savings into bitcoin. That was wrong.", clear: "bb.allin", trust: 2, go: "own_allin" },
+        { t: "[Think about telling Adjoa what you were]", if: "story.knows && !told.adjoa && !story.done", go: "tell" },
+        { t: "Who else pays you in sats?", once: true, go: "web_drivers" },
+        { t: "[Hold out the barber's empty bowl]", if: "sunday.bowl && !seen.adjoa.bowl_back && !story.done", go: "bowl_back" },
+        { t: "Has Sunday come back to your bench?", if: "seen.adjoa.bowl_back && onboard.sunday && !story.done", once: true, go: "web_sunday" },
         { t: "[Leave Adjoa's chop bar]", go: "end" }
       ]
     },
-    web_njeri: {
-      say: [
-        ["adjoa", "Njeri took the sats. Kofi says that she made a joke first, with her scale. He will not tell me the joke. He says that it was not funny.", "neutral"]
-      ],
-      go: "after_hub"
-    },
-    web_none: {
-      say: [["adjoa", "Njeri laughed. So Kofi took the phone on to Ziada, and Ziada gave him notes for the sats. Go and talk to Njeri.", "neutral"]],
-      go: "after_hub"
-    },
     web_drivers: {
       say: [
-        ["adjoa", "Lorry drivers pay me in sats. Their phone money does not work on this side of the border. They used to come with notes from three countries, and I had no change to give them. Half of the drivers ate somewhere else.", "busy"],
+        ["adjoa", "The lorry drivers. They used to pay me with notes from three countries, and I never had the right change.", "busy"],
         ["adjoa", "One night the price of bitcoin fell. In the morning my sats bought four tomatoes fewer, and nobody gave me those tomatoes back. Now I spend my sats on the day that I earn them.", "wary"]
       ],
       go: "after_hub"
@@ -377,10 +393,26 @@ SK.story.add("adjoa", {
     },
     web_sunday: {
       say: [
-        ["adjoa", "No. But his bowl comes back washed, and today Baba Tunde brought a message with the bowl. Sunday will cut Kofi's hair, and he will take no money for it.", "thinking"],
-        ["adjoa", "Sunday pays what he owes in haircuts. He owes me nothing. I have told Kofi to go, all the same."]
+        ["adjoa", "No. But his bowl comes back washed, and today Baba Tunde brought a message with the bowl. Sunday will cut Kofi's hair for nothing.", "thinking"],
+        ["adjoa", "Sunday cuts hair for nothing when he owes a person money. He does not owe me money. I think that the haircut is for the soup. I have told Kofi to go."]
       ],
       go: "after_hub"
+    },
+
+    // ---- After the last evening -----------------------------------------------------------------------------------------
+    after_end: {
+      say: [
+        ["*", "Sunday is sitting on Adjoa's bench, with a bowl of soup in front of him."],
+        ["adjoa", "For a year, nobody told me that my soup needs salt. Now Sunday tells me every noon. PoWBoT, sit.", "neutral"]
+      ],
+      go: "after_hub"
+    },
+    after_secret: {
+      say: [
+        ["*", "Adjoa is pouring dry maize into her blue tin. She shuts the lid when she sees you."],
+        ["adjoa", "The bench is for customers.", "sad"]
+      ],
+      end: true
     },
 
     // ---- The truth, if PoWBoT chooses to tell it ----------------------------------------------------------------------
@@ -390,7 +422,7 @@ SK.story.add("adjoa", {
         ["*", "Adjoa puts down the ladle."],
         ["adjoa", "I showed you my maize. I have shown nobody else. And all that time you were the robot that waved at me.", "sad"],
         ["you", "I did not know what I was, until Ziada showed me."],
-        ["adjoa", "Go. I have to cook.", "angry"]
+        ["*", "Adjoa turns her back, and she goes on cooking. She does not tell you to sit."]
       ],
       end: true
     },
@@ -420,14 +452,14 @@ SK.story.add("adjoa", {
         ["you", "The price of bitcoin goes down as well as up. Mzee Kito says that a rare thing has a price only while somebody wants to buy it."],
         ["adjoa", "Mzee Kito was my daughter's teacher. Once he kept her at school until dark, until she could do fractions. He let you go early.", "laugh"]
       ],
-      go: "own_back"
+      go: "hub"
     },
     own_zero: {
       say: [
         ["you", "I don't know what bitcoin will be worth at Christmas. Nobody does."],
         ["adjoa", "My husband always says that he knows when it will rain. He is always sure, and he often comes home wet.", "laugh"]
       ],
-      go: "own_back"
+      go: "hub"
     },
     own_allin: {
       say: [
@@ -435,14 +467,7 @@ SK.story.add("adjoa", {
         ["adjoa", "You went all the way up the steps to the coffee stall, and Spéciose told you that you were wrong. Then you came back to tell me.", "thinking"],
         ["adjoa", "Sit down. You have walked enough."]
       ],
-      go: "own_back"
+      go: "hub"
     },
-    own_back: {
-      ask: [
-        { t: "[Stay]", if: "onboard.adjoa", go: "after_hub" },
-        { t: "[Stay]", if: "!onboard.adjoa", go: "hub" },
-        { t: "[Leave Adjoa's chop bar]", go: "end" }
-      ]
-    }
   }
 });
