@@ -388,14 +388,22 @@
   };
 
   // ---- One frame ----
-  let slow = 0, counted = 0, spent = 0;
+  let slow = 0, counted = 0, spent = 0, calmFor = 0, before = 0, settled = false;
   const judge = dt => {
-    // Step the picture down when frames keep missing; never back up in one visit.
+    // Step the picture down when frames keep missing, but only while the market is up and running: loading, the dream and
+    // waking are no measure of it. Blocky lines are a high price, so a step that buys no speed is taken back for good.
+    if (settled || DEBUG) return;
+    if (!playing || ui.mind.on || ui.mind.waking || dt > 0.25) { calmFor = counted = spent = slow = 0; return; }
+    if ((calmFor += dt) < 4) return;
     counted++; spent += dt;
     if (spent < 2) return;
-    slow = spent / counted > 0.027 ? slow + 1 : 0;
+    const each = spent / counted;
     counted = spent = 0;
-    if (slow >= 2 && ink.quality > 0.5 && !DEBUG) { ink.quality = Math.max(0.5, ink.quality * 0.8); slow = 0; }
+    if (before) { if (each > before * 0.9) { ink.quality = Math.min(1, ink.quality / 0.8); settled = true; return; } before = 0; }
+    slow = each > 0.027 ? slow + 1 : 0;
+    if (slow < 2) return;
+    if (ink.quality < 0.7) { settled = true; return; }
+    before = each; ink.quality *= 0.8; slow = calmFor = 0;
   };
   let blipAt = 0;
   const update = dt => {
@@ -419,6 +427,7 @@
     view(dt); hang();
     world.update(dt, env);
     people.update(dt, elapsed, eye);
+    bot.shine(eye, env.coinShine, env.earShine);
     audio.update(moving, smooth(0.85, 1, day), video ? 0 : 1);
     if (playing && !ui.busy) {
       const found = find();

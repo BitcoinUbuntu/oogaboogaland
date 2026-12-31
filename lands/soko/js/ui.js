@@ -322,7 +322,9 @@
       if (!T) return;
       const paper = modal?.kind === "phone" ? modal.box : null, tall = root.dataset.shape === "tall";
       if (paper) paper.style.animation = "none";
-      talkBox.style.setProperty("--room", `${!tall ? 0 : paper ? innerHeight - paper.getBoundingClientRect().top + 16 : T.head.hidden ? innerHeight * .27 : Math.max(innerHeight * .42, T.head.offsetHeight + 14)}px`);
+      // Long words take the empty ground below them rather than climb over his face, down to the button.
+      let tallness = -14; if (tall) for (const n of T.said.children) if (n.offsetHeight) tallness += n.offsetHeight + 14;
+      talkBox.style.setProperty("--room", `${!tall ? 0 : paper ? innerHeight - paper.getBoundingClientRect().top + 16 : T.head.hidden ? Math.max(100, innerHeight * .27 - Math.max(0, tallness - 80)) : T.head.offsetHeight + 4}px`);
       if (paper) paper.style.animation = "";
       const note = T.said.querySelector(".caption");
       talkBox.style.setProperty("--slips", root.dataset.shape === "wide" && note && T.head.hidden ? `${note.offsetTop + note.offsetHeight + 14}px` : "");

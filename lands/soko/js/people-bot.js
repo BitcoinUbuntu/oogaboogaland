@@ -24,21 +24,23 @@
   const view = (Type, at, n) => { const b = bytes(); return new Type(b.buffer.slice(at, at + n * Type.BYTES_PER_ELEMENT)); };
   const ink = (() => { let n = 0; return () => 1 + (n = (n + 37) % 251); })();
   // One mesh of his as one drawable. `paint(tone, x, y, z)` says what colour a point is; without it, his own.
-  const COLOURS = M.tones.map(t => hex(t[1])), NAMES = M.tones.map(t => t[0]), FACE = /^(Coin|Symbol|Tongue|Screen)/;
+  const COLOURS = M.tones.map(t => hex(t[1])), NAMES = M.tones.map(t => t[0]), FACE = /^(Coin|Symbol|Tongue|Screen)/, INKED = /^(Drawn line|Black)$/, GLARE = /glare$/, SHINES = { "Coin": -2, "Ear metal": -3 };   // his lines are drawn already; his reflections come from the light (js/ink.js)
   const build = (m, paint) => {
     const P = view(Int16Array, m.points, m.n * 3), N = view(Int8Array, m.normals, m.n * 3), T = view(Uint8Array, m.tones, m.n), I = view(Uint16Array, m.index, m.corners), d = new Float32Array(m.n * FLOATS), k = M.scale / 32767;
     const lo = [99, 99, 99], hi = [-99, -99, -99];
     let at = 0;
-    for (const [corners, line] of m.parts) {
+    const shown = [];
+    for (const [corners] of m.parts) {
       const base = ink();
+      if (GLARE.test(NAMES[T[I[at]]])) { at += corners; continue; }
       for (const end = at + corners; at < end; at++) {
-        const v = I[at], o = v * FLOATS, c = paint && paint(NAMES[T[v]], P[v * 3] * k, P[v * 3 + 1] * k, P[v * 3 + 2] * k) || COLOURS[T[v]];
+        const v = I[at], o = v * FLOATS, name = NAMES[T[v]], c = paint && paint(NAMES[T[v]], P[v * 3] * k, P[v * 3 + 1] * k, P[v * 3 + 2] * k) || COLOURS[T[v]];
         for (let a = 0; a < 3; a++) { const p = P[v * 3 + a] * k; d[o + a] = p; d[o + 3 + a] = N[v * 3 + a] / 127; d[o + 6 + a] = c[a]; lo[a] = Math.min(lo[a], p); hi[a] = Math.max(hi[a], p); }
         if (FACE.test(NAMES[T[v]])) d[o + 9] = 0.35;   // a coin shines a little, in any shade
-        d[o + 10] = 1 + (base + (line ? 0 : T[v] * 7)) % 254; d[o + 12] = d[o + 13] = -1;
+        d[o + 10] = INKED.test(name) ? 255 : 1 + (base + T[v] * 7) % 253; d[o + 12] = paint ? -1 : SHINES[name] || -1.2; d[o + 13] = -1; shown.push(v);
       }
     }
-    const g = { data: d, index: Uint32Array.from(I), count: m.corners, x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, z: (lo[2] + hi[2]) / 2, r: Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + 0.2, version: 0 };
+    const g = { data: d, index: Uint32Array.from(shown), count: shown.length, x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, z: (lo[2] + hi[2]) / 2, r: Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + 0.2, version: 0 };
     if (m.shapes) { g.rest = Float32Array.from(P, v => v * k); g.shapes = Object.fromEntries(Object.entries(m.shapes).map(([n, a]) => [n, Float32Array.from(view(Int16Array, a, m.n * 3), (v, i) => v * k - g.rest[i])])); g.now = Object.fromEntries(Object.keys(m.shapes).map(n => [n, 0])); }
     return g;
   };
@@ -142,6 +144,14 @@
       // The face he keeps when he isn't speaking: "Smile", "Laugh" or "Surprised"; nothing is his own business again.
       feel(name) { humour = name || null; },
       look(x, y, z) { if (x === null || x === undefined) { look = null; return; } spot.x = x; spot.y = y; spot.z = z; look = spot; hold = 0.4; },
+      // Where his reflections fall, for somebody looking from `eye`: straight on, they lie as they do in his picture.
+      shine(eye, coin, ear) {
+        const H = at.Head, a = root.rotation.y, c = Math.cos(a), s = Math.sin(a), wx = eye.x - root.position.x, wy = eye.y - root.position.y - bot.headY, wz = eye.z - root.position.z, l = 1 / Math.hypot(wx, wy, wz);
+        const x = (wx * c - wz * s) * l, y = -(wx * s + wz * c) * l, z = wy * l, on = i => H[i] * x + H[i + 1] * y + H[i + 2] * z;
+        const lean = clamp(Math.atan2(H[2], H[10]), -0.35, 0.35), across = on(0) / 0.45, high = on(8) / 0.45, C = Math.cos(lean), S = Math.sin(lean);
+        coin[0] = across * C - high * S; coin[1] = across * S + high * C; coin[2] = C; coin[3] = S;
+        for (let i = 0; i < 3; i++) ear[i] = (on(i * 4) + H[i * 4 + 2]) * 0.7;
+      },
       update(dt, t) {
         const was = speed; speed += (want - speed) * damp(9, dt);
         const push = clamp((speed - was) / Math.max(dt, 1e-3) * 0.10, -0.30, 0.30), rate = turn(root.rotation.y - last) / Math.max(dt, 1e-3); last = root.rotation.y;

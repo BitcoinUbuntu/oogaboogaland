@@ -23,7 +23,7 @@
   const createEnv = () => ({
     day: 0.2, time: 0, sun: new Float32Array(3), shade: new Float32Array(3), top: new Float32Array(3), low: new Float32Array(3), disc: new Float32Array(3), fog: new Float32Array(3),
     light: { x: 0, y: 1, z: 0 }, key: { x: 0, y: 0, z: 0, reach: 0 }, lamp: 0, stars: 0, fogNear: 45, fogFar: 150,
-    lights: new Float32Array(LIGHTS * 8), lightCount: 0, shadowX: 0, shadowZ: 0, shadowHalf: 30, wind: 1
+    lights: new Float32Array(LIGHTS * 8), lightCount: 0, coinShine: new Float32Array([0, 0, 1, 0]), earShine: new Float32Array([0, -0.7, 0.7]), shadowX: 0, shadowZ: 0, shadowHalf: 30, wind: 1
   });
   const daylight = (t, env) => {
     t = clamp(t);
@@ -55,23 +55,41 @@
   layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec3 aColor; layout(location=3) in vec3 aMark; layout(location=4) in vec2 aUv;
   layout(location=5) in vec4 i0; layout(location=6) in vec4 i1; layout(location=7) in vec4 i2; layout(location=8) in vec4 i3; layout(location=9) in vec4 iTint; layout(location=10) in vec4 iMore;
   uniform mat4 uViewProj; uniform float uTime, uWind;
-  out vec3 vWorld, vNormal, vColor; out vec2 vUv; out float vGlow; flat out float vInk;
+  out vec3 vWorld, vNormal, vColor; out vec2 vUv; out float vGlow; flat out float vInk; out vec3 vOn; flat out float vShine;
   ${SWAY}
   void main() {
     mat4 m = mat4(i0, i1, i2, i3);
     vec3 w = swayed((m * vec4(aPos, 1.0)).xyz, aMark.z);
     vWorld = w; vNormal = mat3(m) * aNormal; vColor = aColor * iTint.rgb;
     vUv = aUv.x < 0.0 ? aUv : aUv + iMore.xy;
-    vGlow = max(aMark.x, iTint.a); vInk = aMark.y < 0.5 ? 0.0 : 1.0 + mod(aMark.y + iMore.z, 254.0);
+    vGlow = max(aMark.x, iTint.a); vInk = aMark.y < 0.5 ? 0.0 : aMark.y > 254.5 ? 255.0 : 1.0 + mod(aMark.y + iMore.z, 253.0);
+    vOn = aPos; vShine = aUv.x < -1.1 ? -aUv.x : 0.0;
     gl_Position = uViewProj * vec4(w, 1.0);
   }`;
   const SCENE_FS = `#version 300 es
   precision highp float; precision highp sampler2DShadow;
-  in vec3 vWorld, vNormal, vColor; in vec2 vUv; in float vGlow; flat in float vInk;
+  in vec3 vWorld, vNormal, vColor; in vec2 vUv; in float vGlow; flat in float vInk; in vec3 vOn; flat in float vShine;
   layout(location=0) out vec4 oColor; layout(location=1) out vec4 oMark;
   uniform vec3 uEye, uLight, uSun, uShade; uniform float uLamp, uShadowTexel; uniform vec4 uKey;
   uniform mat4 uLightViewProj; uniform sampler2DShadow uShadow; uniform sampler2D uSheet;
-  uniform vec4 uLights[${LIGHTS * 2}]; uniform int uLightCount;
+  uniform vec4 uLights[${LIGHTS * 2}]; uniform int uLightCount; uniform vec4 uCoinShine; uniform vec3 uEarShine;
+  // PoWBoT's reflections, worked out from the light as on his own page and never painted on: two slanted bands across the coin,
+  // with more waiting past the edge, and a slice of each ear cap. In his own units, so they slide as he turns.
+  float over(float v) { return smoothstep(-0.7, 0.7, v / max(fwidth(v), 1e-4)); }
+  float coinShine() {
+    vec2 c = vOn.xz + vec2(0.0, 0.25); float inside = over(1.775 - length(c));
+    c = vec2(c.x * uCoinShine.z - c.y * uCoinShine.w, c.x * uCoinShine.w + c.y * uCoinShine.z) - uCoinShine.xy;
+    float q = dot(c, vec2(-0.76, 0.65)), r = dot(c, vec2(0.65, 0.76));
+    float band = over(q - 0.155 + 0.177 * r) * over(0.593 - q) * over(r - 0.096 - 0.632 * q + 5.0 * length(uCoinShine.xy));
+    return inside * max(max(band, over(q - 1.37) * over(2.4 - q)), max(over(q - 3.0) * over(3.6 - q), over(q + 2.7) * over(-1.95 - q)));
+  }
+  float earShine() {
+    bool left = vOn.x > 0.0;
+    vec3 e = vOn - (left ? vec3(2.6250, -0.6395, -0.5028) : vec3(-2.6500, -0.6395, -0.5028)), X = left ? vec3(0.2197, 0.9756, 0.0000) : vec3(0.2197, -0.9756, -0.0000), Y = left ? vec3(0.1248, -0.0281, 0.9918) : vec3(-0.1248, -0.0281, 0.9918), Z = left ? vec3(0.9675, -0.2179, -0.1279) : vec3(-0.9675, -0.2179, -0.1279);
+    vec2 c = vec2(dot(e, X), dot(e, Y)), way = vec2(dot(uEarShine, X), dot(uEarShine, Y)); float strong = length(way); way /= max(strong, 1e-4);
+    float along = dot(c, way), across = abs(c.x * way.y - c.y * way.x), wide = 0.2679 * smoothstep(0.1, 0.6, strong);
+    return over(along * wide - across) * step(0.0, along) * over(length(c) - 0.785) * over(dot(e, Z) - 0.06);
+  }
   float shadowed(vec3 p, vec3 n) {
     vec4 q = uLightViewProj * vec4(p + n * 0.045, 1.0);
     vec3 s = q.xyz * 0.5 + 0.5;
@@ -84,12 +102,15 @@
   void main() {
     vec3 base = vColor;
     if (vUv.x >= 0.0) { vec4 t = texture(uSheet, vUv); if (t.a < 0.5) discard; base *= t.rgb / max(t.a, 0.001); }
+    if (vShine > 2.5) base = mix(base, vec3(0.875, 0.906, 0.937), earShine()); else if (vShine > 1.5) base = mix(base, vec3(0.992, 0.843, 0.557), coinShine());
     vec3 n = normalize(vNormal);
     float dist = distance(uEye, vWorld);
     float facing = dot(n, uLight);
     float sh = facing > 0.0 ? shadowed(vWorld, n) : 0.0;
     float lit = smoothstep(0.04, 0.09, facing) * sh;
-    vec3 col = base * mix(uShade, uSun, lit);
+    // His shell stays cream in the shade, as Blender paints it, where the market's own shade would turn it purple.
+    vec3 shade = vShine > 0.5 && abs(vShine - 2.0) > 0.5 ? mix(uShade, dot(uShade, vec3(0.3, 0.59, 0.11)) * vec3(1.36, 1.25, 1.12), 0.72) : uShade;
+    vec3 col = base * mix(shade, uSun, lit);
     col *= 0.93 + 0.09 * n.y;
     vec3 lamps = vec3(0.0);
     for (int i = 0; i < uLightCount; i++) {
@@ -187,13 +208,15 @@
     // Depth is straight across any flat face, so only a real step leaves a second difference.
     float fold = (abs(zl + zr - 2.0 * z) + abs(zd + zu - 2.0 * z)) / max(1.0 - zn, 1e-6);
     float outline = smoothstep(0.035, 0.09, fold);
+    // Ink number 255 is a line somebody already drew (PoWBoT's own): near by it gets none of ours down its sides.
+    float drawn = step(0.998, max(mark.a, max(max(ml.a, mr.a), max(md.a, mu.a)))) * (1.0 - smoothstep(6.0, 11.0, dn));
     float id = step(0.002, abs(ml.a - mark.a)) + step(0.002, abs(mr.a - mark.a)) + step(0.002, abs(md.a - mark.a)) + step(0.002, abs(mu.a - mark.a));
     float parts = min(id, 1.0) * (1.0 - smoothstep(26.0, 75.0, dn));
     vec3 n0 = mark.xyz * 2.0 - 1.0;
     float crease = max(max(1.0 - dot(n0, ml.xyz * 2.0 - 1.0), 1.0 - dot(n0, mr.xyz * 2.0 - 1.0)), max(1.0 - dot(n0, md.xyz * 2.0 - 1.0), 1.0 - dot(n0, mu.xyz * 2.0 - 1.0)));
     crease = smoothstep(0.42, 0.75, crease) * (1.0 - smoothstep(18.0, 48.0, dn)) * 0.85;
     if (z >= 1.0) crease = 0.0;
-    float ink = max(outline, max(parts, crease * 0.8));
+    float ink = max(outline, max(parts, crease * 0.8) * (1.0 - drawn));
     // Far bulbs are smaller than their own outline: let the light win.
     float shine = max(color.a, max(max(texture(uColor, vUv - ex).a, texture(uColor, vUv + ex).a), max(texture(uColor, vUv - ey).a, texture(uColor, vUv + ey).a)));
     ink *= 1.0 - smoothstep(0.55, 0.9, shine) * smoothstep(8.0, 20.0, dn);
@@ -221,6 +244,23 @@
     o = vec4(c, 1.0);
   }`;
 
+  // The last pass: lines come out of the press as steps, and this lays them smooth.
+  const SMOOTH_FS = `#version 300 es
+  precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uFrom; uniform vec2 uTexel;
+  float luma(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
+  void main() {
+    vec3 m = texture(uFrom, vUv).rgb;
+    float a = luma(texture(uFrom, vUv + vec2(-0.5, -0.5) * uTexel).rgb), b = luma(texture(uFrom, vUv + vec2(0.5, -0.5) * uTexel).rgb), c = luma(texture(uFrom, vUv + vec2(-0.5, 0.5) * uTexel).rgb), d = luma(texture(uFrom, vUv + vec2(0.5, 0.5) * uTexel).rgb), e = luma(m);
+    float lo = min(e, min(min(a, b), min(c, d))), hi = max(e, max(max(a, b), max(c, d)));
+    if (hi - lo < max(0.03, hi * 0.08)) { o = vec4(m, 1.0); return; }
+    vec2 way = vec2((c + d) - (a + b), (a + c) - (b + d));
+    way = clamp(way / (min(abs(way.x), abs(way.y)) + max((a + b + c + d) * 0.03, 0.008)), -8.0, 8.0) * uTexel;
+    vec3 near = 0.5 * (texture(uFrom, vUv - way / 6.0).rgb + texture(uFrom, vUv + way / 6.0).rgb);
+    vec3 wide = near * 0.5 + 0.25 * (texture(uFrom, vUv - way * 0.5).rgb + texture(uFrom, vUv + way * 0.5).rgb);
+    float l = luma(wide);
+    o = vec4(l < lo || l > hi ? near : wide, 1.0);
+  }`;
+
   const create = canvas => {
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "default" });
     if (!gl) return null;
@@ -237,7 +277,7 @@
       for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name.replace("[0]", ""); u[name] = gl.getUniformLocation(p, name); }
       return { p, u };
     };
-    let scene, shadow, bloom, print, sheetTexture, sheetSeen = -1, targets = null, shadowMap = null, lost = false;
+    let scene, shadow, bloom, print, tidy, sheetTexture, sheetSeen = -1, targets = null, shadowMap = null, lost = false;
     let records = new Map(), pool = new Float32Array(STRIDE * 512), stream, empty;
     let width = 0, height = 0, scale = 1, quality = 1;
     const view = mat4.create(), proj = mat4.create(), viewProj = mat4.create(), unproject = mat4.create(), lightView = mat4.create(), lightProj = mat4.create(), lightViewProj = mat4.create();
@@ -245,7 +285,7 @@
     const stats = { draws: 0, triangles: 0, instances: 0 };
 
     const setup = () => {
-      scene = program(SCENE_VS, SCENE_FS); shadow = program(SHADOW_VS, SHADOW_FS); bloom = program(QUAD_VS, BLOOM_FS); print = program(QUAD_VS, PRINT_FS);
+      scene = program(SCENE_VS, SCENE_FS); shadow = program(SHADOW_VS, SHADOW_FS); bloom = program(QUAD_VS, BLOOM_FS); print = program(QUAD_VS, PRINT_FS); tidy = program(QUAD_VS, SMOOTH_FS);
       stream = gl.createBuffer(); empty = gl.createVertexArray(); records = new Map(); targets = null; shadowMap = null; sheetSeen = -1; width = 0;
       sheetTexture = gl.createTexture();
     };
@@ -278,8 +318,9 @@
       if (targets) { targets.textures.forEach(t => gl.deleteTexture(t)); targets.frames.forEach(f => gl.deleteFramebuffer(f)); }
       const color = texture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR), mark = texture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST), depth = texture(w, h, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.NEAREST);
       const bw = Math.max(1, w >> 2), bh = Math.max(1, h >> 2), a = texture(bw, bh, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR), b = texture(bw, bh, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
-      targets = { color, mark, depth, a, b, bw, bh, main: frame([color, mark], depth), fa: frame([a]), fb: frame([b]) };
-      targets.textures = [color, mark, depth, a, b]; targets.frames = [targets.main, targets.fa, targets.fb];
+      const page = texture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
+      targets = { color, mark, depth, page, a, b, bw, bh, fp: frame([page]), main: frame([color, mark], depth), fa: frame([a]), fb: frame([b]) };
+      targets.textures = [color, mark, depth, page, a, b]; targets.frames = [targets.main, targets.fp, targets.fa, targets.fb];
     };
     const openShadow = () => {
       const size = matchMedia("(pointer: coarse)").matches ? 1536 : 2048, t = texture(size, size, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR);
@@ -431,6 +472,7 @@
       const n = Math.min(env.lightCount, LIGHTS);
       lightData.set(env.lights.subarray(0, n * 8));
       gl.uniform4fv(u.uLights, lightData); gl.uniform1i(u.uLightCount, n);
+      gl.uniform4fv(u.uCoinShine, env.coinShine); gl.uniform3fv(u.uEarShine, env.earShine);
       unit(0, sheetTexture); gl.uniform1i(u.uSheet, 0); unit(1, shadowMap.t); gl.uniform1i(u.uShadow, 1);
       draw(false);
       gl.bindVertexArray(empty);
@@ -442,7 +484,7 @@
       blur(targets.fb, targets.a, 1 / targets.bw, 0, 0); blur(targets.fa, targets.b, 0, 1 / targets.bh, 0);
       blur(targets.fb, targets.a, 2.4 / targets.bw, 0, 0); blur(targets.fa, targets.b, 0, 2.4 / targets.bh, 0);
 
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, width, height);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, targets.fp); gl.viewport(0, 0, width, height);
       gl.useProgram(print.p);
       const q = print.u;
       unit(0, targets.color); unit(1, targets.mark); unit(2, targets.depth); unit(3, targets.a);
@@ -452,7 +494,9 @@
       gl.uniform1f(q.uNear, camera.near); gl.uniform1f(q.uFar, camera.far); gl.uniform1f(q.uFogNear, env.fogNear); gl.uniform1f(q.uFogFar, env.fogFar);
       gl.uniform1f(q.uLine, Math.max(0.75, scale * Math.min(1.15, Math.max(0.8, canvas.clientHeight / 820)))); gl.uniform1f(q.uTime, env.time); gl.uniform1f(q.uStars, env.stars); gl.uniform1f(q.uDay, env.day); gl.uniform1f(q.uFade, camera.fade ?? 1); gl.uniform1f(q.uBlur, camera.blur || 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      for (let i = 0; i < 4; i++) unit(i, null);
+      for (let i = 1; i < 4; i++) unit(i, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(tidy.p); unit(0, targets.page); gl.uniform1i(tidy.u.uFrom, 0); gl.uniform2f(tidy.u.uTexel, 1 / width, 1 / height);
+      gl.drawArrays(gl.TRIANGLES, 0, 3); unit(0, null);
       return true;
     };
     // World point to CSS pixels from the canvas corner; false behind the camera.
