@@ -123,6 +123,7 @@
 
   const create = () => {
     const R = rig("phone"), { root, at, geometry: G } = R, rand = random(77);
+    R.frame.position.y = 0.37 * SIZE;   // his tyres reach that far below his own zero: stand him on the ground, not in it
     // Where his nose points at rest, which way the phone's camera looks, both in degrees round from straight ahead.
     const heading = m => Math.atan2(-m[4], m[5]) * 180 / PI, rest = mat4.create(), LIMITS = { phone: [-24, 34], standing: [-30, 42] };
     const stances = Object.fromEntries(Object.keys(LIMITS).map(name => {
