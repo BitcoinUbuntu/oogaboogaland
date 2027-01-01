@@ -249,7 +249,7 @@ SK.story.add("kito", {
         ["kito", "Call me when that seed has become two seeds.", "neutral"],
         ["you", "A seed in a hole stays one seed."],
         ["kito", "And one bitcoin in a wallet stays one bitcoin. Its price may rise, and its price may fall, and nobody guarantees either.", "thinking"],
-        ["kito", "Last week I planted a mango stone by the pump. I can't even guarantee you that tree, because of the goat. Go back to Sunday's shop, and tell Baba Tunde that you were wrong."]
+        ["kito", "Last week I planted a mango stone by the pump, on the other side of the railway. I can't even guarantee you that tree, because of the goat. Go back to Sunday's shop, and tell Baba Tunde that you were wrong."]
       ],
       go: "hub"
     },

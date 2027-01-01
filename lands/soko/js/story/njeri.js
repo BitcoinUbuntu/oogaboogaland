@@ -224,7 +224,7 @@ SK.story.add("njeri", {
     },
     light_tick: {
       say: [
-        ["njeri", "A boy showed me a green tick once, with phone money. He had made the picture at home. I chased him as far as the pump.", "wary"],
+        ["njeri", "A boy showed me a green tick once, with phone money. He had made the picture at home. I chased him across the railway, as far as the pump.", "wary"],
         ["you", "Then look at your own phone, and never at Bosco's phone."]
       ],
       go: "light_cost"

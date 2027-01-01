@@ -30,10 +30,10 @@ Count. Put up a sticker. And two for the crowd: everyone looks at you, everyone 
 ## Group 2: the tin under the bench (Ziada)
 
 7. The signing lesson: a green tick on Ziada's phone; she changes one word, and the tick turns into a red cross. (`sig_yes`)
-8. Two tins under the bench: one red, one tied shut with wire. Only Ziada's feet show under the water pump. (`spanner`)
+8. Two tins under the bench: one red, one tied shut with wire. Only Ziada's feet show under the water pump. This is Ziada's own water pump: a broken machine on a frame beside her bench, without wheels, because PoWBoT has its wheels. It is not the market's pump at the borehole. (`spanner`)
 9. PoWBoT unties the wire and lifts the lid: a tape player, a socket on a cable, and a plate with three screws and one empty hole. (`wire`)
 10. The loose screw turns three times and sits flat in the plate. (`fits`)
-11. The tape plays. PoWBoT's right arm goes up and waves. Under the pump, the hammering stops. (`tape`)
+11. The tape plays. PoWBoT's right arm goes up and waves. Under Ziada's water pump, the hammering stops. (`tape`)
 12. PoWBoT takes hold of the waving arm with his left hand and pulls it down. (`truth_arm`)
 
 ## Group 3: one or two for each trader
@@ -94,6 +94,7 @@ Count. Put up a sticker. And two for the crowd: everyone looks at you, everyone 
 63. The old poster, by Ziada's bench and at the stage, from the start: "PROFCOIN. DOUBLES EVERY 30 DAYS. THE NEXT BIG CRYPTO." The Professor wears a black suit and a black hat, and he has a black beard. He holds up a gold coin with a P on it. (`ziada.mirror`, `professor.poster`)
 64. PoWBoT's own face keeps its B all through the game. If it is cheap to draw, the bottom half of the B is a little scratched, where Ziada scraped gold paint off it. No line depends on the scratches. (`ziada.t_face`)
 65. The Professor's second robot is PoWBoT's own shape with orange paint over it, the same orange as the bitcoin stickers. PoWBoT's shell stays white, so that anybody at the back of the crowd can tell the two robots apart. (`arrive`, and every scene with the orange robot)
+66. The goat notice, from the start: LOST GOAT, brown, one bad ear, and the owner's telephone number, with a corner of the paper bitten off so that the last figure is missing. The notice does not say where to ask. Nobody can reach the owner, and that is why Chisomo cannot deliver his messages (`chiso.message`). After the true ending the word LOST is crossed out, FOUND is written beside it, and one more corner is gone (`epilogue_true`).
 
 ## Stays as words
 

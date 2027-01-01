@@ -21,7 +21,7 @@ SK.story.add("ziada", {
     { go: "again" }
   ],
   nodes: {
-    // ---- Waking up. The four lines of `dark` play over the four dream films, in this order (js/mind.js) -------------
+    // ---- Waking up. The four lines of `dark` play over the four dream scenes, in this order (js/mind.js, js/dream.js) -------------
     dark: {
       cam: "close",
       say: [
